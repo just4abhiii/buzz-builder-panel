@@ -1,7 +1,6 @@
 import { Link, useLocation } from "react-router-dom";
 import { LayoutDashboard, ShoppingCart, History, Wallet, Package, Sparkles } from "lucide-react";
 import { cn } from "@/lib/utils";
-import { triggerHaptic } from "@/hooks/useSwipeGesture";
 
 const navItems = [
   { href: "/dashboard", label: "Home", icon: LayoutDashboard },
@@ -21,11 +20,6 @@ const MobileBottomNav = () => {
     return location.pathname.startsWith(href);
   };
 
-  // Handle nav item click with haptic
-  const handleNavClick = () => {
-    triggerHaptic("light");
-  };
-
   return (
     <nav className="fixed bottom-0 left-0 right-0 z-50 bg-card/95 backdrop-blur-xl border-t border-border/50 lg:hidden safe-area-bottom shadow-[0_-2px_20px_rgba(0,0,0,0.06)]">
       <div className="flex items-center justify-around h-16 px-1">
@@ -37,13 +31,12 @@ const MobileBottomNav = () => {
             <Link
               key={item.href}
               to={item.href}
-              onClick={handleNavClick}
               className={cn(
-                "flex flex-col items-center justify-center py-1.5 px-2 rounded-xl transition-all duration-200 min-w-[60px] touch-manipulation",
+                "flex flex-col items-center justify-center py-1.5 px-2 rounded-xl transition-colors duration-150 min-w-[60px] select-none",
                 item.primary && !active && "relative",
                 active 
                   ? "text-primary" 
-                  : "text-muted-foreground active:scale-95 active:opacity-70"
+                  : "text-muted-foreground active:opacity-70"
               )}
             >
               {item.primary ? (

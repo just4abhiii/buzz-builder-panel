@@ -40,7 +40,7 @@ const DashboardLayout = ({ children }: DashboardLayoutProps) => {
   };
 
   return (
-    <div className="min-h-screen bg-background overflow-x-hidden">
+    <div className="min-h-screen bg-background overflow-x-hidden overscroll-none">
       <DashboardSidebar 
         isAdmin={isAdmin} 
         open={sidebarOpen} 
@@ -143,7 +143,7 @@ const DashboardLayout = ({ children }: DashboardLayoutProps) => {
         </header>
 
         {/* Main Content */}
-        <main className="p-3 sm:p-6 lg:p-8 pb-20 lg:pb-8 animate-fade-in">{children}</main>
+        <main className="p-3 sm:p-6 lg:p-8 pb-20 lg:pb-8 animate-fade-in overscroll-contain">{children}</main>
       </div>
 
       {/* Mobile Bottom Navigation */}
