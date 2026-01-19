@@ -13,6 +13,7 @@ import NewOrder from "./pages/NewOrder";
 import Orders from "./pages/Orders";
 import Wallet from "./pages/Wallet";
 import AdminProviders from "./pages/AdminProviders";
+import AdminServices from "./pages/AdminServices";
 import Login from "./pages/Login";
 import Register from "./pages/Register";
 import NotFound from "./pages/NotFound";
@@ -76,6 +77,16 @@ const App = () => (
                 <ProtectedRoute>
                   <AdminRoute>
                     <AdminProviders />
+                  </AdminRoute>
+                </ProtectedRoute>
+              }
+            />
+            <Route
+              path="/admin/services"
+              element={
+                <ProtectedRoute>
+                  <AdminRoute>
+                    <AdminServices />
                   </AdminRoute>
                 </ProtectedRoute>
               }

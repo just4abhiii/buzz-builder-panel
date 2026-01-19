@@ -1,0 +1,360 @@
+import { useState, useEffect } from "react";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { Switch } from "@/components/ui/switch";
+import { Textarea } from "@/components/ui/textarea";
+import {
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+  DialogFooter,
+} from "@/components/ui/dialog";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
+import { AdminService } from "@/hooks/useAdminServices";
+import { Provider } from "@/hooks/useProviders";
+import { Loader2 } from "lucide-react";
+
+interface ServiceFormProps {
+  open: boolean;
+  onOpenChange: (open: boolean) => void;
+  service?: AdminService | null;
+  providers: Provider[];
+  onSubmit: (data: {
+    name: string;
+    category: string;
+    description?: string;
+    price: number;
+    min_quantity: number;
+    max_quantity: number;
+    quality?: string;
+    speed?: string;
+    drip_feed_enabled?: boolean;
+    is_active?: boolean;
+    provider_id?: string;
+    provider_service_id?: string;
+  }) => void;
+  isLoading?: boolean;
+}
+
+const categories = [
+  "Instagram Followers",
+  "Instagram Likes",
+  "Instagram Views",
+  "TikTok Followers",
+  "TikTok Likes",
+  "TikTok Views",
+  "YouTube Subscribers",
+  "YouTube Views",
+  "YouTube Likes",
+  "Twitter Followers",
+  "Twitter Likes",
+  "Facebook Followers",
+  "Facebook Likes",
+  "Telegram Members",
+  "Spotify Plays",
+  "Other",
+];
+
+export function ServiceForm({
+  open,
+  onOpenChange,
+  service,
+  providers,
+  onSubmit,
+  isLoading,
+}: ServiceFormProps) {
+  const [formData, setFormData] = useState({
+    name: "",
+    category: "",
+    description: "",
+    price: 0,
+    min_quantity: 100,
+    max_quantity: 10000,
+    quality: "standard",
+    speed: "medium",
+    drip_feed_enabled: false,
+    is_active: true,
+    provider_id: "",
+    provider_service_id: "",
+  });
+
+  useEffect(() => {
+    if (service) {
+      setFormData({
+        name: service.name,
+        category: service.category,
+        description: service.description || "",
+        price: service.price,
+        min_quantity: service.min_quantity,
+        max_quantity: service.max_quantity,
+        quality: service.quality || "standard",
+        speed: service.speed || "medium",
+        drip_feed_enabled: service.drip_feed_enabled ?? false,
+        is_active: service.is_active ?? true,
+        provider_id: service.provider_id || "",
+        provider_service_id: service.provider_service_id || "",
+      });
+    } else {
+      setFormData({
+        name: "",
+        category: "",
+        description: "",
+        price: 0,
+        min_quantity: 100,
+        max_quantity: 10000,
+        quality: "standard",
+        speed: "medium",
+        drip_feed_enabled: false,
+        is_active: true,
+        provider_id: "",
+        provider_service_id: "",
+      });
+    }
+  }, [service, open]);
+
+  const handleSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    onSubmit({
+      ...formData,
+      provider_id: formData.provider_id || undefined,
+      provider_service_id: formData.provider_service_id || undefined,
+    });
+  };
+
+  return (
+    <Dialog open={open} onOpenChange={onOpenChange}>
+      <DialogContent className="sm:max-w-[600px] max-h-[90vh] overflow-y-auto">
+        <DialogHeader>
+          <DialogTitle>
+            {service ? "Edit Service" : "Add Service"}
+          </DialogTitle>
+        </DialogHeader>
+        <form onSubmit={handleSubmit} className="space-y-4">
+          <div className="grid grid-cols-2 gap-4">
+            <div className="space-y-2">
+              <Label htmlFor="name">Service Name</Label>
+              <Input
+                id="name"
+                value={formData.name}
+                onChange={(e) =>
+                  setFormData({ ...formData, name: e.target.value })
+                }
+                placeholder="Instagram Followers - HQ"
+                required
+              />
+            </div>
+
+            <div className="space-y-2">
+              <Label htmlFor="category">Category</Label>
+              <Select
+                value={formData.category}
+                onValueChange={(value) =>
+                  setFormData({ ...formData, category: value })
+                }
+              >
+                <SelectTrigger>
+                  <SelectValue placeholder="Select category" />
+                </SelectTrigger>
+                <SelectContent>
+                  {categories.map((cat) => (
+                    <SelectItem key={cat} value={cat}>
+                      {cat}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            </div>
+          </div>
+
+          <div className="space-y-2">
+            <Label htmlFor="description">Description</Label>
+            <Textarea
+              id="description"
+              value={formData.description}
+              onChange={(e) =>
+                setFormData({ ...formData, description: e.target.value })
+              }
+              placeholder="High quality followers with profile pictures..."
+              rows={2}
+            />
+          </div>
+
+          <div className="grid grid-cols-3 gap-4">
+            <div className="space-y-2">
+              <Label htmlFor="price">Price per 1000</Label>
+              <Input
+                id="price"
+                type="number"
+                step="0.01"
+                min="0"
+                value={formData.price}
+                onChange={(e) =>
+                  setFormData({ ...formData, price: parseFloat(e.target.value) || 0 })
+                }
+                required
+              />
+            </div>
+
+            <div className="space-y-2">
+              <Label htmlFor="min_quantity">Min Quantity</Label>
+              <Input
+                id="min_quantity"
+                type="number"
+                min="1"
+                value={formData.min_quantity}
+                onChange={(e) =>
+                  setFormData({ ...formData, min_quantity: parseInt(e.target.value) || 1 })
+                }
+                required
+              />
+            </div>
+
+            <div className="space-y-2">
+              <Label htmlFor="max_quantity">Max Quantity</Label>
+              <Input
+                id="max_quantity"
+                type="number"
+                min="1"
+                value={formData.max_quantity}
+                onChange={(e) =>
+                  setFormData({ ...formData, max_quantity: parseInt(e.target.value) || 1 })
+                }
+                required
+              />
+            </div>
+          </div>
+
+          <div className="grid grid-cols-2 gap-4">
+            <div className="space-y-2">
+              <Label htmlFor="quality">Quality</Label>
+              <Select
+                value={formData.quality}
+                onValueChange={(value) =>
+                  setFormData({ ...formData, quality: value })
+                }
+              >
+                <SelectTrigger>
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="low">Low</SelectItem>
+                  <SelectItem value="standard">Standard</SelectItem>
+                  <SelectItem value="high">High</SelectItem>
+                  <SelectItem value="premium">Premium</SelectItem>
+                </SelectContent>
+              </Select>
+            </div>
+
+            <div className="space-y-2">
+              <Label htmlFor="speed">Speed</Label>
+              <Select
+                value={formData.speed}
+                onValueChange={(value) =>
+                  setFormData({ ...formData, speed: value })
+                }
+              >
+                <SelectTrigger>
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="slow">Slow</SelectItem>
+                  <SelectItem value="medium">Medium</SelectItem>
+                  <SelectItem value="fast">Fast</SelectItem>
+                  <SelectItem value="instant">Instant</SelectItem>
+                </SelectContent>
+              </Select>
+            </div>
+          </div>
+
+          <div className="border-t pt-4 mt-4">
+            <h4 className="font-medium mb-3">Provider Configuration</h4>
+            <div className="grid grid-cols-2 gap-4">
+              <div className="space-y-2">
+                <Label htmlFor="provider_id">Provider</Label>
+                <Select
+                  value={formData.provider_id}
+                  onValueChange={(value) =>
+                    setFormData({ ...formData, provider_id: value })
+                  }
+                >
+                  <SelectTrigger>
+                    <SelectValue placeholder="Select provider" />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="">No provider</SelectItem>
+                    {providers.map((provider) => (
+                      <SelectItem key={provider.id} value={provider.id}>
+                        {provider.name}
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+              </div>
+
+              <div className="space-y-2">
+                <Label htmlFor="provider_service_id">Provider Service ID</Label>
+                <Input
+                  id="provider_service_id"
+                  value={formData.provider_service_id}
+                  onChange={(e) =>
+                    setFormData({ ...formData, provider_service_id: e.target.value })
+                  }
+                  placeholder="e.g., 1234"
+                  disabled={!formData.provider_id}
+                />
+              </div>
+            </div>
+          </div>
+
+          <div className="flex items-center justify-between border-t pt-4">
+            <div className="flex items-center gap-6">
+              <div className="flex items-center space-x-2">
+                <Switch
+                  id="is_active"
+                  checked={formData.is_active}
+                  onCheckedChange={(checked) =>
+                    setFormData({ ...formData, is_active: checked })
+                  }
+                />
+                <Label htmlFor="is_active">Active</Label>
+              </div>
+
+              <div className="flex items-center space-x-2">
+                <Switch
+                  id="drip_feed_enabled"
+                  checked={formData.drip_feed_enabled}
+                  onCheckedChange={(checked) =>
+                    setFormData({ ...formData, drip_feed_enabled: checked })
+                  }
+                />
+                <Label htmlFor="drip_feed_enabled">Drip Feed</Label>
+              </div>
+            </div>
+          </div>
+
+          <DialogFooter>
+            <Button
+              type="button"
+              variant="outline"
+              onClick={() => onOpenChange(false)}
+            >
+              Cancel
+            </Button>
+            <Button type="submit" disabled={isLoading}>
+              {isLoading && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
+              {service ? "Update" : "Create"}
+            </Button>
+          </DialogFooter>
+        </form>
+      </DialogContent>
+    </Dialog>
+  );
+}

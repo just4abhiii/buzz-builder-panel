@@ -73,7 +73,8 @@ export const useCreateOrder = () => {
     mutationFn: async (input: CreateOrderInput) => {
       if (!user) throw new Error("Must be logged in");
 
-      const { data, error } = await supabase
+      // Create the order
+      const { data: order, error } = await supabase
         .from("orders")
         .insert({
           user_id: user.id,
@@ -91,7 +92,23 @@ export const useCreateOrder = () => {
         .single();
 
       if (error) throw error;
-      return data;
+
+      // Send order to provider via edge function
+      try {
+        const { error: processError } = await supabase.functions.invoke('process-order', {
+          body: { order_id: order.id }
+        });
+
+        if (processError) {
+          console.error('Error processing order with provider:', processError);
+          // Don't throw - order is created, provider processing failed
+        }
+      } catch (err) {
+        console.error('Failed to call process-order function:', err);
+        // Don't throw - order is created, provider processing can retry later
+      }
+
+      return order;
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["orders"] });
