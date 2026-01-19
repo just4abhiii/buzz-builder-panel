@@ -1,7 +1,7 @@
 import { ReactNode, useState } from "react";
 import DashboardSidebar from "./DashboardSidebar";
 import MobileBottomNav from "./MobileBottomNav";
-import { Bell, Search, User, Menu, LogOut, Wallet } from "lucide-react";
+import { Search, User, Menu, LogOut, Wallet } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { useAuth } from "@/contexts/AuthContext";
@@ -9,6 +9,7 @@ import { useNavigate } from "react-router-dom";
 import { useWallet } from "@/hooks/useWallet";
 import { useIsAdmin } from "@/hooks/useUserRole";
 import { ThemeToggle } from "@/components/ThemeToggle";
+import { NotificationDropdown } from "@/components/notifications/NotificationDropdown";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -99,10 +100,7 @@ const DashboardLayout = ({ children }: DashboardLayoutProps) => {
               <ThemeToggle />
 
               {/* Notifications */}
-              <Button variant="ghost" size="icon" className="relative w-10 h-10 rounded-xl hover:bg-secondary">
-                <Bell className="w-5 h-5" />
-                <span className="absolute top-2 right-2 w-2.5 h-2.5 bg-destructive rounded-full ring-2 ring-background animate-pulse" />
-              </Button>
+              <NotificationDropdown />
 
               {/* User Menu */}
               <DropdownMenu>
