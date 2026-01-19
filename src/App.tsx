@@ -23,6 +23,7 @@ import AdminServices from "./pages/AdminServices";
 import AdminUsers from "./pages/AdminUsers";
 import AdminOrders from "./pages/AdminOrders";
 import AdminTransactions from "./pages/AdminTransactions";
+import AdminSupport from "./pages/AdminSupport";
 import Login from "./pages/Login";
 import Register from "./pages/Register";
 import ForgotPassword from "./pages/ForgotPassword";
@@ -167,6 +168,16 @@ const App = () => (
                 <ProtectedRoute>
                   <AdminRoute>
                     <AdminTransactions />
+                  </AdminRoute>
+                </ProtectedRoute>
+              }
+            />
+            <Route
+              path="/admin/support"
+              element={
+                <ProtectedRoute>
+                  <AdminRoute>
+                    <AdminSupport />
                   </AdminRoute>
                 </ProtectedRoute>
               }
