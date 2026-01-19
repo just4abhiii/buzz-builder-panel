@@ -197,4 +197,9 @@
     0%, 100% { box-shadow: 0 0 20px hsl(221 83% 53% / 0.3); }
     50% { box-shadow: 0 0 40px hsl(221 83% 53% / 0.5); }
   }
+
+  /* Safe area for mobile bottom nav */
+  .safe-area-bottom {
+    padding-bottom: env(safe-area-inset-bottom, 0px);
+  }
 }

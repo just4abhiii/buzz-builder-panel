@@ -1,5 +1,6 @@
 import { ReactNode, useState } from "react";
 import DashboardSidebar from "./DashboardSidebar";
+import MobileBottomNav from "./MobileBottomNav";
 import { Bell, Search, User, Menu, LogOut, Wallet } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -115,8 +116,11 @@ const DashboardLayout = ({ children }: DashboardLayoutProps) => {
         </header>
 
         {/* Main Content */}
-        <main className="p-3 sm:p-4 lg:p-8">{children}</main>
+        <main className="p-3 sm:p-4 lg:p-8 pb-20 lg:pb-8">{children}</main>
       </div>
+
+      {/* Mobile Bottom Navigation */}
+      <MobileBottomNav />
     </div>
   );
 };
