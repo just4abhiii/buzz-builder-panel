@@ -12,14 +12,31 @@ import {
   Plus,
   ArrowUpRight,
   RefreshCw,
+  Sparkles,
 } from "lucide-react";
 import { Link } from "react-router-dom";
 import { useWallet } from "@/hooks/useWallet";
 import { useOrders } from "@/hooks/useOrders";
+import { useProfile, useSelectedCurrency } from "@/hooks/useProfile";
+import { useAuth } from "@/contexts/AuthContext";
 
 const Dashboard = () => {
+  const { user } = useAuth();
   const { data: wallet } = useWallet();
   const { data: orders = [] } = useOrders();
+  const { data: profile } = useProfile();
+  const { formatCurrency } = useSelectedCurrency();
+
+  const userName = profile?.full_name || user?.user_metadata?.full_name || "User";
+  const firstName = userName.split(" ")[0];
+
+  // Get greeting based on time
+  const getGreeting = () => {
+    const hour = new Date().getHours();
+    if (hour < 12) return "Good Morning";
+    if (hour < 17) return "Good Afternoon";
+    return "Good Evening";
+  };
 
   const pendingOrders = orders.filter(o => o.status === "pending" || o.status === "processing" || o.status === "sleeping");
   const completedOrders = orders.filter(o => o.status === "completed");
@@ -30,14 +47,21 @@ const Dashboard = () => {
   return (
     <DashboardLayout>
       <div className="space-y-4 sm:space-y-6 lg:space-y-8">
-        {/* Header */}
-        <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 sm:gap-4">
+        {/* Header with User Greeting */}
+        <motion.div 
+          initial={{ opacity: 0, y: -20 }}
+          animate={{ opacity: 1, y: 0 }}
+          className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 sm:gap-4"
+        >
           <div>
-            <h1 className="text-2xl sm:text-3xl font-display font-bold text-foreground">
-              Dashboard
-            </h1>
+            <div className="flex items-center gap-2 mb-1">
+              <h1 className="text-2xl sm:text-3xl font-display font-bold text-foreground">
+                {getGreeting()}, <span className="gradient-text">{firstName}</span>!
+              </h1>
+              <Sparkles className="w-5 h-5 sm:w-6 sm:h-6 text-primary animate-pulse" />
+            </div>
             <p className="text-sm sm:text-base text-muted-foreground">
-              Welcome back! Here's your activity overview.
+              Here's your activity overview for today.
             </p>
           </div>
           <div className="flex gap-2 sm:gap-3">
@@ -52,14 +76,14 @@ const Dashboard = () => {
               </Link>
             </Button>
           </div>
-        </div>
+        </motion.div>
 
         {/* Stats Grid */}
         <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
           <StatCard
             title="Balance"
-            value={`$${wallet?.balance?.toFixed(2) || "0.00"}`}
-            change={wallet?.total_deposited ? `$${wallet.total_deposited.toFixed(0)} total` : "No deposits"}
+            value={formatCurrency(wallet?.balance || 0)}
+            change={wallet?.total_deposited ? `${formatCurrency(wallet.total_deposited, 0)} total` : "No deposits"}
             changeType="neutral"
             icon={<Wallet className="w-5 h-5 sm:w-6 sm:h-6" />}
           />
