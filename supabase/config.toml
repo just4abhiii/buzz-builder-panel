@@ -14,3 +14,6 @@ verify_jwt = false
 
 [functions.fetch-provider-services]
 verify_jwt = false
+
+[functions.get-provider-balance]
+verify_jwt = false
