@@ -5,7 +5,7 @@
 
 export const BRAND = {
   // Brand Name
-  name: "DigitalFame",
+  name: "Digital Fame",
   shortName: "DF",
   
   // Website URL
@@ -139,11 +139,11 @@ export const BRAND = {
   
   // SEO
   seo: {
-    title: "DigitalFame - #1 SMM Panel for Social Media Growth",
-    description: "DigitalFame is the most trusted SMM panel offering real Instagram followers, YouTube views, TikTok likes & more. Affordable prices, instant delivery, 24/7 support.",
-    keywords: "SMM Panel, buy Instagram followers, buy YouTube views, TikTok likes, social media marketing, Instagram likes, YouTube subscribers, Twitter followers, real followers, cheap SMM panel, digitalfame",
-    ogTitle: "DigitalFame - Grow Your Social Media Presence",
-    ogDescription: "Get real followers, likes, views & engagement. Trusted by thousands. Start growing today with DigitalFame!",
+    title: "Digital Fame - #1 SMM Panel for Social Media Growth",
+    description: "Digital Fame is the most trusted SMM panel offering real Instagram followers, YouTube views, TikTok likes & more. Affordable prices, instant delivery, 24/7 support.",
+    keywords: "SMM Panel, buy Instagram followers, buy YouTube views, TikTok likes, social media marketing, Instagram likes, YouTube subscribers, Twitter followers, real followers, cheap SMM panel, digital fame",
+    ogTitle: "Digital Fame - Grow Your Social Media Presence",
+    ogDescription: "Get real followers, likes, views & engagement. Trusted by thousands. Start growing today with Digital Fame!",
   },
   
   // Contact
