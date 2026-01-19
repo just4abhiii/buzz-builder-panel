@@ -132,9 +132,10 @@ export function ImportServicesDialog({
   const filteredServices = useMemo(() => {
     const lowerSearch = searchQuery.toLowerCase();
     return services.filter((s) => {
+      const serviceId = String(s.provider_service_id ?? "");
       const matchesSearch =
         s.name.toLowerCase().includes(lowerSearch) ||
-        s.provider_service_id.includes(searchQuery);
+        serviceId.includes(searchQuery);
       const matchesCategory = categoryFilter === "all" || s.category === categoryFilter;
       return matchesSearch && matchesCategory;
     });
