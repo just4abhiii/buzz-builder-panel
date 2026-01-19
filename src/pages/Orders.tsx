@@ -134,8 +134,10 @@ const Orders = () => {
     checkStatus.mutate(orderId);
   };
 
-  const filteredOrders = orders.filter((order) => {
+  const filteredOrders = orders.filter((order, index) => {
+    const orderNumber = orders.length - index;
     const matchesSearch =
+      orderNumber.toString().includes(searchQuery) ||
       order.id.toLowerCase().includes(searchQuery.toLowerCase()) ||
       order.services?.name?.toLowerCase().includes(searchQuery.toLowerCase()) ||
       order.link.toLowerCase().includes(searchQuery.toLowerCase());
