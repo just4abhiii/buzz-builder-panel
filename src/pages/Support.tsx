@@ -355,7 +355,7 @@ const Support = () => {
               <Mail className="w-6 h-6 text-success" />
             </div>
             <h3 className="font-semibold text-foreground mb-1">Email Support</h3>
-            <p className="text-sm text-muted-foreground mb-2">support@socialpulse.com</p>
+            <p className="text-sm text-muted-foreground mb-2">support@digitalfame.store</p>
           </motion.div>
 
           <motion.div
