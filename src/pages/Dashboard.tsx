@@ -14,8 +14,19 @@ import {
   RefreshCw,
 } from "lucide-react";
 import { Link } from "react-router-dom";
+import { useWallet } from "@/hooks/useWallet";
+import { useOrders } from "@/hooks/useOrders";
 
 const Dashboard = () => {
+  const { data: wallet } = useWallet();
+  const { data: orders = [] } = useOrders();
+
+  const pendingOrders = orders.filter(o => o.status === "pending" || o.status === "processing" || o.status === "sleeping");
+  const completedOrders = orders.filter(o => o.status === "completed");
+  const successRate = orders.length > 0 
+    ? ((completedOrders.length / orders.length) * 100).toFixed(1)
+    : "100";
+
   return (
     <DashboardLayout isAdmin={true}>
       <div className="space-y-8">
@@ -47,29 +58,29 @@ const Dashboard = () => {
         <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-4">
           <StatCard
             title="Wallet Balance"
-            value="$125.50"
-            change="+$50.00 today"
-            changeType="positive"
+            value={`$${wallet?.balance?.toFixed(2) || "0.00"}`}
+            change={wallet?.total_deposited ? `$${wallet.total_deposited.toFixed(2)} deposited` : "No deposits yet"}
+            changeType="neutral"
             icon={<Wallet className="w-6 h-6" />}
           />
           <StatCard
             title="Total Orders"
-            value="1,284"
-            change="+12% from last week"
+            value={orders.length.toLocaleString()}
+            change={`${completedOrders.length} completed`}
             changeType="positive"
             icon={<ShoppingCart className="w-6 h-6" />}
           />
           <StatCard
             title="Success Rate"
-            value="98.5%"
-            change="+0.5% from last month"
+            value={`${successRate}%`}
+            change="Based on all orders"
             changeType="positive"
             icon={<TrendingUp className="w-6 h-6" />}
           />
           <StatCard
             title="Pending Orders"
-            value="8"
-            change="3 processing"
+            value={pendingOrders.length.toString()}
+            change={`${orders.filter(o => o.status === "processing").length} processing`}
             changeType="neutral"
             icon={<Clock className="w-6 h-6" />}
           />
