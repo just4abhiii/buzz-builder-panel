@@ -4,7 +4,6 @@ import DashboardLayout from "@/components/layout/DashboardLayout";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { Switch } from "@/components/ui/switch";
 import {
   Select,
   SelectContent,
@@ -13,11 +12,13 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { motion } from "framer-motion";
-import { ShoppingCart, Info, Zap, Clock, Loader2 } from "lucide-react";
-import { useServices, Service } from "@/hooks/useServices";
+import { ShoppingCart, Zap, Loader2, Clock, AlertCircle } from "lucide-react";
+import { useServices } from "@/hooks/useServices";
 import { useCreateOrder } from "@/hooks/useOrders";
 import { useWallet } from "@/hooks/useWallet";
 import { toast } from "sonner";
+import DripFeedSection from "@/components/orders/DripFeedSection";
+import { Badge } from "@/components/ui/badge";
 
 const NewOrder = () => {
   const [searchParams] = useSearchParams();
@@ -162,88 +163,32 @@ const NewOrder = () => {
             </div>
           </div>
 
-          {/* Drip-Feed Options */}
+          {/* Drip-Feed Options - Show for drip-enabled services */}
           {service?.drip_feed_enabled && (
-            <div className="rounded-xl bg-card p-6 border border-border shadow-md space-y-4">
-              <div className="flex items-center justify-between">
-                <div className="flex items-center gap-2 text-primary">
-                  <Clock className="w-5 h-5" />
-                  <h2 className="font-semibold">Drip-Feed</h2>
-                </div>
-                <Switch
-                  checked={dripFeedEnabled}
-                  onCheckedChange={setDripFeedEnabled}
-                />
+            <DripFeedSection
+              enabled={dripFeedEnabled}
+              onEnabledChange={setDripFeedEnabled}
+              runs={dripRuns}
+              onRunsChange={setDripRuns}
+              interval={dripInterval}
+              onIntervalChange={setDripInterval}
+              intervalUnit={intervalUnit}
+              onIntervalUnitChange={setIntervalUnit}
+              quantity={qty}
+              minQuantity={service.min_quantity}
+            />
+          )}
+
+          {/* Drip-Feed Not Available Notice */}
+          {service && !service.drip_feed_enabled && (
+            <div className="rounded-xl bg-muted/50 p-4 border border-border flex items-center gap-3">
+              <AlertCircle className="w-5 h-5 text-muted-foreground" />
+              <div>
+                <p className="text-sm font-medium text-foreground">Drip-Feed Not Available</p>
+                <p className="text-xs text-muted-foreground">
+                  This service doesn't support drip-feed delivery. Order will be delivered instantly.
+                </p>
               </div>
-
-              <p className="text-sm text-muted-foreground">
-                Spread your order over time for more natural, organic-looking growth.
-              </p>
-
-              {dripFeedEnabled && (
-                <motion.div
-                  initial={{ opacity: 0, height: 0 }}
-                  animate={{ opacity: 1, height: "auto" }}
-                  className="space-y-4 pt-4 border-t border-border"
-                >
-                  <div className="grid grid-cols-2 gap-4">
-                    <div className="space-y-2">
-                      <Label htmlFor="runs">Number of Runs</Label>
-                      <Input
-                        id="runs"
-                        type="number"
-                        placeholder="e.g., 10"
-                        value={dripRuns}
-                        onChange={(e) => setDripRuns(e.target.value)}
-                        min={2}
-                      />
-                      <p className="text-xs text-muted-foreground">
-                        How many batches to split the order into
-                      </p>
-                    </div>
-                    <div className="space-y-2">
-                      <Label htmlFor="interval">Interval Between Runs</Label>
-                      <div className="flex gap-2">
-                        <Input
-                          id="interval"
-                          type="number"
-                          placeholder="e.g., 30"
-                          value={dripInterval}
-                          onChange={(e) => setDripInterval(e.target.value)}
-                          min={1}
-                        />
-                        <Select value={intervalUnit} onValueChange={(v) => setIntervalUnit(v as typeof intervalUnit)}>
-                          <SelectTrigger className="w-32">
-                            <SelectValue />
-                          </SelectTrigger>
-                          <SelectContent>
-                            <SelectItem value="minutes">Minutes</SelectItem>
-                            <SelectItem value="hours">Hours</SelectItem>
-                            <SelectItem value="days">Days</SelectItem>
-                          </SelectContent>
-                        </Select>
-                      </div>
-                    </div>
-                  </div>
-
-                  {dripRuns && dripInterval && qty > 0 && (
-                    <div className="p-4 rounded-lg bg-primary/5 border border-primary/20">
-                      <div className="flex items-start gap-2">
-                        <Info className="w-4 h-4 text-primary mt-0.5" />
-                        <div className="text-sm">
-                          <p className="font-medium text-foreground">
-                            Drip-Feed Summary
-                          </p>
-                          <p className="text-muted-foreground">
-                            {Math.floor(qty / parseInt(dripRuns))} items every{" "}
-                            {dripInterval} {intervalUnit} for {dripRuns} runs
-                          </p>
-                        </div>
-                      </div>
-                    </div>
-                  )}
-                </motion.div>
-              )}
             </div>
           )}
 
@@ -270,12 +215,20 @@ const NewOrder = () => {
                   {service ? `$${Number(service.price).toFixed(2)}` : "-"}
                 </span>
               </div>
-              {dripFeedEnabled && (
-                <div className="flex justify-between text-sm">
-                  <span className="text-muted-foreground">Delivery Type</span>
-                  <span className="text-accent font-medium">Drip-Feed</span>
-                </div>
-              )}
+              <div className="flex justify-between text-sm items-center">
+                <span className="text-muted-foreground">Delivery Type</span>
+                {dripFeedEnabled ? (
+                  <Badge variant="secondary" className="bg-primary/10 text-primary border-0">
+                    <Clock className="w-3 h-3 mr-1" />
+                    Drip-Feed
+                  </Badge>
+                ) : (
+                  <Badge variant="secondary" className="bg-success/10 text-success border-0">
+                    <Zap className="w-3 h-3 mr-1" />
+                    Instant
+                  </Badge>
+                )}
+              </div>
             </div>
 
             <div className="pt-4 border-t border-border">
