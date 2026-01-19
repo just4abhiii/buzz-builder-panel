@@ -170,32 +170,116 @@ const Orders = () => {
           </Button>
         </div>
 
-        {/* Filters */}
-        <div className="flex flex-col sm:flex-row gap-3 sm:gap-4">
-          <div className="relative flex-1">
-            <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
-            <Input
-              placeholder="Search orders..."
-              value={searchQuery}
-              onChange={(e) => setSearchQuery(e.target.value)}
-              className="pl-10 h-11 sm:h-10"
-            />
-          </div>
-          <Select value={statusFilter} onValueChange={setStatusFilter}>
-            <SelectTrigger className="w-full sm:w-48 h-11 sm:h-10">
-              <SelectValue placeholder="Filter by status" />
-            </SelectTrigger>
-            <SelectContent>
-              <SelectItem value="all">All Statuses</SelectItem>
-              <SelectItem value="pending">Pending</SelectItem>
-              <SelectItem value="processing">Processing</SelectItem>
-              <SelectItem value="completed">Completed</SelectItem>
-              <SelectItem value="partial">Partial</SelectItem>
-              <SelectItem value="failed">Failed</SelectItem>
-              <SelectItem value="sleeping">Sleeping</SelectItem>
-              <SelectItem value="cancelled">Cancelled</SelectItem>
-            </SelectContent>
-          </Select>
+        {/* Colorful Status Filter Buttons */}
+        <div className="flex flex-wrap gap-2 sm:gap-3">
+          <Button
+            variant={statusFilter === "all" ? "default" : "outline"}
+            size="sm"
+            onClick={() => setStatusFilter("all")}
+            className={cn(
+              "rounded-full px-4 sm:px-6 font-medium transition-all",
+              statusFilter === "all" 
+                ? "bg-[#3b82f6] hover:bg-[#2563eb] text-white shadow-md" 
+                : "hover:bg-[#3b82f6]/10 border-[#3b82f6]/30"
+            )}
+          >
+            All
+          </Button>
+          <Button
+            variant={statusFilter === "pending" ? "default" : "outline"}
+            size="sm"
+            onClick={() => setStatusFilter("pending")}
+            className={cn(
+              "rounded-full px-4 sm:px-6 font-medium transition-all gap-1.5",
+              statusFilter === "pending" 
+                ? "bg-[#c9a227] hover:bg-[#b8921f] text-white shadow-md" 
+                : "hover:bg-[#c9a227]/10 border-[#c9a227]/30 text-[#c9a227]"
+            )}
+          >
+            <Clock className="w-3.5 h-3.5" />
+            Pending
+          </Button>
+          <Button
+            variant={statusFilter === "processing" ? "default" : "outline"}
+            size="sm"
+            onClick={() => setStatusFilter("processing")}
+            className={cn(
+              "rounded-full px-4 sm:px-6 font-medium transition-all gap-1.5",
+              statusFilter === "processing" 
+                ? "bg-[#06b6d4] hover:bg-[#0891b2] text-white shadow-md" 
+                : "hover:bg-[#06b6d4]/10 border-[#06b6d4]/30 text-[#06b6d4]"
+            )}
+          >
+            <Loader2 className="w-3.5 h-3.5" />
+            In progress
+          </Button>
+          <Button
+            variant={statusFilter === "completed" ? "default" : "outline"}
+            size="sm"
+            onClick={() => setStatusFilter("completed")}
+            className={cn(
+              "rounded-full px-4 sm:px-6 font-medium transition-all gap-1.5",
+              statusFilter === "completed" 
+                ? "bg-[#22c55e] hover:bg-[#16a34a] text-white shadow-md" 
+                : "hover:bg-[#22c55e]/10 border-[#22c55e]/30 text-[#22c55e]"
+            )}
+          >
+            <CheckCircle className="w-3.5 h-3.5" />
+            Completed
+          </Button>
+          <Button
+            variant={statusFilter === "partial" ? "default" : "outline"}
+            size="sm"
+            onClick={() => setStatusFilter("partial")}
+            className={cn(
+              "rounded-full px-4 sm:px-6 font-medium transition-all gap-1.5",
+              statusFilter === "partial" 
+                ? "bg-[#f97316] hover:bg-[#ea580c] text-white shadow-md" 
+                : "hover:bg-[#f97316]/10 border-[#f97316]/30 text-[#f97316]"
+            )}
+          >
+            <AlertCircle className="w-3.5 h-3.5" />
+            Partial
+          </Button>
+          <Button
+            variant={statusFilter === "failed" ? "default" : "outline"}
+            size="sm"
+            onClick={() => setStatusFilter("failed")}
+            className={cn(
+              "rounded-full px-4 sm:px-6 font-medium transition-all gap-1.5",
+              statusFilter === "failed" 
+                ? "bg-[#dc2626] hover:bg-[#b91c1c] text-white shadow-md" 
+                : "hover:bg-[#dc2626]/10 border-[#dc2626]/30 text-[#dc2626]"
+            )}
+          >
+            <XCircle className="w-3.5 h-3.5" />
+            Failed
+          </Button>
+          <Button
+            variant={statusFilter === "cancelled" ? "default" : "outline"}
+            size="sm"
+            onClick={() => setStatusFilter("cancelled")}
+            className={cn(
+              "rounded-full px-4 sm:px-6 font-medium transition-all gap-1.5",
+              statusFilter === "cancelled" 
+                ? "bg-[#ef4444] hover:bg-[#dc2626] text-white shadow-md" 
+                : "hover:bg-[#ef4444]/10 border-[#ef4444]/30 text-[#ef4444]"
+            )}
+          >
+            <Ban className="w-3.5 h-3.5" />
+            Cancelled
+          </Button>
+        </div>
+
+        {/* Search */}
+        <div className="relative max-w-md">
+          <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
+          <Input
+            placeholder="Search orders by ID, service or link..."
+            value={searchQuery}
+            onChange={(e) => setSearchQuery(e.target.value)}
+            className="pl-10 h-11 sm:h-10"
+          />
         </div>
 
         {/* Loading State */}
