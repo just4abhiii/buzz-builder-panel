@@ -173,13 +173,13 @@ const Orders = () => {
         </div>
 
         {/* Colorful Status Filter Buttons */}
-        <div className="flex flex-wrap gap-2 sm:gap-3">
+        <div className="flex gap-2 overflow-x-auto pb-2 -mx-3 px-3 sm:mx-0 sm:px-0 sm:flex-wrap sm:overflow-visible scrollbar-hide">
           <Button
             variant={statusFilter === "all" ? "default" : "outline"}
             size="sm"
             onClick={() => setStatusFilter("all")}
             className={cn(
-              "rounded-full px-4 sm:px-6 font-medium transition-all",
+              "rounded-full px-3 sm:px-6 font-medium transition-all shrink-0 h-8 sm:h-9 text-xs sm:text-sm touch-manipulation",
               statusFilter === "all" 
                 ? "bg-[#3b82f6] hover:bg-[#2563eb] text-white shadow-md" 
                 : "hover:bg-[#3b82f6]/10 border-[#3b82f6]/30"
@@ -192,13 +192,13 @@ const Orders = () => {
             size="sm"
             onClick={() => setStatusFilter("pending")}
             className={cn(
-              "rounded-full px-4 sm:px-6 font-medium transition-all gap-1.5",
+              "rounded-full px-3 sm:px-6 font-medium transition-all gap-1 sm:gap-1.5 shrink-0 h-8 sm:h-9 text-xs sm:text-sm touch-manipulation",
               statusFilter === "pending" 
                 ? "bg-[#c9a227] hover:bg-[#b8921f] text-white shadow-md" 
                 : "hover:bg-[#c9a227]/10 border-[#c9a227]/30 text-[#c9a227]"
             )}
           >
-            <Clock className="w-3.5 h-3.5" />
+            <Clock className="w-3 h-3 sm:w-3.5 sm:h-3.5" />
             Pending
           </Button>
           <Button
@@ -206,27 +206,27 @@ const Orders = () => {
             size="sm"
             onClick={() => setStatusFilter("processing")}
             className={cn(
-              "rounded-full px-4 sm:px-6 font-medium transition-all gap-1.5",
+              "rounded-full px-3 sm:px-6 font-medium transition-all gap-1 sm:gap-1.5 shrink-0 h-8 sm:h-9 text-xs sm:text-sm touch-manipulation",
               statusFilter === "processing" 
                 ? "bg-[#06b6d4] hover:bg-[#0891b2] text-white shadow-md" 
                 : "hover:bg-[#06b6d4]/10 border-[#06b6d4]/30 text-[#06b6d4]"
             )}
           >
-            <Loader2 className="w-3.5 h-3.5" />
-            In progress
+            <Loader2 className="w-3 h-3 sm:w-3.5 sm:h-3.5" />
+            Processing
           </Button>
           <Button
             variant={statusFilter === "completed" ? "default" : "outline"}
             size="sm"
             onClick={() => setStatusFilter("completed")}
             className={cn(
-              "rounded-full px-4 sm:px-6 font-medium transition-all gap-1.5",
+              "rounded-full px-3 sm:px-6 font-medium transition-all gap-1 sm:gap-1.5 shrink-0 h-8 sm:h-9 text-xs sm:text-sm touch-manipulation",
               statusFilter === "completed" 
                 ? "bg-[#22c55e] hover:bg-[#16a34a] text-white shadow-md" 
                 : "hover:bg-[#22c55e]/10 border-[#22c55e]/30 text-[#22c55e]"
             )}
           >
-            <CheckCircle className="w-3.5 h-3.5" />
+            <CheckCircle className="w-3 h-3 sm:w-3.5 sm:h-3.5" />
             Completed
           </Button>
           <Button
@@ -234,13 +234,13 @@ const Orders = () => {
             size="sm"
             onClick={() => setStatusFilter("partial")}
             className={cn(
-              "rounded-full px-4 sm:px-6 font-medium transition-all gap-1.5",
+              "rounded-full px-3 sm:px-6 font-medium transition-all gap-1 sm:gap-1.5 shrink-0 h-8 sm:h-9 text-xs sm:text-sm touch-manipulation",
               statusFilter === "partial" 
                 ? "bg-[#f97316] hover:bg-[#ea580c] text-white shadow-md" 
                 : "hover:bg-[#f97316]/10 border-[#f97316]/30 text-[#f97316]"
             )}
           >
-            <AlertCircle className="w-3.5 h-3.5" />
+            <AlertCircle className="w-3 h-3 sm:w-3.5 sm:h-3.5" />
             Partial
           </Button>
           <Button
@@ -248,13 +248,13 @@ const Orders = () => {
             size="sm"
             onClick={() => setStatusFilter("failed")}
             className={cn(
-              "rounded-full px-4 sm:px-6 font-medium transition-all gap-1.5",
+              "rounded-full px-3 sm:px-6 font-medium transition-all gap-1 sm:gap-1.5 shrink-0 h-8 sm:h-9 text-xs sm:text-sm touch-manipulation",
               statusFilter === "failed" 
                 ? "bg-[#dc2626] hover:bg-[#b91c1c] text-white shadow-md" 
                 : "hover:bg-[#dc2626]/10 border-[#dc2626]/30 text-[#dc2626]"
             )}
           >
-            <XCircle className="w-3.5 h-3.5" />
+            <XCircle className="w-3 h-3 sm:w-3.5 sm:h-3.5" />
             Failed
           </Button>
           <Button
@@ -262,25 +262,25 @@ const Orders = () => {
             size="sm"
             onClick={() => setStatusFilter("cancelled")}
             className={cn(
-              "rounded-full px-4 sm:px-6 font-medium transition-all gap-1.5",
+              "rounded-full px-3 sm:px-6 font-medium transition-all gap-1 sm:gap-1.5 shrink-0 h-8 sm:h-9 text-xs sm:text-sm touch-manipulation",
               statusFilter === "cancelled" 
                 ? "bg-[#ef4444] hover:bg-[#dc2626] text-white shadow-md" 
                 : "hover:bg-[#ef4444]/10 border-[#ef4444]/30 text-[#ef4444]"
             )}
           >
-            <Ban className="w-3.5 h-3.5" />
+            <Ban className="w-3 h-3 sm:w-3.5 sm:h-3.5" />
             Cancelled
           </Button>
         </div>
 
         {/* Search */}
-        <div className="relative max-w-md">
+        <div className="relative w-full sm:max-w-md">
           <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
           <Input
             placeholder="Search orders by ID, service or link..."
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
-            className="pl-10 h-11 sm:h-10"
+            className="pl-10 h-11 sm:h-10 text-base sm:text-sm touch-manipulation"
           />
         </div>
 
