@@ -36,12 +36,17 @@ import {
   Clock,
   MessageCircle,
   Filter,
+  Paperclip,
+  Image as ImageIcon,
+  File,
 } from "lucide-react";
 import {
   useAllTickets,
   useTicketReplies,
   useAddReply,
   useUpdateTicketStatus,
+  useTicketAttachments,
+  getAttachmentUrl,
   TICKET_CATEGORIES,
   TICKET_STATUSES,
   TICKET_PRIORITIES,
@@ -63,6 +68,7 @@ const TicketManageDialog = ({
   const [newPriority, setNewPriority] = useState(ticket?.priority || "");
   
   const { data: replies, isLoading: repliesLoading } = useTicketReplies(ticket?.id || "");
+  const { data: attachments } = useTicketAttachments(ticket?.id || "");
   const addReply = useAddReply();
   const updateStatus = useUpdateTicketStatus();
 
@@ -190,6 +196,38 @@ const TicketManageDialog = ({
             </div>
             <p className="whitespace-pre-wrap">{ticket.message}</p>
           </div>
+
+          {/* Attachments */}
+          {attachments && attachments.length > 0 && (
+            <div className="space-y-2">
+              <p className="text-sm font-medium flex items-center gap-2">
+                <Paperclip className="w-4 h-4" />
+                Attachments ({attachments.length})
+              </p>
+              <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
+                {attachments.map((attachment) => {
+                  const isImage = attachment.mime_type.startsWith("image/");
+                  const url = getAttachmentUrl(attachment.file_path);
+                  return (
+                    <a
+                      key={attachment.id}
+                      href={url}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="p-2 rounded-lg border hover:bg-secondary/50 transition-colors flex items-center gap-2 text-sm"
+                    >
+                      {isImage ? (
+                        <ImageIcon className="w-4 h-4 text-primary flex-shrink-0" />
+                      ) : (
+                        <File className="w-4 h-4 text-muted-foreground flex-shrink-0" />
+                      )}
+                      <span className="truncate">{attachment.file_name}</span>
+                    </a>
+                  );
+                })}
+              </div>
+            </div>
+          )}
 
           {/* Replies */}
           {repliesLoading ? (

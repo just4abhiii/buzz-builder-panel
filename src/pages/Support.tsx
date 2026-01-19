@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useRef } from "react";
 import DashboardLayout from "@/components/layout/DashboardLayout";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -37,6 +37,10 @@ import {
   Ticket,
   Eye,
   Plus,
+  Paperclip,
+  X,
+  Image as ImageIcon,
+  File,
 } from "lucide-react";
 import { toast } from "sonner";
 import { useOrders } from "@/hooks/useOrders";
@@ -45,6 +49,8 @@ import {
   useCreateTicket,
   useTicketReplies,
   useAddReply,
+  useTicketAttachments,
+  getAttachmentUrl,
   TICKET_CATEGORIES,
   TICKET_STATUSES,
   TICKET_PRIORITIES,
@@ -90,6 +96,7 @@ const TicketViewDialog = ({
 }) => {
   const [replyMessage, setReplyMessage] = useState("");
   const { data: replies, isLoading: repliesLoading } = useTicketReplies(ticket?.id || "");
+  const { data: attachments } = useTicketAttachments(ticket?.id || "");
   const addReply = useAddReply();
 
   const handleSendReply = async () => {
@@ -143,6 +150,38 @@ const TicketViewDialog = ({
             </p>
             <p className="whitespace-pre-wrap">{ticket.message}</p>
           </div>
+
+          {/* Attachments */}
+          {attachments && attachments.length > 0 && (
+            <div className="space-y-2">
+              <p className="text-sm font-medium flex items-center gap-2">
+                <Paperclip className="w-4 h-4" />
+                Attachments ({attachments.length})
+              </p>
+              <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
+                {attachments.map((attachment) => {
+                  const isImage = attachment.mime_type.startsWith("image/");
+                  const url = getAttachmentUrl(attachment.file_path);
+                  return (
+                    <a
+                      key={attachment.id}
+                      href={url}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="p-2 rounded-lg border hover:bg-secondary/50 transition-colors flex items-center gap-2 text-sm"
+                    >
+                      {isImage ? (
+                        <ImageIcon className="w-4 h-4 text-primary flex-shrink-0" />
+                      ) : (
+                        <File className="w-4 h-4 text-muted-foreground flex-shrink-0" />
+                      )}
+                      <span className="truncate">{attachment.file_name}</span>
+                    </a>
+                  );
+                })}
+              </div>
+            </div>
+          )}
 
           {/* Replies */}
           {repliesLoading ? (
@@ -206,6 +245,8 @@ const TicketViewDialog = ({
 const Support = () => {
   const [showForm, setShowForm] = useState(false);
   const [selectedTicket, setSelectedTicket] = useState<SupportTicket | null>(null);
+  const [attachments, setAttachments] = useState<File[]>([]);
+  const fileInputRef = useRef<HTMLInputElement>(null);
   const [formData, setFormData] = useState({
     subject: "",
     category: "",
@@ -217,6 +258,35 @@ const Support = () => {
   const { data: orders } = useOrders();
   const { data: tickets, isLoading: ticketsLoading } = useUserTickets();
   const createTicket = useCreateTicket();
+
+  const handleFileSelect = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const files = e.target.files;
+    if (!files) return;
+
+    const newFiles = Array.from(files).filter(file => {
+      const validTypes = ['image/jpeg', 'image/png', 'image/gif', 'image/webp', 'application/pdf'];
+      const maxSize = 5 * 1024 * 1024; // 5MB
+      
+      if (!validTypes.includes(file.type)) {
+        toast.error(`${file.name}: Invalid file type. Only images and PDFs allowed.`);
+        return false;
+      }
+      if (file.size > maxSize) {
+        toast.error(`${file.name}: File too large. Max 5MB allowed.`);
+        return false;
+      }
+      return true;
+    });
+
+    setAttachments(prev => [...prev, ...newFiles].slice(0, 5)); // Max 5 files
+    if (fileInputRef.current) {
+      fileInputRef.current.value = '';
+    }
+  };
+
+  const removeAttachment = (index: number) => {
+    setAttachments(prev => prev.filter((_, i) => i !== index));
+  };
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -232,9 +302,11 @@ const Support = () => {
       order_id: formData.orderId || null,
       message: formData.message,
       priority: formData.priority,
+      attachments: attachments,
     });
 
     setFormData({ subject: "", category: "", orderId: "", message: "", priority: "normal" });
+    setAttachments([]);
     setShowForm(false);
   };
 
@@ -480,6 +552,55 @@ const Support = () => {
                   value={formData.message}
                   onChange={(e) => setFormData({ ...formData, message: e.target.value })}
                 />
+              </div>
+
+              {/* File Attachments */}
+              <div className="space-y-2">
+                <Label>Attachments (Optional)</Label>
+                <div className="flex flex-wrap gap-2">
+                  {attachments.map((file, index) => (
+                    <div
+                      key={index}
+                      className="flex items-center gap-2 px-3 py-1.5 rounded-lg bg-secondary/50 text-sm"
+                    >
+                      {file.type.startsWith('image/') ? (
+                        <ImageIcon className="w-4 h-4 text-primary" />
+                      ) : (
+                        <File className="w-4 h-4 text-muted-foreground" />
+                      )}
+                      <span className="truncate max-w-[150px]">{file.name}</span>
+                      <button
+                        type="button"
+                        onClick={() => removeAttachment(index)}
+                        className="text-muted-foreground hover:text-destructive"
+                      >
+                        <X className="w-4 h-4" />
+                      </button>
+                    </div>
+                  ))}
+                </div>
+                <input
+                  ref={fileInputRef}
+                  type="file"
+                  accept="image/jpeg,image/png,image/gif,image/webp,application/pdf"
+                  multiple
+                  className="hidden"
+                  onChange={handleFileSelect}
+                />
+                <Button
+                  type="button"
+                  variant="outline"
+                  size="sm"
+                  onClick={() => fileInputRef.current?.click()}
+                  disabled={attachments.length >= 5}
+                  className="gap-2"
+                >
+                  <Paperclip className="w-4 h-4" />
+                  {attachments.length >= 5 ? "Max 5 files" : "Attach Files"}
+                </Button>
+                <p className="text-xs text-muted-foreground">
+                  Max 5 files. Images (JPG, PNG, GIF, WebP) and PDFs up to 5MB each.
+                </p>
               </div>
 
               <Button

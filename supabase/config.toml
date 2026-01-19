@@ -17,3 +17,6 @@ verify_jwt = false
 
 [functions.get-provider-balance]
 verify_jwt = false
+
+[functions.send-ticket-reply-notification]
+verify_jwt = false
