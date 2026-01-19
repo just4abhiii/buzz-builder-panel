@@ -16,6 +16,7 @@ import {
   ChevronRight,
   Receipt,
   Sparkles,
+  Zap,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { BRAND_NAME } from "@/lib/brand";
@@ -40,6 +41,7 @@ const userSections: SidebarSection[] = [
   {
     links: [
       { href: "/dashboard", label: "Dashboard", icon: <LayoutDashboard className="w-5 h-5" /> },
+      { href: "/dashboard/quick-drip", label: "Quick Drip", icon: <Zap className="w-5 h-5" />, badge: "New" },
       { href: "/dashboard/new-order", label: "New Order", icon: <ShoppingCart className="w-5 h-5" /> },
       { href: "/dashboard/services", label: "Services", icon: <Package className="w-5 h-5" /> },
       { href: "/dashboard/orders", label: "Orders", icon: <History className="w-5 h-5" /> },
