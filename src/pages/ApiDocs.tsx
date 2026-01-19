@@ -7,24 +7,26 @@ import {
   Code,
   Copy,
   Check,
+  Key,
+  Send,
+  List,
+  RefreshCw,
   AlertCircle,
-  Rocket,
+  Zap,
 } from "lucide-react";
 import { useState } from "react";
 import { toast } from "sonner";
-
-const API_BASE_URL = "https://ktqocmffxzgkpdgckbfc.supabase.co/functions/v1/public-api";
 
 const endpoints = [
   {
     method: "POST",
     name: "Add Order",
-    endpoint: "/public-api",
+    endpoint: "/api/v1/orders",
     description: "Create a new order",
     params: [
       { name: "key", type: "string", required: true, desc: "Your API key" },
       { name: "action", type: "string", required: true, desc: "Must be 'add'" },
-      { name: "service", type: "integer", required: true, desc: "Service ID (from services list)" },
+      { name: "service", type: "integer", required: true, desc: "Service ID" },
       { name: "link", type: "string", required: true, desc: "Target URL/username" },
       { name: "quantity", type: "integer", required: true, desc: "Order quantity" },
       { name: "runs", type: "integer", required: false, desc: "Drip-feed runs (optional)" },
@@ -38,26 +40,26 @@ const endpoints = [
   "quantity": 1000
 }`,
     response: `{
-  "order": "uuid-order-id"
+  "order": 23501
 }`,
   },
   {
     method: "GET",
     name: "Order Status",
-    endpoint: "/public-api",
+    endpoint: "/api/v1/orders/status",
     description: "Get the status of an order",
     params: [
       { name: "key", type: "string", required: true, desc: "Your API key" },
       { name: "action", type: "string", required: true, desc: "Must be 'status'" },
-      { name: "order", type: "string", required: true, desc: "Order ID" },
+      { name: "order", type: "integer", required: true, desc: "Order ID" },
     ],
     example: `{
   "key": "your_api_key",
   "action": "status",
-  "order": "uuid-order-id"
+  "order": 23501
 }`,
     response: `{
-  "status": "processing",
+  "status": "Processing",
   "start_count": 1000,
   "remains": 500,
   "currency": "USD",
@@ -67,7 +69,7 @@ const endpoints = [
   {
     method: "GET",
     name: "Services List",
-    endpoint: "/public-api",
+    endpoint: "/api/v1/services",
     description: "Get all available services",
     params: [
       { name: "key", type: "string", required: true, desc: "Your API key" },
@@ -80,20 +82,18 @@ const endpoints = [
     response: `[
   {
     "service": 1,
-    "service_id": "uuid",
     "name": "Instagram Followers",
     "category": "Instagram",
     "rate": "1.50",
     "min": 100,
-    "max": 100000,
-    "dripfeed": true
+    "max": 100000
   }
 ]`,
   },
   {
     method: "GET",
     name: "Balance",
-    endpoint: "/public-api",
+    endpoint: "/api/v1/balance",
     description: "Get your current balance",
     params: [
       { name: "key", type: "string", required: true, desc: "Your API key" },
@@ -111,47 +111,46 @@ const endpoints = [
   {
     method: "POST",
     name: "Refill Order",
-    endpoint: "/public-api",
-    description: "Request a refill for a completed order",
+    endpoint: "/api/v1/orders/refill",
+    description: "Request a refill for an order",
     params: [
       { name: "key", type: "string", required: true, desc: "Your API key" },
       { name: "action", type: "string", required: true, desc: "Must be 'refill'" },
-      { name: "order", type: "string", required: true, desc: "Order ID" },
+      { name: "order", type: "integer", required: true, desc: "Order ID" },
     ],
     example: `{
   "key": "your_api_key",
   "action": "refill",
-  "order": "uuid-order-id"
+  "order": 23501
 }`,
     response: `{
-  "refill": true
+  "refill": 12345
 }`,
   },
   {
     method: "POST",
     name: "Cancel Order",
-    endpoint: "/public-api",
-    description: "Cancel a pending order and get refund",
+    endpoint: "/api/v1/orders/cancel",
+    description: "Cancel an order (if possible)",
     params: [
       { name: "key", type: "string", required: true, desc: "Your API key" },
       { name: "action", type: "string", required: true, desc: "Must be 'cancel'" },
-      { name: "order", type: "string", required: true, desc: "Order ID" },
+      { name: "order", type: "integer", required: true, desc: "Order ID" },
     ],
     example: `{
   "key": "your_api_key",
   "action": "cancel",
-  "order": "uuid-order-id"
+  "order": 23501
 }`,
     response: `{
-  "cancel": true,
-  "refunded": 1.25
+  "cancel": true
 }`,
   },
 ];
 
 const codeExamples = {
   php: `<?php
-$api_url = "${API_BASE_URL}";
+$api_url = "https://smmpro.com/api/v1";
 
 $post = [
     'key' => 'YOUR_API_KEY',
@@ -164,8 +163,7 @@ $post = [
 $ch = curl_init($api_url);
 curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
 curl_setopt($ch, CURLOPT_POST, true);
-curl_setopt($ch, CURLOPT_HTTPHEADER, ['Content-Type: application/json']);
-curl_setopt($ch, CURLOPT_POSTFIELDS, json_encode($post));
+curl_setopt($ch, CURLOPT_POSTFIELDS, $post);
 
 $response = curl_exec($ch);
 curl_close($ch);
@@ -174,7 +172,7 @@ print_r(json_decode($response, true));
 ?>`,
   python: `import requests
 
-api_url = "${API_BASE_URL}"
+api_url = "https://smmpro.com/api/v1"
 
 payload = {
     "key": "YOUR_API_KEY",
@@ -184,9 +182,9 @@ payload = {
     "quantity": 1000
 }
 
-response = requests.post(api_url, json=payload)
+response = requests.post(api_url, data=payload)
 print(response.json())`,
-  javascript: `const apiUrl = "${API_BASE_URL}";
+  javascript: `const apiUrl = "https://smmpro.com/api/v1";
 
 const payload = {
   key: "YOUR_API_KEY",
@@ -203,15 +201,13 @@ fetch(apiUrl, {
 })
   .then(res => res.json())
   .then(data => console.log(data));`,
-  curl: `curl -X POST "${API_BASE_URL}" \\
-  -H "Content-Type: application/json" \\
-  -d '{
-    "key": "YOUR_API_KEY",
-    "action": "add",
-    "service": 1,
-    "link": "https://instagram.com/username",
-    "quantity": 1000
-  }'`,
+  curl: `curl -X POST "https://smmpro.com/api/v1" \\
+  -H "Content-Type: application/x-www-form-urlencoded" \\
+  -d "key=YOUR_API_KEY" \\
+  -d "action=add" \\
+  -d "service=1" \\
+  -d "link=https://instagram.com/username" \\
+  -d "quantity=1000"`,
 };
 
 const ApiDocs = () => {
@@ -246,7 +242,7 @@ const ApiDocs = () => {
         >
           <div className="flex items-center gap-3 mb-4">
             <div className="p-2 rounded-lg bg-primary/20">
-              <Rocket className="w-5 h-5 text-primary" />
+              <Zap className="w-5 h-5 text-primary" />
             </div>
             <h2 className="text-xl font-semibold text-foreground">Quick Start</h2>
           </div>
@@ -258,14 +254,14 @@ const ApiDocs = () => {
                 <span className="font-medium">Settings → API Access</span>
               </span>
             </div>
-            <div className="flex items-start gap-3">
+            <div className="flex items-center gap-3">
               <Badge>2</Badge>
-              <div className="flex-1">
-                <span className="text-foreground">Base URL:</span>
-                <code className="block mt-1 px-3 py-2 rounded-lg bg-muted font-mono text-primary text-xs break-all">
-                  {API_BASE_URL}
+              <span className="text-foreground">
+                Base URL:{" "}
+                <code className="px-2 py-1 rounded bg-muted font-mono text-primary">
+                  https://smmpro.com/api/v1
                 </code>
-              </div>
+              </span>
             </div>
             <div className="flex items-center gap-3">
               <Badge>3</Badge>
@@ -476,20 +472,11 @@ const ApiDocs = () => {
               </div>
             </div>
             <div className="flex items-start gap-3 p-3 rounded-lg bg-destructive/10">
-              <Badge variant="destructive">404</Badge>
+              <Badge variant="destructive">429</Badge>
               <div>
-                <p className="font-medium text-foreground">Not Found</p>
+                <p className="font-medium text-foreground">Rate Limited</p>
                 <p className="text-sm text-muted-foreground">
-                  Order or service not found
-                </p>
-              </div>
-            </div>
-            <div className="flex items-start gap-3 p-3 rounded-lg bg-destructive/10">
-              <Badge variant="destructive">500</Badge>
-              <div>
-                <p className="font-medium text-foreground">Server Error</p>
-                <p className="text-sm text-muted-foreground">
-                  Internal server error - please try again later
+                  Too many requests, please slow down
                 </p>
               </div>
             </div>

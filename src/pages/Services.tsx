@@ -64,7 +64,6 @@ const Services = () => {
         <CategoryTabs
           activeCategory={activeCategory}
           onCategoryChange={setActiveCategory}
-          services={services}
         />
 
         {/* Loading State */}

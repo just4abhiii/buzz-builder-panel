@@ -5,7 +5,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Checkbox } from "@/components/ui/checkbox";
 import { motion } from "framer-motion";
-import { Rocket, Mail, Lock, User, ArrowRight, Eye, EyeOff, CheckCircle, Loader2 } from "lucide-react";
+import { Zap, Mail, Lock, User, ArrowRight, Eye, EyeOff, CheckCircle, Loader2 } from "lucide-react";
 import { useAuth } from "@/contexts/AuthContext";
 import { z } from "zod";
 
@@ -95,9 +95,9 @@ const Register = () => {
               initial={{ opacity: 0, y: 20 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ delay: 0.2 }}
-              className="w-16 h-16 mb-8 rounded-xl bg-white/20 backdrop-blur-sm flex items-center justify-center"
+              className="w-20 h-20 mb-8 rounded-2xl bg-white/20 backdrop-blur-sm flex items-center justify-center"
             >
-              <Rocket className="w-8 h-8" />
+              <Zap className="w-10 h-10" />
             </motion.div>
             <motion.h2
               initial={{ opacity: 0, y: 20 }}
@@ -134,12 +134,12 @@ const Register = () => {
           className="w-full max-w-md"
         >
           {/* Logo */}
-          <Link to="/" className="flex items-center gap-2.5 mb-8">
-            <div className="w-9 h-9 rounded-lg bg-gradient-to-br from-primary to-accent flex items-center justify-center shadow-md">
-              <span className="text-base font-bold text-white">S</span>
+          <Link to="/" className="flex items-center gap-2 mb-8">
+            <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-primary to-accent flex items-center justify-center shadow-lg">
+              <Zap className="w-5 h-5 text-primary-foreground" />
             </div>
-            <span className="text-lg font-display font-bold text-foreground">
-              SmartSMM
+            <span className="text-xl font-display font-bold gradient-text">
+              SMM Pro
             </span>
           </Link>
 

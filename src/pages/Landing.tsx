@@ -3,7 +3,7 @@ import { Button } from "@/components/ui/button";
 import Navbar from "@/components/layout/Navbar";
 import { motion } from "framer-motion";
 import {
-  Rocket,
+  Zap,
   Shield,
   Clock,
   TrendingUp,
@@ -12,11 +12,11 @@ import {
   ArrowRight,
   Star,
 } from "lucide-react";
-import heroWoman from "@/assets/hero-woman.jpg";
-
+import { BRAND_NAME, BRAND_TAGLINE } from "@/lib/brand";
+import logoIcon from "@/assets/logo-icon.png";
 const features = [
   {
-    icon: <Rocket className="w-6 h-6" />,
+    icon: <Zap className="w-6 h-6" />,
     title: "Instant Delivery",
     description: "Most orders start within seconds and complete quickly.",
   },
@@ -56,19 +56,19 @@ const stats = [
 
 const testimonials = [
   {
-    name: "Priya Sharma",
+    name: "Alex Morgan",
     role: "Social Media Manager",
     content: "Best SMM panel I've used. Fast delivery and great support!",
     rating: 5,
   },
   {
-    name: "Rahul Verma",
+    name: "Sarah Chen",
     role: "Influencer",
     content: "The drip-feed feature is a game changer for organic growth.",
     rating: 5,
   },
   {
-    name: "Anjali Patel",
+    name: "Mike Johnson",
     role: "Agency Owner",
     content: "Their API integration was seamless. Great for reselling.",
     rating: 5,
@@ -81,7 +81,7 @@ const Landing = () => {
       <Navbar />
 
       {/* Hero Section */}
-      <section className="relative pt-24 pb-20 overflow-hidden">
+      <section className="relative pt-32 pb-20 overflow-hidden">
         {/* Background Effects */}
         <div className="absolute inset-0 overflow-hidden">
           <div className="absolute -top-40 -right-40 w-80 h-80 bg-primary/20 rounded-full blur-3xl" />
@@ -89,104 +89,55 @@ const Landing = () => {
         </div>
 
         <div className="container relative mx-auto px-4">
-          <div className="grid lg:grid-cols-2 gap-12 items-center">
-            {/* Left Content */}
-            <motion.div
-              initial={{ opacity: 0, x: -20 }}
-              animate={{ opacity: 1, x: 0 }}
-              transition={{ duration: 0.6 }}
-            >
-              <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-primary/10 border border-primary/20 text-primary text-sm font-medium mb-6">
-                <Rocket className="w-4 h-4" />
-                #1 SMM Panel for Social Media Growth
-              </div>
+          <motion.div
+            initial={{ opacity: 0, y: 20 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.6 }}
+            className="text-center max-w-4xl mx-auto"
+          >
+            <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-primary/10 border border-primary/20 text-primary text-sm font-medium mb-6">
+              <Zap className="w-4 h-4" />
+              #1 SMM Panel for Social Media Growth
+            </div>
 
-              <h1 className="text-4xl md:text-5xl lg:text-6xl font-display font-bold text-foreground leading-tight mb-6">
-                Grow Your Social Media
-                <span className="block gradient-text">Faster Than Ever</span>
-              </h1>
+            <h1 className="text-4xl md:text-6xl lg:text-7xl font-display font-bold text-foreground leading-tight mb-6">
+              {BRAND_TAGLINE}
+              <span className="block gradient-text">Grow Faster Than Ever</span>
+            </h1>
+            <p className="text-xl text-muted-foreground max-w-2xl mx-auto mb-8">
+              The most reliable SMM panel with instant delivery, 24/7 support,
+              and the best prices in the market. Join 100K+ satisfied customers.
+            </p>
 
-              <p className="text-lg text-muted-foreground max-w-xl mb-8">
-                The most reliable SMM panel with instant delivery, 24/7 support,
-                and the best prices in the market. Join 100K+ satisfied customers.
-              </p>
+            <div className="flex flex-col sm:flex-row items-center justify-center gap-4">
+              <Button variant="hero" size="xl" asChild>
+                <Link to="/register" className="gap-2">
+                  Get Started Free
+                  <ArrowRight className="w-5 h-5" />
+                </Link>
+              </Button>
+              <Button variant="outline" size="xl" asChild>
+                <Link to="/services">Browse Services</Link>
+              </Button>
+            </div>
+          </motion.div>
 
-              <div className="flex flex-col sm:flex-row items-start gap-4">
-                <Button variant="hero" size="xl" asChild>
-                  <Link to="/register" className="gap-2">
-                    Get Started Free
-                    <ArrowRight className="w-5 h-5" />
-                  </Link>
-                </Button>
-                <Button variant="outline" size="xl" asChild>
-                  <Link to="/services">Browse Services</Link>
-                </Button>
-              </div>
-            </motion.div>
-
-            {/* Right Image */}
-            <motion.div
-              initial={{ opacity: 0, x: 20 }}
-              animate={{ opacity: 1, x: 0 }}
-              transition={{ duration: 0.6, delay: 0.2 }}
-              className="relative hidden lg:block"
-            >
-              <div className="relative">
-                {/* Decorative elements */}
-                <div className="absolute -top-4 -left-4 w-72 h-72 bg-gradient-to-br from-primary/30 to-accent/30 rounded-full blur-3xl" />
-                <div className="absolute -bottom-4 -right-4 w-72 h-72 bg-gradient-to-br from-accent/30 to-primary/30 rounded-full blur-3xl" />
-                
-                {/* Main image */}
-                <div className="relative rounded-2xl overflow-hidden shadow-2xl border border-border/50">
-                  <img
-                    src={heroWoman}
-                    alt="Social media marketing expert"
-                    className="w-full h-auto object-cover"
-                  />
-                  {/* Overlay gradient */}
-                  <div className="absolute inset-0 bg-gradient-to-t from-background/20 to-transparent" />
-                </div>
-
-                {/* Floating stats cards */}
-                <motion.div
-                  initial={{ opacity: 0, y: 20 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  transition={{ delay: 0.5 }}
-                  className="absolute -bottom-6 -left-6 px-4 py-3 rounded-xl bg-card border border-border shadow-lg"
-                >
-                  <p className="text-2xl font-bold gradient-text">50M+</p>
-                  <p className="text-xs text-muted-foreground">Orders Delivered</p>
-                </motion.div>
-
-                <motion.div
-                  initial={{ opacity: 0, y: -20 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  transition={{ delay: 0.6 }}
-                  className="absolute -top-4 -right-4 px-4 py-3 rounded-xl bg-card border border-border shadow-lg"
-                >
-                  <p className="text-2xl font-bold text-success">99.9%</p>
-                  <p className="text-xs text-muted-foreground">Uptime</p>
-                </motion.div>
-              </div>
-            </motion.div>
-          </div>
-
-          {/* Mobile Stats */}
+          {/* Stats */}
           <motion.div
             initial={{ opacity: 0, y: 40 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.6, delay: 0.2 }}
-            className="mt-16 grid grid-cols-2 md:grid-cols-4 gap-4 lg:hidden"
+            className="mt-20 grid grid-cols-2 md:grid-cols-4 gap-6 max-w-4xl mx-auto"
           >
             {stats.map((stat) => (
               <div
                 key={stat.label}
-                className="text-center p-4 rounded-xl bg-card border border-border shadow-md"
+                className="text-center p-6 rounded-2xl bg-card border border-border shadow-md"
               >
-                <p className="text-2xl font-display font-bold gradient-text">
+                <p className="text-3xl md:text-4xl font-display font-bold gradient-text">
                   {stat.value}
                 </p>
-                <p className="text-xs text-muted-foreground mt-1">{stat.label}</p>
+                <p className="text-sm text-muted-foreground mt-1">{stat.label}</p>
               </div>
             ))}
           </motion.div>
@@ -203,7 +154,7 @@ const Landing = () => {
             className="text-center mb-16"
           >
             <h2 className="text-3xl md:text-4xl font-display font-bold text-foreground mb-4">
-              Why Choose SmartSMM?
+              Why Choose {BRAND_NAME}?
             </h2>
             <p className="text-lg text-muted-foreground max-w-2xl mx-auto">
               We provide the best tools and features to help you grow your social
@@ -362,12 +313,12 @@ const Landing = () => {
       <footer className="py-12 border-t border-border">
         <div className="container mx-auto px-4">
           <div className="flex flex-col md:flex-row items-center justify-between gap-6">
-            <div className="flex items-center gap-2.5">
-              <div className="w-9 h-9 rounded-lg bg-gradient-to-br from-primary to-accent flex items-center justify-center shadow-md">
-                <span className="text-base font-bold text-white">S</span>
+            <div className="flex items-center gap-2">
+              <div className="w-10 h-10 rounded-xl overflow-hidden shadow-lg">
+                <img src={logoIcon} alt={BRAND_NAME} className="w-full h-full object-cover" />
               </div>
-              <span className="text-lg font-display font-bold text-foreground">
-                SmartSMM
+              <span className="text-xl font-display font-bold gradient-text">
+                {BRAND_NAME}
               </span>
             </div>
 
@@ -390,7 +341,7 @@ const Landing = () => {
             </div>
 
             <p className="text-sm text-muted-foreground">
-              © 2025 SmartSMM. All rights reserved.
+              © {new Date().getFullYear()} {BRAND_NAME}. All rights reserved.
             </p>
           </div>
         </div>

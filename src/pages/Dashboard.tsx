@@ -16,25 +16,16 @@ import {
 import { Link } from "react-router-dom";
 import { useWallet } from "@/hooks/useWallet";
 import { useOrders } from "@/hooks/useOrders";
-import { useRealtimeOrders } from "@/hooks/useRealtimeOrders";
 
 const Dashboard = () => {
-  const { data: wallet, refetch: refetchWallet } = useWallet();
-  const { data: orders = [], refetch: refetchOrders } = useOrders();
-  
-  // Enable real-time updates
-  useRealtimeOrders();
+  const { data: wallet } = useWallet();
+  const { data: orders = [] } = useOrders();
 
   const pendingOrders = orders.filter(o => o.status === "pending" || o.status === "processing" || o.status === "sleeping");
   const completedOrders = orders.filter(o => o.status === "completed");
   const successRate = orders.length > 0 
     ? ((completedOrders.length / orders.length) * 100).toFixed(1)
     : "100";
-
-  const handleRefresh = () => {
-    refetchOrders();
-    refetchWallet();
-  };
 
   return (
     <DashboardLayout>
@@ -50,7 +41,7 @@ const Dashboard = () => {
             </p>
           </div>
           <div className="flex gap-2 sm:gap-3">
-            <Button variant="outline" size="sm" className="gap-2 text-xs sm:text-sm" onClick={handleRefresh}>
+            <Button variant="outline" size="sm" className="gap-2 text-xs sm:text-sm">
               <RefreshCw className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
               <span className="hidden sm:inline">Refresh</span>
             </Button>
