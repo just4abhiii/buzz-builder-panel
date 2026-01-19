@@ -20,6 +20,7 @@ import { cn } from "@/lib/utils";
 import { Sheet, SheetContent } from "@/components/ui/sheet";
 import { Button } from "@/components/ui/button";
 import { useState } from "react";
+import { ThemeToggle } from "@/components/ThemeToggle";
 
 interface SidebarLink {
   href: string;
@@ -87,21 +88,26 @@ const SidebarContent = ({
   const isActive = (href: string) => location.pathname === href;
 
   return (
-    <div className="flex flex-col h-full bg-sidebar" style={{ background: 'var(--gradient-sidebar)' }}>
+    <div className="flex flex-col h-full sidebar-gradient">
       {/* Logo */}
-      <div className="p-5 border-b border-sidebar-border/30">
+      <div className="p-5 border-b border-white/5">
         <Link to="/dashboard" className="flex items-center gap-3 group" onClick={onNavigate}>
-          <div className="relative w-10 h-10 rounded-xl bg-gradient-to-br from-primary to-accent flex items-center justify-center shadow-md flex-shrink-0 group-hover:shadow-lg transition-shadow">
+          <div className="relative w-11 h-11 rounded-xl bg-gradient-to-br from-primary to-accent flex items-center justify-center shadow-lg flex-shrink-0 group-hover:shadow-xl group-hover:scale-105 transition-all duration-200">
             <span className="text-lg font-bold text-white">S</span>
           </div>
           {!collapsed && (
             <div className="flex flex-col">
-              <span className="text-lg font-display font-bold text-sidebar-foreground tracking-tight">
+              <span className="text-lg font-display font-bold text-white tracking-tight">
                 SmartSMM
               </span>
-              <span className="text-[10px] text-sidebar-foreground/50 uppercase tracking-wider">
+              <span className="text-[10px] text-white/40 uppercase tracking-[0.2em] font-medium">
                 Panel
               </span>
+            </div>
+          )}
+          {!collapsed && (
+            <div className="ml-auto">
+              <ThemeToggle />
             </div>
           )}
         </Link>
@@ -112,7 +118,7 @@ const SidebarContent = ({
         {sections.map((section, idx) => (
           <div key={idx}>
             {section.title && !collapsed && (
-              <h3 className="text-[11px] font-semibold text-sidebar-foreground/40 uppercase tracking-[0.15em] mb-3 px-3">
+              <h3 className="text-[11px] font-semibold text-white/30 uppercase tracking-[0.2em] mb-3 px-3">
                 {section.title}
               </h3>
             )}
@@ -123,15 +129,15 @@ const SidebarContent = ({
                     to={link.href}
                     onClick={onNavigate}
                     className={cn(
-                      "flex items-center gap-3 px-3 py-3 rounded-xl text-sm font-medium transition-all duration-200",
+                      "flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-medium transition-all duration-200",
                       isActive(link.href)
-                        ? "sidebar-link-active text-primary-foreground"
-                        : "text-sidebar-foreground/70 hover:bg-sidebar-accent hover:text-sidebar-foreground active:scale-[0.98]"
+                        ? "sidebar-link-active text-white shadow-lg"
+                        : "text-white/60 hover:text-white hover:bg-white/5 active:scale-[0.98]"
                     )}
                   >
                     <span className={cn(
-                      "transition-transform duration-200",
-                      isActive(link.href) && "scale-110"
+                      "transition-all duration-200",
+                      isActive(link.href) && "scale-110 text-white"
                     )}>
                       {link.icon}
                     </span>
@@ -139,7 +145,7 @@ const SidebarContent = ({
                       <>
                         <span className="flex-1">{link.label}</span>
                         {link.badge && (
-                          <span className="px-2 py-0.5 text-[10px] font-bold rounded-full bg-destructive text-destructive-foreground animate-pulse-subtle">
+                          <span className="px-2 py-0.5 text-[10px] font-bold rounded-full bg-destructive text-white shadow-sm">
                             {link.badge}
                           </span>
                         )}
@@ -154,11 +160,11 @@ const SidebarContent = ({
       </nav>
 
       {/* Footer */}
-      <div className="p-4 border-t border-sidebar-border/50">
+      <div className="p-4 border-t border-white/5">
         <Link
           to="/"
           onClick={onNavigate}
-          className="flex items-center gap-3 px-3 py-3 rounded-xl text-sm font-medium text-sidebar-foreground/60 hover:bg-destructive/10 hover:text-destructive transition-all duration-200"
+          className="flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-medium text-white/50 hover:bg-destructive/20 hover:text-destructive transition-all duration-200"
         >
           <LogOut className="w-5 h-5" />
           {!collapsed && <span>Logout</span>}
@@ -175,7 +181,7 @@ const DesktopSidebar = ({ isAdmin = false }: { isAdmin: boolean }) => {
   return (
     <aside
       className={cn(
-        "fixed left-0 top-0 z-40 h-screen border-r border-sidebar-border/30 transition-all duration-300 hidden lg:block shadow-xl",
+        "fixed left-0 top-0 z-40 h-screen transition-all duration-300 hidden lg:block",
         collapsed ? "w-20" : "w-64"
       )}
     >
@@ -214,7 +220,7 @@ const MobileSidebar = ({
 }) => {
   return (
     <Sheet open={open} onOpenChange={onOpenChange}>
-      <SheetContent side="left" className="p-0 w-[280px] border-r-0">
+      <SheetContent side="left" className="p-0 w-[280px] border-r-0 bg-transparent">
         <SidebarContent isAdmin={isAdmin} onNavigate={() => onOpenChange(false)} />
       </SheetContent>
     </Sheet>
