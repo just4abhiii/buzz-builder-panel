@@ -4,6 +4,7 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { ProviderForm } from "@/components/admin/ProviderForm";
 import { ProviderList } from "@/components/admin/ProviderList";
+import { ImportServicesDialog } from "@/components/admin/ImportServicesDialog";
 import {
   useProviders,
   useCreateProvider,
@@ -11,10 +12,11 @@ import {
   useDeleteProvider,
   Provider,
 } from "@/hooks/useProviders";
-import { Plus, Loader2, Server } from "lucide-react";
+import { Plus, Loader2, Server, Download } from "lucide-react";
 
 export default function AdminProviders() {
   const [formOpen, setFormOpen] = useState(false);
+  const [importOpen, setImportOpen] = useState(false);
   const [editingProvider, setEditingProvider] = useState<Provider | null>(null);
 
   const { data: providers, isLoading } = useProviders();
@@ -61,20 +63,30 @@ export default function AdminProviders() {
     }
   };
 
+  const hasActiveProviders = (providers || []).some(p => p.is_active);
+
   return (
     <DashboardLayout>
       <div className="space-y-6">
-        <div className="flex items-center justify-between">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div>
             <h1 className="text-3xl font-bold tracking-tight">Providers</h1>
             <p className="text-muted-foreground">
               Manage your SMM provider API connections
             </p>
           </div>
-          <Button onClick={() => setFormOpen(true)}>
-            <Plus className="mr-2 h-4 w-4" />
-            Add Provider
-          </Button>
+          <div className="flex gap-2">
+            {hasActiveProviders && (
+              <Button variant="outline" onClick={() => setImportOpen(true)}>
+                <Download className="mr-2 h-4 w-4" />
+                Import Services
+              </Button>
+            )}
+            <Button onClick={() => setFormOpen(true)}>
+              <Plus className="mr-2 h-4 w-4" />
+              Add Provider
+            </Button>
+          </div>
         </div>
 
         <Card>
@@ -84,8 +96,7 @@ export default function AdminProviders() {
               Provider Configurations
             </CardTitle>
             <CardDescription>
-              Configure external SMM panel APIs to process orders. Each provider
-              needs a unique ID that will be linked to services.
+              Configure external SMM panel APIs to process orders. Add a provider, then import their services to your panel.
             </CardDescription>
           </CardHeader>
           <CardContent>
@@ -110,6 +121,12 @@ export default function AdminProviders() {
           provider={editingProvider}
           onSubmit={handleSubmit}
           isLoading={createProvider.isPending || updateProvider.isPending}
+        />
+
+        <ImportServicesDialog
+          open={importOpen}
+          onOpenChange={setImportOpen}
+          providers={providers || []}
         />
       </div>
     </DashboardLayout>
