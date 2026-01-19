@@ -1,25 +1,28 @@
 /**
- * SocialPulse Brand Kit
+ * DigitalFame Brand Kit
  * Complete branding constants for the SMM Panel
  */
 
 export const BRAND = {
   // Brand Name
-  name: "SocialPulse",
-  shortName: "SP",
+  name: "DigitalFame",
+  shortName: "DF",
+  
+  // Website URL
+  url: "https://digitalfame.store",
   
   // Taglines
   taglines: {
-    primary: "Amplify Your Social Impact",
-    secondary: "Grow Smarter, Engage Faster",
-    tertiary: "Power Your Social Success",
+    primary: "Your Gateway to Social Success",
+    secondary: "Real Growth, Real Results",
+    tertiary: "Elevate Your Digital Presence",
   },
   
-  // Full Tagline Options (choose one)
+  // Full Tagline Options
   taglineOptions: [
-    "Amplify Your Social Impact",
-    "Grow Smarter, Engage Faster", 
-    "Power Your Social Success",
+    "Your Gateway to Social Success",
+    "Real Growth, Real Results", 
+    "Elevate Your Digital Presence",
   ],
   
   // Colors (HSL format for Tailwind compatibility)
@@ -125,19 +128,28 @@ export const BRAND = {
     logoIcon: "/src/assets/logo-icon.png",
   },
   
-  // Social Links (customize as needed)
+  // Social Links
   social: {
     twitter: "",
     instagram: "",
     telegram: "",
     discord: "",
+    email: "support@digitalfame.store",
   },
   
   // SEO
   seo: {
-    title: "SocialPulse - SMM Panel | Boost Your Social Growth",
-    description: "SocialPulse is the #1 SMM Panel for social media marketing. Get real followers, likes, views & engagement at affordable prices.",
-    keywords: "SMM Panel, social media marketing, buy followers, buy likes, instagram followers, youtube views",
+    title: "DigitalFame - #1 SMM Panel for Social Media Growth",
+    description: "DigitalFame is the most trusted SMM panel offering real Instagram followers, YouTube views, TikTok likes & more. Affordable prices, instant delivery, 24/7 support.",
+    keywords: "SMM Panel, buy Instagram followers, buy YouTube views, TikTok likes, social media marketing, Instagram likes, YouTube subscribers, Twitter followers, real followers, cheap SMM panel, digitalfame",
+    ogTitle: "DigitalFame - Grow Your Social Media Presence",
+    ogDescription: "Get real followers, likes, views & engagement. Trusted by thousands. Start growing today with DigitalFame!",
+  },
+  
+  // Contact
+  contact: {
+    email: "support@digitalfame.store",
+    responseTime: "24 hours",
   },
 } as const;
 
@@ -146,3 +158,4 @@ export const BRAND_NAME = BRAND.name;
 export const BRAND_TAGLINE = BRAND.taglines.primary;
 export const BRAND_COLORS = BRAND.colors;
 export const BRAND_FONTS = BRAND.fonts;
+export const BRAND_URL = BRAND.url;
