@@ -17,6 +17,16 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from "@/components/ui/alert-dialog";
 import { motion } from "framer-motion";
 import {
   Search,
@@ -30,9 +40,13 @@ import {
   Loader2,
   Edit2,
   Eye,
+  RotateCcw,
+  Ban,
+  RefreshCcw,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { useOrders, Order } from "@/hooks/useOrders";
+import { useRefillOrder, useCancelOrder, useCheckOrderStatus } from "@/hooks/useOrderActions";
 import { format } from "date-fns";
 import EditOrderDialog from "@/components/orders/EditOrderDialog";
 
@@ -78,12 +92,45 @@ const Orders = () => {
   const [searchQuery, setSearchQuery] = useState("");
   const [statusFilter, setStatusFilter] = useState("all");
   const [editingOrder, setEditingOrder] = useState<Order | null>(null);
+  const [cancelOrderId, setCancelOrderId] = useState<string | null>(null);
+  const [refillOrderId, setRefillOrderId] = useState<string | null>(null);
   
   const { data: orders = [], isLoading, refetch, isRefetching } = useOrders();
+  const refillOrder = useRefillOrder();
+  const cancelOrder = useCancelOrder();
+  const checkStatus = useCheckOrderStatus();
 
   const canEditOrder = (order: Order) => {
     return order.status === "pending" || 
       (order.status === "processing" && (order.start_count === 0 || order.start_count === null));
+  };
+
+  const canRefillOrder = (order: Order) => {
+    return ['completed', 'partial'].includes(order.status);
+  };
+
+  const canCancelOrder = (order: Order) => {
+    return ['pending', 'processing'].includes(order.status);
+  };
+
+  const handleRefill = () => {
+    if (refillOrderId) {
+      refillOrder.mutate(refillOrderId, {
+        onSettled: () => setRefillOrderId(null)
+      });
+    }
+  };
+
+  const handleCancel = () => {
+    if (cancelOrderId) {
+      cancelOrder.mutate(cancelOrderId, {
+        onSettled: () => setCancelOrderId(null)
+      });
+    }
+  };
+
+  const handleCheckStatus = (orderId: string) => {
+    checkStatus.mutate(orderId);
   };
 
   const filteredOrders = orders.filter((order) => {
@@ -144,6 +191,7 @@ const Orders = () => {
               <SelectItem value="partial">Partial</SelectItem>
               <SelectItem value="failed">Failed</SelectItem>
               <SelectItem value="sleeping">Sleeping</SelectItem>
+              <SelectItem value="cancelled">Cancelled</SelectItem>
             </SelectContent>
           </Select>
         </div>
@@ -277,17 +325,45 @@ const Orders = () => {
                                 <Eye className="w-4 h-4 mr-2" />
                                 View Link
                               </DropdownMenuItem>
+                              
+                              <DropdownMenuItem 
+                                onClick={() => handleCheckStatus(order.id)}
+                                disabled={checkStatus.isPending}
+                              >
+                                <RefreshCcw className="w-4 h-4 mr-2" />
+                                Check Status
+                              </DropdownMenuItem>
+                              
                               <DropdownMenuSeparator />
-                              {canEditOrder(order) ? (
+                              
+                              {canEditOrder(order) && (
                                 <DropdownMenuItem onClick={() => setEditingOrder(order)}>
                                   <Edit2 className="w-4 h-4 mr-2" />
                                   Edit Drip-Feed
                                 </DropdownMenuItem>
-                              ) : (
-                                <DropdownMenuItem disabled>
-                                  <Edit2 className="w-4 h-4 mr-2" />
-                                  Edit (in progress)
+                              )}
+                              
+                              {canRefillOrder(order) && (
+                                <DropdownMenuItem 
+                                  onClick={() => setRefillOrderId(order.id)}
+                                  className="text-success focus:text-success"
+                                >
+                                  <RotateCcw className="w-4 h-4 mr-2" />
+                                  Request Refill
                                 </DropdownMenuItem>
+                              )}
+                              
+                              {canCancelOrder(order) && (
+                                <>
+                                  <DropdownMenuSeparator />
+                                  <DropdownMenuItem 
+                                    onClick={() => setCancelOrderId(order.id)}
+                                    className="text-destructive focus:text-destructive"
+                                  >
+                                    <Ban className="w-4 h-4 mr-2" />
+                                    Cancel Order
+                                  </DropdownMenuItem>
+                                </>
                               )}
                             </DropdownMenuContent>
                           </DropdownMenu>
@@ -313,6 +389,60 @@ const Orders = () => {
           open={!!editingOrder}
           onOpenChange={(open) => !open && setEditingOrder(null)}
         />
+
+        {/* Refill Confirmation Dialog */}
+        <AlertDialog open={!!refillOrderId} onOpenChange={() => setRefillOrderId(null)}>
+          <AlertDialogContent>
+            <AlertDialogHeader>
+              <AlertDialogTitle>Request Refill</AlertDialogTitle>
+              <AlertDialogDescription>
+                Are you sure you want to request a refill for this order? The provider will attempt to restore any dropped items.
+              </AlertDialogDescription>
+            </AlertDialogHeader>
+            <AlertDialogFooter>
+              <AlertDialogCancel>Cancel</AlertDialogCancel>
+              <AlertDialogAction 
+                onClick={handleRefill}
+                disabled={refillOrder.isPending}
+                className="bg-success hover:bg-success/90"
+              >
+                {refillOrder.isPending ? (
+                  <Loader2 className="w-4 h-4 mr-2 animate-spin" />
+                ) : (
+                  <RotateCcw className="w-4 h-4 mr-2" />
+                )}
+                Request Refill
+              </AlertDialogAction>
+            </AlertDialogFooter>
+          </AlertDialogContent>
+        </AlertDialog>
+
+        {/* Cancel Confirmation Dialog */}
+        <AlertDialog open={!!cancelOrderId} onOpenChange={() => setCancelOrderId(null)}>
+          <AlertDialogContent>
+            <AlertDialogHeader>
+              <AlertDialogTitle>Cancel Order</AlertDialogTitle>
+              <AlertDialogDescription>
+                Are you sure you want to cancel this order? Any undelivered portion will be refunded to your wallet.
+              </AlertDialogDescription>
+            </AlertDialogHeader>
+            <AlertDialogFooter>
+              <AlertDialogCancel>Keep Order</AlertDialogCancel>
+              <AlertDialogAction 
+                onClick={handleCancel}
+                disabled={cancelOrder.isPending}
+                className="bg-destructive hover:bg-destructive/90"
+              >
+                {cancelOrder.isPending ? (
+                  <Loader2 className="w-4 h-4 mr-2 animate-spin" />
+                ) : (
+                  <Ban className="w-4 h-4 mr-2" />
+                )}
+                Cancel Order
+              </AlertDialogAction>
+            </AlertDialogFooter>
+          </AlertDialogContent>
+        </AlertDialog>
       </div>
     </DashboardLayout>
   );
