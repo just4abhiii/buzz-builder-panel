@@ -107,49 +107,49 @@ export default function AdminOrders() {
 
   return (
     <DashboardLayout>
-      <div className="space-y-6">
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+      <div className="space-y-4 sm:space-y-6">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 sm:gap-4">
           <div>
-            <h1 className="text-3xl font-bold tracking-tight">All Orders</h1>
-            <p className="text-muted-foreground">
+            <h1 className="text-2xl sm:text-3xl font-bold tracking-tight">All Orders</h1>
+            <p className="text-sm sm:text-base text-muted-foreground">
               View and manage all user orders
             </p>
           </div>
-          <div className="flex gap-2 flex-wrap">
-            <Badge variant="outline">{orderStats.total} Total</Badge>
-            <Badge className="bg-amber-500/10 text-amber-600 border-amber-500/20">
+          <div className="flex gap-1.5 sm:gap-2 overflow-x-auto pb-1 -mx-3 px-3 sm:mx-0 sm:px-0 sm:flex-wrap scrollbar-hide">
+            <Badge variant="outline" className="shrink-0 text-xs">{orderStats.total} Total</Badge>
+            <Badge className="bg-amber-500/10 text-amber-600 border-amber-500/20 shrink-0 text-xs">
               {orderStats.pending} Pending
             </Badge>
-            <Badge className="bg-blue-500/10 text-blue-600 border-blue-500/20">
+            <Badge className="bg-blue-500/10 text-blue-600 border-blue-500/20 shrink-0 text-xs">
               {orderStats.processing} Processing
             </Badge>
           </div>
         </div>
 
         <Card>
-          <CardHeader>
-            <CardTitle className="flex items-center gap-2">
-              <History className="h-5 w-5" />
+          <CardHeader className="px-4 sm:px-6">
+            <CardTitle className="flex items-center gap-2 text-lg sm:text-xl">
+              <History className="h-4 w-4 sm:h-5 sm:w-5" />
               Order Management
             </CardTitle>
-            <CardDescription>
+            <CardDescription className="text-xs sm:text-sm">
               Monitor all orders across the platform
             </CardDescription>
           </CardHeader>
-          <CardContent>
+          <CardContent className="px-4 sm:px-6">
             {/* Filters */}
             <div className="flex flex-col sm:flex-row gap-3 mb-4">
-              <div className="relative flex-1 max-w-sm">
+              <div className="relative flex-1 sm:max-w-sm">
                 <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
                 <Input
                   placeholder="Search orders..."
                   value={search}
                   onChange={(e) => setSearch(e.target.value)}
-                  className="pl-9"
+                  className="pl-9 h-11 sm:h-10 text-base sm:text-sm touch-manipulation"
                 />
               </div>
               <Select value={statusFilter} onValueChange={setStatusFilter}>
-                <SelectTrigger className="w-full sm:w-40">
+                <SelectTrigger className="w-full sm:w-40 h-11 sm:h-10 touch-manipulation">
                   <SelectValue placeholder="Filter status" />
                 </SelectTrigger>
                 <SelectContent>

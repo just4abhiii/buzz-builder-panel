@@ -36,16 +36,16 @@ interface CategoryTabsProps {
 
 const CategoryTabs = ({ activeCategory, onCategoryChange }: CategoryTabsProps) => {
   return (
-    <div className="flex flex-wrap gap-2">
+    <div className="flex gap-2 overflow-x-auto pb-2 -mx-3 px-3 sm:mx-0 sm:px-0 sm:flex-wrap sm:overflow-visible scrollbar-hide">
       {categories.map((category) => (
         <button
           key={category.id}
           onClick={() => onCategoryChange(category.id)}
           className={cn(
-            "relative flex items-center gap-2 px-4 py-2.5 rounded-lg text-sm font-medium transition-all duration-200",
+            "relative flex items-center gap-1.5 sm:gap-2 px-3 sm:px-4 py-2 sm:py-2.5 rounded-lg text-xs sm:text-sm font-medium transition-all duration-200 shrink-0 touch-manipulation",
             activeCategory === category.id
               ? "text-primary-foreground"
-              : "text-muted-foreground hover:bg-secondary hover:text-foreground"
+              : "text-muted-foreground hover:bg-secondary hover:text-foreground active:scale-[0.98]"
           )}
         >
           {activeCategory === category.id && (
@@ -55,10 +55,9 @@ const CategoryTabs = ({ activeCategory, onCategoryChange }: CategoryTabsProps) =
               transition={{ type: "spring", bounce: 0.2, duration: 0.6 }}
             />
           )}
-          <span className="relative z-10 flex items-center gap-2">
+          <span className="relative z-10 flex items-center gap-1.5 sm:gap-2">
             {category.icon}
-            <span className="hidden sm:inline">{category.name}</span>
-            <span className="text-xs opacity-70">({category.count})</span>
+            <span>{category.name}</span>
           </span>
         </button>
       ))}

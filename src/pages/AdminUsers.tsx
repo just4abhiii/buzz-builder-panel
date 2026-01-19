@@ -117,40 +117,40 @@ export default function AdminUsers() {
 
   return (
     <DashboardLayout>
-      <div className="space-y-6">
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+      <div className="space-y-4 sm:space-y-6">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 sm:gap-4">
           <div>
-            <h1 className="text-3xl font-bold tracking-tight">Users</h1>
-            <p className="text-muted-foreground">
+            <h1 className="text-2xl sm:text-3xl font-bold tracking-tight">Users</h1>
+            <p className="text-sm sm:text-base text-muted-foreground">
               Manage registered users
             </p>
           </div>
-          <Badge variant="secondary" className="w-fit">
-            <Users className="w-4 h-4 mr-1" />
+          <Badge variant="secondary" className="w-fit text-xs sm:text-sm">
+            <Users className="w-3.5 h-3.5 sm:w-4 sm:h-4 mr-1" />
             {profiles?.length || 0} Total Users
           </Badge>
         </div>
 
         <Card>
-          <CardHeader>
-            <CardTitle className="flex items-center gap-2">
-              <Users className="h-5 w-5" />
+          <CardHeader className="px-4 sm:px-6">
+            <CardTitle className="flex items-center gap-2 text-lg sm:text-xl">
+              <Users className="h-4 w-4 sm:h-5 sm:w-5" />
               User Management
             </CardTitle>
-            <CardDescription>
+            <CardDescription className="text-xs sm:text-sm">
               View and manage all registered users
             </CardDescription>
           </CardHeader>
-          <CardContent>
+          <CardContent className="px-4 sm:px-6">
             {/* Search */}
             <div className="mb-4">
-              <div className="relative max-w-sm">
+              <div className="relative w-full sm:max-w-sm">
                 <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
                 <Input
                   placeholder="Search by name or email..."
                   value={search}
                   onChange={(e) => setSearch(e.target.value)}
-                  className="pl-9"
+                  className="pl-9 h-11 sm:h-10 text-base sm:text-sm touch-manipulation"
                 />
               </div>
             </div>
@@ -160,76 +160,133 @@ export default function AdminUsers() {
                 <Loader2 className="h-8 w-8 animate-spin text-muted-foreground" />
               </div>
             ) : (
-              <div className="rounded-md border overflow-x-auto">
-                <Table>
-                  <TableHeader>
-                    <TableRow>
-                      <TableHead>User</TableHead>
-                      <TableHead className="hidden sm:table-cell">Email</TableHead>
-                      <TableHead>Role</TableHead>
-                      <TableHead>Balance</TableHead>
-                      <TableHead className="hidden md:table-cell">Joined</TableHead>
-                      <TableHead className="w-[80px]">Actions</TableHead>
-                    </TableRow>
-                  </TableHeader>
-                  <TableBody>
-                    {filteredUsers.length === 0 ? (
-                      <TableRow>
-                        <TableCell colSpan={6} className="text-center py-8 text-muted-foreground">
-                          No users found
-                        </TableCell>
-                      </TableRow>
-                    ) : (
-                      filteredUsers.map((user) => (
-                        <TableRow key={user.id}>
-                          <TableCell>
-                            <div>
-                              <p className="font-medium">{user.full_name || "No name"}</p>
-                              <p className="text-xs text-muted-foreground sm:hidden">
-                                {user.email}
-                              </p>
-                            </div>
-                          </TableCell>
-                          <TableCell className="hidden sm:table-cell">
-                            <div className="flex items-center gap-1.5 text-sm">
-                              <Mail className="w-3.5 h-3.5 text-muted-foreground" />
+              <>
+                {/* Mobile Cards View */}
+                <div className="grid gap-3 sm:hidden">
+                  {filteredUsers.length === 0 ? (
+                    <div className="text-center py-10 bg-secondary/30 rounded-xl text-muted-foreground">
+                      No users found
+                    </div>
+                  ) : (
+                    filteredUsers.map((user) => (
+                      <div key={user.id} className="bg-card border border-border rounded-xl p-4 space-y-3">
+                        <div className="flex items-start justify-between gap-3">
+                          <div className="min-w-0 flex-1">
+                            <p className="font-medium text-foreground truncate">
+                              {user.full_name || "No name"}
+                            </p>
+                            <p className="text-xs text-muted-foreground truncate mt-0.5">
                               {user.email}
-                            </div>
-                          </TableCell>
-                          <TableCell>
+                            </p>
+                          </div>
+                          <Button
+                            variant="ghost"
+                            size="icon"
+                            className="shrink-0 h-9 w-9 touch-manipulation"
+                            onClick={() => handleEditUser(user)}
+                          >
+                            <Pencil className="h-4 w-4" />
+                          </Button>
+                        </div>
+                        <div className="grid grid-cols-2 gap-2">
+                          <div className="bg-secondary/50 rounded-lg py-2 px-3">
+                            <p className="text-[10px] text-muted-foreground uppercase">Role</p>
                             <Badge 
                               variant={getUserRole(user.user_id) === "admin" ? "default" : "secondary"}
+                              className="mt-1 text-[10px]"
                             >
                               {getUserRole(user.user_id)}
                             </Badge>
-                          </TableCell>
-                          <TableCell>
-                            <div className="flex items-center gap-1 font-mono text-sm">
-                              <Wallet className="w-3.5 h-3.5 text-muted-foreground" />
+                          </div>
+                          <div className="bg-secondary/50 rounded-lg py-2 px-3">
+                            <p className="text-[10px] text-muted-foreground uppercase">Balance</p>
+                            <p className="text-sm font-semibold text-foreground font-mono">
                               ${getWalletBalance(user.user_id).toFixed(2)}
-                            </div>
-                          </TableCell>
-                          <TableCell className="hidden md:table-cell">
-                            <div className="flex items-center gap-1.5 text-sm text-muted-foreground">
-                              <Calendar className="w-3.5 h-3.5" />
-                              {format(new Date(user.created_at), "MMM d, yyyy")}
-                            </div>
-                          </TableCell>
-                          <TableCell>
-                            <Button
-                              variant="ghost"
-                              size="icon"
-                              onClick={() => handleEditUser(user)}
-                            >
-                              <Pencil className="h-4 w-4" />
-                            </Button>
+                            </p>
+                          </div>
+                        </div>
+                        <div className="flex items-center justify-between pt-2 border-t border-border">
+                          <span className="text-[10px] text-muted-foreground">
+                            Joined {format(new Date(user.created_at), "MMM d, yyyy")}
+                          </span>
+                        </div>
+                      </div>
+                    ))
+                  )}
+                </div>
+
+                {/* Desktop Table View */}
+                <div className="rounded-md border overflow-x-auto hidden sm:block">
+                  <Table>
+                    <TableHeader>
+                      <TableRow>
+                        <TableHead>User</TableHead>
+                        <TableHead className="hidden md:table-cell">Email</TableHead>
+                        <TableHead>Role</TableHead>
+                        <TableHead>Balance</TableHead>
+                        <TableHead className="hidden lg:table-cell">Joined</TableHead>
+                        <TableHead className="w-[80px]">Actions</TableHead>
+                      </TableRow>
+                    </TableHeader>
+                    <TableBody>
+                      {filteredUsers.length === 0 ? (
+                        <TableRow>
+                          <TableCell colSpan={6} className="text-center py-8 text-muted-foreground">
+                            No users found
                           </TableCell>
                         </TableRow>
-                      ))
-                    )}
-                  </TableBody>
-                </Table>
-              </div>
+                      ) : (
+                        filteredUsers.map((user) => (
+                          <TableRow key={user.id}>
+                            <TableCell>
+                              <div>
+                                <p className="font-medium">{user.full_name || "No name"}</p>
+                                <p className="text-xs text-muted-foreground md:hidden">
+                                  {user.email}
+                                </p>
+                              </div>
+                            </TableCell>
+                            <TableCell className="hidden md:table-cell">
+                              <div className="flex items-center gap-1.5 text-sm">
+                                <Mail className="w-3.5 h-3.5 text-muted-foreground" />
+                                {user.email}
+                              </div>
+                            </TableCell>
+                            <TableCell>
+                              <Badge 
+                                variant={getUserRole(user.user_id) === "admin" ? "default" : "secondary"}
+                              >
+                                {getUserRole(user.user_id)}
+                              </Badge>
+                            </TableCell>
+                            <TableCell>
+                              <div className="flex items-center gap-1 font-mono text-sm">
+                                <Wallet className="w-3.5 h-3.5 text-muted-foreground" />
+                                ${getWalletBalance(user.user_id).toFixed(2)}
+                              </div>
+                            </TableCell>
+                            <TableCell className="hidden lg:table-cell">
+                              <div className="flex items-center gap-1.5 text-sm text-muted-foreground">
+                                <Calendar className="w-3.5 h-3.5" />
+                                {format(new Date(user.created_at), "MMM d, yyyy")}
+                              </div>
+                            </TableCell>
+                            <TableCell>
+                              <Button
+                                variant="ghost"
+                                size="icon"
+                                onClick={() => handleEditUser(user)}
+                              >
+                                <Pencil className="h-4 w-4" />
+                              </Button>
+                            </TableCell>
+                          </TableRow>
+                        ))
+                      )}
+                    </TableBody>
+                  </Table>
+                </div>
+              </>
             )}
           </CardContent>
         </Card>

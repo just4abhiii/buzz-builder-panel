@@ -314,62 +314,62 @@ const Support = () => {
 
   return (
     <DashboardLayout>
-      <div className="space-y-8">
+      <div className="space-y-6 sm:space-y-8">
         {/* Header */}
-        <div className="flex items-center justify-between">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 sm:gap-4">
           <div>
-            <h1 className="text-3xl font-display font-bold text-foreground">
+            <h1 className="text-2xl sm:text-3xl font-display font-bold text-foreground">
               Support Center
             </h1>
-            <p className="text-muted-foreground">
+            <p className="text-sm sm:text-base text-muted-foreground">
               Get help with your orders or ask any questions.
             </p>
           </div>
-          <Button onClick={() => setShowForm(true)} className="gap-2">
+          <Button onClick={() => setShowForm(true)} className="gap-2 h-11 sm:h-10 touch-manipulation self-start sm:self-auto">
             <Plus className="w-4 h-4" />
             New Ticket
           </Button>
         </div>
 
         {/* Quick Stats */}
-        <div className="grid sm:grid-cols-3 gap-4">
+        <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 sm:gap-4">
           <motion.div
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
-            className="p-6 rounded-xl bg-card border border-border"
+            className="p-4 sm:p-6 rounded-xl bg-card border border-border"
           >
-            <div className="w-12 h-12 rounded-xl bg-primary/10 flex items-center justify-center mb-4">
-              <Ticket className="w-6 h-6 text-primary" />
+            <div className="w-10 h-10 sm:w-12 sm:h-12 rounded-xl bg-primary/10 flex items-center justify-center mb-3 sm:mb-4">
+              <Ticket className="w-5 h-5 sm:w-6 sm:h-6 text-primary" />
             </div>
-            <h3 className="font-semibold text-foreground mb-1">Open Tickets</h3>
-            <p className="text-2xl font-bold text-primary">{openTicketsCount}</p>
+            <h3 className="font-semibold text-sm sm:text-base text-foreground mb-1">Open Tickets</h3>
+            <p className="text-xl sm:text-2xl font-bold text-primary">{openTicketsCount}</p>
           </motion.div>
 
           <motion.div
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ delay: 0.1 }}
-            className="p-6 rounded-xl bg-card border border-border"
+            className="p-4 sm:p-6 rounded-xl bg-card border border-border"
           >
-            <div className="w-12 h-12 rounded-xl bg-success/10 flex items-center justify-center mb-4">
-              <Mail className="w-6 h-6 text-success" />
+            <div className="w-10 h-10 sm:w-12 sm:h-12 rounded-xl bg-success/10 flex items-center justify-center mb-3 sm:mb-4">
+              <Mail className="w-5 h-5 sm:w-6 sm:h-6 text-success" />
             </div>
-            <h3 className="font-semibold text-foreground mb-1">Email Support</h3>
-            <p className="text-sm text-muted-foreground mb-2">support@digitalfame.store</p>
+            <h3 className="font-semibold text-sm sm:text-base text-foreground mb-1">Email Support</h3>
+            <p className="text-xs sm:text-sm text-muted-foreground mb-2">support@digitalfame.store</p>
           </motion.div>
 
           <motion.div
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ delay: 0.2 }}
-            className="p-6 rounded-xl bg-card border border-border"
+            className="p-4 sm:p-6 rounded-xl bg-card border border-border"
           >
-            <div className="w-12 h-12 rounded-xl bg-warning/10 flex items-center justify-center mb-4">
-              <Clock className="w-6 h-6 text-warning" />
+            <div className="w-10 h-10 sm:w-12 sm:h-12 rounded-xl bg-warning/10 flex items-center justify-center mb-3 sm:mb-4">
+              <Clock className="w-5 h-5 sm:w-6 sm:h-6 text-warning" />
             </div>
-            <h3 className="font-semibold text-foreground mb-1">Response Time</h3>
-            <p className="text-sm text-muted-foreground">Average: 2-4 hours</p>
-            <p className="text-xs text-muted-foreground">24/7 Support</p>
+            <h3 className="font-semibold text-sm sm:text-base text-foreground mb-1">Response Time</h3>
+            <p className="text-xs sm:text-sm text-muted-foreground">Average: 2-4 hours</p>
+            <p className="text-[10px] sm:text-xs text-muted-foreground">24/7 Support</p>
           </motion.div>
         </div>
 
@@ -377,11 +377,11 @@ const Support = () => {
         <motion.div
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
-          className="rounded-xl bg-card p-6 border border-border"
+          className="rounded-xl bg-card p-4 sm:p-6 border border-border"
         >
-          <div className="flex items-center gap-2 mb-6">
-            <Ticket className="w-5 h-5 text-primary" />
-            <h2 className="text-lg font-semibold text-foreground">My Tickets</h2>
+          <div className="flex items-center gap-2 mb-4 sm:mb-6">
+            <Ticket className="w-4 h-4 sm:w-5 sm:h-5 text-primary" />
+            <h2 className="text-base sm:text-lg font-semibold text-foreground">My Tickets</h2>
           </div>
 
           {ticketsLoading ? (
@@ -390,9 +390,9 @@ const Support = () => {
             </div>
           ) : tickets?.length === 0 ? (
             <div className="text-center py-8 text-muted-foreground">
-              <Ticket className="w-12 h-12 mx-auto mb-3 opacity-50" />
-              <p>No support tickets yet</p>
-              <Button variant="outline" className="mt-4" onClick={() => setShowForm(true)}>
+              <Ticket className="w-10 h-10 sm:w-12 sm:h-12 mx-auto mb-3 opacity-50" />
+              <p className="text-sm sm:text-base">No support tickets yet</p>
+              <Button variant="outline" className="mt-4 h-10 touch-manipulation" onClick={() => setShowForm(true)}>
                 Create Your First Ticket
               </Button>
             </div>
@@ -404,21 +404,21 @@ const Support = () => {
                 return (
                   <div
                     key={ticket.id}
-                    className="p-4 rounded-lg border hover:bg-secondary/30 transition-colors cursor-pointer"
+                    className="p-3 sm:p-4 rounded-lg border hover:bg-secondary/30 transition-colors cursor-pointer touch-manipulation"
                     onClick={() => setSelectedTicket(ticket)}
                   >
-                    <div className="flex items-start justify-between gap-4">
+                    <div className="flex items-start justify-between gap-3 sm:gap-4">
                       <div className="flex-1 min-w-0">
-                        <h4 className="font-medium truncate">{ticket.subject}</h4>
-                        <p className="text-sm text-muted-foreground truncate">
+                        <h4 className="font-medium text-sm sm:text-base truncate">{ticket.subject}</h4>
+                        <p className="text-xs sm:text-sm text-muted-foreground truncate">
                           {categoryInfo?.label} • {format(new Date(ticket.created_at), "MMM d, yyyy")}
                         </p>
                       </div>
                       <div className="flex items-center gap-2">
-                        <Badge className={statusInfo?.color + " text-white text-xs"}>
+                        <Badge className={statusInfo?.color + " text-white text-[10px] sm:text-xs"}>
                           {statusInfo?.label}
                         </Badge>
-                        <Button variant="ghost" size="icon" className="h-8 w-8">
+                        <Button variant="ghost" size="icon" className="h-8 w-8 hidden sm:flex">
                           <Eye className="w-4 h-4" />
                         </Button>
                       </div>
@@ -435,11 +435,11 @@ const Support = () => {
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ delay: 0.2 }}
-          className="rounded-xl bg-card p-6 border border-border"
+          className="rounded-xl bg-card p-4 sm:p-6 border border-border"
         >
-          <div className="flex items-center gap-2 mb-6">
-            <HelpCircle className="w-5 h-5 text-primary" />
-            <h2 className="text-lg font-semibold text-foreground">
+          <div className="flex items-center gap-2 mb-4 sm:mb-6">
+            <HelpCircle className="w-4 h-4 sm:w-5 sm:h-5 text-primary" />
+            <h2 className="text-base sm:text-lg font-semibold text-foreground">
               Frequently Asked Questions
             </h2>
           </div>
@@ -449,12 +449,12 @@ const Support = () => {
               <AccordionItem
                 key={index}
                 value={`item-${index}`}
-                className="border rounded-lg px-4"
+                className="border rounded-lg px-3 sm:px-4"
               >
-                <AccordionTrigger className="text-sm text-left hover:no-underline">
+                <AccordionTrigger className="text-xs sm:text-sm text-left hover:no-underline py-3 sm:py-4">
                   {faq.question}
                 </AccordionTrigger>
-                <AccordionContent className="text-sm text-muted-foreground">
+                <AccordionContent className="text-xs sm:text-sm text-muted-foreground pb-3 sm:pb-4">
                   {faq.answer}
                 </AccordionContent>
               </AccordionItem>

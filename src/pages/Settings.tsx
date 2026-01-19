@@ -157,13 +157,13 @@ const Settings = () => {
 
   return (
     <DashboardLayout>
-      <div className="space-y-8 max-w-4xl">
+      <div className="space-y-6 sm:space-y-8 max-w-4xl">
         {/* Header */}
         <div>
-          <h1 className="text-3xl font-display font-bold text-foreground">
+          <h1 className="text-2xl sm:text-3xl font-display font-bold text-foreground">
             Settings
           </h1>
-          <p className="text-muted-foreground">
+          <p className="text-sm sm:text-base text-muted-foreground">
             Manage your account settings and preferences.
           </p>
         </div>
@@ -174,19 +174,19 @@ const Settings = () => {
           animate={{ opacity: 1, y: 0 }}
         >
           <Card>
-            <CardHeader>
-              <CardTitle className="flex items-center gap-2">
-                <User className="w-5 h-5" />
+            <CardHeader className="px-4 sm:px-6">
+              <CardTitle className="flex items-center gap-2 text-base sm:text-lg">
+                <User className="w-4 h-4 sm:w-5 sm:h-5" />
                 Profile Information
               </CardTitle>
-              <CardDescription>
+              <CardDescription className="text-xs sm:text-sm">
                 Update your personal information and email address.
               </CardDescription>
             </CardHeader>
-            <CardContent className="space-y-4">
-              <div className="grid sm:grid-cols-2 gap-4">
+            <CardContent className="px-4 sm:px-6 space-y-4">
+              <div className="grid gap-4">
                 <div className="space-y-2">
-                  <Label htmlFor="fullName">Full Name</Label>
+                  <Label htmlFor="fullName" className="text-sm">Full Name</Label>
                   <Input
                     id="fullName"
                     value={profile.fullName}
@@ -194,22 +194,23 @@ const Settings = () => {
                       setProfile({ ...profile, fullName: e.target.value })
                     }
                     placeholder="Enter your name"
+                    className="h-11 sm:h-10 touch-manipulation"
                   />
                 </div>
                 <div className="space-y-2">
-                  <Label htmlFor="email">Email Address</Label>
+                  <Label htmlFor="email" className="text-sm">Email Address</Label>
                   <div className="relative">
                     <Mail className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
                     <Input
                       id="email"
                       value={profile.email}
-                      className="pl-10"
+                      className="pl-10 h-11 sm:h-10"
                       disabled
                     />
                   </div>
                 </div>
               </div>
-              <Button onClick={handleUpdateProfile} disabled={isLoading}>
+              <Button onClick={handleUpdateProfile} disabled={isLoading} className="h-10 touch-manipulation">
                 {isLoading ? (
                   <Loader2 className="w-4 h-4 mr-2 animate-spin" />
                 ) : (
@@ -228,30 +229,30 @@ const Settings = () => {
           transition={{ delay: 0.1 }}
         >
           <Card>
-            <CardHeader>
-              <CardTitle className="flex items-center gap-2">
-                <Key className="w-5 h-5" />
+            <CardHeader className="px-4 sm:px-6">
+              <CardTitle className="flex items-center gap-2 text-base sm:text-lg">
+                <Key className="w-4 h-4 sm:w-5 sm:h-5" />
                 API Access
               </CardTitle>
-              <CardDescription>
+              <CardDescription className="text-xs sm:text-sm">
                 Your API key for integrating with our services.
               </CardDescription>
             </CardHeader>
-            <CardContent className="space-y-4">
+            <CardContent className="px-4 sm:px-6 space-y-4">
               <div className="space-y-2">
-                <Label>Your API Key</Label>
-                <div className="flex gap-2">
+                <Label className="text-sm">Your API Key</Label>
+                <div className="flex flex-col sm:flex-row gap-2">
                   <div className="relative flex-1">
                     <Input
                       value={profile.apiKey}
                       type={showPassword ? "text" : "password"}
                       readOnly
-                      className="pr-10 font-mono text-sm"
+                      className="pr-10 font-mono text-xs sm:text-sm h-11 sm:h-10"
                     />
                     <button
                       type="button"
                       onClick={() => setShowPassword(!showPassword)}
-                      className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground"
+                      className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground touch-manipulation"
                     >
                       {showPassword ? (
                         <EyeOff className="w-4 h-4" />
@@ -260,18 +261,20 @@ const Settings = () => {
                       )}
                     </button>
                   </div>
-                  <Button variant="outline" size="icon" onClick={handleCopyApiKey}>
-                    {copied ? (
-                      <Check className="w-4 h-4 text-success" />
-                    ) : (
-                      <Copy className="w-4 h-4" />
-                    )}
-                  </Button>
-                  <Button variant="outline" size="icon" onClick={handleRegenerateApiKey}>
-                    <RefreshCw className="w-4 h-4" />
-                  </Button>
+                  <div className="flex gap-2">
+                    <Button variant="outline" size="icon" onClick={handleCopyApiKey} className="h-11 w-11 sm:h-10 sm:w-10 touch-manipulation">
+                      {copied ? (
+                        <Check className="w-4 h-4 text-success" />
+                      ) : (
+                        <Copy className="w-4 h-4" />
+                      )}
+                    </Button>
+                    <Button variant="outline" size="icon" onClick={handleRegenerateApiKey} className="h-11 w-11 sm:h-10 sm:w-10 touch-manipulation">
+                      <RefreshCw className="w-4 h-4" />
+                    </Button>
+                  </div>
                 </div>
-                <p className="text-xs text-muted-foreground">
+                <p className="text-[10px] sm:text-xs text-muted-foreground">
                   Keep your API key secret. Never share it publicly.
                 </p>
               </div>
@@ -286,19 +289,19 @@ const Settings = () => {
           transition={{ delay: 0.2 }}
         >
           <Card>
-            <CardHeader>
-              <CardTitle className="flex items-center gap-2">
-                <Lock className="w-5 h-5" />
+            <CardHeader className="px-4 sm:px-6">
+              <CardTitle className="flex items-center gap-2 text-base sm:text-lg">
+                <Lock className="w-4 h-4 sm:w-5 sm:h-5" />
                 Change Password
               </CardTitle>
-              <CardDescription>
+              <CardDescription className="text-xs sm:text-sm">
                 Update your password to keep your account secure.
               </CardDescription>
             </CardHeader>
-            <CardContent className="space-y-4">
-              <div className="grid sm:grid-cols-3 gap-4">
+            <CardContent className="px-4 sm:px-6 space-y-4">
+              <div className="grid gap-4">
                 <div className="space-y-2">
-                  <Label htmlFor="currentPassword">Current Password</Label>
+                  <Label htmlFor="currentPassword" className="text-sm">Current Password</Label>
                   <Input
                     id="currentPassword"
                     type="password"
@@ -307,10 +310,11 @@ const Settings = () => {
                       setPasswords({ ...passwords, current: e.target.value })
                     }
                     placeholder="••••••••"
+                    className="h-11 sm:h-10 touch-manipulation"
                   />
                 </div>
                 <div className="space-y-2">
-                  <Label htmlFor="newPassword">New Password</Label>
+                  <Label htmlFor="newPassword" className="text-sm">New Password</Label>
                   <Input
                     id="newPassword"
                     type="password"
@@ -319,10 +323,11 @@ const Settings = () => {
                       setPasswords({ ...passwords, new: e.target.value })
                     }
                     placeholder="••••••••"
+                    className="h-11 sm:h-10 touch-manipulation"
                   />
                 </div>
                 <div className="space-y-2">
-                  <Label htmlFor="confirmPassword">Confirm Password</Label>
+                  <Label htmlFor="confirmPassword" className="text-sm">Confirm Password</Label>
                   <Input
                     id="confirmPassword"
                     type="password"
@@ -331,10 +336,11 @@ const Settings = () => {
                       setPasswords({ ...passwords, confirm: e.target.value })
                     }
                     placeholder="••••••••"
+                    className="h-11 sm:h-10 touch-manipulation"
                   />
                 </div>
               </div>
-              <Button onClick={handleUpdatePassword} disabled={isLoading}>
+              <Button onClick={handleUpdatePassword} disabled={isLoading} className="h-10 touch-manipulation">
                 {isLoading ? (
                   <Loader2 className="w-4 h-4 mr-2 animate-spin" />
                 ) : (
@@ -353,21 +359,21 @@ const Settings = () => {
           transition={{ delay: 0.3 }}
         >
           <Card>
-            <CardHeader>
-              <CardTitle className="flex items-center gap-2">
-                <Bell className="w-5 h-5" />
+            <CardHeader className="px-4 sm:px-6">
+              <CardTitle className="flex items-center gap-2 text-base sm:text-lg">
+                <Bell className="w-4 h-4 sm:w-5 sm:h-5" />
                 Notification Preferences
               </CardTitle>
-              <CardDescription>
+              <CardDescription className="text-xs sm:text-sm">
                 Choose what notifications you want to receive.
               </CardDescription>
             </CardHeader>
-            <CardContent className="space-y-4">
+            <CardContent className="px-4 sm:px-6 space-y-4">
               <div className="space-y-4">
-                <div className="flex items-center justify-between">
-                  <div>
-                    <p className="font-medium text-foreground">Order Updates</p>
-                    <p className="text-sm text-muted-foreground">
+                <div className="flex items-center justify-between gap-4">
+                  <div className="flex-1 min-w-0">
+                    <p className="font-medium text-sm sm:text-base text-foreground">Order Updates</p>
+                    <p className="text-xs sm:text-sm text-muted-foreground">
                       Get notified when your orders start and complete.
                     </p>
                   </div>
@@ -379,10 +385,10 @@ const Settings = () => {
                   />
                 </div>
                 <Separator />
-                <div className="flex items-center justify-between">
-                  <div>
-                    <p className="font-medium text-foreground">Wallet Alerts</p>
-                    <p className="text-sm text-muted-foreground">
+                <div className="flex items-center justify-between gap-4">
+                  <div className="flex-1 min-w-0">
+                    <p className="font-medium text-sm sm:text-base text-foreground">Wallet Alerts</p>
+                    <p className="text-xs sm:text-sm text-muted-foreground">
                       Get notified for deposits and low balance.
                     </p>
                   </div>
@@ -394,10 +400,10 @@ const Settings = () => {
                   />
                 </div>
                 <Separator />
-                <div className="flex items-center justify-between">
-                  <div>
-                    <p className="font-medium text-foreground">Promotions</p>
-                    <p className="text-sm text-muted-foreground">
+                <div className="flex items-center justify-between gap-4">
+                  <div className="flex-1 min-w-0">
+                    <p className="font-medium text-sm sm:text-base text-foreground">Promotions</p>
+                    <p className="text-xs sm:text-sm text-muted-foreground">
                       Receive offers and promotional content.
                     </p>
                   </div>
@@ -409,10 +415,10 @@ const Settings = () => {
                   />
                 </div>
                 <Separator />
-                <div className="flex items-center justify-between">
-                  <div>
-                    <p className="font-medium text-foreground">Weekly Report</p>
-                    <p className="text-sm text-muted-foreground">
+                <div className="flex items-center justify-between gap-4">
+                  <div className="flex-1 min-w-0">
+                    <p className="font-medium text-sm sm:text-base text-foreground">Weekly Report</p>
+                    <p className="text-xs sm:text-sm text-muted-foreground">
                       Get a summary of your weekly activity.
                     </p>
                   </div>
