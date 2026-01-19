@@ -2,6 +2,7 @@ import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/contexts/AuthContext";
 import { toast } from "sonner";
+import { useEffect } from "react";
 
 export interface SupportTicket {
   id: string;
@@ -79,9 +80,34 @@ export const TICKET_PRIORITIES = [
   { value: "urgent", label: "Urgent", color: "bg-red-500" },
 ];
 
-// Hook to fetch user's tickets
+// Hook to fetch user's tickets with real-time updates
 export function useUserTickets() {
   const { user } = useAuth();
+  const queryClient = useQueryClient();
+
+  useEffect(() => {
+    if (!user) return;
+
+    const channel = supabase
+      .channel(`user-tickets-${user.id}`)
+      .on(
+        'postgres_changes',
+        {
+          event: '*',
+          schema: 'public',
+          table: 'support_tickets',
+          filter: `user_id=eq.${user.id}`,
+        },
+        () => {
+          queryClient.invalidateQueries({ queryKey: ["support-tickets", user.id] });
+        }
+      )
+      .subscribe();
+
+    return () => {
+      supabase.removeChannel(channel);
+    };
+  }, [user, queryClient]);
 
   return useQuery({
     queryKey: ["support-tickets", user?.id],
@@ -152,8 +178,34 @@ export function useAllTickets(statusFilter?: string) {
   });
 }
 
-// Hook to fetch ticket replies
+// Hook to fetch ticket replies with real-time updates
 export function useTicketReplies(ticketId: string) {
+  const queryClient = useQueryClient();
+
+  useEffect(() => {
+    if (!ticketId) return;
+
+    const channel = supabase
+      .channel(`ticket-replies-${ticketId}`)
+      .on(
+        'postgres_changes',
+        {
+          event: 'INSERT',
+          schema: 'public',
+          table: 'support_replies',
+          filter: `ticket_id=eq.${ticketId}`,
+        },
+        () => {
+          queryClient.invalidateQueries({ queryKey: ["ticket-replies", ticketId] });
+        }
+      )
+      .subscribe();
+
+    return () => {
+      supabase.removeChannel(channel);
+    };
+  }, [ticketId, queryClient]);
+
   return useQuery({
     queryKey: ["ticket-replies", ticketId],
     queryFn: async () => {
