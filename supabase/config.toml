@@ -1,1 +1,7 @@
 project_id = "ktqocmffxzgkpdgckbfc"
+
+[functions.process-order]
+verify_jwt = false
+
+[functions.check-order-status]
+verify_jwt = false
