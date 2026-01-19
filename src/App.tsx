@@ -21,6 +21,7 @@ import AdminProviders from "./pages/AdminProviders";
 import AdminServices from "./pages/AdminServices";
 import AdminUsers from "./pages/AdminUsers";
 import AdminOrders from "./pages/AdminOrders";
+import AdminTransactions from "./pages/AdminTransactions";
 import Login from "./pages/Login";
 import Register from "./pages/Register";
 import ForgotPassword from "./pages/ForgotPassword";
@@ -154,6 +155,16 @@ const App = () => (
                 <ProtectedRoute>
                   <AdminRoute>
                     <AdminOrders />
+                  </AdminRoute>
+                </ProtectedRoute>
+              }
+            />
+            <Route
+              path="/admin/transactions"
+              element={
+                <ProtectedRoute>
+                  <AdminRoute>
+                    <AdminTransactions />
                   </AdminRoute>
                 </ProtectedRoute>
               }
