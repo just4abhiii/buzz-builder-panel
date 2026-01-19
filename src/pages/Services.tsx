@@ -87,7 +87,8 @@ const Services = () => {
                 transition={{ delay: index * 0.05 }}
               >
                 <ServiceCard
-                  id={index + 1}
+                  id={service.id}
+                  serviceNumber={service.provider_service_id || undefined}
                   name={service.name}
                   category={service.category}
                   price={Number(service.price)}
