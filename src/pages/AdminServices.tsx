@@ -9,6 +9,7 @@ import {
   useCreateService,
   useUpdateService,
   useDeleteService,
+  useBulkDeleteServices,
   AdminService,
   CreateServiceInput,
 } from "@/hooks/useAdminServices";
@@ -24,15 +25,19 @@ export default function AdminServices() {
   const createService = useCreateService();
   const updateService = useUpdateService();
   const deleteService = useDeleteService();
+  const bulkDeleteServices = useBulkDeleteServices();
 
   const handleSubmit = (data: CreateServiceInput) => {
     if (editingService) {
-      updateService.mutate({ id: editingService.id, ...data }, {
-        onSuccess: () => {
-          setFormOpen(false);
-          setEditingService(null);
-        },
-      });
+      updateService.mutate(
+        { id: editingService.id, ...data },
+        {
+          onSuccess: () => {
+            setFormOpen(false);
+            setEditingService(null);
+          },
+        }
+      );
     } else {
       createService.mutate(data, {
         onSuccess: () => {
@@ -49,6 +54,10 @@ export default function AdminServices() {
 
   const handleDelete = (id: string) => {
     deleteService.mutate(id);
+  };
+
+  const handleBulkDelete = (ids: string[]) => {
+    bulkDeleteServices.mutate(ids);
   };
 
   const handleOpenChange = (open: boolean) => {
@@ -95,7 +104,9 @@ export default function AdminServices() {
                 services={services || []}
                 onEdit={handleEdit}
                 onDelete={handleDelete}
+                onBulkDelete={handleBulkDelete}
                 isDeleting={deleteService.isPending}
+                isBulkDeleting={bulkDeleteServices.isPending}
               />
             )}
           </CardContent>
