@@ -4,6 +4,17 @@ import { useAuth } from "@/contexts/AuthContext";
 import { toast } from "sonner";
 import { useEffect } from "react";
 
+export interface TicketAttachment {
+  id: string;
+  ticket_id: string;
+  user_id: string;
+  file_name: string;
+  file_path: string;
+  file_size: number;
+  mime_type: string;
+  created_at: string;
+}
+
 export interface SupportTicket {
   id: string;
   user_id: string;
@@ -27,6 +38,7 @@ export interface SupportTicket {
     full_name: string | null;
     email: string | null;
   } | null;
+  attachments?: TicketAttachment[];
 }
 
 export interface SupportReply {
@@ -48,6 +60,7 @@ export interface CreateTicketData {
   subject: string;
   message: string;
   priority?: string;
+  attachments?: File[];
 }
 
 export const TICKET_CATEGORIES = [
@@ -235,7 +248,7 @@ export function useTicketReplies(ticketId: string) {
   });
 }
 
-// Hook to create a ticket
+// Hook to create a ticket with attachments
 export function useCreateTicket() {
   const queryClient = useQueryClient();
   const { user } = useAuth();
@@ -244,6 +257,7 @@ export function useCreateTicket() {
     mutationFn: async (data: CreateTicketData) => {
       if (!user) throw new Error("Not authenticated");
 
+      // Create ticket first
       const { data: ticket, error } = await supabase
         .from("support_tickets")
         .insert({
@@ -258,6 +272,33 @@ export function useCreateTicket() {
         .single();
 
       if (error) throw error;
+
+      // Upload attachments if provided
+      if (data.attachments && data.attachments.length > 0) {
+        for (const file of data.attachments) {
+          const filePath = `${user.id}/${ticket.id}/${Date.now()}_${file.name}`;
+          
+          const { error: uploadError } = await supabase.storage
+            .from("ticket-attachments")
+            .upload(filePath, file);
+
+          if (uploadError) {
+            console.error("Failed to upload attachment:", uploadError);
+            continue;
+          }
+
+          // Save attachment record
+          await supabase.from("ticket_attachments").insert({
+            ticket_id: ticket.id,
+            user_id: user.id,
+            file_name: file.name,
+            file_path: filePath,
+            file_size: file.size,
+            mime_type: file.type,
+          });
+        }
+      }
+
       return ticket;
     },
     onSuccess: () => {
@@ -270,7 +311,33 @@ export function useCreateTicket() {
   });
 }
 
-// Hook to add a reply
+// Hook to fetch ticket attachments
+export function useTicketAttachments(ticketId: string) {
+  return useQuery({
+    queryKey: ["ticket-attachments", ticketId],
+    queryFn: async () => {
+      const { data, error } = await supabase
+        .from("ticket_attachments")
+        .select("*")
+        .eq("ticket_id", ticketId)
+        .order("created_at", { ascending: true });
+
+      if (error) throw error;
+      return data as TicketAttachment[];
+    },
+    enabled: !!ticketId,
+  });
+}
+
+// Helper to get public URL for an attachment
+export function getAttachmentUrl(filePath: string): string {
+  const { data } = supabase.storage
+    .from("ticket-attachments")
+    .getPublicUrl(filePath);
+  return data.publicUrl;
+}
+
+// Hook to add a reply (with email notification for admin replies)
 export function useAddReply() {
   const queryClient = useQueryClient();
   const { user } = useAuth();
@@ -299,11 +366,24 @@ export function useAddReply() {
         .single();
 
       if (error) throw error;
+
+      // Send email notification if admin reply
+      if (isAdmin) {
+        try {
+          await supabase.functions.invoke("send-ticket-reply-notification", {
+            body: { ticketId, replyMessage: message },
+          });
+        } catch (emailError) {
+          console.error("Failed to send email notification:", emailError);
+          // Don't throw - reply was still created successfully
+        }
+      }
+
       return data;
     },
     onSuccess: (_, variables) => {
       queryClient.invalidateQueries({ queryKey: ["ticket-replies", variables.ticketId] });
-      toast.success("Reply sent!");
+      toast.success(variables.isAdmin ? "Reply sent & user notified!" : "Reply sent!");
     },
     onError: (error) => {
       toast.error("Failed to send reply: " + error.message);
