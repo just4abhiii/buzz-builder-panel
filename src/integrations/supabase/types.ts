@@ -14,6 +14,56 @@ export type Database = {
   }
   public: {
     Tables: {
+      order_templates: {
+        Row: {
+          created_at: string
+          drip_interval: number | null
+          drip_interval_unit: string | null
+          drip_runs: number | null
+          id: string
+          is_drip_feed: boolean | null
+          name: string
+          quantity: number | null
+          service_id: string | null
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          drip_interval?: number | null
+          drip_interval_unit?: string | null
+          drip_runs?: number | null
+          id?: string
+          is_drip_feed?: boolean | null
+          name: string
+          quantity?: number | null
+          service_id?: string | null
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          drip_interval?: number | null
+          drip_interval_unit?: string | null
+          drip_runs?: number | null
+          id?: string
+          is_drip_feed?: boolean | null
+          name?: string
+          quantity?: number | null
+          service_id?: string | null
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "order_templates_service_id_fkey"
+            columns: ["service_id"]
+            isOneToOne: false
+            referencedRelation: "services"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       orders: {
         Row: {
           created_at: string

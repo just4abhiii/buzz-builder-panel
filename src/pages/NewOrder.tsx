@@ -12,13 +12,16 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { motion } from "framer-motion";
-import { ShoppingCart, Zap, Loader2, Clock, AlertCircle } from "lucide-react";
+import { ShoppingCart, Zap, Loader2, Clock, AlertCircle, Save } from "lucide-react";
 import { useServices } from "@/hooks/useServices";
 import { useCreateOrder } from "@/hooks/useOrders";
 import { useWallet } from "@/hooks/useWallet";
 import { toast } from "sonner";
 import DripFeedSection from "@/components/orders/DripFeedSection";
 import { Badge } from "@/components/ui/badge";
+import TemplateSelector from "@/components/orders/TemplateSelector";
+import SaveTemplateDialog from "@/components/orders/SaveTemplateDialog";
+import { OrderTemplate } from "@/hooks/useOrderTemplates";
 
 const NewOrder = () => {
   const [searchParams] = useSearchParams();
@@ -32,6 +35,7 @@ const NewOrder = () => {
   const [dripRuns, setDripRuns] = useState("");
   const [dripInterval, setDripInterval] = useState("");
   const [intervalUnit, setIntervalUnit] = useState<"minutes" | "hours" | "days">("minutes");
+  const [saveTemplateOpen, setSaveTemplateOpen] = useState(false);
 
   const { data: services = [], isLoading: servicesLoading } = useServices();
   const { data: wallet } = useWallet();
@@ -47,6 +51,26 @@ const NewOrder = () => {
       setSelectedService(preselectedServiceId);
     }
   }, [preselectedServiceId, services]);
+
+  const handleApplyTemplate = (template: OrderTemplate) => {
+    if (template.service_id) {
+      setSelectedService(template.service_id);
+    }
+    if (template.quantity) {
+      setQuantity(template.quantity.toString());
+    }
+    setDripFeedEnabled(template.is_drip_feed);
+    if (template.drip_runs) {
+      setDripRuns(template.drip_runs.toString());
+    }
+    if (template.drip_interval) {
+      setDripInterval(template.drip_interval.toString());
+    }
+    if (template.drip_interval_unit) {
+      setIntervalUnit(template.drip_interval_unit);
+    }
+    toast.success(`Template "${template.name}" applied!`);
+  };
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -88,14 +112,17 @@ const NewOrder = () => {
   return (
     <DashboardLayout>
       <div className="max-w-3xl mx-auto space-y-8">
-        {/* Header */}
-        <div>
-          <h1 className="text-3xl font-display font-bold text-foreground">
-            New Order
-          </h1>
-          <p className="text-muted-foreground">
-            Place a new order for your social media growth.
-          </p>
+        {/* Header with Template Selector */}
+        <div className="flex items-center justify-between gap-4">
+          <div>
+            <h1 className="text-3xl font-display font-bold text-foreground">
+              New Order
+            </h1>
+            <p className="text-muted-foreground">
+              Place a new order for your social media growth.
+            </p>
+          </div>
+          <TemplateSelector onSelect={handleApplyTemplate} />
         </div>
 
         {/* Order Form */}
@@ -165,18 +192,34 @@ const NewOrder = () => {
 
           {/* Drip-Feed Options - Show for drip-enabled services */}
           {service?.drip_feed_enabled && (
-            <DripFeedSection
-              enabled={dripFeedEnabled}
-              onEnabledChange={setDripFeedEnabled}
-              runs={dripRuns}
-              onRunsChange={setDripRuns}
-              interval={dripInterval}
-              onIntervalChange={setDripInterval}
-              intervalUnit={intervalUnit}
-              onIntervalUnitChange={setIntervalUnit}
-              quantity={qty}
-              minQuantity={service.min_quantity}
-            />
+            <div className="space-y-3">
+              <DripFeedSection
+                enabled={dripFeedEnabled}
+                onEnabledChange={setDripFeedEnabled}
+                runs={dripRuns}
+                onRunsChange={setDripRuns}
+                interval={dripInterval}
+                onIntervalChange={setDripInterval}
+                intervalUnit={intervalUnit}
+                onIntervalUnitChange={setIntervalUnit}
+                quantity={qty}
+                minQuantity={service.min_quantity}
+              />
+              
+              {/* Save Template Button */}
+              {dripFeedEnabled && dripRuns && dripInterval && (
+                <Button
+                  type="button"
+                  variant="outline"
+                  size="sm"
+                  className="gap-2"
+                  onClick={() => setSaveTemplateOpen(true)}
+                >
+                  <Save className="w-4 h-4" />
+                  Save as Template
+                </Button>
+              )}
+            </div>
           )}
 
           {/* Drip-Feed Not Available Notice */}
@@ -265,6 +308,20 @@ const NewOrder = () => {
             </p>
           </div>
         </motion.form>
+
+        {/* Save Template Dialog */}
+        <SaveTemplateDialog
+          open={saveTemplateOpen}
+          onOpenChange={setSaveTemplateOpen}
+          templateData={{
+            service_id: selectedService || undefined,
+            quantity: qty || undefined,
+            is_drip_feed: dripFeedEnabled,
+            drip_runs: parseInt(dripRuns) || undefined,
+            drip_interval: parseInt(dripInterval) || undefined,
+            drip_interval_unit: intervalUnit,
+          }}
+        />
       </div>
     </DashboardLayout>
   );
