@@ -148,9 +148,11 @@ const NewOrder = () => {
                 <SelectContent className="max-h-[50vh]">
                   {services.map((s) => (
                     <SelectItem key={s.id} value={s.id} className="py-3">
-                      <span className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-1 sm:gap-4">
-                        <span className="text-sm">{s.name}</span>
-                        <span className="text-xs sm:text-sm text-muted-foreground">
+                      <span className="flex min-w-0 flex-col sm:flex-row sm:items-center sm:justify-between gap-1 sm:gap-4">
+                        <span className="text-sm leading-snug line-clamp-2">
+                          {s.name}
+                        </span>
+                        <span className="text-xs sm:text-sm text-muted-foreground shrink-0">
                           ${Number(s.price).toFixed(2)}/1k
                         </span>
                       </span>
