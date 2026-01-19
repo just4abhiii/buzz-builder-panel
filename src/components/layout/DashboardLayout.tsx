@@ -1,7 +1,7 @@
 import { ReactNode, useState } from "react";
 import DashboardSidebar from "./DashboardSidebar";
 import MobileBottomNav from "./MobileBottomNav";
-import { Bell, Search, User, Menu, LogOut, Wallet, Sparkles } from "lucide-react";
+import { Bell, Search, User, Menu, LogOut, Wallet } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { useAuth } from "@/contexts/AuthContext";
@@ -106,14 +106,13 @@ const DashboardLayout = ({ children }: DashboardLayoutProps) => {
 
               {/* User Menu */}
               <DropdownMenu>
-                <DropdownMenuTrigger asChild>
-                  <Button variant="ghost" size="icon" className="rounded-xl w-10 h-10 hover:bg-secondary">
-                    <div className="w-9 h-9 rounded-xl bg-gradient-to-br from-primary via-primary to-accent flex items-center justify-center shadow-md relative overflow-hidden">
-                      <User className="w-4 h-4 text-primary-foreground relative z-10" />
-                      <Sparkles className="absolute top-0.5 right-0.5 w-2.5 h-2.5 text-white/50" />
-                    </div>
-                  </Button>
-                </DropdownMenuTrigger>
+              <DropdownMenuTrigger asChild>
+                <Button variant="ghost" size="icon" className="rounded-xl w-10 h-10 hover:bg-secondary">
+                  <div className="w-9 h-9 rounded-lg bg-gradient-to-br from-primary to-accent flex items-center justify-center shadow-md">
+                    <User className="w-4 h-4 text-white" />
+                  </div>
+                </Button>
+              </DropdownMenuTrigger>
                 <DropdownMenuContent align="end" className="w-60 p-2 rounded-xl shadow-premium">
                   <div className="px-3 py-2 rounded-lg bg-secondary/50 mb-2">
                     <p className="text-sm font-semibold truncate">{user?.user_metadata?.full_name || "User"}</p>

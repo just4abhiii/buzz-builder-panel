@@ -1,5 +1,5 @@
 import { Link, useLocation, useNavigate } from "react-router-dom";
-import { LayoutDashboard, ShoppingCart, History, Wallet, Package, Sparkles } from "lucide-react";
+import { LayoutDashboard, ShoppingCart, History, Wallet, Package } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { useSwipeGesture, triggerHaptic } from "@/hooks/useSwipeGesture";
 import { useCallback, useMemo } from "react";
@@ -93,15 +93,12 @@ const MobileBottomNav = () => {
             >
               {item.primary ? (
                 <div className={cn(
-                  "relative flex items-center justify-center w-14 h-14 rounded-2xl -mt-8 shadow-xl transition-all active:scale-90",
+                  "relative flex items-center justify-center w-12 h-12 rounded-xl -mt-6 shadow-lg transition-all active:scale-90",
                   active 
-                    ? "bg-primary text-primary-foreground shadow-primary/40" 
-                    : "bg-gradient-to-br from-primary via-primary to-accent text-primary-foreground shadow-primary/30"
+                    ? "bg-primary text-white shadow-primary/30" 
+                    : "bg-gradient-to-br from-primary to-accent text-white shadow-primary/25"
                 )}>
-                  <Icon className="w-6 h-6 relative z-10" />
-                  <Sparkles className="absolute top-1 right-1 w-3 h-3 text-white/60 animate-pulse-subtle" />
-                  {/* Glow effect */}
-                  <div className="absolute inset-0 rounded-2xl bg-gradient-to-br from-primary to-accent blur-lg opacity-40 -z-10" />
+                  <Icon className="w-5 h-5" />
                 </div>
               ) : (
                 <div className={cn(
