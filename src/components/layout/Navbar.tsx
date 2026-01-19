@@ -1,8 +1,10 @@
 import { Link, useLocation } from "react-router-dom";
 import { Button } from "@/components/ui/button";
-import { Zap, Menu, X } from "lucide-react";
+import { Menu, X } from "lucide-react";
 import { useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
+import { BRAND_NAME } from "@/lib/brand";
+import logoIcon from "@/assets/logo-icon.png";
 
 const Navbar = () => {
   const [isOpen, setIsOpen] = useState(false);
@@ -23,10 +25,10 @@ const Navbar = () => {
         <div className="flex items-center justify-between h-16">
           {/* Logo */}
           <Link to="/" className="flex items-center gap-2 group">
-            <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-primary to-accent flex items-center justify-center shadow-lg group-hover:shadow-xl transition-shadow">
-              <Zap className="w-5 h-5 text-primary-foreground" />
+            <div className="w-10 h-10 rounded-xl overflow-hidden shadow-lg group-hover:shadow-xl transition-shadow">
+              <img src={logoIcon} alt={BRAND_NAME} className="w-full h-full object-cover" />
             </div>
-            <span className="text-xl font-display font-bold gradient-text">SMM Pro</span>
+            <span className="text-xl font-display font-bold gradient-text">{BRAND_NAME}</span>
           </Link>
 
           {/* Desktop Navigation */}

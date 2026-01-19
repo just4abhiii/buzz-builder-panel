@@ -11,10 +11,9 @@ import {
   Users,
   ArrowRight,
   Star,
-  CheckCircle2,
-  Globe,
 } from "lucide-react";
-
+import { BRAND_NAME, BRAND_TAGLINE } from "@/lib/brand";
+import logoIcon from "@/assets/logo-icon.png";
 const features = [
   {
     icon: <Zap className="w-6 h-6" />,
@@ -102,10 +101,9 @@ const Landing = () => {
             </div>
 
             <h1 className="text-4xl md:text-6xl lg:text-7xl font-display font-bold text-foreground leading-tight mb-6">
-              Grow Your Social Media
-              <span className="block gradient-text">Faster Than Ever</span>
+              {BRAND_TAGLINE}
+              <span className="block gradient-text">Grow Faster Than Ever</span>
             </h1>
-
             <p className="text-xl text-muted-foreground max-w-2xl mx-auto mb-8">
               The most reliable SMM panel with instant delivery, 24/7 support,
               and the best prices in the market. Join 100K+ satisfied customers.
@@ -156,7 +154,7 @@ const Landing = () => {
             className="text-center mb-16"
           >
             <h2 className="text-3xl md:text-4xl font-display font-bold text-foreground mb-4">
-              Why Choose SMM Pro?
+              Why Choose {BRAND_NAME}?
             </h2>
             <p className="text-lg text-muted-foreground max-w-2xl mx-auto">
               We provide the best tools and features to help you grow your social
@@ -316,11 +314,11 @@ const Landing = () => {
         <div className="container mx-auto px-4">
           <div className="flex flex-col md:flex-row items-center justify-between gap-6">
             <div className="flex items-center gap-2">
-              <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-primary to-accent flex items-center justify-center shadow-lg">
-                <Zap className="w-5 h-5 text-primary-foreground" />
+              <div className="w-10 h-10 rounded-xl overflow-hidden shadow-lg">
+                <img src={logoIcon} alt={BRAND_NAME} className="w-full h-full object-cover" />
               </div>
               <span className="text-xl font-display font-bold gradient-text">
-                SMM Pro
+                {BRAND_NAME}
               </span>
             </div>
 
@@ -343,7 +341,7 @@ const Landing = () => {
             </div>
 
             <p className="text-sm text-muted-foreground">
-              © 2024 SMM Pro. All rights reserved.
+              © {new Date().getFullYear()} {BRAND_NAME}. All rights reserved.
             </p>
           </div>
         </div>
