@@ -142,3 +142,29 @@ export const useDeleteService = () => {
     },
   });
 };
+
+export const useBulkDeleteServices = () => {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: async (ids: string[]) => {
+      if (!ids.length) return 0;
+
+      const { error, count } = await supabase
+        .from("services")
+        .delete({ count: "exact" })
+        .in("id", ids);
+
+      if (error) throw error;
+      return count ?? ids.length;
+    },
+    onSuccess: (count) => {
+      queryClient.invalidateQueries({ queryKey: ["admin-services"] });
+      queryClient.invalidateQueries({ queryKey: ["services"] });
+      toast.success(`Deleted ${count} services successfully!`);
+    },
+    onError: (error) => {
+      toast.error(`Bulk delete failed: ${error.message}`);
+    },
+  });
+};
