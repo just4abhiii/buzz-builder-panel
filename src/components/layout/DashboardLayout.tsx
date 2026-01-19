@@ -8,6 +8,7 @@ import { useAuth } from "@/contexts/AuthContext";
 import { useNavigate } from "react-router-dom";
 import { useWallet } from "@/hooks/useWallet";
 import { useIsAdmin } from "@/hooks/useUserRole";
+import { ThemeToggle } from "@/components/ThemeToggle";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -93,6 +94,9 @@ const DashboardLayout = ({ children }: DashboardLayoutProps) => {
                   ${wallet?.balance?.toFixed(2) || "0.00"}
                 </span>
               </div>
+
+              {/* Theme Toggle */}
+              <ThemeToggle />
 
               {/* Notifications */}
               <Button variant="ghost" size="icon" className="relative w-10 h-10 rounded-xl hover:bg-secondary">
