@@ -14,7 +14,241 @@ export type Database = {
   }
   public: {
     Tables: {
-      [_ in never]: never
+      orders: {
+        Row: {
+          created_at: string
+          drip_interval: number | null
+          drip_interval_unit: string | null
+          drip_runs: number | null
+          error_message: string | null
+          id: string
+          is_drip_feed: boolean | null
+          link: string
+          price: number
+          provider_order_id: string | null
+          quantity: number
+          remains: number | null
+          service_id: string
+          start_count: number | null
+          status: string | null
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          drip_interval?: number | null
+          drip_interval_unit?: string | null
+          drip_runs?: number | null
+          error_message?: string | null
+          id?: string
+          is_drip_feed?: boolean | null
+          link: string
+          price: number
+          provider_order_id?: string | null
+          quantity: number
+          remains?: number | null
+          service_id: string
+          start_count?: number | null
+          status?: string | null
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          drip_interval?: number | null
+          drip_interval_unit?: string | null
+          drip_runs?: number | null
+          error_message?: string | null
+          id?: string
+          is_drip_feed?: boolean | null
+          link?: string
+          price?: number
+          provider_order_id?: string | null
+          quantity?: number
+          remains?: number | null
+          service_id?: string
+          start_count?: number | null
+          status?: string | null
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "orders_service_id_fkey"
+            columns: ["service_id"]
+            isOneToOne: false
+            referencedRelation: "services"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      profiles: {
+        Row: {
+          api_key: string | null
+          created_at: string
+          email: string | null
+          full_name: string | null
+          id: string
+          role: string | null
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          api_key?: string | null
+          created_at?: string
+          email?: string | null
+          full_name?: string | null
+          id?: string
+          role?: string | null
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          api_key?: string | null
+          created_at?: string
+          email?: string | null
+          full_name?: string | null
+          id?: string
+          role?: string | null
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
+      services: {
+        Row: {
+          category: string
+          created_at: string
+          description: string | null
+          drip_feed_enabled: boolean | null
+          id: string
+          is_active: boolean | null
+          max_quantity: number
+          min_quantity: number
+          name: string
+          price: number
+          provider_id: string | null
+          provider_service_id: string | null
+          quality: string | null
+          speed: string | null
+          updated_at: string
+        }
+        Insert: {
+          category: string
+          created_at?: string
+          description?: string | null
+          drip_feed_enabled?: boolean | null
+          id?: string
+          is_active?: boolean | null
+          max_quantity?: number
+          min_quantity?: number
+          name: string
+          price: number
+          provider_id?: string | null
+          provider_service_id?: string | null
+          quality?: string | null
+          speed?: string | null
+          updated_at?: string
+        }
+        Update: {
+          category?: string
+          created_at?: string
+          description?: string | null
+          drip_feed_enabled?: boolean | null
+          id?: string
+          is_active?: boolean | null
+          max_quantity?: number
+          min_quantity?: number
+          name?: string
+          price?: number
+          provider_id?: string | null
+          provider_service_id?: string | null
+          quality?: string | null
+          speed?: string | null
+          updated_at?: string
+        }
+        Relationships: []
+      }
+      transactions: {
+        Row: {
+          amount: number
+          balance_after: number
+          created_at: string
+          description: string | null
+          id: string
+          order_id: string | null
+          payment_method: string | null
+          payment_reference: string | null
+          status: string | null
+          type: string
+          user_id: string
+        }
+        Insert: {
+          amount: number
+          balance_after: number
+          created_at?: string
+          description?: string | null
+          id?: string
+          order_id?: string | null
+          payment_method?: string | null
+          payment_reference?: string | null
+          status?: string | null
+          type: string
+          user_id: string
+        }
+        Update: {
+          amount?: number
+          balance_after?: number
+          created_at?: string
+          description?: string | null
+          id?: string
+          order_id?: string | null
+          payment_method?: string | null
+          payment_reference?: string | null
+          status?: string | null
+          type?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "transactions_order_id_fkey"
+            columns: ["order_id"]
+            isOneToOne: false
+            referencedRelation: "orders"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      wallets: {
+        Row: {
+          balance: number
+          created_at: string
+          id: string
+          total_deposited: number
+          total_spent: number
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          balance?: number
+          created_at?: string
+          id?: string
+          total_deposited?: number
+          total_spent?: number
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          balance?: number
+          created_at?: string
+          id?: string
+          total_deposited?: number
+          total_spent?: number
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
     }
     Views: {
       [_ in never]: never

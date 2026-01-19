@@ -13,7 +13,6 @@ import {
 import { motion } from "framer-motion";
 import {
   Search,
-  Filter,
   RefreshCw,
   ExternalLink,
   MoreHorizontal,
@@ -24,94 +23,8 @@ import {
   Loader2,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
-
-interface Order {
-  id: string;
-  service: string;
-  link: string;
-  quantity: number;
-  startCount: number;
-  remains: number;
-  status: "pending" | "processing" | "completed" | "partial" | "failed" | "sleeping";
-  price: number;
-  dripFeed: boolean;
-  createdAt: string;
-}
-
-const mockOrders: Order[] = [
-  {
-    id: "ORD-10001",
-    service: "Instagram Followers [Real & Active]",
-    link: "instagram.com/username1",
-    quantity: 5000,
-    startCount: 12500,
-    remains: 0,
-    status: "completed",
-    price: 4.95,
-    dripFeed: false,
-    createdAt: "2024-01-18 14:32:15",
-  },
-  {
-    id: "ORD-10002",
-    service: "YouTube Views [Retention 60%+]",
-    link: "youtube.com/watch?v=abc123",
-    quantity: 10000,
-    startCount: 5420,
-    remains: 3500,
-    status: "processing",
-    price: 12.50,
-    dripFeed: true,
-    createdAt: "2024-01-18 12:15:00",
-  },
-  {
-    id: "ORD-10003",
-    service: "TikTok Followers [HQ]",
-    link: "tiktok.com/@username",
-    quantity: 2000,
-    startCount: 0,
-    remains: 2000,
-    status: "pending",
-    price: 1.50,
-    dripFeed: false,
-    createdAt: "2024-01-18 10:45:22",
-  },
-  {
-    id: "ORD-10004",
-    service: "Twitter Followers [Real]",
-    link: "twitter.com/username",
-    quantity: 1000,
-    startCount: 8500,
-    remains: 250,
-    status: "partial",
-    price: 1.10,
-    dripFeed: false,
-    createdAt: "2024-01-17 20:30:00",
-  },
-  {
-    id: "ORD-10005",
-    service: "Instagram Likes [Instant]",
-    link: "instagram.com/p/xyz",
-    quantity: 500,
-    startCount: 0,
-    remains: 500,
-    status: "failed",
-    price: 0.23,
-    dripFeed: false,
-    createdAt: "2024-01-17 18:00:00",
-  },
-  {
-    id: "ORD-10006",
-    service: "Telegram Members [Real]",
-    link: "t.me/channelname",
-    quantity: 3000,
-    startCount: 2100,
-    remains: 1500,
-    status: "sleeping",
-    price: 4.50,
-    dripFeed: true,
-    createdAt: "2024-01-17 15:20:00",
-  },
-];
+import { useOrders } from "@/hooks/useOrders";
+import { format } from "date-fns";
 
 const statusConfig = {
   pending: {
@@ -144,16 +57,23 @@ const statusConfig = {
     icon: <Clock className="w-4 h-4" />,
     class: "bg-muted/50 text-muted-foreground border-muted",
   },
+  cancelled: {
+    label: "Cancelled",
+    icon: <XCircle className="w-4 h-4" />,
+    class: "bg-muted/50 text-muted-foreground border-muted",
+  },
 };
 
 const Orders = () => {
   const [searchQuery, setSearchQuery] = useState("");
   const [statusFilter, setStatusFilter] = useState("all");
+  
+  const { data: orders = [], isLoading, refetch, isRefetching } = useOrders();
 
-  const filteredOrders = mockOrders.filter((order) => {
+  const filteredOrders = orders.filter((order) => {
     const matchesSearch =
       order.id.toLowerCase().includes(searchQuery.toLowerCase()) ||
-      order.service.toLowerCase().includes(searchQuery.toLowerCase()) ||
+      order.services?.name?.toLowerCase().includes(searchQuery.toLowerCase()) ||
       order.link.toLowerCase().includes(searchQuery.toLowerCase());
     const matchesStatus =
       statusFilter === "all" || order.status === statusFilter;
@@ -173,8 +93,14 @@ const Orders = () => {
               Track and manage all your orders.
             </p>
           </div>
-          <Button variant="outline" size="sm" className="gap-2">
-            <RefreshCw className="w-4 h-4" />
+          <Button 
+            variant="outline" 
+            size="sm" 
+            className="gap-2"
+            onClick={() => refetch()}
+            disabled={isRefetching}
+          >
+            <RefreshCw className={cn("w-4 h-4", isRefetching && "animate-spin")} />
             Refresh All
           </Button>
         </div>
@@ -206,131 +132,140 @@ const Orders = () => {
           </Select>
         </div>
 
-        {/* Orders Table */}
-        <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-          className="rounded-xl bg-card border border-border shadow-md overflow-hidden"
-        >
-          <div className="overflow-x-auto">
-            <table className="w-full">
-              <thead>
-                <tr className="border-b border-border bg-secondary/30">
-                  <th className="text-left p-4 text-sm font-semibold text-foreground">
-                    Order ID
-                  </th>
-                  <th className="text-left p-4 text-sm font-semibold text-foreground">
-                    Service
-                  </th>
-                  <th className="text-left p-4 text-sm font-semibold text-foreground">
-                    Link
-                  </th>
-                  <th className="text-center p-4 text-sm font-semibold text-foreground">
-                    Quantity
-                  </th>
-                  <th className="text-center p-4 text-sm font-semibold text-foreground">
-                    Remains
-                  </th>
-                  <th className="text-center p-4 text-sm font-semibold text-foreground">
-                    Status
-                  </th>
-                  <th className="text-right p-4 text-sm font-semibold text-foreground">
-                    Price
-                  </th>
-                  <th className="text-right p-4 text-sm font-semibold text-foreground">
-                    Actions
-                  </th>
-                </tr>
-              </thead>
-              <tbody>
-                {filteredOrders.map((order) => {
-                  const status = statusConfig[order.status];
-                  return (
-                    <tr
-                      key={order.id}
-                      className="border-b border-border last:border-0 hover:bg-secondary/20 transition-colors"
-                    >
-                      <td className="p-4">
-                        <div className="flex items-center gap-2">
-                          <span className="font-mono text-sm text-foreground">
-                            {order.id}
-                          </span>
-                          {order.dripFeed && (
-                            <Badge
-                              variant="outline"
-                              className="text-xs bg-accent/10 text-accent border-accent/20"
-                            >
-                              Drip
-                            </Badge>
-                          )}
-                        </div>
-                        <p className="text-xs text-muted-foreground mt-1">
-                          {order.createdAt}
-                        </p>
-                      </td>
-                      <td className="p-4">
-                        <p className="text-sm font-medium text-foreground line-clamp-1">
-                          {order.service}
-                        </p>
-                      </td>
-                      <td className="p-4">
-                        <a
-                          href={`https://${order.link}`}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          className="flex items-center gap-1 text-sm text-primary hover:underline"
-                        >
-                          <span className="truncate max-w-[150px]">
-                            {order.link}
-                          </span>
-                          <ExternalLink className="w-3 h-3 flex-shrink-0" />
-                        </a>
-                      </td>
-                      <td className="p-4 text-center">
-                        <span className="text-sm text-foreground">
-                          {order.quantity.toLocaleString()}
-                        </span>
-                      </td>
-                      <td className="p-4 text-center">
-                        <span className="text-sm text-muted-foreground">
-                          {order.remains.toLocaleString()}
-                        </span>
-                      </td>
-                      <td className="p-4 text-center">
-                        <Badge
-                          variant="outline"
-                          className={cn(
-                            "gap-1 capitalize",
-                            status.class
-                          )}
-                        >
-                          {status.icon}
-                          {status.label}
-                        </Badge>
-                      </td>
-                      <td className="p-4 text-right">
-                        <span className="text-sm font-medium text-foreground">
-                          ${order.price.toFixed(2)}
-                        </span>
-                      </td>
-                      <td className="p-4 text-right">
-                        <Button variant="ghost" size="icon">
-                          <MoreHorizontal className="w-4 h-4" />
-                        </Button>
-                      </td>
-                    </tr>
-                  );
-                })}
-              </tbody>
-            </table>
+        {/* Loading State */}
+        {isLoading && (
+          <div className="flex items-center justify-center py-12">
+            <Loader2 className="w-8 h-8 animate-spin text-primary" />
           </div>
+        )}
 
-          {filteredOrders.length === 0 && (
-            <div className="text-center py-12">
-              <p className="text-muted-foreground">No orders found.</p>
+        {/* Orders Table */}
+        {!isLoading && (
+          <motion.div
+            initial={{ opacity: 0, y: 20 }}
+            animate={{ opacity: 1, y: 0 }}
+            className="rounded-xl bg-card border border-border shadow-md overflow-hidden"
+          >
+            <div className="overflow-x-auto">
+              <table className="w-full">
+                <thead>
+                  <tr className="border-b border-border bg-secondary/30">
+                    <th className="text-left p-4 text-sm font-semibold text-foreground">
+                      Order ID
+                    </th>
+                    <th className="text-left p-4 text-sm font-semibold text-foreground">
+                      Service
+                    </th>
+                    <th className="text-left p-4 text-sm font-semibold text-foreground">
+                      Link
+                    </th>
+                    <th className="text-center p-4 text-sm font-semibold text-foreground">
+                      Quantity
+                    </th>
+                    <th className="text-center p-4 text-sm font-semibold text-foreground">
+                      Remains
+                    </th>
+                    <th className="text-center p-4 text-sm font-semibold text-foreground">
+                      Status
+                    </th>
+                    <th className="text-right p-4 text-sm font-semibold text-foreground">
+                      Price
+                    </th>
+                    <th className="text-right p-4 text-sm font-semibold text-foreground">
+                      Actions
+                    </th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {filteredOrders.map((order) => {
+                    const status = statusConfig[order.status];
+                    return (
+                      <tr
+                        key={order.id}
+                        className="border-b border-border last:border-0 hover:bg-secondary/20 transition-colors"
+                      >
+                        <td className="p-4">
+                          <div className="flex items-center gap-2">
+                            <span className="font-mono text-sm text-foreground">
+                              {order.id.slice(0, 8)}...
+                            </span>
+                            {order.is_drip_feed && (
+                              <Badge
+                                variant="outline"
+                                className="text-xs bg-accent/10 text-accent border-accent/20"
+                              >
+                                Drip
+                              </Badge>
+                            )}
+                          </div>
+                          <p className="text-xs text-muted-foreground mt-1">
+                            {format(new Date(order.created_at), "MMM dd, yyyy HH:mm")}
+                          </p>
+                        </td>
+                        <td className="p-4">
+                          <p className="text-sm font-medium text-foreground line-clamp-1">
+                            {order.services?.name || "Unknown Service"}
+                          </p>
+                        </td>
+                        <td className="p-4">
+                          <a
+                            href={order.link.startsWith("http") ? order.link : `https://${order.link}`}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="flex items-center gap-1 text-sm text-primary hover:underline"
+                          >
+                            <span className="truncate max-w-[150px]">
+                              {order.link}
+                            </span>
+                            <ExternalLink className="w-3 h-3 flex-shrink-0" />
+                          </a>
+                        </td>
+                        <td className="p-4 text-center">
+                          <span className="text-sm text-foreground">
+                            {order.quantity.toLocaleString()}
+                          </span>
+                        </td>
+                        <td className="p-4 text-center">
+                          <span className="text-sm text-muted-foreground">
+                            {order.remains.toLocaleString()}
+                          </span>
+                        </td>
+                        <td className="p-4 text-center">
+                          <Badge
+                            variant="outline"
+                            className={cn(
+                              "gap-1 capitalize",
+                              status.class
+                            )}
+                          >
+                            {status.icon}
+                            {status.label}
+                          </Badge>
+                        </td>
+                        <td className="p-4 text-right">
+                          <span className="text-sm font-medium text-foreground">
+                            ${Number(order.price).toFixed(2)}
+                          </span>
+                        </td>
+                        <td className="p-4 text-right">
+                          <Button variant="ghost" size="icon">
+                            <MoreHorizontal className="w-4 h-4" />
+                          </Button>
+                        </td>
+                      </tr>
+                    );
+                  })}
+                </tbody>
+              </table>
             </div>
-          )}
-        </motion.div>
+
+            {filteredOrders.length === 0 && (
+              <div className="text-center py-12">
+                <p className="text-muted-foreground">No orders found.</p>
+              </div>
+            )}
+          </motion.div>
+        )}
       </div>
     </DashboardLayout>
   );

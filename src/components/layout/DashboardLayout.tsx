@@ -5,6 +5,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { useAuth } from "@/contexts/AuthContext";
 import { useNavigate } from "react-router-dom";
+import { useWallet } from "@/hooks/useWallet";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -21,6 +22,7 @@ interface DashboardLayoutProps {
 const DashboardLayout = ({ children, isAdmin = false }: DashboardLayoutProps) => {
   const [sidebarOpen, setSidebarOpen] = useState(true);
   const { user, signOut } = useAuth();
+  const { data: wallet } = useWallet();
   const navigate = useNavigate();
 
   const handleSignOut = async () => {
@@ -58,7 +60,9 @@ const DashboardLayout = ({ children, isAdmin = false }: DashboardLayoutProps) =>
               {/* Balance */}
               <div className="hidden sm:flex items-center gap-2 px-4 py-2 rounded-lg bg-gradient-to-r from-primary/10 to-accent/10 border border-primary/20">
                 <span className="text-sm text-muted-foreground">Balance:</span>
-                <span className="font-semibold text-foreground">$125.50</span>
+                <span className="font-semibold text-foreground">
+                  ${wallet?.balance?.toFixed(2) || "0.00"}
+                </span>
               </div>
 
               {/* Notifications */}
