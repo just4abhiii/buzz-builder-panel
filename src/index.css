@@ -125,6 +125,13 @@
 @layer base {
   * {
     @apply border-border;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  html {
+    /* Prevent pull-to-refresh on mobile */
+    overscroll-behavior: none;
+    overscroll-behavior-y: contain;
   }
 
   body {
@@ -132,11 +139,25 @@
     font-family: 'Inter', system-ui, sans-serif;
     background-image: var(--gradient-mesh);
     background-attachment: fixed;
+    /* Prevent pull-to-refresh and bounce effects */
+    overscroll-behavior: none;
+    overscroll-behavior-y: contain;
+    -webkit-overflow-scrolling: touch;
   }
 
   h1, h2, h3, h4, h5, h6 {
     font-family: 'Space Grotesk', 'Inter', system-ui, sans-serif;
     @apply tracking-tight;
+  }
+
+  /* Prevent double-tap zoom on buttons and links */
+  button, a, [role="button"] {
+    touch-action: manipulation;
+  }
+
+  /* Smooth scrolling for main content */
+  main {
+    overscroll-behavior: contain;
   }
 }
 
