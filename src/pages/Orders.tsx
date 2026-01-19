@@ -10,6 +10,13 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
 import { motion } from "framer-motion";
 import {
   Search,
@@ -21,10 +28,13 @@ import {
   AlertCircle,
   XCircle,
   Loader2,
+  Edit2,
+  Eye,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
-import { useOrders } from "@/hooks/useOrders";
+import { useOrders, Order } from "@/hooks/useOrders";
 import { format } from "date-fns";
+import EditOrderDialog from "@/components/orders/EditOrderDialog";
 
 const statusConfig = {
   pending: {
@@ -67,8 +77,14 @@ const statusConfig = {
 const Orders = () => {
   const [searchQuery, setSearchQuery] = useState("");
   const [statusFilter, setStatusFilter] = useState("all");
+  const [editingOrder, setEditingOrder] = useState<Order | null>(null);
   
   const { data: orders = [], isLoading, refetch, isRefetching } = useOrders();
+
+  const canEditOrder = (order: Order) => {
+    return order.status === "pending" || 
+      (order.status === "processing" && (order.start_count === 0 || order.start_count === null));
+  };
 
   const filteredOrders = orders.filter((order) => {
     const matchesSearch =
@@ -248,9 +264,33 @@ const Orders = () => {
                           </span>
                         </td>
                         <td className="p-4 text-right">
-                          <Button variant="ghost" size="icon">
-                            <MoreHorizontal className="w-4 h-4" />
-                          </Button>
+                          <DropdownMenu>
+                            <DropdownMenuTrigger asChild>
+                              <Button variant="ghost" size="icon">
+                                <MoreHorizontal className="w-4 h-4" />
+                              </Button>
+                            </DropdownMenuTrigger>
+                            <DropdownMenuContent align="end">
+                              <DropdownMenuItem 
+                                onClick={() => window.open(order.link.startsWith("http") ? order.link : `https://${order.link}`, "_blank")}
+                              >
+                                <Eye className="w-4 h-4 mr-2" />
+                                View Link
+                              </DropdownMenuItem>
+                              <DropdownMenuSeparator />
+                              {canEditOrder(order) ? (
+                                <DropdownMenuItem onClick={() => setEditingOrder(order)}>
+                                  <Edit2 className="w-4 h-4 mr-2" />
+                                  Edit Drip-Feed
+                                </DropdownMenuItem>
+                              ) : (
+                                <DropdownMenuItem disabled>
+                                  <Edit2 className="w-4 h-4 mr-2" />
+                                  Edit (in progress)
+                                </DropdownMenuItem>
+                              )}
+                            </DropdownMenuContent>
+                          </DropdownMenu>
                         </td>
                       </tr>
                     );
@@ -266,6 +306,13 @@ const Orders = () => {
             )}
           </motion.div>
         )}
+
+        {/* Edit Order Dialog */}
+        <EditOrderDialog
+          order={editingOrder}
+          open={!!editingOrder}
+          onOpenChange={(open) => !open && setEditingOrder(null)}
+        />
       </div>
     </DashboardLayout>
   );
