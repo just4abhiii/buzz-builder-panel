@@ -113,8 +113,13 @@ export function ImportServicesDialog({
     return matchesSearch && matchesCategory;
   });
 
-  // Importable (not already imported)
+  // Importable (not already imported) - filtered view
   const importableServices = filteredServices.filter(
+    (s) => !alreadyImportedIds.has(s.provider_service_id)
+  );
+
+  // ALL importable services (ignoring filters) for bulk import
+  const allImportableServices = services.filter(
     (s) => !alreadyImportedIds.has(s.provider_service_id)
   );
 
@@ -123,6 +128,29 @@ export function ImportServicesDialog({
       setSelectedServices(new Set());
     } else {
       setSelectedServices(new Set(importableServices.map((s) => s.provider_service_id)));
+    }
+  };
+
+  const handleImportAll = async () => {
+    const servicesToImport = allImportableServices.map((s) => ({
+      provider_id: selectedProvider,
+      provider_service_id: s.provider_service_id,
+      name: s.name,
+      category: s.category,
+      price: s.rate,
+      min_quantity: s.min_quantity,
+      max_quantity: s.max_quantity,
+      drip_feed_enabled: s.drip_feed_enabled,
+      markup_percent: parseFloat(markupPercent) || 20,
+    }));
+
+    try {
+      const inserted = await importServices.mutateAsync(servicesToImport);
+      if (inserted.length > 0) {
+        onOpenChange(false);
+      }
+    } catch {
+      // toast handled in hook
     }
   };
 
@@ -243,17 +271,32 @@ export function ImportServicesDialog({
 
               {/* Selection Actions */}
               <div className="flex items-center justify-between text-sm flex-wrap gap-2">
-                <Button
-                  variant="ghost"
-                  size="sm"
-                  onClick={handleSelectAll}
-                  disabled={importableServices.length === 0}
-                >
-                  {selectedServices.size === importableServices.length &&
-                  importableServices.length > 0
-                    ? "Deselect All"
-                    : "Select All"}
-                </Button>
+                <div className="flex items-center gap-2">
+                  <Button
+                    variant="ghost"
+                    size="sm"
+                    onClick={handleSelectAll}
+                    disabled={importableServices.length === 0}
+                  >
+                    {selectedServices.size === importableServices.length &&
+                    importableServices.length > 0
+                      ? "Deselect All"
+                      : "Select All"}
+                  </Button>
+                  <Button
+                    variant="default"
+                    size="sm"
+                    onClick={handleImportAll}
+                    disabled={allImportableServices.length === 0 || importServices.isPending}
+                  >
+                    {importServices.isPending ? (
+                      <Loader2 className="mr-2 h-3 w-3 animate-spin" />
+                    ) : (
+                      <Download className="mr-2 h-3 w-3" />
+                    )}
+                    Import All ({allImportableServices.length})
+                  </Button>
+                </div>
                 <div className="flex items-center gap-3 text-muted-foreground">
                   {alreadyImportedCount > 0 && (
                     <span className="flex items-center gap-1 text-green-600">
