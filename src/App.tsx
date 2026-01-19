@@ -9,13 +9,19 @@ import { AdminRoute } from "@/components/auth/AdminRoute";
 import Landing from "./pages/Landing";
 import Dashboard from "./pages/Dashboard";
 import Services from "./pages/Services";
+import PublicServices from "./pages/PublicServices";
 import NewOrder from "./pages/NewOrder";
 import Orders from "./pages/Orders";
 import Wallet from "./pages/Wallet";
+import Support from "./pages/Support";
+import Settings from "./pages/Settings";
+import ApiDocs from "./pages/ApiDocs";
 import AdminProviders from "./pages/AdminProviders";
 import AdminServices from "./pages/AdminServices";
 import Login from "./pages/Login";
 import Register from "./pages/Register";
+import ForgotPassword from "./pages/ForgotPassword";
+import ResetPassword from "./pages/ResetPassword";
 import NotFound from "./pages/NotFound";
 
 const queryClient = new QueryClient();
@@ -29,8 +35,11 @@ const App = () => (
         <BrowserRouter>
           <Routes>
             <Route path="/" element={<Landing />} />
+            <Route path="/services" element={<PublicServices />} />
             <Route path="/login" element={<Login />} />
             <Route path="/register" element={<Register />} />
+            <Route path="/forgot-password" element={<ForgotPassword />} />
+            <Route path="/reset-password" element={<ResetPassword />} />
             <Route
               path="/dashboard"
               element={
@@ -68,6 +77,30 @@ const App = () => (
               element={
                 <ProtectedRoute>
                   <Wallet />
+                </ProtectedRoute>
+              }
+            />
+            <Route
+              path="/dashboard/support"
+              element={
+                <ProtectedRoute>
+                  <Support />
+                </ProtectedRoute>
+              }
+            />
+            <Route
+              path="/dashboard/settings"
+              element={
+                <ProtectedRoute>
+                  <Settings />
+                </ProtectedRoute>
+              }
+            />
+            <Route
+              path="/dashboard/api"
+              element={
+                <ProtectedRoute>
+                  <ApiDocs />
                 </ProtectedRoute>
               }
             />
