@@ -1,0 +1,244 @@
+import { useState } from "react";
+import DashboardLayout from "@/components/layout/DashboardLayout";
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Badge } from "@/components/ui/badge";
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "@/components/ui/table";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
+import { useQuery } from "@tanstack/react-query";
+import { supabase } from "@/integrations/supabase/client";
+import { History, Search, Loader2, ExternalLink } from "lucide-react";
+import { format } from "date-fns";
+
+interface Order {
+  id: string;
+  user_id: string;
+  link: string;
+  quantity: number;
+  price: number;
+  status: string | null;
+  provider_order_id: string | null;
+  created_at: string;
+  service: {
+    name: string;
+    category: string;
+  } | null;
+}
+
+const statusColors: Record<string, string> = {
+  pending: "bg-amber-500/10 text-amber-600 border-amber-500/20",
+  processing: "bg-blue-500/10 text-blue-600 border-blue-500/20",
+  completed: "bg-emerald-500/10 text-emerald-600 border-emerald-500/20",
+  partial: "bg-purple-500/10 text-purple-600 border-purple-500/20",
+  cancelled: "bg-red-500/10 text-red-600 border-red-500/20",
+  failed: "bg-red-500/10 text-red-600 border-red-500/20",
+};
+
+export default function AdminOrders() {
+  const [search, setSearch] = useState("");
+  const [statusFilter, setStatusFilter] = useState("all");
+
+  const { data: orders, isLoading } = useQuery({
+    queryKey: ["admin-all-orders"],
+    queryFn: async () => {
+      const { data, error } = await supabase
+        .from("orders")
+        .select(`
+          *,
+          service:services(name, category)
+        `)
+        .order("created_at", { ascending: false })
+        .limit(100);
+
+      if (error) throw error;
+      return data as Order[];
+    },
+  });
+
+  const { data: profiles } = useQuery({
+    queryKey: ["admin-profiles-map"],
+    queryFn: async () => {
+      const { data, error } = await supabase
+        .from("profiles")
+        .select("user_id, email, full_name");
+
+      if (error) throw error;
+      return data;
+    },
+  });
+
+  const getUserEmail = (userId: string) => {
+    const profile = profiles?.find(p => p.user_id === userId);
+    return profile?.email || profile?.full_name || userId.slice(0, 8);
+  };
+
+  const filteredOrders = orders?.filter(order => {
+    const matchesSearch = 
+      order.link.toLowerCase().includes(search.toLowerCase()) ||
+      order.id.toLowerCase().includes(search.toLowerCase()) ||
+      order.service?.name.toLowerCase().includes(search.toLowerCase()) ||
+      getUserEmail(order.user_id).toLowerCase().includes(search.toLowerCase());
+    
+    const matchesStatus = statusFilter === "all" || order.status === statusFilter;
+    
+    return matchesSearch && matchesStatus;
+  }) || [];
+
+  const orderStats = {
+    total: orders?.length || 0,
+    pending: orders?.filter(o => o.status === "pending").length || 0,
+    processing: orders?.filter(o => o.status === "processing").length || 0,
+    completed: orders?.filter(o => o.status === "completed").length || 0,
+  };
+
+  return (
+    <DashboardLayout>
+      <div className="space-y-6">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div>
+            <h1 className="text-3xl font-bold tracking-tight">All Orders</h1>
+            <p className="text-muted-foreground">
+              View and manage all user orders
+            </p>
+          </div>
+          <div className="flex gap-2 flex-wrap">
+            <Badge variant="outline">{orderStats.total} Total</Badge>
+            <Badge className="bg-amber-500/10 text-amber-600 border-amber-500/20">
+              {orderStats.pending} Pending
+            </Badge>
+            <Badge className="bg-blue-500/10 text-blue-600 border-blue-500/20">
+              {orderStats.processing} Processing
+            </Badge>
+          </div>
+        </div>
+
+        <Card>
+          <CardHeader>
+            <CardTitle className="flex items-center gap-2">
+              <History className="h-5 w-5" />
+              Order Management
+            </CardTitle>
+            <CardDescription>
+              Monitor all orders across the platform
+            </CardDescription>
+          </CardHeader>
+          <CardContent>
+            {/* Filters */}
+            <div className="flex flex-col sm:flex-row gap-3 mb-4">
+              <div className="relative flex-1 max-w-sm">
+                <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
+                <Input
+                  placeholder="Search orders..."
+                  value={search}
+                  onChange={(e) => setSearch(e.target.value)}
+                  className="pl-9"
+                />
+              </div>
+              <Select value={statusFilter} onValueChange={setStatusFilter}>
+                <SelectTrigger className="w-full sm:w-40">
+                  <SelectValue placeholder="Filter status" />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="all">All Status</SelectItem>
+                  <SelectItem value="pending">Pending</SelectItem>
+                  <SelectItem value="processing">Processing</SelectItem>
+                  <SelectItem value="completed">Completed</SelectItem>
+                  <SelectItem value="partial">Partial</SelectItem>
+                  <SelectItem value="cancelled">Cancelled</SelectItem>
+                  <SelectItem value="failed">Failed</SelectItem>
+                </SelectContent>
+              </Select>
+            </div>
+
+            {isLoading ? (
+              <div className="flex items-center justify-center py-8">
+                <Loader2 className="h-8 w-8 animate-spin text-muted-foreground" />
+              </div>
+            ) : (
+              <div className="rounded-md border overflow-x-auto">
+                <Table>
+                  <TableHeader>
+                    <TableRow>
+                      <TableHead>Order ID</TableHead>
+                      <TableHead>User</TableHead>
+                      <TableHead className="hidden md:table-cell">Service</TableHead>
+                      <TableHead>Qty</TableHead>
+                      <TableHead>Price</TableHead>
+                      <TableHead>Status</TableHead>
+                      <TableHead className="hidden lg:table-cell">Date</TableHead>
+                    </TableRow>
+                  </TableHeader>
+                  <TableBody>
+                    {filteredOrders.length === 0 ? (
+                      <TableRow>
+                        <TableCell colSpan={7} className="text-center py-8 text-muted-foreground">
+                          No orders found
+                        </TableCell>
+                      </TableRow>
+                    ) : (
+                      filteredOrders.map((order) => (
+                        <TableRow key={order.id}>
+                          <TableCell>
+                            <code className="text-xs bg-muted px-1.5 py-0.5 rounded">
+                              {order.id.slice(0, 8)}
+                            </code>
+                          </TableCell>
+                          <TableCell>
+                            <span className="text-sm truncate max-w-[120px] block">
+                              {getUserEmail(order.user_id)}
+                            </span>
+                          </TableCell>
+                          <TableCell className="hidden md:table-cell">
+                            <div className="max-w-[200px]">
+                              <p className="font-medium text-sm truncate">
+                                {order.service?.name || "Unknown"}
+                              </p>
+                              <p className="text-xs text-muted-foreground truncate">
+                                {order.link}
+                              </p>
+                            </div>
+                          </TableCell>
+                          <TableCell>
+                            {order.quantity.toLocaleString()}
+                          </TableCell>
+                          <TableCell className="font-mono">
+                            ${Number(order.price).toFixed(2)}
+                          </TableCell>
+                          <TableCell>
+                            <Badge 
+                              variant="outline"
+                              className={statusColors[order.status || "pending"]}
+                            >
+                              {order.status || "pending"}
+                            </Badge>
+                          </TableCell>
+                          <TableCell className="hidden lg:table-cell text-sm text-muted-foreground">
+                            {format(new Date(order.created_at), "MMM d, HH:mm")}
+                          </TableCell>
+                        </TableRow>
+                      ))
+                    )}
+                  </TableBody>
+                </Table>
+              </div>
+            )}
+          </CardContent>
+        </Card>
+      </div>
+    </DashboardLayout>
+  );
+}
