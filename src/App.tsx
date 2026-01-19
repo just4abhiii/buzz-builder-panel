@@ -16,8 +16,11 @@ import Wallet from "./pages/Wallet";
 import Support from "./pages/Support";
 import Settings from "./pages/Settings";
 import ApiDocs from "./pages/ApiDocs";
+import AdminOverview from "./pages/AdminOverview";
 import AdminProviders from "./pages/AdminProviders";
 import AdminServices from "./pages/AdminServices";
+import AdminUsers from "./pages/AdminUsers";
+import AdminOrders from "./pages/AdminOrders";
 import Login from "./pages/Login";
 import Register from "./pages/Register";
 import ForgotPassword from "./pages/ForgotPassword";
@@ -104,6 +107,17 @@ const App = () => (
                 </ProtectedRoute>
               }
             />
+            {/* Admin Routes */}
+            <Route
+              path="/admin"
+              element={
+                <ProtectedRoute>
+                  <AdminRoute>
+                    <AdminOverview />
+                  </AdminRoute>
+                </ProtectedRoute>
+              }
+            />
             <Route
               path="/admin/providers"
               element={
@@ -120,6 +134,26 @@ const App = () => (
                 <ProtectedRoute>
                   <AdminRoute>
                     <AdminServices />
+                  </AdminRoute>
+                </ProtectedRoute>
+              }
+            />
+            <Route
+              path="/admin/users"
+              element={
+                <ProtectedRoute>
+                  <AdminRoute>
+                    <AdminUsers />
+                  </AdminRoute>
+                </ProtectedRoute>
+              }
+            />
+            <Route
+              path="/admin/orders"
+              element={
+                <ProtectedRoute>
+                  <AdminRoute>
+                    <AdminOrders />
                   </AdminRoute>
                 </ProtectedRoute>
               }
