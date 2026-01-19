@@ -1,6 +1,6 @@
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
-import { ShoppingCart, Clock, Zap, Sparkles } from "lucide-react";
+import { ShoppingCart, Clock, Rocket, Sparkles } from "lucide-react";
 import { motion } from "framer-motion";
 import { cn } from "@/lib/utils";
 
@@ -50,11 +50,11 @@ const ServiceCard = ({
     <motion.div
       initial={{ opacity: 0, y: 20 }}
       animate={{ opacity: 1, y: 0 }}
-      whileHover={{ y: -4, transition: { duration: 0.2 } }}
-      className="group relative overflow-hidden rounded-2xl bg-card border border-border/60 hover:border-primary/40 hover:shadow-xl transition-all duration-300"
+      whileHover={{ y: -2, transition: { duration: 0.2 } }}
+      className="group relative overflow-hidden rounded-xl bg-card border border-border hover:border-primary/30 hover:shadow-md transition-all duration-200"
     >
-      {/* Top accent gradient */}
-      <div className="absolute top-0 left-0 right-0 h-1 bg-gradient-to-r from-primary via-primary to-accent opacity-0 group-hover:opacity-100 transition-opacity duration-300" />
+      {/* Top accent line */}
+      <div className="absolute top-0 left-0 right-0 h-0.5 bg-gradient-to-r from-primary to-accent opacity-0 group-hover:opacity-100 transition-opacity duration-200" />
       
       <div className="p-5 sm:p-6">
         {/* Service Number Badge */}
@@ -88,7 +88,7 @@ const ServiceCard = ({
         {/* Stats */}
         <div className="flex flex-wrap items-center gap-2 mb-4">
           <Badge variant="outline" className={cn("text-[10px] sm:text-xs font-semibold", speedColors[speed])}>
-            <Zap className="w-3 h-3 mr-1" />
+            <Rocket className="w-3 h-3 mr-1" />
             {speed}
           </Badge>
           {dripFeed && (
@@ -119,27 +119,24 @@ const ServiceCard = ({
         </div>
 
         {/* Price & Action */}
-        <div className="flex items-center justify-between pt-4 border-t border-border/60">
+        <div className="flex items-center justify-between pt-4 border-t border-border">
           <div>
-            <p className="text-2xl sm:text-3xl font-display font-bold gradient-text">
+            <p className="text-xl sm:text-2xl font-display font-bold text-primary">
               ${price.toFixed(4)}
             </p>
-            <p className="text-[10px] sm:text-xs text-muted-foreground font-medium">per 1000</p>
+            <p className="text-[10px] sm:text-xs text-muted-foreground">per 1000</p>
           </div>
           <Button
             variant="gradient"
             size="sm"
             onClick={onOrder}
-            className="gap-2 h-10 px-5"
+            className="gap-2 h-9 px-4"
           >
             <ShoppingCart className="w-4 h-4" />
             Order
           </Button>
         </div>
       </div>
-      
-      {/* Decorative background */}
-      <div className="absolute -bottom-12 -right-12 w-40 h-40 bg-gradient-to-br from-primary/5 to-accent/5 rounded-full blur-3xl opacity-0 group-hover:opacity-100 transition-opacity duration-500" />
     </motion.div>
   );
 };

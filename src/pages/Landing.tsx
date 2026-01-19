@@ -3,7 +3,7 @@ import { Button } from "@/components/ui/button";
 import Navbar from "@/components/layout/Navbar";
 import { motion } from "framer-motion";
 import {
-  Zap,
+  Rocket,
   Shield,
   Clock,
   TrendingUp,
@@ -11,13 +11,11 @@ import {
   Users,
   ArrowRight,
   Star,
-  CheckCircle2,
-  Globe,
 } from "lucide-react";
 
 const features = [
   {
-    icon: <Zap className="w-6 h-6" />,
+    icon: <Rocket className="w-6 h-6" />,
     title: "Instant Delivery",
     description: "Most orders start within seconds and complete quickly.",
   },
@@ -97,7 +95,7 @@ const Landing = () => {
             className="text-center max-w-4xl mx-auto"
           >
             <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-primary/10 border border-primary/20 text-primary text-sm font-medium mb-6">
-              <Zap className="w-4 h-4" />
+              <Rocket className="w-4 h-4" />
               #1 SMM Panel for Social Media Growth
             </div>
 
@@ -156,7 +154,7 @@ const Landing = () => {
             className="text-center mb-16"
           >
             <h2 className="text-3xl md:text-4xl font-display font-bold text-foreground mb-4">
-              Why Choose SMM Pro?
+              Why Choose SmartSMM?
             </h2>
             <p className="text-lg text-muted-foreground max-w-2xl mx-auto">
               We provide the best tools and features to help you grow your social
@@ -315,12 +313,12 @@ const Landing = () => {
       <footer className="py-12 border-t border-border">
         <div className="container mx-auto px-4">
           <div className="flex flex-col md:flex-row items-center justify-between gap-6">
-            <div className="flex items-center gap-2">
-              <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-primary to-accent flex items-center justify-center shadow-lg">
-                <Zap className="w-5 h-5 text-primary-foreground" />
+            <div className="flex items-center gap-2.5">
+              <div className="w-9 h-9 rounded-lg bg-gradient-to-br from-primary to-accent flex items-center justify-center shadow-md">
+                <span className="text-base font-bold text-white">S</span>
               </div>
-              <span className="text-xl font-display font-bold gradient-text">
-                SMM Pro
+              <span className="text-lg font-display font-bold text-foreground">
+                SmartSMM
               </span>
             </div>
 
@@ -343,7 +341,7 @@ const Landing = () => {
             </div>
 
             <p className="text-sm text-muted-foreground">
-              © 2024 SMM Pro. All rights reserved.
+              © 2025 SmartSMM. All rights reserved.
             </p>
           </div>
         </div>
