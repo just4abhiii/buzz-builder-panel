@@ -14,6 +14,16 @@ import {
   DialogDescription,
 } from "@/components/ui/dialog";
 import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from "@/components/ui/alert-dialog";
+import {
   Select,
   SelectContent,
   SelectItem,
@@ -27,7 +37,7 @@ import {
   ProviderServiceItem,
 } from "@/hooks/useImportServices";
 import { useAdminServices } from "@/hooks/useAdminServices";
-import { Loader2, Download, Search, Droplets, CheckCircle2 } from "lucide-react";
+import { Loader2, Download, Search, Droplets, CheckCircle2, AlertTriangle } from "lucide-react";
 
 interface ImportServicesDialogProps {
   open: boolean;
@@ -46,6 +56,7 @@ export function ImportServicesDialog({
   const [searchQuery, setSearchQuery] = useState("");
   const [categoryFilter, setCategoryFilter] = useState<string>("all");
   const [markupPercent, setMarkupPercent] = useState("20");
+  const [confirmImportAllOpen, setConfirmImportAllOpen] = useState(false);
 
   const fetchServices = useFetchProviderServices();
   const importServices = useImportServices();
@@ -286,7 +297,7 @@ export function ImportServicesDialog({
                   <Button
                     variant="default"
                     size="sm"
-                    onClick={handleImportAll}
+                    onClick={() => setConfirmImportAllOpen(true)}
                     disabled={allImportableServices.length === 0 || importServices.isPending}
                   >
                     {importServices.isPending ? (
@@ -424,6 +435,39 @@ export function ImportServicesDialog({
           </Button>
         </DialogFooter>
       </DialogContent>
+
+      {/* Confirmation Dialog for Import All */}
+      <AlertDialog open={confirmImportAllOpen} onOpenChange={setConfirmImportAllOpen}>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle className="flex items-center gap-2">
+              <AlertTriangle className="h-5 w-5 text-amber-500" />
+              Confirm Bulk Import
+            </AlertDialogTitle>
+            <AlertDialogDescription className="space-y-2">
+              <p>
+                You are about to import <strong>{allImportableServices.length} services</strong> from this provider with a <strong>{markupPercent}% markup</strong>.
+              </p>
+              <p className="text-amber-600">
+                This action cannot be easily undone. Are you sure you want to continue?
+              </p>
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel>Cancel</AlertDialogCancel>
+            <AlertDialogAction
+              onClick={() => {
+                setConfirmImportAllOpen(false);
+                handleImportAll();
+              }}
+              className="bg-primary hover:bg-primary/90"
+            >
+              <Download className="mr-2 h-4 w-4" />
+              Yes, Import All
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
     </Dialog>
   );
 }
