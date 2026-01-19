@@ -169,72 +169,141 @@ export default function AdminOrders() {
                 <Loader2 className="h-8 w-8 animate-spin text-muted-foreground" />
               </div>
             ) : (
-              <div className="rounded-md border overflow-x-auto">
-                <Table>
-                  <TableHeader>
-                    <TableRow>
-                      <TableHead>Order ID</TableHead>
-                      <TableHead>User</TableHead>
-                      <TableHead className="hidden md:table-cell">Service</TableHead>
-                      <TableHead>Qty</TableHead>
-                      <TableHead>Price</TableHead>
-                      <TableHead>Status</TableHead>
-                      <TableHead className="hidden lg:table-cell">Date</TableHead>
-                    </TableRow>
-                  </TableHeader>
-                  <TableBody>
-                    {filteredOrders.length === 0 ? (
-                      <TableRow>
-                        <TableCell colSpan={7} className="text-center py-8 text-muted-foreground">
-                          No orders found
-                        </TableCell>
-                      </TableRow>
-                    ) : (
-                      filteredOrders.map((order) => (
-                        <TableRow key={order.id}>
-                          <TableCell>
-                            <code className="text-xs bg-muted px-1.5 py-0.5 rounded">
-                              {order.id.slice(0, 8)}
-                            </code>
-                          </TableCell>
-                          <TableCell>
-                            <span className="text-sm truncate max-w-[120px] block">
-                              {getUserEmail(order.user_id)}
-                            </span>
-                          </TableCell>
-                          <TableCell className="hidden md:table-cell">
-                            <div className="max-w-[200px]">
-                              <p className="font-medium text-sm truncate">
-                                {order.service?.name || "Unknown"}
-                              </p>
-                              <p className="text-xs text-muted-foreground truncate">
-                                {order.link}
-                              </p>
+              <>
+                {/* Mobile Cards */}
+                <div className="grid gap-3 sm:hidden">
+                  {filteredOrders.length === 0 ? (
+                    <div className="text-center py-10 bg-card rounded-xl border border-border text-muted-foreground">
+                      No orders found
+                    </div>
+                  ) : (
+                    filteredOrders.map((order) => (
+                      <div key={order.id} className="bg-card border border-border rounded-xl p-4 space-y-3">
+                        <div className="flex items-start justify-between gap-3">
+                          <div className="min-w-0">
+                            <div className="flex items-center gap-2 flex-wrap">
+                              <code className="text-xs bg-muted px-1.5 py-0.5 rounded">
+                                {order.id.slice(0, 8)}
+                              </code>
+                              <Badge
+                                variant="outline"
+                                className={statusColors[order.status || "pending"]}
+                              >
+                                {order.status || "pending"}
+                              </Badge>
                             </div>
-                          </TableCell>
-                          <TableCell>
-                            {order.quantity.toLocaleString()}
-                          </TableCell>
-                          <TableCell className="font-mono">
-                            ${Number(order.price).toFixed(2)}
-                          </TableCell>
-                          <TableCell>
-                            <Badge 
-                              variant="outline"
-                              className={statusColors[order.status || "pending"]}
-                            >
-                              {order.status || "pending"}
-                            </Badge>
-                          </TableCell>
-                          <TableCell className="hidden lg:table-cell text-sm text-muted-foreground">
+                            <p className="text-sm font-medium text-foreground mt-1 line-clamp-2">
+                              {order.service?.name || "Unknown"}
+                            </p>
+                            <p className="text-xs text-muted-foreground truncate mt-0.5">
+                              {getUserEmail(order.user_id)}
+                            </p>
+                          </div>
+                          <a
+                            href={order.link.startsWith("http") ? order.link : `https://${order.link}`}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="shrink-0"
+                          >
+                            <Button variant="ghost" size="icon" className="h-9 w-9">
+                              <ExternalLink className="h-4 w-4" />
+                            </Button>
+                          </a>
+                        </div>
+
+                        <div className="grid grid-cols-2 gap-2">
+                          <div className="bg-secondary/50 rounded-lg py-2 px-2">
+                            <p className="text-[10px] text-muted-foreground uppercase">Qty</p>
+                            <p className="text-sm font-semibold text-foreground">
+                              {order.quantity.toLocaleString()}
+                            </p>
+                          </div>
+                          <div className="bg-secondary/50 rounded-lg py-2 px-2">
+                            <p className="text-[10px] text-muted-foreground uppercase">Price</p>
+                            <p className="text-sm font-semibold text-foreground">
+                              ${Number(order.price).toFixed(2)}
+                            </p>
+                          </div>
+                        </div>
+
+                        <div className="flex items-center justify-between pt-2 border-t border-border">
+                          <span className="text-[10px] text-muted-foreground">
                             {format(new Date(order.created_at), "MMM d, HH:mm")}
+                          </span>
+                        </div>
+                      </div>
+                    ))
+                  )}
+                </div>
+
+                {/* Desktop Table */}
+                <div className="rounded-md border overflow-x-auto hidden sm:block">
+                  <Table>
+                    <TableHeader>
+                      <TableRow>
+                        <TableHead>Order ID</TableHead>
+                        <TableHead>User</TableHead>
+                        <TableHead className="hidden md:table-cell">Service</TableHead>
+                        <TableHead>Qty</TableHead>
+                        <TableHead>Price</TableHead>
+                        <TableHead>Status</TableHead>
+                        <TableHead className="hidden lg:table-cell">Date</TableHead>
+                      </TableRow>
+                    </TableHeader>
+                    <TableBody>
+                      {filteredOrders.length === 0 ? (
+                        <TableRow>
+                          <TableCell colSpan={7} className="text-center py-8 text-muted-foreground">
+                            No orders found
                           </TableCell>
                         </TableRow>
-                      ))
-                    )}
-                  </TableBody>
-                </Table>
-              </div>
+                      ) : (
+                        filteredOrders.map((order) => (
+                          <TableRow key={order.id}>
+                            <TableCell>
+                              <code className="text-xs bg-muted px-1.5 py-0.5 rounded">
+                                {order.id.slice(0, 8)}
+                              </code>
+                            </TableCell>
+                            <TableCell>
+                              <span className="text-sm truncate max-w-[120px] block">
+                                {getUserEmail(order.user_id)}
+                              </span>
+                            </TableCell>
+                            <TableCell className="hidden md:table-cell">
+                              <div className="max-w-[200px]">
+                                <p className="font-medium text-sm truncate">
+                                  {order.service?.name || "Unknown"}
+                                </p>
+                                <p className="text-xs text-muted-foreground truncate">
+                                  {order.link}
+                                </p>
+                              </div>
+                            </TableCell>
+                            <TableCell>
+                              {order.quantity.toLocaleString()}
+                            </TableCell>
+                            <TableCell className="font-mono">
+                              ${Number(order.price).toFixed(2)}
+                            </TableCell>
+                            <TableCell>
+                              <Badge
+                                variant="outline"
+                                className={statusColors[order.status || "pending"]}
+                              >
+                                {order.status || "pending"}
+                              </Badge>
+                            </TableCell>
+                            <TableCell className="hidden lg:table-cell text-sm text-muted-foreground">
+                              {format(new Date(order.created_at), "MMM d, HH:mm")}
+                            </TableCell>
+                          </TableRow>
+                        ))
+                      )}
+                    </TableBody>
+                  </Table>
+                </div>
+              </>
             )}
           </CardContent>
         </Card>
