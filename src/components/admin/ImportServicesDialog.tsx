@@ -62,11 +62,15 @@ export function ImportServicesDialog({
 
   const handleFetchServices = async () => {
     if (!selectedProvider) return;
-    
-    const result = await fetchServices.mutateAsync(selectedProvider);
-    if (result.services) {
-      setServices(result.services);
-      setSelectedServices(new Set());
+
+    try {
+      const result = await fetchServices.mutateAsync(selectedProvider);
+      if (result.services) {
+        setServices(result.services);
+        setSelectedServices(new Set());
+      }
+    } catch {
+      // toast handled in hook
     }
   };
 
@@ -90,8 +94,8 @@ export function ImportServicesDialog({
 
   const handleImport = async () => {
     const servicesToImport = services
-      .filter(s => selectedServices.has(s.provider_service_id))
-      .map(s => ({
+      .filter((s) => selectedServices.has(s.provider_service_id))
+      .map((s) => ({
         provider_id: selectedProvider,
         provider_service_id: s.provider_service_id,
         name: s.name,
@@ -103,8 +107,14 @@ export function ImportServicesDialog({
         markup_percent: parseFloat(markupPercent) || 20,
       }));
 
-    await importServices.mutateAsync(servicesToImport);
-    onOpenChange(false);
+    try {
+      const inserted = await importServices.mutateAsync(servicesToImport);
+      if (inserted.length > 0) {
+        onOpenChange(false);
+      }
+    } catch {
+      // toast handled in hook
+    }
   };
 
   // Get unique categories

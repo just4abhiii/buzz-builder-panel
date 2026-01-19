@@ -60,39 +60,32 @@ export const useImportServices = () => {
 
   return useMutation({
     mutationFn: async (services: ImportServiceInput[]) => {
-      const results = [];
-      
-      for (const service of services) {
-        // Apply markup to price
+      if (!services.length) return [];
+
+      // Apply markup and insert in a single batch (faster + avoids silent partial failures)
+      const rows = services.map((service) => {
         const markupMultiplier = 1 + ((service.markup_percent || 20) / 100);
         const finalPrice = service.price * markupMultiplier;
 
-        const { data, error } = await supabase
-          .from("services")
-          .insert({
-            name: service.name,
-            category: service.category,
-            price: finalPrice,
-            min_quantity: service.min_quantity,
-            max_quantity: service.max_quantity,
-            drip_feed_enabled: service.drip_feed_enabled,
-            provider_id: service.provider_id,
-            provider_service_id: service.provider_service_id,
-            is_active: true,
-            quality: "standard",
-            speed: "medium",
-          })
-          .select()
-          .single();
+        return {
+          name: service.name,
+          category: service.category,
+          price: finalPrice,
+          min_quantity: service.min_quantity,
+          max_quantity: service.max_quantity,
+          drip_feed_enabled: service.drip_feed_enabled,
+          provider_id: service.provider_id,
+          provider_service_id: service.provider_service_id,
+          is_active: true,
+          quality: "standard",
+          speed: "medium",
+        };
+      });
 
-        if (error) {
-          console.error("Failed to import service:", service.name, error);
-        } else {
-          results.push(data);
-        }
-      }
+      const { data, error } = await supabase.from("services").insert(rows).select();
+      if (error) throw error;
 
-      return results;
+      return data ?? [];
     },
     onSuccess: (data) => {
       queryClient.invalidateQueries({ queryKey: ["admin-services"] });
