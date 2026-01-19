@@ -292,17 +292,21 @@ const Orders = () => {
         {/* Mobile Card View */}
         {!isLoading && (
           <div className="grid gap-3 sm:hidden">
-            {filteredOrders.map((order) => (
-              <OrderCard
-                key={order.id}
-                order={order}
-                onEdit={setEditingOrder}
-                onRefill={setRefillOrderId}
-                onCancel={setCancelOrderId}
-                onCheckStatus={handleCheckStatus}
-                isCheckingStatus={checkStatus.isPending}
-              />
-            ))}
+            {filteredOrders.map((order) => {
+              const orderNumber = orders.length - orders.findIndex(o => o.id === order.id);
+              return (
+                <OrderCard
+                  key={order.id}
+                  order={order}
+                  orderNumber={orderNumber}
+                  onEdit={setEditingOrder}
+                  onRefill={setRefillOrderId}
+                  onCancel={setCancelOrderId}
+                  onCheckStatus={handleCheckStatus}
+                  isCheckingStatus={checkStatus.isPending}
+                />
+              );
+            })}
             {filteredOrders.length === 0 && (
               <div className="text-center py-12 bg-card rounded-xl border border-border">
                 <p className="text-muted-foreground">No orders found.</p>
@@ -349,8 +353,9 @@ const Orders = () => {
                   </tr>
                 </thead>
                 <tbody>
-                  {filteredOrders.map((order) => {
+                  {filteredOrders.map((order, index) => {
                     const status = statusConfig[order.status];
+                    const orderNumber = orders.length - orders.findIndex(o => o.id === order.id);
                     return (
                       <tr
                         key={order.id}
@@ -358,8 +363,8 @@ const Orders = () => {
                       >
                         <td className="p-4">
                           <div className="flex items-center gap-2">
-                            <span className="font-mono text-sm text-foreground">
-                              {order.id.slice(0, 8)}...
+                            <span className="font-mono text-sm font-semibold text-primary">
+                              #{orderNumber}
                             </span>
                             {order.is_drip_feed && (
                               <Badge

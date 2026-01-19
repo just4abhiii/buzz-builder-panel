@@ -65,6 +65,7 @@ const statusConfig: Record<string, { label: string; icon: React.ReactNode; class
 
 interface OrderCardProps {
   order: Order;
+  orderNumber?: number;
   onEdit?: (order: Order) => void;
   onRefill?: (orderId: string) => void;
   onCancel?: (orderId: string) => void;
@@ -74,6 +75,7 @@ interface OrderCardProps {
 
 const OrderCard = ({
   order,
+  orderNumber,
   onEdit,
   onRefill,
   onCancel,
@@ -95,8 +97,8 @@ const OrderCard = ({
       <div className="flex items-start justify-between gap-2">
         <div className="flex-1 min-w-0">
           <div className="flex items-center gap-2 flex-wrap">
-            <span className="font-mono text-xs text-muted-foreground">
-              #{order.id.slice(0, 8)}
+            <span className="font-mono text-sm font-semibold text-primary">
+              #{orderNumber || 1}
             </span>
             {order.is_drip_feed && (
               <Badge variant="outline" className="text-[10px] bg-accent/10 text-accent border-accent/20">
