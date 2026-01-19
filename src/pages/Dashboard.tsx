@@ -28,7 +28,7 @@ const Dashboard = () => {
     : "100";
 
   return (
-    <DashboardLayout isAdmin={true}>
+    <DashboardLayout>
       <div className="space-y-8">
         {/* Header */}
         <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
