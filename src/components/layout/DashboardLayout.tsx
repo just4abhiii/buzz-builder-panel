@@ -8,7 +8,9 @@ import { useAuth } from "@/contexts/AuthContext";
 import { useNavigate } from "react-router-dom";
 import { useWallet } from "@/hooks/useWallet";
 import { useIsAdmin } from "@/hooks/useUserRole";
+import { useProfile, useSelectedCurrency } from "@/hooks/useProfile";
 import { ThemeToggle } from "@/components/ThemeToggle";
+import { CurrencySelector } from "@/components/CurrencySelector";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -25,8 +27,12 @@ const DashboardLayout = ({ children }: DashboardLayoutProps) => {
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const { user, signOut } = useAuth();
   const { data: wallet } = useWallet();
+  const { data: profile } = useProfile();
+  const { formatCurrency } = useSelectedCurrency();
   const { isAdmin } = useIsAdmin();
   const navigate = useNavigate();
+
+  const userName = profile?.full_name || user?.user_metadata?.full_name || "User";
 
   const handleSignOut = async () => {
     await signOut();
@@ -74,7 +80,7 @@ const DashboardLayout = ({ children }: DashboardLayoutProps) => {
                 onClick={() => navigate("/dashboard/wallet")}
               >
                 <Wallet className="w-4 h-4 text-primary" />
-                <span className="font-bold">${wallet?.balance?.toFixed(2) || "0"}</span>
+                <span className="font-bold">{formatCurrency(wallet?.balance || 0)}</span>
               </Button>
 
               {/* Desktop Balance */}
@@ -91,9 +97,12 @@ const DashboardLayout = ({ children }: DashboardLayoutProps) => {
                   <span className="text-xs text-muted-foreground font-medium">Balance</span>
                 </div>
                 <span className="font-bold text-foreground">
-                  ${wallet?.balance?.toFixed(2) || "0.00"}
+                  {formatCurrency(wallet?.balance || 0)}
                 </span>
               </div>
+
+              {/* Currency Selector */}
+              <CurrencySelector />
 
               {/* Theme Toggle */}
               <ThemeToggle />
@@ -116,7 +125,7 @@ const DashboardLayout = ({ children }: DashboardLayoutProps) => {
                 </DropdownMenuTrigger>
                 <DropdownMenuContent align="end" className="w-60 p-2 rounded-xl shadow-premium">
                   <div className="px-3 py-2 rounded-lg bg-secondary/50 mb-2">
-                    <p className="text-sm font-semibold truncate">{user?.user_metadata?.full_name || "User"}</p>
+                    <p className="text-sm font-semibold truncate">{userName}</p>
                     <p className="text-xs text-muted-foreground truncate">{user?.email}</p>
                   </div>
                   <DropdownMenuSeparator />

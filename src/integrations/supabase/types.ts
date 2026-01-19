@@ -14,6 +14,36 @@ export type Database = {
   }
   public: {
     Tables: {
+      currency_settings: {
+        Row: {
+          code: string
+          created_at: string | null
+          is_active: boolean | null
+          name: string
+          rate_to_usd: number
+          sort_order: number | null
+          symbol: string
+        }
+        Insert: {
+          code: string
+          created_at?: string | null
+          is_active?: boolean | null
+          name: string
+          rate_to_usd?: number
+          sort_order?: number | null
+          symbol: string
+        }
+        Update: {
+          code?: string
+          created_at?: string | null
+          is_active?: boolean | null
+          name?: string
+          rate_to_usd?: number
+          sort_order?: number | null
+          symbol?: string
+        }
+        Relationships: []
+      }
       drip_presets: {
         Row: {
           color: string | null
@@ -214,6 +244,7 @@ export type Database = {
         Row: {
           api_key: string | null
           created_at: string
+          currency: string | null
           email: string | null
           full_name: string | null
           id: string
@@ -224,6 +255,7 @@ export type Database = {
         Insert: {
           api_key?: string | null
           created_at?: string
+          currency?: string | null
           email?: string | null
           full_name?: string | null
           id?: string
@@ -234,6 +266,7 @@ export type Database = {
         Update: {
           api_key?: string | null
           created_at?: string
+          currency?: string | null
           email?: string | null
           full_name?: string | null
           id?: string
