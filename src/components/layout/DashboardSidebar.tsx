@@ -5,7 +5,6 @@ import {
   Package,
   History,
   Wallet,
-  Receipt,
   Settings,
   HelpCircle,
   LogOut,
@@ -16,9 +15,12 @@ import {
   Key,
   ChevronLeft,
   ChevronRight,
+  X,
+  Receipt,
 } from "lucide-react";
-import { useState } from "react";
 import { cn } from "@/lib/utils";
+import { Sheet, SheetContent, SheetTrigger } from "@/components/ui/sheet";
+import { Button } from "@/components/ui/button";
 
 interface SidebarLink {
   href: string;
@@ -68,101 +70,156 @@ const adminSections: SidebarSection[] = [
 
 interface DashboardSidebarProps {
   isAdmin?: boolean;
+  open?: boolean;
+  onOpenChange?: (open: boolean) => void;
 }
 
-const DashboardSidebar = ({ isAdmin = false }: DashboardSidebarProps) => {
-  const [collapsed, setCollapsed] = useState(false);
+const SidebarContent = ({ 
+  isAdmin = false, 
+  collapsed = false, 
+  onNavigate 
+}: { 
+  isAdmin: boolean; 
+  collapsed?: boolean;
+  onNavigate?: () => void;
+}) => {
   const location = useLocation();
-
   const sections = isAdmin ? [...userSections, ...adminSections] : userSections;
-
   const isActive = (href: string) => location.pathname === href;
+
+  return (
+    <div className="flex flex-col h-full">
+      {/* Logo */}
+      <div className="p-4 border-b border-border">
+        <Link to="/dashboard" className="flex items-center gap-3" onClick={onNavigate}>
+          <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-primary to-accent flex items-center justify-center shadow-lg flex-shrink-0">
+            <Zap className="w-5 h-5 text-primary-foreground" />
+          </div>
+          {!collapsed && (
+            <span className="text-xl font-display font-bold gradient-text">SMM Pro</span>
+          )}
+        </Link>
+      </div>
+
+      {/* Navigation */}
+      <nav className="flex-1 overflow-y-auto p-4 space-y-6">
+        {sections.map((section, idx) => (
+          <div key={idx}>
+            {section.title && !collapsed && (
+              <h3 className="text-xs font-semibold text-muted-foreground uppercase tracking-wider mb-3 px-3">
+                {section.title}
+              </h3>
+            )}
+            <ul className="space-y-1">
+              {section.links.map((link) => (
+                <li key={link.href}>
+                  <Link
+                    to={link.href}
+                    onClick={onNavigate}
+                    className={cn(
+                      "flex items-center gap-3 px-3 py-3 rounded-lg text-sm font-medium transition-all duration-200",
+                      isActive(link.href)
+                        ? "bg-primary text-primary-foreground shadow-md"
+                        : "text-muted-foreground hover:bg-secondary hover:text-foreground active:scale-[0.98]"
+                    )}
+                  >
+                    {link.icon}
+                    {!collapsed && (
+                      <>
+                        <span className="flex-1">{link.label}</span>
+                        {link.badge && (
+                          <span className="px-2 py-0.5 text-xs font-semibold rounded-full bg-destructive text-destructive-foreground">
+                            {link.badge}
+                          </span>
+                        )}
+                      </>
+                    )}
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </div>
+        ))}
+      </nav>
+
+      {/* Footer */}
+      <div className="p-4 border-t border-border">
+        <Link
+          to="/"
+          onClick={onNavigate}
+          className="flex items-center gap-3 px-3 py-3 rounded-lg text-sm font-medium text-muted-foreground hover:bg-destructive/10 hover:text-destructive transition-colors"
+        >
+          <LogOut className="w-5 h-5" />
+          {!collapsed && <span>Logout</span>}
+        </Link>
+      </div>
+    </div>
+  );
+};
+
+// Desktop Sidebar
+const DesktopSidebar = ({ isAdmin = false }: { isAdmin: boolean }) => {
+  const [collapsed, setCollapsed] = useState(false);
 
   return (
     <aside
       className={cn(
-        "fixed left-0 top-0 z-40 h-screen bg-card border-r border-border transition-all duration-300",
+        "fixed left-0 top-0 z-40 h-screen bg-card border-r border-border transition-all duration-300 hidden lg:block",
         collapsed ? "w-20" : "w-64"
       )}
     >
       <div className="flex flex-col h-full">
-        {/* Logo */}
-        <div className="p-4 border-b border-border">
-          <Link to="/dashboard" className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-primary to-accent flex items-center justify-center shadow-lg flex-shrink-0">
-              <Zap className="w-5 h-5 text-primary-foreground" />
-            </div>
-            {!collapsed && (
-              <span className="text-xl font-display font-bold gradient-text">SMM Pro</span>
-            )}
-          </Link>
-        </div>
-
-        {/* Navigation */}
-        <nav className="flex-1 overflow-y-auto p-4 space-y-6">
-          {sections.map((section, idx) => (
-            <div key={idx}>
-              {section.title && !collapsed && (
-                <h3 className="text-xs font-semibold text-muted-foreground uppercase tracking-wider mb-3 px-3">
-                  {section.title}
-                </h3>
-              )}
-              <ul className="space-y-1">
-                {section.links.map((link) => (
-                  <li key={link.href}>
-                    <Link
-                      to={link.href}
-                      className={cn(
-                        "flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium transition-all duration-200",
-                        isActive(link.href)
-                          ? "bg-primary text-primary-foreground shadow-md"
-                          : "text-muted-foreground hover:bg-secondary hover:text-foreground"
-                      )}
-                    >
-                      {link.icon}
-                      {!collapsed && (
-                        <>
-                          <span className="flex-1">{link.label}</span>
-                          {link.badge && (
-                            <span className="px-2 py-0.5 text-xs font-semibold rounded-full bg-destructive text-destructive-foreground">
-                              {link.badge}
-                            </span>
-                          )}
-                        </>
-                      )}
-                    </Link>
-                  </li>
-                ))}
-              </ul>
-            </div>
-          ))}
-        </nav>
-
-        {/* Footer */}
-        <div className="p-4 border-t border-border space-y-2">
-          <button
+        <SidebarContent isAdmin={isAdmin} collapsed={collapsed} />
+        
+        {/* Collapse Toggle */}
+        <div className="absolute bottom-20 right-0 translate-x-1/2">
+          <Button
+            variant="outline"
+            size="icon"
+            className="rounded-full w-8 h-8 bg-card border-border shadow-md"
             onClick={() => setCollapsed(!collapsed)}
-            className="w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium text-muted-foreground hover:bg-secondary hover:text-foreground transition-colors"
           >
             {collapsed ? (
-              <ChevronRight className="w-5 h-5" />
+              <ChevronRight className="w-4 h-4" />
             ) : (
-              <>
-                <ChevronLeft className="w-5 h-5" />
-                <span>Collapse</span>
-              </>
+              <ChevronLeft className="w-4 h-4" />
             )}
-          </button>
-          <Link
-            to="/"
-            className="flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium text-muted-foreground hover:bg-destructive/10 hover:text-destructive transition-colors"
-          >
-            <LogOut className="w-5 h-5" />
-            {!collapsed && <span>Logout</span>}
-          </Link>
+          </Button>
         </div>
       </div>
     </aside>
+  );
+};
+
+// Mobile Sidebar (Sheet)
+const MobileSidebar = ({ 
+  isAdmin = false, 
+  open, 
+  onOpenChange 
+}: { 
+  isAdmin: boolean; 
+  open: boolean; 
+  onOpenChange: (open: boolean) => void;
+}) => {
+  return (
+    <Sheet open={open} onOpenChange={onOpenChange}>
+      <SheetContent side="left" className="p-0 w-[280px] bg-card">
+        <SidebarContent isAdmin={isAdmin} onNavigate={() => onOpenChange(false)} />
+      </SheetContent>
+    </Sheet>
+  );
+};
+
+import { useState } from "react";
+
+const DashboardSidebar = ({ isAdmin = false, open = false, onOpenChange }: DashboardSidebarProps) => {
+  return (
+    <>
+      <DesktopSidebar isAdmin={isAdmin} />
+      {onOpenChange && (
+        <MobileSidebar isAdmin={isAdmin} open={open} onOpenChange={onOpenChange} />
+      )}
+    </>
   );
 };
 

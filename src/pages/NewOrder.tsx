@@ -111,14 +111,14 @@ const NewOrder = () => {
 
   return (
     <DashboardLayout>
-      <div className="max-w-3xl mx-auto space-y-8">
+      <div className="max-w-3xl mx-auto space-y-4 sm:space-y-6 lg:space-y-8">
         {/* Header with Template Selector */}
-        <div className="flex items-center justify-between gap-4">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 sm:gap-4">
           <div>
-            <h1 className="text-3xl font-display font-bold text-foreground">
+            <h1 className="text-2xl sm:text-3xl font-display font-bold text-foreground">
               New Order
             </h1>
-            <p className="text-muted-foreground">
+            <p className="text-sm sm:text-base text-muted-foreground">
               Place a new order for your social media growth.
             </p>
           </div>
@@ -133,24 +133,24 @@ const NewOrder = () => {
           className="space-y-6"
         >
           {/* Service Selection */}
-          <div className="rounded-xl bg-card p-6 border border-border shadow-md space-y-4">
-            <div className="flex items-center gap-2 text-primary mb-4">
+          <div className="rounded-xl bg-card p-4 sm:p-6 border border-border shadow-md space-y-4">
+            <div className="flex items-center gap-2 text-primary mb-2 sm:mb-4">
               <ShoppingCart className="w-5 h-5" />
-              <h2 className="font-semibold">Service Details</h2>
+              <h2 className="font-semibold text-sm sm:text-base">Service Details</h2>
             </div>
 
             <div className="space-y-2">
-              <Label htmlFor="service">Select Service</Label>
+              <Label htmlFor="service" className="text-sm">Select Service</Label>
               <Select value={selectedService} onValueChange={setSelectedService} disabled={servicesLoading}>
-                <SelectTrigger>
+                <SelectTrigger className="h-11 sm:h-10">
                   <SelectValue placeholder={servicesLoading ? "Loading services..." : "Choose a service..."} />
                 </SelectTrigger>
-                <SelectContent className="max-h-80">
+                <SelectContent className="max-h-[50vh]">
                   {services.map((s) => (
-                    <SelectItem key={s.id} value={s.id}>
-                      <span className="flex items-center justify-between gap-4">
-                        <span>{s.name}</span>
-                        <span className="text-muted-foreground">
+                    <SelectItem key={s.id} value={s.id} className="py-3">
+                      <span className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-1 sm:gap-4">
+                        <span className="text-sm">{s.name}</span>
+                        <span className="text-xs sm:text-sm text-muted-foreground">
                           ${Number(s.price).toFixed(2)}/1k
                         </span>
                       </span>
@@ -161,21 +161,23 @@ const NewOrder = () => {
             </div>
 
             <div className="space-y-2">
-              <Label htmlFor="link">Link / Username</Label>
+              <Label htmlFor="link" className="text-sm">Link / Username</Label>
               <Input
                 id="link"
-                placeholder="https://instagram.com/username or @username"
+                className="h-11 sm:h-10"
+                placeholder="https://instagram.com/username"
                 value={link}
                 onChange={(e) => setLink(e.target.value)}
               />
             </div>
 
             <div className="space-y-2">
-              <Label htmlFor="quantity">Quantity</Label>
+              <Label htmlFor="quantity" className="text-sm">Quantity</Label>
               <Input
                 id="quantity"
                 type="number"
-                placeholder={service ? `Min: ${service.min_quantity} - Max: ${service.max_quantity}` : "Enter quantity"}
+                className="h-11 sm:h-10"
+                placeholder={service ? `${service.min_quantity} - ${service.max_quantity}` : "Enter quantity"}
                 value={quantity}
                 onChange={(e) => setQuantity(e.target.value)}
                 min={service?.min_quantity}
@@ -183,7 +185,7 @@ const NewOrder = () => {
               />
               {service && (
                 <p className="text-xs text-muted-foreground">
-                  Min: {service.min_quantity.toLocaleString()} - Max:{" "}
+                  Min: {service.min_quantity.toLocaleString()} • Max:{" "}
                   {service.max_quantity.toLocaleString()}
                 </p>
               )}
@@ -236,37 +238,37 @@ const NewOrder = () => {
           )}
 
           {/* Order Summary */}
-          <div className="rounded-xl bg-gradient-to-r from-primary/5 to-accent/5 p-6 border border-primary/20 space-y-4">
-            <h2 className="font-semibold text-foreground">Order Summary</h2>
+          <div className="rounded-xl bg-gradient-to-r from-primary/5 to-accent/5 p-4 sm:p-6 border border-primary/20 space-y-3 sm:space-y-4">
+            <h2 className="font-semibold text-foreground text-sm sm:text-base">Order Summary</h2>
 
             <div className="space-y-2">
-              <div className="flex justify-between text-sm">
+              <div className="flex justify-between text-xs sm:text-sm">
                 <span className="text-muted-foreground">Service</span>
-                <span className="text-foreground">
+                <span className="text-foreground text-right max-w-[60%] truncate">
                   {service?.name || "Not selected"}
                 </span>
               </div>
-              <div className="flex justify-between text-sm">
+              <div className="flex justify-between text-xs sm:text-sm">
                 <span className="text-muted-foreground">Quantity</span>
                 <span className="text-foreground">
                   {qty > 0 ? qty.toLocaleString() : "-"}
                 </span>
               </div>
-              <div className="flex justify-between text-sm">
-                <span className="text-muted-foreground">Price per 1000</span>
+              <div className="flex justify-between text-xs sm:text-sm">
+                <span className="text-muted-foreground">Price/1000</span>
                 <span className="text-foreground">
                   {service ? `$${Number(service.price).toFixed(2)}` : "-"}
                 </span>
               </div>
-              <div className="flex justify-between text-sm items-center">
-                <span className="text-muted-foreground">Delivery Type</span>
+              <div className="flex justify-between text-xs sm:text-sm items-center">
+                <span className="text-muted-foreground">Delivery</span>
                 {dripFeedEnabled ? (
-                  <Badge variant="secondary" className="bg-primary/10 text-primary border-0">
+                  <Badge variant="secondary" className="bg-primary/10 text-primary border-0 text-xs">
                     <Clock className="w-3 h-3 mr-1" />
                     Drip-Feed
                   </Badge>
                 ) : (
-                  <Badge variant="secondary" className="bg-success/10 text-success border-0">
+                  <Badge variant="secondary" className="bg-success/10 text-success border-0 text-xs">
                     <Zap className="w-3 h-3 mr-1" />
                     Instant
                   </Badge>
@@ -274,12 +276,12 @@ const NewOrder = () => {
               </div>
             </div>
 
-            <div className="pt-4 border-t border-border">
+            <div className="pt-3 sm:pt-4 border-t border-border">
               <div className="flex justify-between items-center">
-                <span className="text-lg font-semibold text-foreground">
+                <span className="text-base sm:text-lg font-semibold text-foreground">
                   Total
                 </span>
-                <span className="text-2xl font-display font-bold gradient-text">
+                <span className="text-xl sm:text-2xl font-display font-bold gradient-text">
                   ${totalPrice.toFixed(2)}
                 </span>
               </div>
@@ -289,7 +291,7 @@ const NewOrder = () => {
               type="submit" 
               variant="hero" 
               size="lg" 
-              className="w-full gap-2"
+              className="w-full gap-2 h-12 sm:h-11 text-base"
               disabled={createOrder.isPending || !hasSufficientFunds}
             >
               {createOrder.isPending ? (
@@ -303,8 +305,8 @@ const NewOrder = () => {
             </Button>
 
             <p className={`text-xs text-center ${hasSufficientFunds ? 'text-muted-foreground' : 'text-destructive'}`}>
-              Your balance: ${wallet?.balance?.toFixed(2) || "0.00"} 
-              {hasSufficientFunds ? " • Sufficient funds available" : " • Insufficient funds"}
+              Balance: ${wallet?.balance?.toFixed(2) || "0.00"} 
+              {hasSufficientFunds ? " • Sufficient" : " • Insufficient"}
             </p>
           </div>
         </motion.form>
