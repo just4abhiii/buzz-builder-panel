@@ -423,14 +423,14 @@ const Support = () => {
               <div className="space-y-2">
                 <Label htmlFor="orderId">Related Order (Optional)</Label>
                 <Select
-                  value={formData.orderId}
-                  onValueChange={(value) => setFormData({ ...formData, orderId: value })}
+                  value={formData.orderId || "none"}
+                  onValueChange={(value) => setFormData({ ...formData, orderId: value === "none" ? "" : value })}
                 >
                   <SelectTrigger>
                     <SelectValue placeholder="Select an order" />
                   </SelectTrigger>
                   <SelectContent>
-                    <SelectItem value="">No specific order</SelectItem>
+                    <SelectItem value="none">No specific order</SelectItem>
                     {orders?.map((order) => (
                       <SelectItem key={order.id} value={order.id}>
                         #{order.id.slice(0, 8)} - {(order as any).services?.name || "Order"}
