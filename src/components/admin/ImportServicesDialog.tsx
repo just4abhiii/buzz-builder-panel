@@ -27,7 +27,7 @@ import {
   ProviderServiceItem,
 } from "@/hooks/useImportServices";
 import { useAdminServices } from "@/hooks/useAdminServices";
-import { Loader2, Download, Search, Droplets, RefreshCw, CheckCircle2 } from "lucide-react";
+import { Loader2, Download, Search, Droplets, CheckCircle2 } from "lucide-react";
 
 interface ImportServicesDialogProps {
   open: boolean;
@@ -53,6 +53,21 @@ export function ImportServicesDialog({
 
   const activeProviders = providers.filter((p) => p.is_active);
 
+  // Auto-fetch services when provider is selected
+  useEffect(() => {
+    if (selectedProvider && open) {
+      fetchServices.mutateAsync(selectedProvider).then((result) => {
+        if (result.services) {
+          setServices(result.services);
+          setSelectedServices(new Set());
+        }
+      }).catch(() => {
+        // toast handled in hook
+      });
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [selectedProvider, open]);
+
   // Build set of already-imported provider_service_ids for selected provider
   const alreadyImportedIds = useMemo(() => {
     if (!selectedProvider || !existingServices) return new Set<string>();
@@ -69,22 +84,9 @@ export function ImportServicesDialog({
       setSelectedServices(new Set());
       setSearchQuery("");
       setCategoryFilter("all");
+      setSelectedProvider("");
     }
   }, [open]);
-
-  const handleFetchServices = async () => {
-    if (!selectedProvider) return;
-
-    try {
-      const result = await fetchServices.mutateAsync(selectedProvider);
-      if (result.services) {
-        setServices(result.services);
-        setSelectedServices(new Set());
-      }
-    } catch {
-      // toast handled in hook
-    }
-  };
 
   const handleToggleService = (serviceId: string) => {
     // Prevent selecting already-imported services
@@ -186,20 +188,14 @@ export function ImportServicesDialog({
                 </SelectContent>
               </Select>
             </div>
-            <div className="flex-shrink-0 flex items-end">
-              <Button
-                onClick={handleFetchServices}
-                disabled={!selectedProvider || fetchServices.isPending}
-                className="w-full sm:w-auto"
-              >
-                {fetchServices.isPending ? (
-                  <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                ) : (
-                  <RefreshCw className="mr-2 h-4 w-4" />
-                )}
-                Fetch Services
-              </Button>
-            </div>
+            {fetchServices.isPending && (
+              <div className="flex-shrink-0 flex items-end">
+                <div className="flex items-center gap-2 text-sm text-muted-foreground">
+                  <Loader2 className="h-4 w-4 animate-spin" />
+                  Loading services...
+                </div>
+              </div>
+            )}
           </div>
 
           {services.length > 0 && (
