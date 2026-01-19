@@ -8,7 +8,6 @@ import {
   Settings,
   HelpCircle,
   LogOut,
-  Zap,
   Users,
   Database,
   BarChart3,
@@ -19,9 +18,11 @@ import {
   Sparkles,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { BRAND_NAME } from "@/lib/brand";
 import { Sheet, SheetContent } from "@/components/ui/sheet";
 import { Button } from "@/components/ui/button";
 import { useState } from "react";
+import logoIcon from "@/assets/logo-icon.png";
 
 interface SidebarLink {
   href: string;
@@ -93,15 +94,14 @@ const SidebarContent = ({
       {/* Logo */}
       <div className="p-5 border-b border-sidebar-border/50">
         <Link to="/dashboard" className="flex items-center gap-3 group" onClick={onNavigate}>
-          <div className="relative w-11 h-11 rounded-xl bg-gradient-to-br from-primary via-primary to-accent flex items-center justify-center shadow-lg shadow-primary/25 flex-shrink-0 overflow-hidden group-hover:shadow-primary/40 transition-shadow">
-            <Zap className="w-5 h-5 text-primary-foreground relative z-10" />
-            <div className="absolute inset-0 bg-gradient-to-t from-black/20 to-transparent" />
+          <div className="relative w-11 h-11 rounded-xl overflow-hidden shadow-lg shadow-primary/25 flex-shrink-0 group-hover:shadow-primary/40 transition-shadow">
+            <img src={logoIcon} alt={BRAND_NAME} className="w-full h-full object-cover" />
             <Sparkles className="absolute top-1 right-1 w-3 h-3 text-white/60 animate-pulse-subtle" />
           </div>
           {!collapsed && (
             <div className="flex flex-col">
               <span className="text-xl font-display font-bold text-sidebar-foreground tracking-tight">
-                SMM Pro
+                {BRAND_NAME}
               </span>
               <span className="text-[10px] text-sidebar-foreground/50 uppercase tracking-widest">
                 Premium Panel
