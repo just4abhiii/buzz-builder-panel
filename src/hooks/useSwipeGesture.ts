@@ -6,7 +6,9 @@ interface SwipeGestureOptions {
   onSwipeUp?: () => void;
   onSwipeDown?: () => void;
   threshold?: number;
+  velocityThreshold?: number;
   enabled?: boolean;
+  elementRef?: React.RefObject<HTMLElement>;
 }
 
 export const useSwipeGesture = ({
@@ -14,43 +16,80 @@ export const useSwipeGesture = ({
   onSwipeRight,
   onSwipeUp,
   onSwipeDown,
-  threshold = 50,
+  threshold = 120, // Increased from 50 to prevent accidental swipes
+  velocityThreshold = 0.3, // Added velocity check
   enabled = true,
+  elementRef,
 }: SwipeGestureOptions) => {
-  const touchStart = useRef<{ x: number; y: number } | null>(null);
-  const touchEnd = useRef<{ x: number; y: number } | null>(null);
+  const touchStart = useRef<{ x: number; y: number; time: number } | null>(null);
+  const touchEnd = useRef<{ x: number; y: number; time: number } | null>(null);
+  const isScrolling = useRef<boolean | null>(null);
 
   const handleTouchStart = useCallback((e: TouchEvent) => {
     if (!enabled) return;
+    
+    // Reset state
     touchEnd.current = null;
+    isScrolling.current = null;
+    
     touchStart.current = {
       x: e.targetTouches[0].clientX,
       y: e.targetTouches[0].clientY,
+      time: Date.now(),
     };
   }, [enabled]);
 
   const handleTouchMove = useCallback((e: TouchEvent) => {
-    if (!enabled) return;
+    if (!enabled || !touchStart.current) return;
+    
+    const currentX = e.targetTouches[0].clientX;
+    const currentY = e.targetTouches[0].clientY;
+    
+    // Determine scroll vs swipe on first move
+    if (isScrolling.current === null) {
+      const distanceX = Math.abs(currentX - touchStart.current.x);
+      const distanceY = Math.abs(currentY - touchStart.current.y);
+      
+      // If vertical movement is greater, it's scrolling - don't trigger swipe
+      isScrolling.current = distanceY > distanceX;
+    }
+    
+    // If scrolling, don't track as swipe
+    if (isScrolling.current) return;
+    
     touchEnd.current = {
-      x: e.targetTouches[0].clientX,
-      y: e.targetTouches[0].clientY,
+      x: currentX,
+      y: currentY,
+      time: Date.now(),
     };
   }, [enabled]);
 
   const handleTouchEnd = useCallback(() => {
-    if (!enabled || !touchStart.current || !touchEnd.current) return;
+    if (!enabled || !touchStart.current || !touchEnd.current || isScrolling.current) {
+      touchStart.current = null;
+      touchEnd.current = null;
+      isScrolling.current = null;
+      return;
+    }
 
     const distanceX = touchStart.current.x - touchEnd.current.x;
     const distanceY = touchStart.current.y - touchEnd.current.y;
+    const timeElapsed = touchEnd.current.time - touchStart.current.time;
+    
+    // Calculate velocity (pixels per millisecond)
+    const velocityX = Math.abs(distanceX) / timeElapsed;
+    const velocityY = Math.abs(distanceY) / timeElapsed;
+    
     const isHorizontalSwipe = Math.abs(distanceX) > Math.abs(distanceY);
-
-    if (isHorizontalSwipe) {
+    
+    // Only trigger if meets both distance AND velocity threshold
+    if (isHorizontalSwipe && velocityX > velocityThreshold) {
       if (distanceX > threshold) {
         onSwipeLeft?.();
       } else if (distanceX < -threshold) {
         onSwipeRight?.();
       }
-    } else {
+    } else if (!isHorizontalSwipe && velocityY > velocityThreshold) {
       if (distanceY > threshold) {
         onSwipeUp?.();
       } else if (distanceY < -threshold) {
@@ -60,21 +99,22 @@ export const useSwipeGesture = ({
 
     touchStart.current = null;
     touchEnd.current = null;
-  }, [enabled, threshold, onSwipeLeft, onSwipeRight, onSwipeUp, onSwipeDown]);
+    isScrolling.current = null;
+  }, [enabled, threshold, velocityThreshold, onSwipeLeft, onSwipeRight, onSwipeUp, onSwipeDown]);
 
   useEffect(() => {
-    const element = document;
+    const element = elementRef?.current || document;
     
-    element.addEventListener("touchstart", handleTouchStart, { passive: true });
-    element.addEventListener("touchmove", handleTouchMove, { passive: true });
-    element.addEventListener("touchend", handleTouchEnd, { passive: true });
+    element.addEventListener("touchstart", handleTouchStart as EventListener, { passive: true });
+    element.addEventListener("touchmove", handleTouchMove as EventListener, { passive: true });
+    element.addEventListener("touchend", handleTouchEnd as EventListener, { passive: true });
 
     return () => {
-      element.removeEventListener("touchstart", handleTouchStart);
-      element.removeEventListener("touchmove", handleTouchMove);
-      element.removeEventListener("touchend", handleTouchEnd);
+      element.removeEventListener("touchstart", handleTouchStart as EventListener);
+      element.removeEventListener("touchmove", handleTouchMove as EventListener);
+      element.removeEventListener("touchend", handleTouchEnd as EventListener);
     };
-  }, [handleTouchStart, handleTouchMove, handleTouchEnd]);
+  }, [handleTouchStart, handleTouchMove, handleTouchEnd, elementRef]);
 };
 
 // Haptic feedback utility

@@ -55,44 +55,44 @@ const Wallet = () => {
 
   return (
     <DashboardLayout>
-      <div className="space-y-8">
+      <div className="space-y-6">
         {/* Header */}
         <div>
-          <h1 className="text-3xl font-display font-bold text-foreground">
+          <h1 className="text-2xl sm:text-3xl font-display font-bold text-foreground">
             Wallet
           </h1>
-          <p className="text-muted-foreground">
+          <p className="text-sm sm:text-base text-muted-foreground">
             Manage your funds and view transaction history.
           </p>
         </div>
 
-        <div className="grid lg:grid-cols-3 gap-6">
+        <div className="grid lg:grid-cols-3 gap-4 sm:gap-6">
           {/* Balance Card */}
           <motion.div
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
             className="lg:col-span-1"
           >
-            <div className="rounded-2xl bg-gradient-to-br from-primary to-accent p-6 text-primary-foreground shadow-xl">
-              <div className="flex items-center justify-between mb-8">
-                <div className="p-3 rounded-xl bg-white/20 backdrop-blur-sm">
-                  <WalletIcon className="w-6 h-6" />
+            <div className="rounded-xl sm:rounded-2xl bg-gradient-to-br from-primary to-accent p-4 sm:p-6 text-primary-foreground shadow-lg">
+              <div className="flex items-center justify-between mb-6 sm:mb-8">
+                <div className="p-2.5 sm:p-3 rounded-lg sm:rounded-xl bg-white/20 backdrop-blur-sm">
+                  <WalletIcon className="w-5 h-5 sm:w-6 sm:h-6" />
                 </div>
-                <span className="text-sm font-medium opacity-80">SMM Pro</span>
+                <span className="text-xs sm:text-sm font-medium opacity-80">SMM Pro</span>
               </div>
-              <p className="text-sm opacity-80 mb-1">Available Balance</p>
+              <p className="text-xs sm:text-sm opacity-80 mb-1">Available Balance</p>
               {walletLoading ? (
-                <Loader2 className="w-8 h-8 animate-spin" />
+                <Loader2 className="w-6 h-6 sm:w-8 sm:h-8 animate-spin" />
               ) : (
-                <p className="text-4xl font-display font-bold mb-6">
+                <p className="text-3xl sm:text-4xl font-display font-bold mb-4 sm:mb-6">
                   ${wallet?.balance?.toFixed(2) || "0.00"}
                 </p>
               )}
-              <div className="flex gap-3">
+              <div className="flex gap-2 sm:gap-3">
                 <Button
                   variant="secondary"
                   size="sm"
-                  className="flex-1 bg-white/20 hover:bg-white/30 text-white border-0"
+                  className="flex-1 bg-white/20 hover:bg-white/30 text-white border-0 h-9 text-xs sm:text-sm touch-manipulation"
                 >
                   <ArrowDownLeft className="w-4 h-4 mr-1" />
                   Withdraw
@@ -100,7 +100,7 @@ const Wallet = () => {
                 <Button
                   variant="secondary"
                   size="sm"
-                  className="flex-1 bg-white text-primary hover:bg-white/90 border-0"
+                  className="flex-1 bg-white text-primary hover:bg-white/90 border-0 h-9 text-xs sm:text-sm touch-manipulation"
                   onClick={handleAddFunds}
                 >
                   <Plus className="w-4 h-4 mr-1" />
@@ -110,16 +110,16 @@ const Wallet = () => {
             </div>
 
             {/* Stats */}
-            <div className="grid grid-cols-2 gap-4 mt-4">
-              <div className="rounded-xl bg-card p-4 border border-border">
-                <p className="text-sm text-muted-foreground">Total Deposited</p>
-                <p className="text-xl font-semibold text-foreground">
+            <div className="grid grid-cols-2 gap-3 sm:gap-4 mt-3 sm:mt-4">
+              <div className="rounded-lg sm:rounded-xl bg-card p-3 sm:p-4 border border-border">
+                <p className="text-xs sm:text-sm text-muted-foreground">Total Deposited</p>
+                <p className="text-lg sm:text-xl font-semibold text-foreground">
                   ${wallet?.total_deposited?.toFixed(2) || "0.00"}
                 </p>
               </div>
-              <div className="rounded-xl bg-card p-4 border border-border">
-                <p className="text-sm text-muted-foreground">Total Spent</p>
-                <p className="text-xl font-semibold text-foreground">
+              <div className="rounded-lg sm:rounded-xl bg-card p-3 sm:p-4 border border-border">
+                <p className="text-xs sm:text-sm text-muted-foreground">Total Spent</p>
+                <p className="text-lg sm:text-xl font-semibold text-foreground">
                   ${wallet?.total_spent?.toFixed(2) || "0.00"}
                 </p>
               </div>
@@ -131,16 +131,16 @@ const Wallet = () => {
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ delay: 0.1 }}
-            className="lg:col-span-2 rounded-xl bg-card p-6 border border-border shadow-md"
+            className="lg:col-span-2 rounded-lg sm:rounded-xl bg-card p-4 sm:p-6 border border-border shadow-sm"
           >
-            <h2 className="text-lg font-semibold text-foreground mb-6">
+            <h2 className="text-base sm:text-lg font-semibold text-foreground mb-4 sm:mb-6">
               Add Funds
             </h2>
 
-            <div className="space-y-6">
+            <div className="space-y-4 sm:space-y-6">
               {/* Amount Input */}
               <div className="space-y-2">
-                <Label htmlFor="amount">Amount (USD)</Label>
+                <Label htmlFor="amount" className="text-sm">Amount (USD)</Label>
                 <div className="relative">
                   <span className="absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground">
                     $
@@ -151,7 +151,7 @@ const Wallet = () => {
                     placeholder="0.00"
                     value={amount}
                     onChange={(e) => setAmount(e.target.value)}
-                    className="pl-8 text-lg"
+                    className="pl-8 text-base sm:text-lg h-11 touch-manipulation"
                   />
                 </div>
               </div>
@@ -164,6 +164,7 @@ const Wallet = () => {
                     variant={amount === qa.toString() ? "default" : "outline"}
                     size="sm"
                     onClick={() => setAmount(qa.toString())}
+                    className="h-9 px-3 text-sm touch-manipulation"
                   >
                     ${qa}
                   </Button>
@@ -172,26 +173,26 @@ const Wallet = () => {
 
               {/* Payment Methods */}
               <div className="space-y-2">
-                <Label>Payment Method</Label>
-                <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
+                <Label className="text-sm">Payment Method</Label>
+                <div className="grid grid-cols-2 gap-2 sm:gap-3">
                   {paymentMethods.map((method) => (
                     <button
                       key={method.id}
                       onClick={() => setSelectedMethod(method.id)}
                       className={cn(
-                        "p-4 rounded-xl border text-left transition-all",
+                        "p-3 sm:p-4 rounded-lg sm:rounded-xl border text-left transition-all touch-manipulation",
                         selectedMethod === method.id
                           ? "border-primary bg-primary/5 ring-2 ring-primary/20"
-                          : "border-border hover:border-primary/50"
+                          : "border-border hover:border-primary/50 active:scale-[0.98]"
                       )}
                     >
-                      <div className="flex items-center gap-2 mb-2">
+                      <div className="flex items-center gap-2 mb-1 sm:mb-2">
                         {method.icon}
-                        <span className="font-medium text-sm text-foreground">
+                        <span className="font-medium text-xs sm:text-sm text-foreground">
                           {method.name}
                         </span>
                       </div>
-                      <p className="text-xs text-muted-foreground">
+                      <p className="text-[10px] sm:text-xs text-muted-foreground">
                         Fee: {method.fee}
                       </p>
                     </button>
@@ -199,7 +200,7 @@ const Wallet = () => {
                 </div>
               </div>
 
-              <Button variant="gradient" size="lg" className="w-full" onClick={handleAddFunds}>
+              <Button variant="gradient" size="lg" className="w-full h-11 sm:h-12 touch-manipulation" onClick={handleAddFunds}>
                 <Plus className="w-5 h-5 mr-2" />
                 Add ${amount || "0.00"} to Wallet
               </Button>
@@ -212,70 +213,70 @@ const Wallet = () => {
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ delay: 0.2 }}
-          className="rounded-xl bg-card p-6 border border-border shadow-md"
+          className="rounded-lg sm:rounded-xl bg-card p-4 sm:p-6 border border-border shadow-sm"
         >
-          <div className="flex items-center justify-between mb-6">
-            <h2 className="text-lg font-semibold text-foreground">
+          <div className="flex items-center justify-between mb-4 sm:mb-6">
+            <h2 className="text-base sm:text-lg font-semibold text-foreground">
               Transaction History
             </h2>
-            <Button variant="ghost" size="sm">
+            <Button variant="ghost" size="sm" className="text-xs sm:text-sm h-8 touch-manipulation">
               View All
               <ArrowUpRight className="w-4 h-4 ml-1" />
             </Button>
           </div>
 
           {transactionsLoading ? (
-            <div className="flex items-center justify-center py-12">
-              <Loader2 className="w-8 h-8 animate-spin text-primary" />
+            <div className="flex items-center justify-center py-8 sm:py-12">
+              <Loader2 className="w-6 h-6 sm:w-8 sm:h-8 animate-spin text-primary" />
             </div>
           ) : transactions.length === 0 ? (
-            <div className="text-center py-12">
-              <p className="text-muted-foreground">No transactions yet.</p>
+            <div className="text-center py-8 sm:py-12">
+              <p className="text-sm text-muted-foreground">No transactions yet.</p>
             </div>
           ) : (
-            <div className="space-y-3">
+            <div className="space-y-2 sm:space-y-3">
               {transactions.map((tx) => (
                 <div
                   key={tx.id}
-                  className="flex items-center justify-between p-4 rounded-lg bg-secondary/30 hover:bg-secondary/50 transition-colors"
+                  className="flex items-center justify-between p-3 sm:p-4 rounded-lg bg-secondary/30"
                 >
-                  <div className="flex items-center gap-4">
+                  <div className="flex items-center gap-3 sm:gap-4 min-w-0 flex-1">
                     <div
                       className={cn(
-                        "p-2 rounded-lg",
+                        "p-2 rounded-lg shrink-0",
                         tx.type === "deposit" || tx.type === "refund"
                           ? "bg-success/10 text-success"
                           : "bg-primary/10 text-primary"
                       )}
                     >
                       {tx.type === "deposit" || tx.type === "refund" ? (
-                        <ArrowDownLeft className="w-5 h-5" />
+                        <ArrowDownLeft className="w-4 h-4 sm:w-5 sm:h-5" />
                       ) : (
-                        <ArrowUpRight className="w-5 h-5" />
+                        <ArrowUpRight className="w-4 h-4 sm:w-5 sm:h-5" />
                       )}
                     </div>
-                    <div>
-                      <p className="font-medium text-foreground capitalize">
+                    <div className="min-w-0 flex-1">
+                      <p className="font-medium text-sm sm:text-base text-foreground capitalize truncate">
                         {tx.type} {tx.payment_method && `via ${tx.payment_method}`}
                       </p>
-                      <p className="text-sm text-muted-foreground">
-                        {format(new Date(tx.created_at), "MMM dd, yyyy HH:mm")}
+                      <p className="text-xs sm:text-sm text-muted-foreground">
+                        {format(new Date(tx.created_at), "MMM dd, yyyy")}
                       </p>
                     </div>
                   </div>
-                  <div className="flex items-center gap-4">
+                  <div className="flex items-center gap-2 sm:gap-4 shrink-0">
                     <div className="text-right">
                       <p
                         className={cn(
-                          "font-semibold",
+                          "font-semibold text-sm sm:text-base",
                           tx.amount > 0 ? "text-success" : "text-foreground"
                         )}
                       >
                         {tx.amount > 0 ? "+" : ""}${Math.abs(Number(tx.amount)).toFixed(2)}
                       </p>
-                      <div className="flex items-center gap-1 text-xs text-muted-foreground">
+                      <div className="flex items-center justify-end gap-1 text-[10px] sm:text-xs text-muted-foreground">
                         {statusIcons[tx.status as keyof typeof statusIcons]}
-                        <span className="capitalize">{tx.status}</span>
+                        <span className="capitalize hidden xs:inline">{tx.status}</span>
                       </div>
                     </div>
                   </div>
