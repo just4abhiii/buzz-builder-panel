@@ -14,6 +14,51 @@ export type Database = {
   }
   public: {
     Tables: {
+      drip_presets: {
+        Row: {
+          color: string | null
+          created_at: string | null
+          icon: string | null
+          id: string
+          interval_unit: string
+          interval_value: number
+          is_active: boolean | null
+          name: string
+          quantity: number
+          service_type: string
+          sort_order: number | null
+          user_id: string | null
+        }
+        Insert: {
+          color?: string | null
+          created_at?: string | null
+          icon?: string | null
+          id?: string
+          interval_unit?: string
+          interval_value: number
+          is_active?: boolean | null
+          name: string
+          quantity: number
+          service_type?: string
+          sort_order?: number | null
+          user_id?: string | null
+        }
+        Update: {
+          color?: string | null
+          created_at?: string | null
+          icon?: string | null
+          id?: string
+          interval_unit?: string
+          interval_value?: number
+          is_active?: boolean | null
+          name?: string
+          quantity?: number
+          service_type?: string
+          sort_order?: number | null
+          user_id?: string | null
+        }
+        Relationships: []
+      }
       notifications: {
         Row: {
           created_at: string

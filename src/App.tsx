@@ -24,6 +24,7 @@ import AdminUsers from "./pages/AdminUsers";
 import AdminOrders from "./pages/AdminOrders";
 import AdminTransactions from "./pages/AdminTransactions";
 import AdminSupport from "./pages/AdminSupport";
+import QuickDripFeed from "./pages/QuickDripFeed";
 import Login from "./pages/Login";
 import Register from "./pages/Register";
 import ForgotPassword from "./pages/ForgotPassword";
@@ -68,6 +69,14 @@ const App = () => (
               element={
                 <ProtectedRoute>
                   <NewOrder />
+                </ProtectedRoute>
+              }
+            />
+            <Route
+              path="/dashboard/quick-drip"
+              element={
+                <ProtectedRoute>
+                  <QuickDripFeed />
                 </ProtectedRoute>
               }
             />
