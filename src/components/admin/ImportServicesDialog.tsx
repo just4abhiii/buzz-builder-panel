@@ -1,4 +1,4 @@
-import { useState, useEffect, useMemo } from "react";
+import { useState, useEffect, useMemo, useCallback } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -37,7 +37,10 @@ import {
   ProviderServiceItem,
 } from "@/hooks/useImportServices";
 import { useAdminServices } from "@/hooks/useAdminServices";
-import { Loader2, Download, Search, Droplets, CheckCircle2, AlertTriangle } from "lucide-react";
+import { Loader2, Download, Search, Droplets, CheckCircle2, AlertTriangle, ChevronLeft, ChevronRight } from "lucide-react";
+
+// Pagination settings
+const ITEMS_PER_PAGE = 50;
 
 interface ImportServicesDialogProps {
   open: boolean;
@@ -57,6 +60,7 @@ export function ImportServicesDialog({
   const [categoryFilter, setCategoryFilter] = useState<string>("all");
   const [markupPercent, setMarkupPercent] = useState("20");
   const [confirmImportAllOpen, setConfirmImportAllOpen] = useState(false);
+  const [currentPage, setCurrentPage] = useState(1);
 
   const fetchServices = useFetchProviderServices();
   const importServices = useImportServices();
@@ -96,8 +100,14 @@ export function ImportServicesDialog({
       setSearchQuery("");
       setCategoryFilter("all");
       setSelectedProvider("");
+      setCurrentPage(1);
     }
   }, [open]);
+
+  // Reset page when filters change
+  useEffect(() => {
+    setCurrentPage(1);
+  }, [searchQuery, categoryFilter]);
 
   const handleToggleService = (serviceId: string) => {
     // Prevent selecting already-imported services
@@ -112,35 +122,50 @@ export function ImportServicesDialog({
     setSelectedServices(newSelected);
   };
 
-  // Get unique categories
-  const categories = [...new Set(services.map((s) => s.category))].sort();
+  // Get unique categories - memoized for performance
+  const categories = useMemo(() => 
+    [...new Set(services.map((s) => s.category))].sort(),
+    [services]
+  );
 
-  // Filter services
-  const filteredServices = services.filter((s) => {
-    const matchesSearch =
-      s.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
-      s.provider_service_id.includes(searchQuery);
-    const matchesCategory = categoryFilter === "all" || s.category === categoryFilter;
-    return matchesSearch && matchesCategory;
-  });
+  // Filter services - debounced for performance
+  const filteredServices = useMemo(() => {
+    const lowerSearch = searchQuery.toLowerCase();
+    return services.filter((s) => {
+      const matchesSearch =
+        s.name.toLowerCase().includes(lowerSearch) ||
+        s.provider_service_id.includes(searchQuery);
+      const matchesCategory = categoryFilter === "all" || s.category === categoryFilter;
+      return matchesSearch && matchesCategory;
+    });
+  }, [services, searchQuery, categoryFilter]);
 
   // Importable (not already imported) - filtered view
-  const importableServices = filteredServices.filter(
-    (s) => !alreadyImportedIds.has(s.provider_service_id)
+  const importableServices = useMemo(() => 
+    filteredServices.filter((s) => !alreadyImportedIds.has(s.provider_service_id)),
+    [filteredServices, alreadyImportedIds]
   );
 
   // ALL importable services (ignoring filters) for bulk import
-  const allImportableServices = services.filter(
-    (s) => !alreadyImportedIds.has(s.provider_service_id)
+  const allImportableServices = useMemo(() => 
+    services.filter((s) => !alreadyImportedIds.has(s.provider_service_id)),
+    [services, alreadyImportedIds]
   );
 
-  const handleSelectAll = () => {
+  // Pagination
+  const totalPages = Math.ceil(filteredServices.length / ITEMS_PER_PAGE);
+  const paginatedServices = useMemo(() => {
+    const start = (currentPage - 1) * ITEMS_PER_PAGE;
+    return filteredServices.slice(start, start + ITEMS_PER_PAGE);
+  }, [filteredServices, currentPage]);
+
+  const handleSelectAll = useCallback(() => {
     if (selectedServices.size === importableServices.length && importableServices.length > 0) {
       setSelectedServices(new Set());
     } else {
       setSelectedServices(new Set(importableServices.map((s) => s.provider_service_id)));
     }
-  };
+  }, [importableServices, selectedServices.size]);
 
   const handleImportAll = async () => {
     const servicesToImport = allImportableServices.map((s) => ({
@@ -310,7 +335,7 @@ export function ImportServicesDialog({
                 </div>
                 <div className="flex items-center gap-3 text-muted-foreground">
                   {alreadyImportedCount > 0 && (
-                    <span className="flex items-center gap-1 text-green-600">
+                    <span className="flex items-center gap-1 text-emerald-600">
                       <CheckCircle2 className="h-4 w-4" />
                       {alreadyImportedCount} already imported
                     </span>
@@ -321,10 +346,40 @@ export function ImportServicesDialog({
                 </div>
               </div>
 
-              {/* Services List */}
-              <ScrollArea className="flex-1 border rounded-lg">
+              {/* Pagination Info */}
+              <div className="flex items-center justify-between text-xs text-muted-foreground px-1">
+                <span>
+                  Showing {((currentPage - 1) * ITEMS_PER_PAGE) + 1}-{Math.min(currentPage * ITEMS_PER_PAGE, filteredServices.length)} of {filteredServices.length} services
+                </span>
+                {totalPages > 1 && (
+                  <div className="flex items-center gap-2">
+                    <Button
+                      variant="ghost"
+                      size="icon"
+                      className="h-7 w-7"
+                      onClick={() => setCurrentPage(p => Math.max(1, p - 1))}
+                      disabled={currentPage === 1}
+                    >
+                      <ChevronLeft className="h-4 w-4" />
+                    </Button>
+                    <span>Page {currentPage} of {totalPages}</span>
+                    <Button
+                      variant="ghost"
+                      size="icon"
+                      className="h-7 w-7"
+                      onClick={() => setCurrentPage(p => Math.min(totalPages, p + 1))}
+                      disabled={currentPage === totalPages}
+                    >
+                      <ChevronRight className="h-4 w-4" />
+                    </Button>
+                  </div>
+                )}
+              </div>
+
+              {/* Services List - Paginated */}
+              <ScrollArea className="flex-1 border rounded-lg max-h-[350px]">
                 <div className="divide-y">
-                  {filteredServices.map((service) => {
+                  {paginatedServices.map((service) => {
                     const isImported = alreadyImportedIds.has(service.provider_service_id);
                     const isSelected = selectedServices.has(service.provider_service_id);
 
@@ -339,7 +394,7 @@ export function ImportServicesDialog({
                         onClick={() => handleToggleService(service.provider_service_id)}
                       >
                         {isImported ? (
-                          <CheckCircle2 className="h-4 w-4 mt-1 text-green-600 flex-shrink-0" />
+                          <CheckCircle2 className="h-4 w-4 mt-1 text-emerald-600 flex-shrink-0" />
                         ) : (
                           <Checkbox
                             checked={isSelected}
@@ -369,7 +424,7 @@ export function ImportServicesDialog({
                                 {isImported && (
                                   <Badge
                                     variant="outline"
-                                    className="text-xs bg-green-50 text-green-700 border-green-200"
+                                    className="text-xs bg-emerald-500/10 text-emerald-600 border-emerald-500/30"
                                   >
                                     Imported
                                   </Badge>
@@ -398,7 +453,7 @@ export function ImportServicesDialog({
                     );
                   })}
 
-                  {filteredServices.length === 0 && (
+                  {paginatedServices.length === 0 && (
                     <div className="p-8 text-center text-muted-foreground">
                       No services found matching your filters.
                     </div>
