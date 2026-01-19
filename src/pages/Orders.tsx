@@ -49,6 +49,7 @@ import { useOrders, Order } from "@/hooks/useOrders";
 import { useRefillOrder, useCancelOrder, useCheckOrderStatus } from "@/hooks/useOrderActions";
 import { format } from "date-fns";
 import EditOrderDialog from "@/components/orders/EditOrderDialog";
+import OrderCard from "@/components/orders/OrderCard";
 
 const statusConfig = {
   pending: {
@@ -145,42 +146,43 @@ const Orders = () => {
 
   return (
     <DashboardLayout>
-      <div className="space-y-6">
+      <div className="space-y-4 sm:space-y-6">
         {/* Header */}
-        <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+        <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 sm:gap-4">
           <div>
-            <h1 className="text-3xl font-display font-bold text-foreground">
+            <h1 className="text-2xl sm:text-3xl font-display font-bold text-foreground">
               Orders
             </h1>
-            <p className="text-muted-foreground">
+            <p className="text-sm sm:text-base text-muted-foreground">
               Track and manage all your orders.
             </p>
           </div>
           <Button 
             variant="outline" 
             size="sm" 
-            className="gap-2"
+            className="gap-2 self-start sm:self-auto"
             onClick={() => refetch()}
             disabled={isRefetching}
           >
             <RefreshCw className={cn("w-4 h-4", isRefetching && "animate-spin")} />
-            Refresh All
+            <span className="hidden sm:inline">Refresh All</span>
+            <span className="sm:hidden">Refresh</span>
           </Button>
         </div>
 
         {/* Filters */}
-        <div className="flex flex-col sm:flex-row gap-4">
+        <div className="flex flex-col sm:flex-row gap-3 sm:gap-4">
           <div className="relative flex-1">
             <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
             <Input
               placeholder="Search orders..."
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              className="pl-10"
+              className="pl-10 h-11 sm:h-10"
             />
           </div>
           <Select value={statusFilter} onValueChange={setStatusFilter}>
-            <SelectTrigger className="w-48">
+            <SelectTrigger className="w-full sm:w-48 h-11 sm:h-10">
               <SelectValue placeholder="Filter by status" />
             </SelectTrigger>
             <SelectContent>
@@ -203,12 +205,34 @@ const Orders = () => {
           </div>
         )}
 
-        {/* Orders Table */}
+        {/* Mobile Card View */}
+        {!isLoading && (
+          <div className="grid gap-3 sm:hidden">
+            {filteredOrders.map((order) => (
+              <OrderCard
+                key={order.id}
+                order={order}
+                onEdit={setEditingOrder}
+                onRefill={setRefillOrderId}
+                onCancel={setCancelOrderId}
+                onCheckStatus={handleCheckStatus}
+                isCheckingStatus={checkStatus.isPending}
+              />
+            ))}
+            {filteredOrders.length === 0 && (
+              <div className="text-center py-12 bg-card rounded-xl border border-border">
+                <p className="text-muted-foreground">No orders found.</p>
+              </div>
+            )}
+          </div>
+        )}
+
+        {/* Desktop Table View */}
         {!isLoading && (
           <motion.div
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
-            className="rounded-xl bg-card border border-border shadow-md overflow-hidden"
+            className="rounded-xl bg-card border border-border shadow-md overflow-hidden hidden sm:block"
           >
             <div className="overflow-x-auto">
               <table className="w-full">
