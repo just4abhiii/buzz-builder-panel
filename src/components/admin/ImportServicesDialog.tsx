@@ -1,0 +1,311 @@
+import { useState, useEffect } from "react";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { Checkbox } from "@/components/ui/checkbox";
+import { Badge } from "@/components/ui/badge";
+import { ScrollArea } from "@/components/ui/scroll-area";
+import {
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+  DialogFooter,
+  DialogDescription,
+} from "@/components/ui/dialog";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
+import { Provider } from "@/hooks/useProviders";
+import { 
+  useFetchProviderServices, 
+  useImportServices, 
+  ProviderServiceItem 
+} from "@/hooks/useImportServices";
+import { Loader2, Download, Search, Droplets, RefreshCw, X } from "lucide-react";
+
+interface ImportServicesDialogProps {
+  open: boolean;
+  onOpenChange: (open: boolean) => void;
+  providers: Provider[];
+}
+
+export function ImportServicesDialog({
+  open,
+  onOpenChange,
+  providers,
+}: ImportServicesDialogProps) {
+  const [selectedProvider, setSelectedProvider] = useState<string>("");
+  const [services, setServices] = useState<ProviderServiceItem[]>([]);
+  const [selectedServices, setSelectedServices] = useState<Set<string>>(new Set());
+  const [searchQuery, setSearchQuery] = useState("");
+  const [categoryFilter, setCategoryFilter] = useState<string>("all");
+  const [markupPercent, setMarkupPercent] = useState("20");
+
+  const fetchServices = useFetchProviderServices();
+  const importServices = useImportServices();
+
+  const activeProviders = providers.filter(p => p.is_active);
+
+  useEffect(() => {
+    if (!open) {
+      setServices([]);
+      setSelectedServices(new Set());
+      setSearchQuery("");
+      setCategoryFilter("all");
+    }
+  }, [open]);
+
+  const handleFetchServices = async () => {
+    if (!selectedProvider) return;
+    
+    const result = await fetchServices.mutateAsync(selectedProvider);
+    if (result.services) {
+      setServices(result.services);
+      setSelectedServices(new Set());
+    }
+  };
+
+  const handleToggleService = (serviceId: string) => {
+    const newSelected = new Set(selectedServices);
+    if (newSelected.has(serviceId)) {
+      newSelected.delete(serviceId);
+    } else {
+      newSelected.add(serviceId);
+    }
+    setSelectedServices(newSelected);
+  };
+
+  const handleSelectAll = () => {
+    if (selectedServices.size === filteredServices.length) {
+      setSelectedServices(new Set());
+    } else {
+      setSelectedServices(new Set(filteredServices.map(s => s.provider_service_id)));
+    }
+  };
+
+  const handleImport = async () => {
+    const servicesToImport = services
+      .filter(s => selectedServices.has(s.provider_service_id))
+      .map(s => ({
+        provider_id: selectedProvider,
+        provider_service_id: s.provider_service_id,
+        name: s.name,
+        category: s.category,
+        price: s.rate,
+        min_quantity: s.min_quantity,
+        max_quantity: s.max_quantity,
+        drip_feed_enabled: s.drip_feed_enabled,
+        markup_percent: parseFloat(markupPercent) || 20,
+      }));
+
+    await importServices.mutateAsync(servicesToImport);
+    onOpenChange(false);
+  };
+
+  // Get unique categories
+  const categories = [...new Set(services.map(s => s.category))].sort();
+
+  // Filter services
+  const filteredServices = services.filter(s => {
+    const matchesSearch = s.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
+                         s.provider_service_id.includes(searchQuery);
+    const matchesCategory = categoryFilter === "all" || s.category === categoryFilter;
+    return matchesSearch && matchesCategory;
+  });
+
+  return (
+    <Dialog open={open} onOpenChange={onOpenChange}>
+      <DialogContent className="max-w-4xl max-h-[90vh] flex flex-col">
+        <DialogHeader>
+          <DialogTitle className="flex items-center gap-2">
+            <Download className="h-5 w-5" />
+            Import Services from Provider
+          </DialogTitle>
+          <DialogDescription>
+            Select a provider and import their services to your panel with custom markup.
+          </DialogDescription>
+        </DialogHeader>
+
+        <div className="space-y-4 flex-1 overflow-hidden flex flex-col">
+          {/* Provider Selection & Fetch */}
+          <div className="flex flex-col sm:flex-row gap-3">
+            <div className="flex-1">
+              <Label className="text-xs text-muted-foreground mb-1.5 block">Select Provider</Label>
+              <Select value={selectedProvider} onValueChange={setSelectedProvider}>
+                <SelectTrigger>
+                  <SelectValue placeholder="Choose a provider..." />
+                </SelectTrigger>
+                <SelectContent>
+                  {activeProviders.map((p) => (
+                    <SelectItem key={p.id} value={p.id}>
+                      {p.name}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            </div>
+            <div className="flex-shrink-0 flex items-end">
+              <Button
+                onClick={handleFetchServices}
+                disabled={!selectedProvider || fetchServices.isPending}
+                className="w-full sm:w-auto"
+              >
+                {fetchServices.isPending ? (
+                  <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                ) : (
+                  <RefreshCw className="mr-2 h-4 w-4" />
+                )}
+                Fetch Services
+              </Button>
+            </div>
+          </div>
+
+          {services.length > 0 && (
+            <>
+              {/* Filters & Markup */}
+              <div className="flex flex-col sm:flex-row gap-3">
+                <div className="flex-1 relative">
+                  <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+                  <Input
+                    placeholder="Search services..."
+                    value={searchQuery}
+                    onChange={(e) => setSearchQuery(e.target.value)}
+                    className="pl-9"
+                  />
+                </div>
+                <div className="w-full sm:w-48">
+                  <Select value={categoryFilter} onValueChange={setCategoryFilter}>
+                    <SelectTrigger>
+                      <SelectValue placeholder="All Categories" />
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="all">All Categories</SelectItem>
+                      {categories.map((cat) => (
+                        <SelectItem key={cat} value={cat}>
+                          {cat}
+                        </SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                </div>
+                <div className="w-full sm:w-32">
+                  <div className="flex items-center gap-2">
+                    <Input
+                      type="number"
+                      value={markupPercent}
+                      onChange={(e) => setMarkupPercent(e.target.value)}
+                      className="text-center"
+                      min={0}
+                      max={500}
+                    />
+                    <span className="text-sm text-muted-foreground">%</span>
+                  </div>
+                </div>
+              </div>
+
+              {/* Selection Actions */}
+              <div className="flex items-center justify-between text-sm">
+                <Button variant="ghost" size="sm" onClick={handleSelectAll}>
+                  {selectedServices.size === filteredServices.length ? "Deselect All" : "Select All"}
+                </Button>
+                <span className="text-muted-foreground">
+                  {selectedServices.size} of {filteredServices.length} selected
+                </span>
+              </div>
+
+              {/* Services List */}
+              <ScrollArea className="flex-1 border rounded-lg">
+                <div className="divide-y">
+                  {filteredServices.map((service) => (
+                    <div
+                      key={service.provider_service_id}
+                      className={`p-3 flex items-start gap-3 hover:bg-muted/50 transition-colors cursor-pointer ${
+                        selectedServices.has(service.provider_service_id) ? "bg-primary/5" : ""
+                      }`}
+                      onClick={() => handleToggleService(service.provider_service_id)}
+                    >
+                      <Checkbox
+                        checked={selectedServices.has(service.provider_service_id)}
+                        onCheckedChange={() => handleToggleService(service.provider_service_id)}
+                        className="mt-1"
+                      />
+                      <div className="flex-1 min-w-0">
+                        <div className="flex items-start justify-between gap-2">
+                          <div className="min-w-0">
+                            <p className="font-medium text-sm truncate">{service.name}</p>
+                            <div className="flex items-center gap-2 mt-1 flex-wrap">
+                              <Badge variant="secondary" className="text-xs">
+                                {service.category}
+                              </Badge>
+                              <span className="text-xs text-muted-foreground">
+                                ID: {service.provider_service_id}
+                              </span>
+                              {service.drip_feed_enabled && (
+                                <Badge variant="outline" className="text-xs gap-1">
+                                  <Droplets className="h-3 w-3" />
+                                  Drip
+                                </Badge>
+                              )}
+                            </div>
+                          </div>
+                          <div className="text-right flex-shrink-0">
+                            <p className="text-sm font-semibold text-primary">
+                              ${(service.rate * (1 + parseFloat(markupPercent || "0") / 100)).toFixed(4)}
+                            </p>
+                            <p className="text-xs text-muted-foreground line-through">
+                              ${service.rate.toFixed(4)}
+                            </p>
+                            <p className="text-xs text-muted-foreground">
+                              {service.min_quantity.toLocaleString()} - {service.max_quantity.toLocaleString()}
+                            </p>
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+                  ))}
+                  
+                  {filteredServices.length === 0 && (
+                    <div className="p-8 text-center text-muted-foreground">
+                      No services found matching your filters.
+                    </div>
+                  )}
+                </div>
+              </ScrollArea>
+            </>
+          )}
+
+          {services.length === 0 && !fetchServices.isPending && (
+            <div className="flex-1 flex items-center justify-center text-muted-foreground">
+              <div className="text-center">
+                <Download className="h-12 w-12 mx-auto mb-4 opacity-50" />
+                <p>Select a provider and click "Fetch Services" to load available services.</p>
+              </div>
+            </div>
+          )}
+        </div>
+
+        <DialogFooter className="gap-2">
+          <Button variant="outline" onClick={() => onOpenChange(false)}>
+            Cancel
+          </Button>
+          <Button
+            onClick={handleImport}
+            disabled={selectedServices.size === 0 || importServices.isPending}
+          >
+            {importServices.isPending ? (
+              <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+            ) : (
+              <Download className="mr-2 h-4 w-4" />
+            )}
+            Import {selectedServices.size} Services
+          </Button>
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
+  );
+}
