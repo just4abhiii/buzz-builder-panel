@@ -14,8 +14,9 @@ import {
 } from "@/components/ui/table";
 import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
-import { Users, Search, Loader2, Mail, Calendar, Wallet } from "lucide-react";
+import { Users, Search, Loader2, Mail, Calendar, Wallet, Pencil } from "lucide-react";
 import { format } from "date-fns";
+import { EditUserDialog } from "@/components/admin/EditUserDialog";
 
 interface UserProfile {
   id: string;
@@ -31,8 +32,24 @@ interface UserWallet {
   balance: number;
 }
 
+interface UserRole {
+  user_id: string;
+  role: string;
+}
+
+interface EditableUser {
+  id: string;
+  user_id: string;
+  email: string | null;
+  full_name: string | null;
+  balance: number;
+  role: string;
+}
+
 export default function AdminUsers() {
   const [search, setSearch] = useState("");
+  const [editingUser, setEditingUser] = useState<EditableUser | null>(null);
+  const [editDialogOpen, setEditDialogOpen] = useState(false);
 
   const { data: profiles, isLoading } = useQuery({
     queryKey: ["admin-users"],
@@ -67,7 +84,7 @@ export default function AdminUsers() {
         .select("user_id, role");
 
       if (error) throw error;
-      return data;
+      return data as UserRole[];
     },
   });
 
@@ -79,6 +96,18 @@ export default function AdminUsers() {
   const getUserRole = (userId: string) => {
     const role = userRoles?.find(r => r.user_id === userId);
     return role?.role || "user";
+  };
+
+  const handleEditUser = (user: UserProfile) => {
+    setEditingUser({
+      id: user.id,
+      user_id: user.user_id,
+      email: user.email,
+      full_name: user.full_name,
+      balance: getWalletBalance(user.user_id),
+      role: getUserRole(user.user_id),
+    });
+    setEditDialogOpen(true);
   };
 
   const filteredUsers = profiles?.filter(user => 
@@ -140,12 +169,13 @@ export default function AdminUsers() {
                       <TableHead>Role</TableHead>
                       <TableHead>Balance</TableHead>
                       <TableHead className="hidden md:table-cell">Joined</TableHead>
+                      <TableHead className="w-[80px]">Actions</TableHead>
                     </TableRow>
                   </TableHeader>
                   <TableBody>
                     {filteredUsers.length === 0 ? (
                       <TableRow>
-                        <TableCell colSpan={5} className="text-center py-8 text-muted-foreground">
+                        <TableCell colSpan={6} className="text-center py-8 text-muted-foreground">
                           No users found
                         </TableCell>
                       </TableRow>
@@ -185,6 +215,15 @@ export default function AdminUsers() {
                               {format(new Date(user.created_at), "MMM d, yyyy")}
                             </div>
                           </TableCell>
+                          <TableCell>
+                            <Button
+                              variant="ghost"
+                              size="icon"
+                              onClick={() => handleEditUser(user)}
+                            >
+                              <Pencil className="h-4 w-4" />
+                            </Button>
+                          </TableCell>
                         </TableRow>
                       ))
                     )}
@@ -195,6 +234,12 @@ export default function AdminUsers() {
           </CardContent>
         </Card>
       </div>
+
+      <EditUserDialog
+        open={editDialogOpen}
+        onOpenChange={setEditDialogOpen}
+        user={editingUser}
+      />
     </DashboardLayout>
   );
 }
