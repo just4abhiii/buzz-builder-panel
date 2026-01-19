@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useMemo } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -21,12 +21,13 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { Provider } from "@/hooks/useProviders";
-import { 
-  useFetchProviderServices, 
-  useImportServices, 
-  ProviderServiceItem 
+import {
+  useFetchProviderServices,
+  useImportServices,
+  ProviderServiceItem,
 } from "@/hooks/useImportServices";
-import { Loader2, Download, Search, Droplets, RefreshCw, X } from "lucide-react";
+import { useAdminServices } from "@/hooks/useAdminServices";
+import { Loader2, Download, Search, Droplets, RefreshCw, CheckCircle2 } from "lucide-react";
 
 interface ImportServicesDialogProps {
   open: boolean;
@@ -48,8 +49,19 @@ export function ImportServicesDialog({
 
   const fetchServices = useFetchProviderServices();
   const importServices = useImportServices();
+  const { data: existingServices } = useAdminServices();
 
-  const activeProviders = providers.filter(p => p.is_active);
+  const activeProviders = providers.filter((p) => p.is_active);
+
+  // Build set of already-imported provider_service_ids for selected provider
+  const alreadyImportedIds = useMemo(() => {
+    if (!selectedProvider || !existingServices) return new Set<string>();
+    return new Set(
+      existingServices
+        .filter((s) => s.provider_id === selectedProvider && s.provider_service_id)
+        .map((s) => s.provider_service_id as string)
+    );
+  }, [selectedProvider, existingServices]);
 
   useEffect(() => {
     if (!open) {
@@ -75,6 +87,9 @@ export function ImportServicesDialog({
   };
 
   const handleToggleService = (serviceId: string) => {
+    // Prevent selecting already-imported services
+    if (alreadyImportedIds.has(serviceId)) return;
+
     const newSelected = new Set(selectedServices);
     if (newSelected.has(serviceId)) {
       newSelected.delete(serviceId);
@@ -84,11 +99,28 @@ export function ImportServicesDialog({
     setSelectedServices(newSelected);
   };
 
+  // Get unique categories
+  const categories = [...new Set(services.map((s) => s.category))].sort();
+
+  // Filter services
+  const filteredServices = services.filter((s) => {
+    const matchesSearch =
+      s.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
+      s.provider_service_id.includes(searchQuery);
+    const matchesCategory = categoryFilter === "all" || s.category === categoryFilter;
+    return matchesSearch && matchesCategory;
+  });
+
+  // Importable (not already imported)
+  const importableServices = filteredServices.filter(
+    (s) => !alreadyImportedIds.has(s.provider_service_id)
+  );
+
   const handleSelectAll = () => {
-    if (selectedServices.size === filteredServices.length) {
+    if (selectedServices.size === importableServices.length && importableServices.length > 0) {
       setSelectedServices(new Set());
     } else {
-      setSelectedServices(new Set(filteredServices.map(s => s.provider_service_id)));
+      setSelectedServices(new Set(importableServices.map((s) => s.provider_service_id)));
     }
   };
 
@@ -117,16 +149,9 @@ export function ImportServicesDialog({
     }
   };
 
-  // Get unique categories
-  const categories = [...new Set(services.map(s => s.category))].sort();
-
-  // Filter services
-  const filteredServices = services.filter(s => {
-    const matchesSearch = s.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
-                         s.provider_service_id.includes(searchQuery);
-    const matchesCategory = categoryFilter === "all" || s.category === categoryFilter;
-    return matchesSearch && matchesCategory;
-  });
+  const alreadyImportedCount = filteredServices.filter((s) =>
+    alreadyImportedIds.has(s.provider_service_id)
+  ).length;
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
@@ -145,7 +170,9 @@ export function ImportServicesDialog({
           {/* Provider Selection & Fetch */}
           <div className="flex flex-col sm:flex-row gap-3">
             <div className="flex-1">
-              <Label className="text-xs text-muted-foreground mb-1.5 block">Select Provider</Label>
+              <Label className="text-xs text-muted-foreground mb-1.5 block">
+                Select Provider
+              </Label>
               <Select value={selectedProvider} onValueChange={setSelectedProvider}>
                 <SelectTrigger>
                   <SelectValue placeholder="Choose a provider..." />
@@ -219,66 +246,108 @@ export function ImportServicesDialog({
               </div>
 
               {/* Selection Actions */}
-              <div className="flex items-center justify-between text-sm">
-                <Button variant="ghost" size="sm" onClick={handleSelectAll}>
-                  {selectedServices.size === filteredServices.length ? "Deselect All" : "Select All"}
+              <div className="flex items-center justify-between text-sm flex-wrap gap-2">
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  onClick={handleSelectAll}
+                  disabled={importableServices.length === 0}
+                >
+                  {selectedServices.size === importableServices.length &&
+                  importableServices.length > 0
+                    ? "Deselect All"
+                    : "Select All"}
                 </Button>
-                <span className="text-muted-foreground">
-                  {selectedServices.size} of {filteredServices.length} selected
-                </span>
+                <div className="flex items-center gap-3 text-muted-foreground">
+                  {alreadyImportedCount > 0 && (
+                    <span className="flex items-center gap-1 text-green-600">
+                      <CheckCircle2 className="h-4 w-4" />
+                      {alreadyImportedCount} already imported
+                    </span>
+                  )}
+                  <span>
+                    {selectedServices.size} of {importableServices.length} selected
+                  </span>
+                </div>
               </div>
 
               {/* Services List */}
               <ScrollArea className="flex-1 border rounded-lg">
                 <div className="divide-y">
-                  {filteredServices.map((service) => (
-                    <div
-                      key={service.provider_service_id}
-                      className={`p-3 flex items-start gap-3 hover:bg-muted/50 transition-colors cursor-pointer ${
-                        selectedServices.has(service.provider_service_id) ? "bg-primary/5" : ""
-                      }`}
-                      onClick={() => handleToggleService(service.provider_service_id)}
-                    >
-                      <Checkbox
-                        checked={selectedServices.has(service.provider_service_id)}
-                        onCheckedChange={() => handleToggleService(service.provider_service_id)}
-                        className="mt-1"
-                      />
-                      <div className="flex-1 min-w-0">
-                        <div className="flex items-start justify-between gap-2">
-                          <div className="min-w-0">
-                            <p className="font-medium text-sm truncate">{service.name}</p>
-                            <div className="flex items-center gap-2 mt-1 flex-wrap">
-                              <Badge variant="secondary" className="text-xs">
-                                {service.category}
-                              </Badge>
-                              <span className="text-xs text-muted-foreground">
-                                ID: {service.provider_service_id}
-                              </span>
-                              {service.drip_feed_enabled && (
-                                <Badge variant="outline" className="text-xs gap-1">
-                                  <Droplets className="h-3 w-3" />
-                                  Drip
+                  {filteredServices.map((service) => {
+                    const isImported = alreadyImportedIds.has(service.provider_service_id);
+                    const isSelected = selectedServices.has(service.provider_service_id);
+
+                    return (
+                      <div
+                        key={service.provider_service_id}
+                        className={`p-3 flex items-start gap-3 transition-colors ${
+                          isImported
+                            ? "opacity-60 cursor-not-allowed bg-muted/30"
+                            : "hover:bg-muted/50 cursor-pointer"
+                        } ${isSelected && !isImported ? "bg-primary/5" : ""}`}
+                        onClick={() => handleToggleService(service.provider_service_id)}
+                      >
+                        {isImported ? (
+                          <CheckCircle2 className="h-4 w-4 mt-1 text-green-600 flex-shrink-0" />
+                        ) : (
+                          <Checkbox
+                            checked={isSelected}
+                            onCheckedChange={() =>
+                              handleToggleService(service.provider_service_id)
+                            }
+                            className="mt-1"
+                          />
+                        )}
+                        <div className="flex-1 min-w-0">
+                          <div className="flex items-start justify-between gap-2">
+                            <div className="min-w-0">
+                              <p className="font-medium text-sm truncate">{service.name}</p>
+                              <div className="flex items-center gap-2 mt-1 flex-wrap">
+                                <Badge variant="secondary" className="text-xs">
+                                  {service.category}
                                 </Badge>
-                              )}
+                                <span className="text-xs text-muted-foreground">
+                                  ID: {service.provider_service_id}
+                                </span>
+                                {service.drip_feed_enabled && (
+                                  <Badge variant="outline" className="text-xs gap-1">
+                                    <Droplets className="h-3 w-3" />
+                                    Drip
+                                  </Badge>
+                                )}
+                                {isImported && (
+                                  <Badge
+                                    variant="outline"
+                                    className="text-xs bg-green-50 text-green-700 border-green-200"
+                                  >
+                                    Imported
+                                  </Badge>
+                                )}
+                              </div>
                             </div>
-                          </div>
-                          <div className="text-right flex-shrink-0">
-                            <p className="text-sm font-semibold text-primary">
-                              ${(service.rate * (1 + parseFloat(markupPercent || "0") / 100)).toFixed(4)}
-                            </p>
-                            <p className="text-xs text-muted-foreground line-through">
-                              ${service.rate.toFixed(4)}
-                            </p>
-                            <p className="text-xs text-muted-foreground">
-                              {service.min_quantity.toLocaleString()} - {service.max_quantity.toLocaleString()}
-                            </p>
+                            <div className="text-right flex-shrink-0">
+                              <p className="text-sm font-semibold text-primary">
+                                $
+                                {(
+                                  service.rate *
+                                  (1 + parseFloat(markupPercent || "0") / 100)
+                                ).toFixed(4)}
+                              </p>
+                              <p className="text-xs text-muted-foreground line-through">
+                                ${service.rate.toFixed(4)}
+                              </p>
+                              <p className="text-xs text-muted-foreground">
+                                {service.min_quantity.toLocaleString()} -{" "}
+                                {service.max_quantity.toLocaleString()}
+                              </p>
+                            </div>
                           </div>
                         </div>
                       </div>
-                    </div>
-                  ))}
-                  
+                    );
+                  })}
+
                   {filteredServices.length === 0 && (
                     <div className="p-8 text-center text-muted-foreground">
                       No services found matching your filters.
