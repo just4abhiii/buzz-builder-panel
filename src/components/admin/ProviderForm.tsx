@@ -12,6 +12,7 @@ import {
 } from "@/components/ui/dialog";
 import { Provider, useTestProviderConnection } from "@/hooks/useProviders";
 import { Loader2, TestTube2 } from "lucide-react";
+import { toast } from "sonner";
 
 interface ProviderFormProps {
   open: boolean;
@@ -70,9 +71,13 @@ export function ProviderForm({
   };
 
   const handleTestConnection = () => {
+    if (!provider) {
+      toast.info("Create the provider first, then test it from the list (Refresh Balance).");
+      return;
+    }
+
     testConnection.mutate({
-      api_url: formData.api_url,
-      api_key: formData.api_key,
+      provider_id: formData.id,
     });
   };
 
@@ -160,7 +165,7 @@ export function ProviderForm({
               variant="outline"
               size="sm"
               onClick={handleTestConnection}
-              disabled={!formData.api_url || !formData.api_key || testConnection.isPending}
+              disabled={!provider || testConnection.isPending}
             >
               {testConnection.isPending ? (
                 <Loader2 className="mr-2 h-4 w-4 animate-spin" />

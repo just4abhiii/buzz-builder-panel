@@ -123,31 +123,20 @@ export const useDeleteProvider = () => {
 
 export const useTestProviderConnection = () => {
   return useMutation({
-    mutationFn: async ({ api_url, api_key }: { api_url: string; api_key: string }) => {
-      // Test connection by checking balance (standard SMM API endpoint)
-      const payload = new URLSearchParams({
-        key: api_key,
-        action: "balance",
+    mutationFn: async ({ provider_id }: { provider_id: string }) => {
+      const { data, error } = await supabase.functions.invoke("get-provider-balance", {
+        body: { provider_id },
       });
 
-      const response = await fetch(api_url, {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/x-www-form-urlencoded",
-        },
-        body: payload.toString(),
-      });
+      if (error) throw error;
+      if (data?.error) throw new Error(data.error);
 
-      const data = await response.json();
-
-      if (data.error) {
-        throw new Error(data.error);
-      }
-
-      return data;
+      return data as { balance?: number; currency?: string };
     },
     onSuccess: (data) => {
-      toast.success(`Connection successful! Balance: ${data.balance || "N/A"}`);
+      toast.success(
+        `Connection successful! Balance: ${data.balance ?? "N/A"}${data.currency ? ` ${data.currency}` : ""}`
+      );
     },
     onError: (error) => {
       toast.error(`Connection failed: ${error.message}`);
