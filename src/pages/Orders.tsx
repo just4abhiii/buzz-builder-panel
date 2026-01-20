@@ -291,9 +291,9 @@ const Orders = () => {
           </div>
         )}
 
-        {/* Mobile Card View */}
+        {/* Mobile Card View - Show on phones and tablets */}
         {!isLoading && (
-          <div className="grid gap-3 sm:hidden">
+          <div className="grid gap-3 md:hidden pb-20">
             {filteredOrders.map((order) => {
               const orderNumber = orders.length - orders.findIndex(o => o.id === order.id);
               return (
@@ -317,12 +317,12 @@ const Orders = () => {
           </div>
         )}
 
-        {/* Desktop Table View */}
+        {/* Desktop Table View - Only on larger screens */}
         {!isLoading && (
           <motion.div
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
-            className="rounded-xl bg-card border border-border shadow-md overflow-hidden hidden sm:block"
+            className="rounded-xl bg-card border border-border shadow-md overflow-hidden hidden md:block"
           >
             <div className="overflow-x-auto">
               <table className="w-full">
