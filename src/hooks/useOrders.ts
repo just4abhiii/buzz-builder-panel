@@ -73,6 +73,33 @@ export const useCreateOrder = () => {
     mutationFn: async (input: CreateOrderInput) => {
       if (!user) throw new Error("Must be logged in");
 
+      // First, get current wallet balance
+      const { data: wallet, error: walletError } = await supabase
+        .from("wallets")
+        .select("balance, total_spent")
+        .eq("user_id", user.id)
+        .single();
+
+      if (walletError) throw new Error("Failed to fetch wallet");
+      if (!wallet || wallet.balance < input.price) {
+        throw new Error("Insufficient balance");
+      }
+
+      // Deduct balance from wallet
+      const newBalance = Number(wallet.balance) - input.price;
+      const newTotalSpent = Number(wallet.total_spent) + input.price;
+
+      const { error: updateWalletError } = await supabase
+        .from("wallets")
+        .update({ 
+          balance: newBalance,
+          total_spent: newTotalSpent,
+          updated_at: new Date().toISOString()
+        })
+        .eq("user_id", user.id);
+
+      if (updateWalletError) throw new Error("Failed to deduct balance");
+
       // Create the order
       const { data: order, error } = await supabase
         .from("orders")
@@ -91,7 +118,31 @@ export const useCreateOrder = () => {
         .select()
         .single();
 
-      if (error) throw error;
+      if (error) {
+        // Rollback wallet deduction if order creation fails
+        await supabase
+          .from("wallets")
+          .update({ 
+            balance: wallet.balance,
+            total_spent: wallet.total_spent,
+            updated_at: new Date().toISOString()
+          })
+          .eq("user_id", user.id);
+        throw error;
+      }
+
+      // Create transaction record
+      await supabase
+        .from("transactions")
+        .insert({
+          user_id: user.id,
+          type: "order",
+          amount: -input.price,
+          balance_after: newBalance,
+          order_id: order.id,
+          description: `Order #${order.id.slice(0, 8)}`,
+          status: "completed"
+        });
 
       // Send order to provider via edge function
       try {
@@ -101,11 +152,9 @@ export const useCreateOrder = () => {
 
         if (processError) {
           console.error('Error processing order with provider:', processError);
-          // Don't throw - order is created, provider processing failed
         }
       } catch (err) {
         console.error('Failed to call process-order function:', err);
-        // Don't throw - order is created, provider processing can retry later
       }
 
       return order;
@@ -113,6 +162,7 @@ export const useCreateOrder = () => {
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["orders"] });
       queryClient.invalidateQueries({ queryKey: ["wallet"] });
+      queryClient.invalidateQueries({ queryKey: ["transactions"] });
       toast.success("Order placed successfully!");
     },
     onError: (error) => {
