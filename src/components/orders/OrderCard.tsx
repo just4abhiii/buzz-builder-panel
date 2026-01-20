@@ -92,21 +92,21 @@ const OrderCard = ({
   const canCancelOrder = ["pending", "processing"].includes(order.status);
 
   return (
-    <div className="bg-card border border-border rounded-xl p-3 sm:p-4 space-y-2.5 sm:space-y-3 touch-manipulation">
+    <div className="bg-card border border-border rounded-xl p-4 space-y-3 touch-manipulation">
       {/* Header */}
-      <div className="flex items-start justify-between gap-2">
+      <div className="flex items-start justify-between gap-3">
         <div className="flex-1 min-w-0">
           <div className="flex items-center gap-2 flex-wrap">
-            <span className="font-mono text-sm font-semibold text-primary">
+            <span className="font-mono text-sm font-bold text-primary">
               #{orderNumber || 1}
             </span>
             {order.is_drip_feed && (
-              <Badge variant="outline" className="text-[10px] bg-accent/10 text-accent border-accent/20">
+              <Badge variant="outline" className="text-[10px] px-1.5 py-0.5 bg-primary/10 text-primary border-primary/20">
                 Drip
               </Badge>
             )}
           </div>
-          <p className="text-sm font-medium text-foreground line-clamp-2 mt-1">
+          <p className="text-sm font-medium text-foreground line-clamp-2 mt-1.5 leading-snug">
             {order.services?.name || "Unknown Service"}
           </p>
         </div>
@@ -177,43 +177,33 @@ const OrderCard = ({
         href={order.link.startsWith("http") ? order.link : `https://${order.link}`}
         target="_blank"
         rel="noopener noreferrer"
-        className="flex items-center gap-1 text-xs text-primary hover:underline min-w-0"
+        className="block text-xs text-primary hover:underline truncate"
       >
-        <span className="truncate flex-1 min-w-0">{order.link}</span>
-        <ExternalLink className="w-3 h-3 shrink-0" />
+        {order.link}
       </a>
 
-      {/* Stats Grid */}
-      <div className="grid grid-cols-3 gap-1.5 sm:gap-2 text-center">
-        <div className="bg-secondary/50 rounded-lg py-1.5 sm:py-2 px-1">
-          <p className="text-[9px] sm:text-[10px] text-muted-foreground uppercase tracking-wide">Qty</p>
-          <p className="text-xs sm:text-sm font-semibold text-foreground">
+      {/* Stats Grid - 2 columns for mobile matching reference design */}
+      <div className="grid grid-cols-2 gap-2 text-center">
+        <div className="bg-secondary/50 rounded-lg py-2 px-2">
+          <p className="text-[10px] text-muted-foreground uppercase tracking-wide">QTY</p>
+          <p className="text-sm font-semibold text-foreground">
             {order.quantity.toLocaleString()}
           </p>
         </div>
-        <div className="bg-secondary/50 rounded-lg py-1.5 sm:py-2 px-1">
-          <p className="text-[9px] sm:text-[10px] text-muted-foreground uppercase tracking-wide">Left</p>
-          <p className="text-xs sm:text-sm font-semibold text-foreground">
+        <div className="bg-secondary/50 rounded-lg py-2 px-2">
+          <p className="text-[10px] text-muted-foreground uppercase tracking-wide">LEFT</p>
+          <p className="text-sm font-semibold text-foreground">
             {order.remains.toLocaleString()}
-          </p>
-        </div>
-        <div className="bg-secondary/50 rounded-lg py-1.5 sm:py-2 px-1">
-          <p className="text-[9px] sm:text-[10px] text-muted-foreground uppercase tracking-wide">Price</p>
-          <p className="text-xs sm:text-sm font-semibold text-foreground">
-            ${Number(order.price).toFixed(2)}
           </p>
         </div>
       </div>
 
-      {/* Footer */}
-      <div className="flex items-center justify-between pt-2 border-t border-border gap-2">
-        <Badge variant="outline" className={cn("gap-1 text-[9px] sm:text-[10px] shrink-0", status.class)}>
+      {/* Footer - Status only, like reference */}
+      <div className="pt-1">
+        <Badge variant="outline" className={cn("gap-1 text-[10px]", status.class)}>
           {status.icon}
           {status.label}
         </Badge>
-        <span className="text-[9px] sm:text-[10px] text-muted-foreground truncate">
-          {format(new Date(order.created_at), "MMM dd, HH:mm")}
-        </span>
       </div>
     </div>
   );
