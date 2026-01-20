@@ -182,18 +182,12 @@ const OrderCard = ({
         {order.link}
       </a>
 
-      {/* Stats Grid - 2 columns for mobile matching reference design */}
-      <div className="grid grid-cols-2 gap-2 text-center">
-        <div className="bg-secondary/50 rounded-lg py-2 px-2">
-          <p className="text-[10px] text-muted-foreground uppercase tracking-wide">QTY</p>
-          <p className="text-sm font-semibold text-foreground">
+      {/* Stats - Single centered QTY box like reference */}
+      <div className="flex justify-center">
+        <div className="bg-secondary/50 rounded-lg py-3 px-8 text-center min-w-[140px]">
+          <p className="text-[10px] text-muted-foreground uppercase tracking-wider">QTY</p>
+          <p className="text-base font-semibold text-foreground">
             {order.quantity.toLocaleString()}
-          </p>
-        </div>
-        <div className="bg-secondary/50 rounded-lg py-2 px-2">
-          <p className="text-[10px] text-muted-foreground uppercase tracking-wide">LEFT</p>
-          <p className="text-sm font-semibold text-foreground">
-            {order.remains.toLocaleString()}
           </p>
         </div>
       </div>
