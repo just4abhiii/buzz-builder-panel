@@ -1,3 +1,4 @@
+import * as React from "react";
 import { cn } from "@/lib/utils";
 import { DripPreset } from "@/hooks/useDripPresets";
 import { 
@@ -74,7 +75,10 @@ const colorMap: Record<string, { bg: string; border: string; text: string; selec
   },
 };
 
-export const PresetCard = ({ preset, isSelected, onClick, pricePerUnit = 0 }: PresetCardProps) => {
+export const PresetCard = React.forwardRef<
+  HTMLButtonElement,
+  PresetCardProps
+>(({ preset, isSelected, onClick, pricePerUnit = 0 }, ref) => {
   const Icon = iconMap[preset.icon] || Zap;
   const colors = colorMap[preset.color] || colorMap.blue;
   
@@ -83,6 +87,7 @@ export const PresetCard = ({ preset, isSelected, onClick, pricePerUnit = 0 }: Pr
 
   return (
     <button
+      ref={ref}
       onClick={onClick}
       className={cn(
         "relative flex flex-col items-center justify-center p-4 rounded-xl border-2 transition-all duration-200",
@@ -122,4 +127,6 @@ export const PresetCard = ({ preset, isSelected, onClick, pricePerUnit = 0 }: Pr
       )}
     </button>
   );
-};
+});
+
+PresetCard.displayName = "PresetCard";

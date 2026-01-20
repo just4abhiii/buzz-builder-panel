@@ -146,15 +146,24 @@ export const useCreateOrder = () => {
 
       // Send order to provider via edge function
       try {
-        const { error: processError } = await supabase.functions.invoke('process-order', {
+        const { data: processData, error: processError } = await supabase.functions.invoke('process-order', {
           body: { order_id: order.id }
         });
 
         if (processError) {
+          // Log the error but don't fail the order placement
           console.error('Error processing order with provider:', processError);
+          // The order is created successfully, provider processing can be retried
+        }
+        
+        // If provider returned an error in the response data, log it
+        if (processData?.error) {
+          console.warn('Provider returned error:', processData.error);
+          // Order is placed, but may need manual attention or retry
         }
       } catch (err) {
         console.error('Failed to call process-order function:', err);
+        // Don't throw - order is created, provider processing can retry later
       }
 
       return order;
