@@ -69,15 +69,15 @@ export default function AdminServices() {
 
   return (
     <DashboardLayout>
-      <div className="space-y-6">
-        <div className="flex items-center justify-between">
+      <div className="space-y-4 sm:space-y-6">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div>
-            <h1 className="text-3xl font-bold tracking-tight">Services</h1>
-            <p className="text-muted-foreground">
-              Manage your SMM services and link them to providers
+            <h1 className="text-2xl sm:text-3xl font-bold tracking-tight">Services</h1>
+            <p className="text-sm text-muted-foreground">
+              Manage your SMM services
             </p>
           </div>
-          <Button onClick={() => setFormOpen(true)}>
+          <Button onClick={() => setFormOpen(true)} className="w-full sm:w-auto touch-manipulation">
             <Plus className="mr-2 h-4 w-4" />
             Add Service
           </Button>

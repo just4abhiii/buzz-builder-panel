@@ -3,6 +3,7 @@ import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Input } from "@/components/ui/input";
 import { Checkbox } from "@/components/ui/checkbox";
+import { Card, CardContent } from "@/components/ui/card";
 import {
   Table,
   TableBody,
@@ -29,7 +30,7 @@ import {
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
 import { AdminService } from "@/hooks/useAdminServices";
-import { Edit, Trash2, Loader2, Search, ChevronLeft, ChevronRight } from "lucide-react";
+import { Edit, Trash2, Loader2, Search, ChevronLeft, ChevronRight, Droplets } from "lucide-react";
 
 const ITEMS_PER_PAGE = 50;
 
@@ -42,7 +43,89 @@ interface ServiceListProps {
   isBulkDeleting?: boolean;
 }
 
-// Memoized row component for better performance
+// Mobile card component
+const ServiceCard = memo(({ 
+  service, 
+  isSelected, 
+  onToggleSelect, 
+  onEdit, 
+  onDelete 
+}: {
+  service: AdminService;
+  isSelected: boolean;
+  onToggleSelect: (id: string) => void;
+  onEdit: (service: AdminService) => void;
+  onDelete: (id: string) => void;
+}) => (
+  <Card className={`touch-manipulation transition-colors ${isSelected ? 'ring-2 ring-primary bg-primary/5' : ''}`}>
+    <CardContent className="p-4">
+      <div className="flex items-start gap-3">
+        <Checkbox
+          checked={isSelected}
+          onCheckedChange={() => onToggleSelect(service.id)}
+          className="mt-1 touch-manipulation"
+        />
+        <div className="flex-1 min-w-0">
+          <div className="flex items-start justify-between gap-2 mb-2">
+            <div className="min-w-0 flex-1">
+              <h3 className="font-medium text-sm line-clamp-2">{service.name}</h3>
+              <p className="text-xs text-muted-foreground mt-0.5">{service.category}</p>
+            </div>
+            <div className="text-right flex-shrink-0">
+              <p className="font-mono font-semibold text-sm">${service.price.toFixed(2)}</p>
+              <p className="text-xs text-muted-foreground">/1k</p>
+            </div>
+          </div>
+
+          <div className="flex items-center gap-2 mb-3 text-xs text-muted-foreground">
+            <span>{service.min_quantity.toLocaleString()} - {service.max_quantity.toLocaleString()}</span>
+            {service.provider_id && (
+              <>
+                <span>•</span>
+                <span className="truncate max-w-[100px]">{service.provider_id}</span>
+              </>
+            )}
+          </div>
+
+          <div className="flex items-center justify-between">
+            <div className="flex items-center gap-1.5">
+              <Badge variant={service.is_active ? "default" : "secondary"} className="text-xs">
+                {service.is_active ? "Active" : "Inactive"}
+              </Badge>
+              {service.drip_feed_enabled && (
+                <Badge variant="outline" className="text-xs gap-0.5">
+                  <Droplets className="h-2.5 w-2.5" />
+                  Drip
+                </Badge>
+              )}
+            </div>
+            <div className="flex items-center gap-1">
+              <Button 
+                variant="ghost" 
+                size="icon" 
+                className="h-8 w-8 touch-manipulation"
+                onClick={() => onEdit(service)}
+              >
+                <Edit className="h-4 w-4" />
+              </Button>
+              <Button 
+                variant="ghost" 
+                size="icon" 
+                className="h-8 w-8 touch-manipulation"
+                onClick={() => onDelete(service.id)}
+              >
+                <Trash2 className="h-4 w-4 text-destructive" />
+              </Button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </CardContent>
+  </Card>
+));
+ServiceCard.displayName = "ServiceCard";
+
+// Desktop row component
 const ServiceRow = memo(({ 
   service, 
   isSelected, 
@@ -71,10 +154,10 @@ const ServiceRow = memo(({
       <Badge variant="outline">{service.category}</Badge>
     </TableCell>
     <TableCell className="font-mono">${service.price.toFixed(2)}</TableCell>
-    <TableCell className="text-sm text-muted-foreground hidden md:table-cell">
+    <TableCell className="text-sm text-muted-foreground hidden lg:table-cell">
       {service.min_quantity.toLocaleString()} - {service.max_quantity.toLocaleString()}
     </TableCell>
-    <TableCell className="hidden lg:table-cell">
+    <TableCell className="hidden xl:table-cell">
       {service.provider_id ? (
         <div className="text-sm">
           <span className="font-medium">{service.provider_id}</span>
@@ -126,10 +209,9 @@ export function ServiceList({
 
   // Derive unique categories and providers
   const categories = useMemo(
-    () =>
-      [...new Set(services
-        .map((s) => s.category)
-        .filter((c): c is string => !!c && c.trim() !== ""))].sort(),
+    () => [...new Set(services
+      .map((s) => s.category)
+      .filter((c): c is string => !!c && c.trim() !== ""))].sort(),
     [services]
   );
   const providers = useMemo(
@@ -207,8 +289,8 @@ export function ServiceList({
   return (
     <>
       {/* Filters */}
-      <div className="mb-4 flex flex-col sm:flex-row gap-3">
-        <div className="relative flex-1">
+      <div className="mb-4 space-y-3">
+        <div className="relative">
           <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
           <Input
             placeholder="Search services..."
@@ -217,55 +299,63 @@ export function ServiceList({
             className="pl-10"
           />
         </div>
-        <Select value={categoryFilter} onValueChange={setCategoryFilter}>
-          <SelectTrigger className="w-full sm:w-44">
-            <SelectValue placeholder="All Categories" />
-          </SelectTrigger>
-          <SelectContent>
-            <SelectItem value="all">All Categories</SelectItem>
-            {categories.map((cat) => (
-              <SelectItem key={cat} value={cat}>
-                {cat}
-              </SelectItem>
-            ))}
-          </SelectContent>
-        </Select>
-        <Select value={providerFilter} onValueChange={setProviderFilter}>
-          <SelectTrigger className="w-full sm:w-44">
-            <SelectValue placeholder="All Providers" />
-          </SelectTrigger>
-          <SelectContent>
-            <SelectItem value="all">All Providers</SelectItem>
-            <SelectItem value="none">Not Linked</SelectItem>
-            {providers.map((p) => (
-              <SelectItem key={p} value={p}>
-                {p}
-              </SelectItem>
-            ))}
-          </SelectContent>
-        </Select>
+        <div className="flex gap-2 overflow-x-auto scrollbar-hide pb-1">
+          <Select value={categoryFilter} onValueChange={setCategoryFilter}>
+            <SelectTrigger className="w-full sm:w-44 flex-shrink-0">
+              <SelectValue placeholder="All Categories" />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="all">All Categories</SelectItem>
+              {categories.map((cat) => (
+                <SelectItem key={cat} value={cat}>
+                  {cat}
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
+          <Select value={providerFilter} onValueChange={setProviderFilter}>
+            <SelectTrigger className="w-full sm:w-44 flex-shrink-0">
+              <SelectValue placeholder="All Providers" />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="all">All Providers</SelectItem>
+              <SelectItem value="none">Not Linked</SelectItem>
+              {providers.map((p) => (
+                <SelectItem key={p} value={p}>
+                  {p}
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
+        </div>
       </div>
 
       {/* Bulk actions */}
       {selectedIds.size > 0 && (
-        <div className="mb-4 flex items-center gap-3 p-3 bg-muted/50 rounded-lg border">
+        <div className="mb-4 flex flex-wrap items-center gap-2 p-3 bg-muted/50 rounded-lg border">
           <span className="text-sm font-medium">
-            {selectedIds.size} service{selectedIds.size > 1 ? "s" : ""} selected
+            {selectedIds.size} selected
           </span>
           <Button
             variant="destructive"
             size="sm"
             onClick={() => setBulkDeleteOpen(true)}
             disabled={isBulkDeleting}
+            className="touch-manipulation"
           >
             {isBulkDeleting ? (
               <Loader2 className="mr-2 h-4 w-4 animate-spin" />
             ) : (
               <Trash2 className="mr-2 h-4 w-4" />
             )}
-            Delete Selected
+            Delete
           </Button>
-          <Button variant="ghost" size="sm" onClick={() => setSelectedIds(new Set())}>
+          <Button 
+            variant="ghost" 
+            size="sm" 
+            onClick={() => setSelectedIds(new Set())}
+            className="touch-manipulation"
+          >
             Clear
           </Button>
         </div>
@@ -273,26 +363,34 @@ export function ServiceList({
 
       {/* Pagination Info */}
       {filteredServices.length > 0 && (
-        <div className="mb-3 flex items-center justify-between text-sm text-muted-foreground">
-          <span>
-            Showing {((currentPage - 1) * ITEMS_PER_PAGE) + 1}-{Math.min(currentPage * ITEMS_PER_PAGE, filteredServices.length)} of {filteredServices.length} services
-          </span>
+        <div className="mb-3 flex flex-wrap items-center justify-between gap-2 text-sm text-muted-foreground">
+          <div className="flex items-center gap-2">
+            <Checkbox
+              checked={allSelected}
+              onCheckedChange={toggleSelectAll}
+              aria-label="Select all"
+              className="touch-manipulation"
+            />
+            <span className="text-xs sm:text-sm">
+              {((currentPage - 1) * ITEMS_PER_PAGE) + 1}-{Math.min(currentPage * ITEMS_PER_PAGE, filteredServices.length)} of {filteredServices.length}
+            </span>
+          </div>
           {totalPages > 1 && (
-            <div className="flex items-center gap-2">
+            <div className="flex items-center gap-1">
               <Button
                 variant="ghost"
                 size="icon"
-                className="h-8 w-8"
+                className="h-8 w-8 touch-manipulation"
                 onClick={() => setCurrentPage(p => Math.max(1, p - 1))}
                 disabled={currentPage === 1}
               >
                 <ChevronLeft className="h-4 w-4" />
               </Button>
-              <span className="text-xs">Page {currentPage} of {totalPages}</span>
+              <span className="text-xs px-2">{currentPage}/{totalPages}</span>
               <Button
                 variant="ghost"
                 size="icon"
-                className="h-8 w-8"
+                className="h-8 w-8 touch-manipulation"
                 onClick={() => setCurrentPage(p => Math.min(totalPages, p + 1))}
                 disabled={currentPage === totalPages}
               >
@@ -303,7 +401,30 @@ export function ServiceList({
         </div>
       )}
 
-      <div className="rounded-md border">
+      {/* Mobile Cards */}
+      <div className="md:hidden space-y-3">
+        {paginatedServices.length === 0 ? (
+          <div className="text-center py-8 text-muted-foreground">
+            {search || categoryFilter !== "all" || providerFilter !== "all"
+              ? "No services match your filters."
+              : "No services configured. Add your first service to get started."}
+          </div>
+        ) : (
+          paginatedServices.map((service) => (
+            <ServiceCard
+              key={service.id}
+              service={service}
+              isSelected={selectedIds.has(service.id)}
+              onToggleSelect={toggleSelect}
+              onEdit={onEdit}
+              onDelete={handleSetDeleteId}
+            />
+          ))
+        )}
+      </div>
+
+      {/* Desktop Table */}
+      <div className="hidden md:block rounded-md border">
         <Table>
           <TableHeader>
             <TableRow>
@@ -317,8 +438,8 @@ export function ServiceList({
               <TableHead>Name</TableHead>
               <TableHead>Category</TableHead>
               <TableHead>Price/1k</TableHead>
-              <TableHead className="hidden md:table-cell">Min/Max</TableHead>
-              <TableHead className="hidden lg:table-cell">Provider</TableHead>
+              <TableHead className="hidden lg:table-cell">Min/Max</TableHead>
+              <TableHead className="hidden xl:table-cell">Provider</TableHead>
               <TableHead>Status</TableHead>
               <TableHead className="text-right">Actions</TableHead>
             </TableRow>
@@ -350,19 +471,18 @@ export function ServiceList({
 
       {/* Single delete dialog */}
       <AlertDialog open={!!deleteId} onOpenChange={() => setDeleteId(null)}>
-        <AlertDialogContent>
+        <AlertDialogContent className="max-w-[90vw] sm:max-w-lg">
           <AlertDialogHeader>
             <AlertDialogTitle>Delete Service</AlertDialogTitle>
             <AlertDialogDescription>
               Are you sure you want to delete this service? This action cannot be undone.
-              Existing orders for this service will remain but new orders cannot be placed.
             </AlertDialogDescription>
           </AlertDialogHeader>
-          <AlertDialogFooter>
-            <AlertDialogCancel>Cancel</AlertDialogCancel>
+          <AlertDialogFooter className="flex-col sm:flex-row gap-2">
+            <AlertDialogCancel className="touch-manipulation">Cancel</AlertDialogCancel>
             <AlertDialogAction
               onClick={handleDelete}
-              className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
+              className="bg-destructive text-destructive-foreground hover:bg-destructive/90 touch-manipulation"
               disabled={isDeleting}
             >
               {isDeleting && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
@@ -374,19 +494,18 @@ export function ServiceList({
 
       {/* Bulk delete dialog */}
       <AlertDialog open={bulkDeleteOpen} onOpenChange={setBulkDeleteOpen}>
-        <AlertDialogContent>
+        <AlertDialogContent className="max-w-[90vw] sm:max-w-lg">
           <AlertDialogHeader>
             <AlertDialogTitle>Delete {selectedIds.size} Services</AlertDialogTitle>
             <AlertDialogDescription>
-              Are you sure you want to delete {selectedIds.size} service
-              {selectedIds.size > 1 ? "s" : ""}? This action cannot be undone.
+              Are you sure you want to delete {selectedIds.size} service{selectedIds.size > 1 ? "s" : ""}? This action cannot be undone.
             </AlertDialogDescription>
           </AlertDialogHeader>
-          <AlertDialogFooter>
-            <AlertDialogCancel>Cancel</AlertDialogCancel>
+          <AlertDialogFooter className="flex-col sm:flex-row gap-2">
+            <AlertDialogCancel className="touch-manipulation">Cancel</AlertDialogCancel>
             <AlertDialogAction
               onClick={handleBulkDelete}
-              className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
+              className="bg-destructive text-destructive-foreground hover:bg-destructive/90 touch-manipulation"
               disabled={isBulkDeleting}
             >
               {isBulkDeleting && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
