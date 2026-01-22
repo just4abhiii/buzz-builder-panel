@@ -69,6 +69,22 @@ export const useCreateOrder = () => {
   const { user } = useAuth();
   const queryClient = useQueryClient();
 
+  const extractProviderError = (rawMessage?: string) => {
+    if (!rawMessage) return "Failed to process with provider";
+    // Supabase FunctionsHttpError message format often includes JSON at the end:
+    // "Edge function returned 400: Error, {\"error\":\"...\"}"
+    const jsonMatch = rawMessage.match(/,\s*(\{.*\})\s*$/);
+    if (jsonMatch?.[1]) {
+      try {
+        const parsed = JSON.parse(jsonMatch[1]);
+        if (typeof parsed?.error === "string") return parsed.error;
+      } catch {
+        // ignore
+      }
+    }
+    return rawMessage;
+  };
+
   return useMutation({
     mutationFn: async (input: CreateOrderInput) => {
       if (!user) throw new Error("Must be logged in");
@@ -158,51 +174,56 @@ export const useCreateOrder = () => {
         });
 
       // Send order to provider via edge function
-      let providerError: string | null = null;
-      try {
-        const response = await supabase.functions.invoke('process-order', {
-          body: { order_id: order.id }
-        });
+      // If provider fails immediately, we refund wallet + record refund transaction.
+      const invokeRes = await supabase.functions.invoke("process-order", {
+        body: { order_id: order.id },
+      });
 
-        if (response.error) {
-          // Extract error message from the response
-          let errorMsg = 'Failed to process with provider';
-          try {
-            // The error context may contain the JSON response
-            const errorContext = response.error.context;
-            if (errorContext && typeof errorContext === 'object') {
-              const body = await (errorContext as Response).json?.();
-              if (body?.error) errorMsg = body.error;
-            }
-          } catch {
-            // Use message from error if available
-            errorMsg = response.error.message || errorMsg;
-          }
-          console.error('Error processing order with provider:', errorMsg);
-          providerError = errorMsg;
-        } else if (response.data?.error) {
-          // Success response but with error in data
-          console.warn('Provider returned error:', response.data.error);
-          providerError = response.data.error;
-        }
-      } catch (err) {
-        console.error('Failed to call process-order function:', err);
-        providerError = err instanceof Error ? err.message : 'Failed to connect to provider';
+      const providerError = invokeRes.error
+        ? extractProviderError(invokeRes.error.message)
+        : (typeof (invokeRes.data as any)?.error === "string" ? (invokeRes.data as any).error : null);
+
+      if (providerError) {
+        // Ensure order has failure reason (edge function also updates, but keep consistent)
+        await supabase
+          .from("orders")
+          .update({ status: "failed", error_message: providerError })
+          .eq("id", order.id);
+
+        // Refund wallet (best-effort)
+        await supabase
+          .from("wallets")
+          .update({
+            balance: wallet.balance,
+            total_spent: wallet.total_spent,
+            updated_at: new Date().toISOString(),
+          })
+          .eq("user_id", user.id);
+
+        // Record refund transaction
+        await supabase
+          .from("transactions")
+          .insert({
+            user_id: user.id,
+            type: "refund",
+            amount: input.price,
+            balance_after: wallet.balance,
+            order_id: order.id,
+            description: `Refund for Order #${order.id.slice(0, 8)}`,
+            status: "completed",
+          });
+
+        throw new Error(providerError);
       }
 
-      // Return order with provider error info if any
-      return { ...order, providerError };
+      return order;
     },
     onSuccess: (data) => {
       queryClient.invalidateQueries({ queryKey: ["orders"] });
       queryClient.invalidateQueries({ queryKey: ["wallet"] });
       queryClient.invalidateQueries({ queryKey: ["transactions"] });
-      
-      if (data.providerError) {
-        toast.error(`Order created but provider failed: ${data.providerError}`);
-      } else {
-        toast.success("Order placed successfully!");
-      }
+
+      toast.success("Order placed successfully!");
     },
     onError: (error) => {
       toast.error(error.message);
