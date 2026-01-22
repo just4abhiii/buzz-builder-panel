@@ -186,7 +186,7 @@ export type Database = {
           provider_order_id: string | null
           quantity: number
           remains: number | null
-          service_id: string
+          service_id: string | null
           start_count: number | null
           status: string | null
           updated_at: string
@@ -205,7 +205,7 @@ export type Database = {
           provider_order_id?: string | null
           quantity: number
           remains?: number | null
-          service_id: string
+          service_id?: string | null
           start_count?: number | null
           status?: string | null
           updated_at?: string
@@ -224,7 +224,7 @@ export type Database = {
           provider_order_id?: string | null
           quantity?: number
           remains?: number | null
-          service_id?: string
+          service_id?: string | null
           start_count?: number | null
           status?: string | null
           updated_at?: string
