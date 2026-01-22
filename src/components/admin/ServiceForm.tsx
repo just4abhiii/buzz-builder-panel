@@ -280,16 +280,16 @@ export function ServiceForm({
               <div className="space-y-2">
                 <Label htmlFor="provider_id">Provider</Label>
                 <Select
-                  value={formData.provider_id}
+                  value={formData.provider_id || "none"}
                   onValueChange={(value) =>
-                    setFormData({ ...formData, provider_id: value })
+                    setFormData({ ...formData, provider_id: value === "none" ? "" : value })
                   }
                 >
                   <SelectTrigger>
                     <SelectValue placeholder="Select provider" />
                   </SelectTrigger>
                   <SelectContent>
-                    <SelectItem value="">No provider</SelectItem>
+                    <SelectItem value="none">No provider</SelectItem>
                     {providers.map((provider) => (
                       <SelectItem key={provider.id} value={provider.id}>
                         {provider.name}

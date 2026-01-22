@@ -1,4 +1,4 @@
-import { useState, useMemo, useCallback, memo } from "react";
+import { useState, useMemo, useCallback, memo, useEffect } from "react";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Input } from "@/components/ui/input";
@@ -126,7 +126,10 @@ export function ServiceList({
 
   // Derive unique categories and providers
   const categories = useMemo(
-    () => [...new Set(services.map((s) => s.category))].sort(),
+    () =>
+      [...new Set(services
+        .map((s) => s.category)
+        .filter((c): c is string => !!c && c.trim() !== ""))].sort(),
     [services]
   );
   const providers = useMemo(
@@ -156,7 +159,7 @@ export function ServiceList({
   }, [filteredServices, currentPage]);
 
   // Reset page when filters change
-  useMemo(() => {
+  useEffect(() => {
     setCurrentPage(1);
   }, [search, categoryFilter, providerFilter]);
 
