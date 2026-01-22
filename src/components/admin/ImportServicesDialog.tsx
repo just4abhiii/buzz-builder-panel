@@ -61,6 +61,7 @@ export function ImportServicesDialog({
   const [markupPercent, setMarkupPercent] = useState("20");
   const [confirmImportAllOpen, setConfirmImportAllOpen] = useState(false);
   const [currentPage, setCurrentPage] = useState(1);
+  const [customNames, setCustomNames] = useState<Record<string, string>>({});
 
   const fetchServices = useFetchProviderServices();
   const importServices = useImportServices();
@@ -101,8 +102,20 @@ export function ImportServicesDialog({
       setCategoryFilter("all");
       setSelectedProvider("");
       setCurrentPage(1);
+      setCustomNames({});
     }
   }, [open]);
+
+  const handleNameChange = useCallback((serviceId: string, newName: string) => {
+    setCustomNames(prev => ({
+      ...prev,
+      [serviceId]: newName
+    }));
+  }, []);
+
+  const getServiceName = useCallback((service: ProviderServiceItem) => {
+    return customNames[service.provider_service_id] ?? service.name;
+  }, [customNames]);
 
   // Reset page when filters change
   useEffect(() => {
@@ -172,7 +185,7 @@ export function ImportServicesDialog({
     const servicesToImport = allImportableServices.map((s) => ({
       provider_id: selectedProvider,
       provider_service_id: s.provider_service_id,
-      name: s.name,
+      name: getServiceName(s),
       category: s.category,
       price: s.rate,
       min_quantity: s.min_quantity,
@@ -197,7 +210,7 @@ export function ImportServicesDialog({
       .map((s) => ({
         provider_id: selectedProvider,
         provider_service_id: s.provider_service_id,
-        name: s.name,
+        name: getServiceName(s),
         category: s.category,
         price: s.rate,
         min_quantity: s.min_quantity,
@@ -407,8 +420,21 @@ export function ImportServicesDialog({
                         )}
                         <div className="flex-1 min-w-0">
                           <div className="flex items-start justify-between gap-2">
-                            <div className="min-w-0">
-                              <p className="font-medium text-sm truncate">{service.name}</p>
+                            <div className="min-w-0 flex-1">
+                              {isImported ? (
+                                <p className="font-medium text-sm truncate">{service.name}</p>
+                              ) : (
+                                <Input
+                                  value={getServiceName(service)}
+                                  onChange={(e) => {
+                                    e.stopPropagation();
+                                    handleNameChange(service.provider_service_id, e.target.value);
+                                  }}
+                                  onClick={(e) => e.stopPropagation()}
+                                  className="h-7 text-sm font-medium"
+                                  placeholder="Service name..."
+                                />
+                              )}
                               <div className="flex items-center gap-2 mt-1 flex-wrap">
                                 <Badge variant="secondary" className="text-xs">
                                   {service.category}
