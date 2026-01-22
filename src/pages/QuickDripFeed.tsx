@@ -54,23 +54,35 @@ const QuickDripFeed = () => {
   const totalPrice = quantity * pricePerUnit;
   
   // Calculate how many "runs" needed and total delivery time
+  // IMPORTANT: For drip-feed, each run delivers preset.quantity items
+  // So runs = total_quantity / preset_quantity
   const deliveryInfo = useMemo(() => {
     if (!selectedPreset || quantity <= 0) return null;
     
-    const runs = Math.ceil(quantity / selectedPreset.quantity);
+    const perRunQuantity = selectedPreset.quantity; // e.g., 110 views per run
+    const runs = Math.ceil(quantity / perRunQuantity);
+    const actualTotalQuantity = runs * perRunQuantity; // Actual quantity that will be delivered
     const totalMinutes = runs * selectedPreset.interval_value;
     
+    let timeString = "";
     if (totalMinutes < 60) {
-      return { runs, time: `${totalMinutes} min` };
+      timeString = `${totalMinutes} min`;
     } else if (totalMinutes < 1440) {
       const hours = Math.floor(totalMinutes / 60);
       const mins = totalMinutes % 60;
-      return { runs, time: mins > 0 ? `${hours}h ${mins}m` : `${hours}h` };
+      timeString = mins > 0 ? `${hours}h ${mins}m` : `${hours}h`;
     } else {
       const days = Math.floor(totalMinutes / 1440);
       const hours = Math.floor((totalMinutes % 1440) / 60);
-      return { runs, time: hours > 0 ? `${days}d ${hours}h` : `${days}d` };
+      timeString = hours > 0 ? `${days}d ${hours}h` : `${days}d`;
     }
+    
+    return { 
+      runs, 
+      time: timeString, 
+      perRunQuantity,
+      actualTotalQuantity 
+    };
   }, [selectedPreset, quantity]);
 
   // Check if can order
@@ -89,16 +101,20 @@ const QuickDripFeed = () => {
   }, [selectedService, quantity]);
 
   const handlePlaceOrder = async () => {
-    if (!canOrder || !selectedPreset || !selectedService) return;
+    if (!canOrder || !selectedPreset || !selectedService || !deliveryInfo) return;
 
     try {
+      // For drip-feed orders:
+      // - quantity: the per-run quantity (preset.quantity) - this goes to provider
+      // - runs: how many times to run (total / per-run)
+      // - interval: time between runs
       await createOrder.mutateAsync({
         service_id: selectedServiceId,
         link: link.trim(),
-        quantity,
+        quantity: deliveryInfo.perRunQuantity, // Send per-run quantity to provider
         price: totalPrice,
         is_drip_feed: true,
-        drip_runs: deliveryInfo?.runs || 1,
+        drip_runs: deliveryInfo.runs,
         drip_interval: selectedPreset.interval_value,
         drip_interval_unit: selectedPreset.interval_unit as "minutes" | "hours" | "days",
       });
@@ -257,15 +273,26 @@ const QuickDripFeed = () => {
                 </div>
                 
                 {deliveryInfo && (
-                  <div className="flex items-center justify-between">
-                    <div className="flex items-center gap-2 text-muted-foreground">
-                      <Clock className="w-4 h-4" />
-                      <span>Estimated Time</span>
+                  <>
+                    <div className="flex items-center justify-between">
+                      <div className="flex items-center gap-2 text-muted-foreground">
+                        <Zap className="w-4 h-4" />
+                        <span>Delivery Plan</span>
+                      </div>
+                      <span className="font-medium text-foreground">
+                        {deliveryInfo.perRunQuantity} × {deliveryInfo.runs} runs = {deliveryInfo.actualTotalQuantity}
+                      </span>
                     </div>
-                    <span className="font-medium text-foreground">
-                      ~{deliveryInfo.time} ({deliveryInfo.runs} runs)
-                    </span>
-                  </div>
+                    <div className="flex items-center justify-between">
+                      <div className="flex items-center gap-2 text-muted-foreground">
+                        <Clock className="w-4 h-4" />
+                        <span>Estimated Time</span>
+                      </div>
+                      <span className="font-medium text-foreground">
+                        ~{deliveryInfo.time}
+                      </span>
+                    </div>
+                  </>
                 )}
 
                 <div className="flex items-center justify-between pt-2 border-t border-border">
