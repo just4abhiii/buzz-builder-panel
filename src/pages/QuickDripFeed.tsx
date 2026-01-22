@@ -239,15 +239,28 @@ const QuickDripFeed = () => {
                 <Label htmlFor="quantity" className="text-base font-medium">
                   📊 Total Quantity
                 </Label>
-                <Input
-                  id="quantity"
-                  type="number"
-                  min={selectedService?.min_quantity || 100}
-                  max={selectedService?.max_quantity || 100000}
-                  value={quantity}
-                  onChange={(e) => setQuantity(Number(e.target.value))}
-                  className="h-12 text-base"
-                />
+                <div className="flex gap-2">
+                  <Input
+                    id="quantity"
+                    type="number"
+                    min={selectedService?.min_quantity || 100}
+                    max={selectedService?.max_quantity || 100000}
+                    value={quantity}
+                    onChange={(e) => setQuantity(Number(e.target.value))}
+                    className="h-12 text-base flex-1"
+                  />
+                  {deliveryInfo && deliveryInfo.actualTotalQuantity !== quantity && (
+                    <Button
+                      type="button"
+                      variant="outline"
+                      className="h-12 px-3 whitespace-nowrap text-primary border-primary/30 hover:bg-primary/10"
+                      onClick={() => setQuantity(deliveryInfo.actualTotalQuantity)}
+                    >
+                      <ArrowRight className="w-4 h-4 mr-1" />
+                      {deliveryInfo.actualTotalQuantity}
+                    </Button>
+                  )}
+                </div>
                 {quantityError && (
                   <p className="text-sm text-destructive">{quantityError}</p>
                 )}
