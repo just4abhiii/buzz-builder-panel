@@ -130,7 +130,7 @@ export function ServiceList({
     [services]
   );
   const providers = useMemo(
-    () => [...new Set(services.map((s) => s.provider_id).filter(Boolean))] as string[],
+    () => [...new Set(services.map((s) => s.provider_id).filter((p): p is string => !!p && p.trim() !== ""))],
     [services]
   );
 
