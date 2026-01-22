@@ -51,41 +51,27 @@ export const AuthProvider = ({ children }: AuthProviderProps) => {
     return () => subscription.unsubscribe();
   }, []);
 
+  // Allowed emails for this restricted version
+  const ALLOWED_EMAILS = [
+    "xbhishekh@gmail.com",
+    "just4abhii@gmail.com"
+  ];
+
   const signUp = async (email: string, password: string, name: string) => {
-    try {
-      const redirectUrl = `${window.location.origin}/`;
-      
-      const { error } = await supabase.auth.signUp({
-        email,
-        password,
-        options: {
-          emailRedirectTo: redirectUrl,
-          data: {
-            full_name: name,
-          },
-        },
-      });
-
-      if (error) {
-        if (error.message.includes("already registered")) {
-          toast.error("This email is already registered. Please sign in instead.");
-        } else {
-          toast.error(error.message);
-        }
-        return { error };
-      }
-
-      toast.success("Account created successfully! You can now sign in.");
-      return { error: null };
-    } catch (error) {
-      const err = error as Error;
-      toast.error(err.message);
-      return { error: err };
-    }
+    // Block all signups - only allowed emails can login
+    toast.error("Registration is currently disabled. Please contact admin.");
+    return { error: new Error("Registration disabled") };
   };
 
   const signIn = async (email: string, password: string) => {
     try {
+      // Check if email is in allowed list
+      const normalizedEmail = email.toLowerCase().trim();
+      if (!ALLOWED_EMAILS.includes(normalizedEmail)) {
+        toast.error("Access denied. This email is not authorized.");
+        return { error: new Error("Email not authorized") };
+      }
+
       const { error } = await supabase.auth.signInWithPassword({
         email,
         password,
