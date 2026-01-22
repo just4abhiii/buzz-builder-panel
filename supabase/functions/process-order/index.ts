@@ -8,6 +8,8 @@ const corsHeaders = {
 interface ProviderResponse {
   order?: string | number;
   error?: string;
+  status?: string;
+  message?: string;
 }
 
 Deno.serve(async (req) => {
@@ -124,18 +126,22 @@ Deno.serve(async (req) => {
     const providerData: ProviderResponse = await providerResponse.json()
     console.log('Provider response:', providerData)
 
-    if (providerData.error) {
+    // Handle error responses (providers use different formats)
+    const errorMessage = providerData.error || 
+      (providerData.status === 'fail' ? providerData.message : null);
+    
+    if (errorMessage) {
       // Update order as failed
       await supabase
         .from('orders')
         .update({ 
           status: 'failed', 
-          error_message: providerData.error 
+          error_message: errorMessage 
         })
         .eq('id', order_id)
 
       return new Response(
-        JSON.stringify({ error: providerData.error }),
+        JSON.stringify({ error: errorMessage }),
         { status: 400, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
       )
     }
