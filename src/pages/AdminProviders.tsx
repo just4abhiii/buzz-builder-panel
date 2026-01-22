@@ -67,22 +67,22 @@ export default function AdminProviders() {
 
   return (
     <DashboardLayout>
-      <div className="space-y-6">
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+      <div className="space-y-4 sm:space-y-6">
+        <div className="flex flex-col gap-3">
           <div>
-            <h1 className="text-3xl font-bold tracking-tight">Providers</h1>
-            <p className="text-muted-foreground">
+            <h1 className="text-2xl sm:text-3xl font-bold tracking-tight">Providers</h1>
+            <p className="text-sm text-muted-foreground">
               Manage your SMM provider API connections
             </p>
           </div>
-          <div className="flex gap-2">
+          <div className="flex flex-col sm:flex-row gap-2">
             {hasActiveProviders && (
-              <Button variant="outline" onClick={() => setImportOpen(true)}>
+              <Button variant="outline" onClick={() => setImportOpen(true)} className="w-full sm:w-auto touch-manipulation">
                 <Download className="mr-2 h-4 w-4" />
                 Import Services
               </Button>
             )}
-            <Button onClick={() => setFormOpen(true)}>
+            <Button onClick={() => setFormOpen(true)} className="w-full sm:w-auto touch-manipulation">
               <Plus className="mr-2 h-4 w-4" />
               Add Provider
             </Button>
