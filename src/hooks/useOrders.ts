@@ -147,23 +147,34 @@ export const useCreateOrder = () => {
       // Send order to provider via edge function
       let providerError: string | null = null;
       try {
-        const { data: processData, error: processError } = await supabase.functions.invoke('process-order', {
+        const response = await supabase.functions.invoke('process-order', {
           body: { order_id: order.id }
         });
 
-        if (processError) {
-          console.error('Error processing order with provider:', processError);
-          providerError = processError.message || 'Failed to process with provider';
-        }
-        
-        // Check if provider returned an error in the response
-        if (processData?.error) {
-          console.warn('Provider returned error:', processData.error);
-          providerError = processData.error;
+        if (response.error) {
+          // Extract error message from the response
+          let errorMsg = 'Failed to process with provider';
+          try {
+            // The error context may contain the JSON response
+            const errorContext = response.error.context;
+            if (errorContext && typeof errorContext === 'object') {
+              const body = await (errorContext as Response).json?.();
+              if (body?.error) errorMsg = body.error;
+            }
+          } catch {
+            // Use message from error if available
+            errorMsg = response.error.message || errorMsg;
+          }
+          console.error('Error processing order with provider:', errorMsg);
+          providerError = errorMsg;
+        } else if (response.data?.error) {
+          // Success response but with error in data
+          console.warn('Provider returned error:', response.data.error);
+          providerError = response.data.error;
         }
       } catch (err) {
         console.error('Failed to call process-order function:', err);
-        providerError = 'Failed to connect to provider';
+        providerError = err instanceof Error ? err.message : 'Failed to connect to provider';
       }
 
       // Return order with provider error info if any
