@@ -1,4 +1,4 @@
-import { useState, useMemo } from "react";
+import { useState, useMemo, useCallback, memo } from "react";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Input } from "@/components/ui/input";
@@ -29,7 +29,9 @@ import {
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
 import { AdminService } from "@/hooks/useAdminServices";
-import { Edit, Trash2, Loader2, Search } from "lucide-react";
+import { Edit, Trash2, Loader2, Search, ChevronLeft, ChevronRight } from "lucide-react";
+
+const ITEMS_PER_PAGE = 50;
 
 interface ServiceListProps {
   services: AdminService[];
@@ -39,6 +41,72 @@ interface ServiceListProps {
   isDeleting?: boolean;
   isBulkDeleting?: boolean;
 }
+
+// Memoized row component for better performance
+const ServiceRow = memo(({ 
+  service, 
+  isSelected, 
+  onToggleSelect, 
+  onEdit, 
+  onDelete 
+}: {
+  service: AdminService;
+  isSelected: boolean;
+  onToggleSelect: (id: string) => void;
+  onEdit: (service: AdminService) => void;
+  onDelete: (id: string) => void;
+}) => (
+  <TableRow className={isSelected ? "bg-primary/5" : ""}>
+    <TableCell>
+      <Checkbox
+        checked={isSelected}
+        onCheckedChange={() => onToggleSelect(service.id)}
+        aria-label={`Select ${service.name}`}
+      />
+    </TableCell>
+    <TableCell className="font-medium max-w-[200px] truncate">
+      {service.name}
+    </TableCell>
+    <TableCell>
+      <Badge variant="outline">{service.category}</Badge>
+    </TableCell>
+    <TableCell className="font-mono">${service.price.toFixed(2)}</TableCell>
+    <TableCell className="text-sm text-muted-foreground hidden md:table-cell">
+      {service.min_quantity.toLocaleString()} - {service.max_quantity.toLocaleString()}
+    </TableCell>
+    <TableCell className="hidden lg:table-cell">
+      {service.provider_id ? (
+        <div className="text-sm">
+          <span className="font-medium">{service.provider_id}</span>
+          {service.provider_service_id && (
+            <span className="text-muted-foreground"> #{service.provider_service_id}</span>
+          )}
+        </div>
+      ) : (
+        <span className="text-muted-foreground text-sm">Not linked</span>
+      )}
+    </TableCell>
+    <TableCell>
+      <div className="flex gap-1">
+        <Badge variant={service.is_active ? "default" : "secondary"}>
+          {service.is_active ? "Active" : "Inactive"}
+        </Badge>
+        {service.drip_feed_enabled && <Badge variant="outline">Drip</Badge>}
+      </div>
+    </TableCell>
+    <TableCell className="text-right">
+      <div className="flex items-center justify-end gap-2">
+        <Button variant="ghost" size="icon" onClick={() => onEdit(service)}>
+          <Edit className="h-4 w-4" />
+        </Button>
+        <Button variant="ghost" size="icon" onClick={() => onDelete(service.id)}>
+          <Trash2 className="h-4 w-4 text-destructive" />
+        </Button>
+      </div>
+    </TableCell>
+  </TableRow>
+));
+ServiceRow.displayName = "ServiceRow";
 
 export function ServiceList({
   services,
@@ -54,6 +122,7 @@ export function ServiceList({
   const [categoryFilter, setCategoryFilter] = useState<string>("all");
   const [providerFilter, setProviderFilter] = useState<string>("all");
   const [selectedIds, setSelectedIds] = useState<Set<string>>(new Set());
+  const [currentPage, setCurrentPage] = useState(1);
 
   // Derive unique categories and providers
   const categories = useMemo(
@@ -61,8 +130,7 @@ export function ServiceList({
     [services]
   );
   const providers = useMemo(
-    () =>
-      [...new Set(services.map((s) => s.provider_id).filter(Boolean))] as string[],
+    () => [...new Set(services.map((s) => s.provider_id).filter(Boolean))] as string[],
     [services]
   );
 
@@ -80,41 +148,58 @@ export function ServiceList({
     });
   }, [services, search, categoryFilter, providerFilter]);
 
-  const handleDelete = () => {
+  // Pagination
+  const totalPages = Math.ceil(filteredServices.length / ITEMS_PER_PAGE);
+  const paginatedServices = useMemo(() => {
+    const start = (currentPage - 1) * ITEMS_PER_PAGE;
+    return filteredServices.slice(start, start + ITEMS_PER_PAGE);
+  }, [filteredServices, currentPage]);
+
+  // Reset page when filters change
+  useMemo(() => {
+    setCurrentPage(1);
+  }, [search, categoryFilter, providerFilter]);
+
+  const handleDelete = useCallback(() => {
     if (deleteId) {
       onDelete(deleteId);
       setDeleteId(null);
     }
-  };
+  }, [deleteId, onDelete]);
 
-  const handleBulkDelete = () => {
+  const handleBulkDelete = useCallback(() => {
     if (onBulkDelete && selectedIds.size > 0) {
       onBulkDelete(Array.from(selectedIds));
       setSelectedIds(new Set());
       setBulkDeleteOpen(false);
     }
-  };
+  }, [onBulkDelete, selectedIds]);
 
-  const toggleSelect = (id: string) => {
-    const next = new Set(selectedIds);
-    if (next.has(id)) {
-      next.delete(id);
-    } else {
-      next.add(id);
-    }
-    setSelectedIds(next);
-  };
+  const toggleSelect = useCallback((id: string) => {
+    setSelectedIds(prev => {
+      const next = new Set(prev);
+      if (next.has(id)) {
+        next.delete(id);
+      } else {
+        next.add(id);
+      }
+      return next;
+    });
+  }, []);
 
-  const toggleSelectAll = () => {
+  const toggleSelectAll = useCallback(() => {
     if (selectedIds.size === filteredServices.length && filteredServices.length > 0) {
       setSelectedIds(new Set());
     } else {
       setSelectedIds(new Set(filteredServices.map((s) => s.id)));
     }
-  };
+  }, [selectedIds.size, filteredServices]);
 
-  const allSelected =
-    filteredServices.length > 0 && selectedIds.size === filteredServices.length;
+  const allSelected = filteredServices.length > 0 && selectedIds.size === filteredServices.length;
+
+  const handleSetDeleteId = useCallback((id: string) => {
+    setDeleteId(id);
+  }, []);
 
   return (
     <>
@@ -183,6 +268,38 @@ export function ServiceList({
         </div>
       )}
 
+      {/* Pagination Info */}
+      {filteredServices.length > 0 && (
+        <div className="mb-3 flex items-center justify-between text-sm text-muted-foreground">
+          <span>
+            Showing {((currentPage - 1) * ITEMS_PER_PAGE) + 1}-{Math.min(currentPage * ITEMS_PER_PAGE, filteredServices.length)} of {filteredServices.length} services
+          </span>
+          {totalPages > 1 && (
+            <div className="flex items-center gap-2">
+              <Button
+                variant="ghost"
+                size="icon"
+                className="h-8 w-8"
+                onClick={() => setCurrentPage(p => Math.max(1, p - 1))}
+                disabled={currentPage === 1}
+              >
+                <ChevronLeft className="h-4 w-4" />
+              </Button>
+              <span className="text-xs">Page {currentPage} of {totalPages}</span>
+              <Button
+                variant="ghost"
+                size="icon"
+                className="h-8 w-8"
+                onClick={() => setCurrentPage(p => Math.min(totalPages, p + 1))}
+                disabled={currentPage === totalPages}
+              >
+                <ChevronRight className="h-4 w-4" />
+              </Button>
+            </div>
+          )}
+        </div>
+      )}
+
       <div className="rounded-md border">
         <Table>
           <TableHeader>
@@ -204,7 +321,7 @@ export function ServiceList({
             </TableRow>
           </TableHeader>
           <TableBody>
-            {filteredServices.length === 0 ? (
+            {paginatedServices.length === 0 ? (
               <TableRow>
                 <TableCell colSpan={8} className="text-center py-8 text-muted-foreground">
                   {search || categoryFilter !== "all" || providerFilter !== "all"
@@ -213,67 +330,15 @@ export function ServiceList({
                 </TableCell>
               </TableRow>
             ) : (
-              filteredServices.map((service) => (
-                <TableRow
+              paginatedServices.map((service) => (
+                <ServiceRow
                   key={service.id}
-                  className={selectedIds.has(service.id) ? "bg-primary/5" : ""}
-                >
-                  <TableCell>
-                    <Checkbox
-                      checked={selectedIds.has(service.id)}
-                      onCheckedChange={() => toggleSelect(service.id)}
-                      aria-label={`Select ${service.name}`}
-                    />
-                  </TableCell>
-                  <TableCell className="font-medium max-w-[200px] truncate">
-                    {service.name}
-                  </TableCell>
-                  <TableCell>
-                    <Badge variant="outline">{service.category}</Badge>
-                  </TableCell>
-                  <TableCell className="font-mono">${service.price.toFixed(2)}</TableCell>
-                  <TableCell className="text-sm text-muted-foreground hidden md:table-cell">
-                    {service.min_quantity.toLocaleString()} -{" "}
-                    {service.max_quantity.toLocaleString()}
-                  </TableCell>
-                  <TableCell className="hidden lg:table-cell">
-                    {service.provider_id ? (
-                      <div className="text-sm">
-                        <span className="font-medium">{service.provider_id}</span>
-                        {service.provider_service_id && (
-                          <span className="text-muted-foreground">
-                            {" "}
-                            #{service.provider_service_id}
-                          </span>
-                        )}
-                      </div>
-                    ) : (
-                      <span className="text-muted-foreground text-sm">Not linked</span>
-                    )}
-                  </TableCell>
-                  <TableCell>
-                    <div className="flex gap-1">
-                      <Badge variant={service.is_active ? "default" : "secondary"}>
-                        {service.is_active ? "Active" : "Inactive"}
-                      </Badge>
-                      {service.drip_feed_enabled && <Badge variant="outline">Drip</Badge>}
-                    </div>
-                  </TableCell>
-                  <TableCell className="text-right">
-                    <div className="flex items-center justify-end gap-2">
-                      <Button variant="ghost" size="icon" onClick={() => onEdit(service)}>
-                        <Edit className="h-4 w-4" />
-                      </Button>
-                      <Button
-                        variant="ghost"
-                        size="icon"
-                        onClick={() => setDeleteId(service.id)}
-                      >
-                        <Trash2 className="h-4 w-4 text-destructive" />
-                      </Button>
-                    </div>
-                  </TableCell>
-                </TableRow>
+                  service={service}
+                  isSelected={selectedIds.has(service.id)}
+                  onToggleSelect={toggleSelect}
+                  onEdit={onEdit}
+                  onDelete={handleSetDeleteId}
+                />
               ))
             )}
           </TableBody>
