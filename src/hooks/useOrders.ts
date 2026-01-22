@@ -73,6 +73,19 @@ export const useCreateOrder = () => {
     mutationFn: async (input: CreateOrderInput) => {
       if (!user) throw new Error("Must be logged in");
 
+      // Check for active orders on the same link
+      const { data: existingOrders } = await supabase
+        .from("orders")
+        .select("id, status")
+        .eq("user_id", user.id)
+        .eq("link", input.link)
+        .in("status", ["pending", "processing"])
+        .limit(1);
+
+      if (existingOrders && existingOrders.length > 0) {
+        throw new Error("You already have an active order on this link. Please wait until it completes.");
+      }
+
       // First, get current wallet balance
       const { data: wallet, error: walletError } = await supabase
         .from("wallets")
