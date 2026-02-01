@@ -130,6 +130,7 @@
     height: 100%;
     overflow-y: auto;
     overflow-x: hidden;
+    scroll-behavior: smooth;
   }
 
   body {
@@ -153,7 +154,14 @@
 
   /* Smooth scrolling for main content */
   main {
-    overflow-y: auto;
+    /* Avoid creating nested scroll containers; let the page scroll naturally */
+    overflow: visible;
+  }
+
+  /* Ensure React root can grow beyond viewport so body can scroll */
+  #root {
+    min-height: 100%;
+    overflow-x: hidden;
   }
 }
 
