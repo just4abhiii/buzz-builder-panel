@@ -326,9 +326,6 @@ const Landing = () => {
               <Link to="/services" className="hover:text-foreground transition-colors">
                 Services
               </Link>
-              <Link to="/pricing" className="hover:text-foreground transition-colors">
-                Pricing
-              </Link>
               <Link to="/api-docs" className="hover:text-foreground transition-colors">
                 API
               </Link>
