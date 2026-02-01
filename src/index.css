@@ -60,7 +60,7 @@
     --gradient-primary: linear-gradient(135deg, hsl(230, 85%, 60%) 0%, hsl(185, 80%, 45%) 100%);
     --gradient-hero: linear-gradient(135deg, hsl(230, 85%, 55%) 0%, hsl(270, 70%, 55%) 50%, hsl(185, 80%, 50%) 100%);
     --gradient-card: linear-gradient(180deg, hsl(0, 0%, 100%) 0%, hsl(220, 14%, 96%) 100%);
-    --gradient-sidebar: linear-gradient(180deg, hsl(0, 0%, 100%) 0%, hsl(220, 14%, 96%) 100%);
+    --gradient-sidebar: hsl(0, 0%, 100%);
     --gradient-glow: radial-gradient(circle at 50% 50%, hsl(230, 85%, 60%, 0.1) 0%, transparent 70%);
     --gradient-mesh: none;
 
@@ -117,6 +117,9 @@
     --sidebar-accent-foreground: 220 20% 95%;
     --sidebar-border: 225 35% 14%;
     --sidebar-ring: 230 85% 65%;
+
+    /* Override gradient for dark mode */
+    --gradient-sidebar: hsl(225, 50%, 6%);
   }
 }
 
