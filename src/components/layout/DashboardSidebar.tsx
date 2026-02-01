@@ -93,7 +93,7 @@ const SidebarContent = ({
   const isActive = (href: string) => location.pathname === href;
 
   return (
-    <div className="flex flex-col h-full bg-sidebar" style={{ background: 'var(--gradient-sidebar)' }}>
+    <div className="flex flex-col h-full bg-sidebar">
       {/* Logo */}
       <div className="p-5 border-b border-sidebar-border/50">
         <Link to="/dashboard" className="flex items-center gap-3 group" onClick={onNavigate}>
@@ -221,7 +221,7 @@ const MobileSidebar = ({
 }) => {
   return (
     <Sheet open={open} onOpenChange={onOpenChange}>
-      <SheetContent side="left" className="p-0 w-[280px] border-r-0">
+      <SheetContent side="left" className="p-0 w-[280px] border-r-0 bg-sidebar">
         <SidebarContent isAdmin={isAdmin} onNavigate={() => onOpenChange(false)} />
       </SheetContent>
     </Sheet>
