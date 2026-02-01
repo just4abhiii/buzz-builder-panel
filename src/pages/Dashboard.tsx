@@ -3,7 +3,6 @@ import StatCard from "@/components/dashboard/StatCard";
 import OrdersChart from "@/components/dashboard/OrdersChart";
 import RecentOrders from "@/components/dashboard/RecentOrders";
 import { Button } from "@/components/ui/button";
-import { motion } from "framer-motion";
 import {
   Wallet,
   ShoppingCart,
@@ -48,17 +47,13 @@ const Dashboard = () => {
     <DashboardLayout>
       <div className="space-y-4 sm:space-y-6 lg:space-y-8">
         {/* Header with User Greeting */}
-        <motion.div 
-          initial={{ opacity: 0, y: -20 }}
-          animate={{ opacity: 1, y: 0 }}
-          className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 sm:gap-4"
-        >
+        <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 sm:gap-4">
           <div>
             <div className="flex items-center gap-2 mb-1">
               <h1 className="text-2xl sm:text-3xl font-display font-bold text-foreground">
                 {getGreeting()}, <span className="gradient-text">{firstName}</span>!
               </h1>
-              <Sparkles className="w-5 h-5 sm:w-6 sm:h-6 text-primary animate-pulse" />
+              <Sparkles className="w-5 h-5 sm:w-6 sm:h-6 text-primary" />
             </div>
             <p className="text-sm sm:text-base text-muted-foreground">
               Here's your activity overview for today.
@@ -76,7 +71,7 @@ const Dashboard = () => {
               </Link>
             </Button>
           </div>
-        </motion.div>
+        </div>
 
         {/* Stats Grid */}
         <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
@@ -113,12 +108,7 @@ const Dashboard = () => {
         {/* Charts & Recent Orders */}
         <div className="grid lg:grid-cols-5 gap-4 sm:gap-6">
           {/* Chart */}
-          <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ delay: 0.2 }}
-            className="lg:col-span-3 rounded-xl bg-card p-4 sm:p-6 border border-border shadow-md"
-          >
+          <div className="lg:col-span-3 rounded-xl bg-card p-4 sm:p-6 border border-border shadow-md">
             <div className="flex items-center justify-between mb-4 sm:mb-6">
               <div>
                 <h2 className="text-base sm:text-lg font-semibold text-foreground">
@@ -134,15 +124,10 @@ const Dashboard = () => {
             <div className="h-[200px] sm:h-[250px]">
               <OrdersChart />
             </div>
-          </motion.div>
+          </div>
 
           {/* Recent Orders */}
-          <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ delay: 0.3 }}
-            className="lg:col-span-2 rounded-xl bg-card p-4 sm:p-6 border border-border shadow-md"
-          >
+          <div className="lg:col-span-2 rounded-xl bg-card p-4 sm:p-6 border border-border shadow-md">
             <div className="flex items-center justify-between mb-4 sm:mb-6">
               <h2 className="text-base sm:text-lg font-semibold text-foreground">
                 Recent Orders
@@ -155,16 +140,11 @@ const Dashboard = () => {
               </Button>
             </div>
             <RecentOrders />
-          </motion.div>
+          </div>
         </div>
 
         {/* Quick Actions */}
-        <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ delay: 0.4 }}
-          className="rounded-xl bg-gradient-to-r from-primary/5 via-accent/5 to-primary/5 p-4 sm:p-6 border border-primary/10"
-        >
+        <div className="rounded-xl bg-gradient-to-r from-primary/5 via-accent/5 to-primary/5 p-4 sm:p-6 border border-primary/10">
           <h2 className="text-base sm:text-lg font-semibold text-foreground mb-3 sm:mb-4">
             Quick Actions
           </h2>
@@ -210,7 +190,7 @@ const Dashboard = () => {
               </Link>
             </Button>
           </div>
-        </motion.div>
+        </div>
       </div>
     </DashboardLayout>
   );
