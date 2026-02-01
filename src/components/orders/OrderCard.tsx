@@ -20,46 +20,56 @@ import {
   Ban,
   RefreshCcw,
   Eye,
+  Zap,
+  Hash,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { Order } from "@/hooks/useOrders";
 import { format } from "date-fns";
+import { motion } from "framer-motion";
 
-const statusConfig: Record<string, { label: string; icon: React.ReactNode; class: string }> = {
+const statusConfig: Record<string, { label: string; icon: React.ReactNode; class: string; bgClass: string }> = {
   pending: {
     label: "Pending",
-    icon: <Clock className="w-3 h-3" />,
-    class: "status-pending",
+    icon: <Clock className="w-3.5 h-3.5" />,
+    class: "text-amber-600 dark:text-amber-400",
+    bgClass: "bg-amber-500/10 border-amber-500/30",
   },
   processing: {
     label: "Processing",
-    icon: <Loader2 className="w-3 h-3 animate-spin" />,
-    class: "status-processing",
+    icon: <Loader2 className="w-3.5 h-3.5 animate-spin" />,
+    class: "text-cyan-600 dark:text-cyan-400",
+    bgClass: "bg-cyan-500/10 border-cyan-500/30",
   },
   completed: {
     label: "Completed",
-    icon: <CheckCircle className="w-3 h-3" />,
-    class: "status-completed",
+    icon: <CheckCircle className="w-3.5 h-3.5" />,
+    class: "text-emerald-600 dark:text-emerald-400",
+    bgClass: "bg-emerald-500/10 border-emerald-500/30",
   },
   partial: {
     label: "Partial",
-    icon: <AlertCircle className="w-3 h-3" />,
-    class: "status-partial",
+    icon: <AlertCircle className="w-3.5 h-3.5" />,
+    class: "text-orange-600 dark:text-orange-400",
+    bgClass: "bg-orange-500/10 border-orange-500/30",
   },
   failed: {
     label: "Failed",
-    icon: <XCircle className="w-3 h-3" />,
-    class: "status-failed",
+    icon: <XCircle className="w-3.5 h-3.5" />,
+    class: "text-red-600 dark:text-red-400",
+    bgClass: "bg-red-500/10 border-red-500/30",
   },
   sleeping: {
     label: "Sleeping",
-    icon: <Clock className="w-3 h-3" />,
-    class: "bg-muted/50 text-muted-foreground border-muted",
+    icon: <Clock className="w-3.5 h-3.5" />,
+    class: "text-muted-foreground",
+    bgClass: "bg-muted/50 border-muted",
   },
   cancelled: {
     label: "Cancelled",
-    icon: <XCircle className="w-3 h-3" />,
-    class: "bg-muted/50 text-muted-foreground border-muted",
+    icon: <XCircle className="w-3.5 h-3.5" />,
+    class: "text-muted-foreground",
+    bgClass: "bg-muted/50 border-muted",
   },
 };
 
@@ -92,114 +102,168 @@ const OrderCard = ({
   const canCancelOrder = ["pending", "processing"].includes(order.status);
 
   return (
-    <div className="bg-card border border-border rounded-xl p-4 space-y-3 touch-manipulation">
-      {/* Header */}
-      <div className="flex items-start justify-between gap-3">
-        <div className="flex-1 min-w-0">
-          <div className="flex items-center gap-2 flex-wrap">
-            <span className="font-mono text-sm font-bold text-primary">
-              #{orderNumber || 1}
-            </span>
-            {order.is_drip_feed && (
-              <Badge variant="outline" className="text-[10px] px-1.5 py-0.5 bg-primary/10 text-primary border-primary/20">
-                Drip
-              </Badge>
-            )}
-          </div>
-          <p className="text-sm font-medium text-foreground line-clamp-2 mt-1.5 leading-snug">
-            {order.services?.name || "Unknown Service"}
-          </p>
-        </div>
-        <DropdownMenu>
-          <DropdownMenuTrigger asChild>
-            <Button variant="ghost" size="icon" className="h-8 w-8 shrink-0">
-              <MoreVertical className="w-4 h-4" />
-            </Button>
-          </DropdownMenuTrigger>
-          <DropdownMenuContent align="end">
-            <DropdownMenuItem
-              onClick={() =>
-                window.open(
-                  order.link.startsWith("http") ? order.link : `https://${order.link}`,
-                  "_blank"
-                )
-              }
-            >
-              <Eye className="w-4 h-4 mr-2" />
-              View Link
-            </DropdownMenuItem>
-
-            <DropdownMenuItem
-              onClick={() => onCheckStatus?.(order.id)}
-              disabled={isCheckingStatus}
-            >
-              <RefreshCcw className="w-4 h-4 mr-2" />
-              Check Status
-            </DropdownMenuItem>
-
-            <DropdownMenuSeparator />
-
-            {canEditOrder && (
-              <DropdownMenuItem onClick={() => onEdit?.(order)}>
-                <Edit2 className="w-4 h-4 mr-2" />
-                Edit Drip-Feed
-              </DropdownMenuItem>
-            )}
-
-            {canRefillOrder && (
-              <DropdownMenuItem
-                onClick={() => onRefill?.(order.id)}
-                className="text-success focus:text-success"
+    <motion.div 
+      initial={{ opacity: 0, y: 10 }}
+      animate={{ opacity: 1, y: 0 }}
+      className="group bg-card border border-border rounded-2xl overflow-hidden shadow-sm hover:shadow-md transition-all duration-300 touch-manipulation"
+    >
+      {/* Top accent bar based on status */}
+      <div className={cn("h-1 w-full", status.bgClass.replace('bg-', 'bg-').replace('/10', ''))} 
+           style={{ background: status.class.includes('emerald') ? 'linear-gradient(90deg, #10b981, #34d399)' : 
+                    status.class.includes('amber') ? 'linear-gradient(90deg, #f59e0b, #fbbf24)' :
+                    status.class.includes('cyan') ? 'linear-gradient(90deg, #06b6d4, #22d3ee)' :
+                    status.class.includes('red') ? 'linear-gradient(90deg, #ef4444, #f87171)' :
+                    status.class.includes('orange') ? 'linear-gradient(90deg, #f97316, #fb923c)' :
+                    'linear-gradient(90deg, hsl(var(--muted)), hsl(var(--muted-foreground)))' }} />
+      
+      <div className="p-4 space-y-4">
+        {/* Header Row */}
+        <div className="flex items-start justify-between gap-3">
+          <div className="flex-1 min-w-0">
+            {/* Order Number & Badge Row */}
+            <div className="flex items-center gap-2 flex-wrap mb-2">
+              <div className="flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-primary/10 border border-primary/20">
+                <Hash className="w-3.5 h-3.5 text-primary" />
+                <span className="font-mono text-sm font-bold text-primary">
+                  {orderNumber || 1}
+                </span>
+              </div>
+              {order.is_drip_feed && (
+                <Badge variant="outline" className="text-[11px] px-2 py-0.5 bg-accent/10 text-accent border-accent/30 gap-1">
+                  <Zap className="w-3 h-3" />
+                  Drip
+                </Badge>
+              )}
+              <Badge 
+                variant="outline" 
+                className={cn("gap-1.5 text-[11px] px-2 py-0.5 font-medium border", status.bgClass, status.class)}
               >
-                <RotateCcw className="w-4 h-4 mr-2" />
-                Request Refill
+                {status.icon}
+                {status.label}
+              </Badge>
+            </div>
+            
+            {/* Service Name */}
+            <h3 className="text-sm font-semibold text-foreground leading-snug line-clamp-2">
+              {order.services?.name || "Unknown Service"}
+            </h3>
+          </div>
+          
+          {/* Actions Menu */}
+          <DropdownMenu>
+            <DropdownMenuTrigger asChild>
+              <Button 
+                variant="ghost" 
+                size="icon" 
+                className="h-9 w-9 shrink-0 rounded-xl hover:bg-secondary"
+              >
+                <MoreVertical className="w-4 h-4" />
+              </Button>
+            </DropdownMenuTrigger>
+            <DropdownMenuContent align="end" className="w-48">
+              <DropdownMenuItem
+                onClick={() =>
+                  window.open(
+                    order.link.startsWith("http") ? order.link : `https://${order.link}`,
+                    "_blank"
+                  )
+                }
+                className="gap-2"
+              >
+                <Eye className="w-4 h-4" />
+                View Link
               </DropdownMenuItem>
-            )}
 
-            {canCancelOrder && (
-              <>
-                <DropdownMenuSeparator />
-                <DropdownMenuItem
-                  onClick={() => onCancel?.(order.id)}
-                  className="text-destructive focus:text-destructive"
-                >
-                  <Ban className="w-4 h-4 mr-2" />
-                  Cancel Order
+              <DropdownMenuItem
+                onClick={() => onCheckStatus?.(order.id)}
+                disabled={isCheckingStatus}
+                className="gap-2"
+              >
+                <RefreshCcw className="w-4 h-4" />
+                Check Status
+              </DropdownMenuItem>
+
+              <DropdownMenuSeparator />
+
+              {canEditOrder && (
+                <DropdownMenuItem onClick={() => onEdit?.(order)} className="gap-2">
+                  <Edit2 className="w-4 h-4" />
+                  Edit Drip-Feed
                 </DropdownMenuItem>
-              </>
-            )}
-          </DropdownMenuContent>
-        </DropdownMenu>
-      </div>
+              )}
 
-      {/* Link */}
-      <a
-        href={order.link.startsWith("http") ? order.link : `https://${order.link}`}
-        target="_blank"
-        rel="noopener noreferrer"
-        className="block text-xs text-primary hover:underline truncate"
-      >
-        {order.link}
-      </a>
+              {canRefillOrder && (
+                <DropdownMenuItem
+                  onClick={() => onRefill?.(order.id)}
+                  className="gap-2 text-emerald-600 focus:text-emerald-600"
+                >
+                  <RotateCcw className="w-4 h-4" />
+                  Request Refill
+                </DropdownMenuItem>
+              )}
 
-      {/* Stats - Single centered QTY box like reference */}
-      <div className="flex justify-center">
-        <div className="bg-secondary/50 rounded-lg py-3 px-8 text-center min-w-[140px]">
-          <p className="text-[10px] text-muted-foreground uppercase tracking-wider">QTY</p>
-          <p className="text-base font-semibold text-foreground">
-            {order.quantity.toLocaleString()}
-          </p>
+              {canCancelOrder && (
+                <>
+                  <DropdownMenuSeparator />
+                  <DropdownMenuItem
+                    onClick={() => onCancel?.(order.id)}
+                    className="gap-2 text-destructive focus:text-destructive"
+                  >
+                    <Ban className="w-4 h-4" />
+                    Cancel Order
+                  </DropdownMenuItem>
+                </>
+              )}
+            </DropdownMenuContent>
+          </DropdownMenu>
+        </div>
+
+        {/* Link - Improved styling */}
+        <a
+          href={order.link.startsWith("http") ? order.link : `https://${order.link}`}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="flex items-center gap-2 text-xs text-primary hover:text-primary/80 transition-colors group/link"
+        >
+          <ExternalLink className="w-3.5 h-3.5 shrink-0 group-hover/link:scale-110 transition-transform" />
+          <span className="truncate">{order.link}</span>
+        </a>
+
+        {/* Stats Grid - More info visible */}
+        <div className="grid grid-cols-3 gap-2">
+          <div className="bg-secondary/50 rounded-xl p-3 text-center">
+            <p className="text-[10px] text-muted-foreground uppercase tracking-wider font-medium mb-0.5">Quantity</p>
+            <p className="text-base font-bold text-foreground">
+              {order.quantity.toLocaleString()}
+            </p>
+          </div>
+          <div className="bg-secondary/50 rounded-xl p-3 text-center">
+            <p className="text-[10px] text-muted-foreground uppercase tracking-wider font-medium mb-0.5">Remains</p>
+            <p className="text-base font-bold text-foreground">
+              {order.remains?.toLocaleString() || 0}
+            </p>
+          </div>
+          <div className="bg-secondary/50 rounded-xl p-3 text-center">
+            <p className="text-[10px] text-muted-foreground uppercase tracking-wider font-medium mb-0.5">Price</p>
+            <p className="text-base font-bold text-primary">
+              ${Number(order.price).toFixed(2)}
+            </p>
+          </div>
+        </div>
+
+        {/* Footer - Date */}
+        <div className="flex items-center justify-between pt-2 border-t border-border/50">
+          <span className="text-[11px] text-muted-foreground">
+            {format(new Date(order.created_at), "MMM dd, yyyy • HH:mm")}
+          </span>
+          {order.start_count !== null && order.start_count > 0 && (
+            <span className="text-[11px] text-muted-foreground">
+              Start: {order.start_count.toLocaleString()}
+            </span>
+          )}
         </div>
       </div>
-
-      {/* Footer - Status only, like reference */}
-      <div className="pt-1">
-        <Badge variant="outline" className={cn("gap-1 text-[10px]", status.class)}>
-          {status.icon}
-          {status.label}
-        </Badge>
-      </div>
-    </div>
+    </motion.div>
   );
 };
 

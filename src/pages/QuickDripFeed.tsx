@@ -130,51 +130,49 @@ const QuickDripFeed = () => {
 
   return (
     <DashboardLayout>
-      <div className="max-w-4xl mx-auto space-y-6 sm:space-y-8">
-        {/* Premium Hero Header */}
+      <div className="max-w-4xl mx-auto space-y-5 sm:space-y-8 pb-4">
+        {/* Premium Hero Header - Compact on mobile */}
         <motion.div 
           initial={{ opacity: 0, y: -20 }}
           animate={{ opacity: 1, y: 0 }}
-          className="relative overflow-hidden rounded-2xl p-6 sm:p-8"
+          className="relative overflow-hidden rounded-xl sm:rounded-2xl p-4 sm:p-8"
           style={{
             background: 'linear-gradient(135deg, hsl(var(--primary)) 0%, hsl(var(--accent)) 50%, hsl(270 70% 55%) 100%)',
           }}
         >
-          {/* Floating decorations */}
-          <div className="absolute top-4 right-8 w-20 h-20 rounded-full bg-white/10 blur-xl animate-float" />
-          <div className="absolute bottom-4 left-12 w-16 h-16 rounded-full bg-white/10 blur-lg animate-float" style={{ animationDelay: '-2s' }} />
-          <div className="absolute top-1/2 right-1/4 w-8 h-8 rounded-full bg-white/20 blur-md animate-pulse" />
+          {/* Floating decorations - reduced on mobile */}
+          <div className="hidden sm:block absolute top-4 right-8 w-20 h-20 rounded-full bg-white/10 blur-xl animate-float" />
+          <div className="hidden sm:block absolute bottom-4 left-12 w-16 h-16 rounded-full bg-white/10 blur-lg animate-float" style={{ animationDelay: '-2s' }} />
           
           {/* Sparkle effects */}
-          <Sparkles className="absolute top-6 right-6 w-6 h-6 text-white/40 animate-pulse" />
-          <Sparkles className="absolute bottom-8 left-8 w-4 h-4 text-white/30 animate-pulse" style={{ animationDelay: '-1s' }} />
+          <Sparkles className="absolute top-3 right-3 sm:top-6 sm:right-6 w-5 h-5 sm:w-6 sm:h-6 text-white/40 animate-pulse" />
           
-          <div className="relative z-10 text-center space-y-3">
+          <div className="relative z-10 text-center space-y-2 sm:space-y-3">
             <motion.div 
               initial={{ scale: 0.8 }}
               animate={{ scale: 1 }}
-              className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-white/20 backdrop-blur-sm text-white border border-white/30"
+              className="inline-flex items-center gap-1.5 sm:gap-2 px-3 sm:px-4 py-1.5 sm:py-2 rounded-full bg-white/20 backdrop-blur-sm text-white border border-white/30"
             >
-              <Rocket className="w-4 h-4" />
-              <span className="text-sm font-semibold">Quick Drip-Feed</span>
-              <Zap className="w-4 h-4" />
+              <Rocket className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
+              <span className="text-xs sm:text-sm font-semibold">Quick Drip-Feed</span>
+              <Zap className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
             </motion.div>
             
-            <h1 className="text-2xl sm:text-4xl font-display font-bold text-white text-shadow">
+            <h1 className="text-xl sm:text-4xl font-display font-bold text-white text-shadow">
               Instant Drip Delivery
             </h1>
-            <p className="text-white/80 text-sm sm:text-base max-w-md mx-auto">
+            <p className="text-white/80 text-xs sm:text-base max-w-md mx-auto">
               Natural growth, automated delivery, maximum engagement 🚀
             </p>
           </div>
         </motion.div>
 
-        {/* Progress Steps */}
+        {/* Progress Steps - Compact on mobile */}
         <motion.div 
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
           transition={{ delay: 0.1 }}
-          className="flex items-center justify-center gap-2 sm:gap-4"
+          className="flex items-center justify-center gap-1 sm:gap-4"
         >
           {[
             { step: 1, label: "Link", icon: Link2 },
@@ -184,7 +182,7 @@ const QuickDripFeed = () => {
           ].map(({ step, label, icon: Icon }, idx) => (
             <div key={step} className="flex items-center">
               <motion.div 
-                className={`flex items-center gap-1.5 sm:gap-2 px-3 sm:px-4 py-2 rounded-full transition-all duration-300 ${
+                className={`flex items-center gap-1 sm:gap-2 px-2 sm:px-4 py-1.5 sm:py-2 rounded-full transition-all duration-300 ${
                   currentStep >= step 
                     ? 'bg-primary text-primary-foreground shadow-lg' 
                     : 'bg-muted text-muted-foreground'
@@ -192,15 +190,14 @@ const QuickDripFeed = () => {
                 whileHover={{ scale: 1.05 }}
               >
                 {currentStep > step ? (
-                  <CheckCircle2 className="w-4 h-4" />
+                  <CheckCircle2 className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
                 ) : (
-                  <Icon className="w-4 h-4" />
+                  <Icon className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
                 )}
-                <span className="text-xs sm:text-sm font-medium hidden sm:inline">{label}</span>
-                <span className="text-xs font-bold sm:hidden">{step}</span>
+                <span className="text-[10px] sm:text-sm font-medium hidden sm:inline">{label}</span>
               </motion.div>
               {idx < 3 && (
-                <div className={`w-6 sm:w-12 h-0.5 mx-1 transition-colors ${
+                <div className={`w-3 sm:w-12 h-0.5 mx-0.5 sm:mx-1 transition-colors ${
                   currentStep > step ? 'bg-primary' : 'bg-muted'
                 }`} />
               )}
@@ -218,45 +215,45 @@ const QuickDripFeed = () => {
             {/* Card gradient header */}
             <div className="h-1.5 w-full" style={{ background: 'var(--gradient-primary)' }} />
             
-            <CardContent className="p-4 sm:p-6 space-y-6">
+            <CardContent className="p-3 sm:p-6 space-y-4 sm:space-y-6">
               {/* Step 1: Link Input */}
               <motion.div 
-                className={`space-y-3 p-4 rounded-xl transition-all duration-300 ${
+                className={`space-y-2.5 sm:space-y-3 p-3 sm:p-4 rounded-xl transition-all duration-300 ${
                   currentStep === 1 ? 'bg-primary/5 ring-2 ring-primary/20' : ''
                 }`}
                 whileHover={{ scale: 1.01 }}
               >
-                <div className="flex items-center gap-3">
-                  <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-primary to-accent flex items-center justify-center shadow-lg">
-                    <Link2 className="w-5 h-5 text-white" />
+                <div className="flex items-center gap-2.5 sm:gap-3">
+                  <div className="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-gradient-to-br from-primary to-accent flex items-center justify-center shadow-lg shrink-0">
+                    <Link2 className="w-4 h-4 sm:w-5 sm:h-5 text-white" />
                   </div>
-                  <div>
-                    <Label className="text-base font-semibold">Paste Your Link</Label>
-                    <p className="text-xs text-muted-foreground">Instagram, YouTube, TikTok & more</p>
+                  <div className="min-w-0">
+                    <Label className="text-sm sm:text-base font-semibold">Paste Your Link</Label>
+                    <p className="text-[10px] sm:text-xs text-muted-foreground">Instagram, YouTube, TikTok & more</p>
                   </div>
                 </div>
                 <Input
                   placeholder="https://instagram.com/p/example..."
                   value={link}
                   onChange={(e) => setLink(e.target.value)}
-                  className="h-12 text-base border-2 focus:border-primary transition-colors"
+                  className="h-11 sm:h-12 text-sm sm:text-base border-2 focus:border-primary transition-colors touch-manipulation"
                 />
               </motion.div>
 
               {/* Step 2: Service Select */}
               <motion.div 
-                className={`space-y-3 p-4 rounded-xl transition-all duration-300 ${
+                className={`space-y-2.5 sm:space-y-3 p-3 sm:p-4 rounded-xl transition-all duration-300 ${
                   currentStep === 2 ? 'bg-primary/5 ring-2 ring-primary/20' : ''
                 }`}
                 whileHover={{ scale: 1.01 }}
               >
-                <div className="flex items-center gap-3">
-                  <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-accent to-primary flex items-center justify-center shadow-lg">
-                    <Target className="w-5 h-5 text-white" />
+                <div className="flex items-center gap-2.5 sm:gap-3">
+                  <div className="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-gradient-to-br from-accent to-primary flex items-center justify-center shadow-lg shrink-0">
+                    <Target className="w-4 h-4 sm:w-5 sm:h-5 text-white" />
                   </div>
-                  <div>
-                    <Label className="text-base font-semibold">Select Service</Label>
-                    <p className="text-xs text-muted-foreground">Views, Likes, Followers & more</p>
+                  <div className="min-w-0">
+                    <Label className="text-sm sm:text-base font-semibold">Select Service</Label>
+                    <p className="text-[10px] sm:text-xs text-muted-foreground">Views, Likes, Followers & more</p>
                   </div>
                 </div>
                 <Select 
@@ -266,10 +263,10 @@ const QuickDripFeed = () => {
                     setSelectedPresetId("");
                   }}
                 >
-                  <SelectTrigger className="h-12 border-2 focus:border-primary">
+                  <SelectTrigger className="h-11 sm:h-12 border-2 focus:border-primary text-sm sm:text-base touch-manipulation">
                     <SelectValue placeholder="Choose a service..." />
                   </SelectTrigger>
-                  <SelectContent className="max-h-[300px]">
+                  <SelectContent className="max-h-[280px] sm:max-h-[300px]">
                     {servicesLoading ? (
                       <SelectItem value="loading" disabled>Loading...</SelectItem>
                     ) : dripFeedServices.length === 0 ? (
@@ -277,9 +274,9 @@ const QuickDripFeed = () => {
                     ) : (
                       dripFeedServices.map((service) => (
                         <SelectItem key={service.id} value={service.id}>
-                          <div className="flex items-center justify-between gap-4 w-full">
-                            <span className="truncate">{service.name}</span>
-                            <span className="text-primary text-sm font-semibold">
+                          <div className="flex items-center justify-between gap-3 sm:gap-4 w-full">
+                            <span className="truncate text-sm">{service.name}</span>
+                            <span className="text-primary text-xs sm:text-sm font-semibold shrink-0">
                               ${Number(service.price).toFixed(2)}/1k
                             </span>
                           </div>

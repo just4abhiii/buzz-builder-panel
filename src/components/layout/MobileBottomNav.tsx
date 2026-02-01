@@ -1,6 +1,7 @@
 import { Link, useLocation } from "react-router-dom";
-import { LayoutDashboard, ShoppingCart, History, Wallet, Package, Sparkles } from "lucide-react";
+import { LayoutDashboard, ShoppingCart, History, Wallet, Package, Sparkles, Zap } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { motion } from "framer-motion";
 
 const navItems = [
   { href: "/dashboard", label: "Home", icon: LayoutDashboard },
@@ -21,9 +22,12 @@ const MobileBottomNav = () => {
   };
 
   return (
-    <nav className="fixed bottom-0 left-0 right-0 z-50 bg-card/95 backdrop-blur-xl border-t border-border/50 lg:hidden safe-area-bottom shadow-[0_-2px_20px_rgba(0,0,0,0.06)]">
-      <div className="flex items-center justify-around h-16 px-1">
-        {navItems.map((item) => {
+    <nav className="fixed bottom-0 left-0 right-0 z-50 bg-card/98 backdrop-blur-2xl border-t border-border/40 lg:hidden safe-area-bottom">
+      {/* Gradient glow effect at top */}
+      <div className="absolute -top-px left-0 right-0 h-px bg-gradient-to-r from-transparent via-primary/30 to-transparent" />
+      
+      <div className="flex items-center justify-around h-[68px] px-2">
+        {navItems.map((item, index) => {
           const active = isActive(item.href);
           const Icon = item.icon;
           
@@ -32,41 +36,67 @@ const MobileBottomNav = () => {
               key={item.href}
               to={item.href}
               className={cn(
-                "flex flex-col items-center justify-center py-1.5 px-2 rounded-xl transition-colors duration-150 min-w-[60px] select-none",
-                item.primary && !active && "relative",
-                active 
-                  ? "text-primary" 
-                  : "text-muted-foreground active:opacity-70"
+                "relative flex flex-col items-center justify-center py-1 px-3 rounded-2xl transition-all duration-200 min-w-[56px] select-none touch-manipulation",
+                active && !item.primary && "bg-primary/8"
               )}
             >
               {item.primary ? (
-                <div className={cn(
-                  "relative flex items-center justify-center w-12 h-12 rounded-xl -mt-5 shadow-lg transition-all touch-manipulation",
-                  active 
-                    ? "bg-primary text-primary-foreground shadow-primary/30" 
-                    : "bg-gradient-to-br from-primary to-accent text-primary-foreground shadow-primary/20"
-                )}>
-                  <Icon className="w-5 h-5 relative z-10" />
-                  <Sparkles className="absolute top-1 right-1 w-2.5 h-2.5 text-white/50" />
-                </div>
+                // Center elevated button
+                <motion.div 
+                  whileTap={{ scale: 0.92 }}
+                  className={cn(
+                    "relative flex items-center justify-center w-14 h-14 rounded-2xl -mt-7 transition-all",
+                    active 
+                      ? "bg-primary shadow-lg shadow-primary/40" 
+                      : "bg-gradient-to-br from-primary via-primary to-accent shadow-xl shadow-primary/30"
+                  )}
+                >
+                  {/* Ripple effect */}
+                  <div className="absolute inset-0 rounded-2xl bg-gradient-to-br from-white/20 to-transparent opacity-50" />
+                  
+                  <Icon className="w-6 h-6 text-primary-foreground relative z-10" />
+                  
+                  {/* Decorative sparkle */}
+                  <Sparkles className="absolute -top-1 -right-1 w-3.5 h-3.5 text-white/60" />
+                  
+                  {/* Pulse ring when active */}
+                  {active && (
+                    <div className="absolute inset-0 rounded-2xl border-2 border-primary-foreground/30 animate-pulse" />
+                  )}
+                </motion.div>
               ) : (
-                <div className={cn(
-                  "flex items-center justify-center w-10 h-10 rounded-lg transition-all duration-200 touch-manipulation",
-                  active && "bg-primary/10"
-                )}>
-                  <Icon className={cn(
-                    "w-5 h-5 transition-colors",
-                    active ? "text-primary" : "text-muted-foreground"
-                  )} />
-                </div>
+                // Regular nav items
+                <motion.div 
+                  whileTap={{ scale: 0.9 }}
+                  className={cn(
+                    "flex items-center justify-center w-11 h-11 rounded-xl transition-all duration-200",
+                    active 
+                      ? "bg-primary/15 text-primary" 
+                      : "text-muted-foreground"
+                  )}
+                >
+                  <Icon className="w-[22px] h-[22px]" />
+                </motion.div>
               )}
+              
               <span className={cn(
-                "text-[10px] font-medium mt-0.5",
-                item.primary && "-mt-0.5",
-                active ? "text-primary" : "text-muted-foreground"
+                "text-[10px] font-semibold mt-0.5 tracking-wide",
+                item.primary && "-mt-0",
+                active 
+                  ? item.primary ? "text-primary" : "text-primary" 
+                  : "text-muted-foreground"
               )}>
                 {item.label}
               </span>
+              
+              {/* Active indicator dot */}
+              {active && !item.primary && (
+                <motion.div 
+                  layoutId="activeNavDot"
+                  className="absolute -bottom-0.5 w-1 h-1 rounded-full bg-primary"
+                  transition={{ type: "spring", bounce: 0.3, duration: 0.5 }}
+                />
+              )}
             </Link>
           );
         })}
