@@ -51,21 +51,8 @@ export const AuthProvider = ({ children }: AuthProviderProps) => {
     return () => subscription.unsubscribe();
   }, []);
 
-  // Allowed emails for this restricted version
-  const ALLOWED_EMAILS = [
-    "xbhishekh@gmail.com",
-    "just4abhii@gmail.com"
-  ];
-
   const signUp = async (email: string, password: string, name: string) => {
     try {
-      // Only allow signup for authorized emails
-      const normalizedEmail = email.toLowerCase().trim();
-      if (!ALLOWED_EMAILS.includes(normalizedEmail)) {
-        toast.error("Registration is restricted. This email is not authorized.");
-        return { error: new Error("Email not authorized for registration") };
-      }
-
       const redirectUrl = `${window.location.origin}/`;
       
       const { error } = await supabase.auth.signUp({
@@ -99,13 +86,6 @@ export const AuthProvider = ({ children }: AuthProviderProps) => {
 
   const signIn = async (email: string, password: string) => {
     try {
-      // Check if email is in allowed list
-      const normalizedEmail = email.toLowerCase().trim();
-      if (!ALLOWED_EMAILS.includes(normalizedEmail)) {
-        toast.error("Access denied. This email is not authorized.");
-        return { error: new Error("Email not authorized") };
-      }
-
       const { error } = await supabase.auth.signInWithPassword({
         email,
         password,
