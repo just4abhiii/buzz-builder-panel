@@ -163,6 +163,7 @@ const Register = () => {
                   onChange={(e) => setName(e.target.value)}
                   className="pl-10"
                   disabled={isLoading}
+                  autoComplete="name"
                 />
               </div>
               {errors.name && (
@@ -182,6 +183,7 @@ const Register = () => {
                   onChange={(e) => setEmail(e.target.value)}
                   className="pl-10"
                   disabled={isLoading}
+                  autoComplete="email"
                 />
               </div>
               {errors.email && (
@@ -201,6 +203,7 @@ const Register = () => {
                   onChange={(e) => setPassword(e.target.value)}
                   className="pl-10 pr-10"
                   disabled={isLoading}
+                  autoComplete="new-password"
                 />
                 <button
                   type="button"
@@ -231,6 +234,7 @@ const Register = () => {
                   onChange={(e) => setConfirmPassword(e.target.value)}
                   className="pl-10"
                   disabled={isLoading}
+                  autoComplete="new-password"
                 />
               </div>
               {errors.confirmPassword && (
