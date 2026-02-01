@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useMemo } from "react";
 import { useSearchParams, useNavigate } from "react-router-dom";
 import DashboardLayout from "@/components/layout/DashboardLayout";
 import { Button } from "@/components/ui/button";
@@ -11,7 +11,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import { ShoppingCart, Zap, Loader2, Clock, AlertCircle, Save, Sparkles, Package, Link2, Hash, CreditCard } from "lucide-react";
+import { ShoppingCart, Zap, Loader2, Clock, AlertCircle, Save, Package, Link2, Hash, CreditCard, Search, Grid3X3 } from "lucide-react";
 import { useServices } from "@/hooks/useServices";
 import { useCreateOrder } from "@/hooks/useOrders";
 import { useWallet } from "@/hooks/useWallet";
@@ -21,13 +21,16 @@ import { Badge } from "@/components/ui/badge";
 import TemplateSelector from "@/components/orders/TemplateSelector";
 import SaveTemplateDialog from "@/components/orders/SaveTemplateDialog";
 import { OrderTemplate } from "@/hooks/useOrderTemplates";
+import { cn } from "@/lib/utils";
 
 const NewOrder = () => {
   const [searchParams] = useSearchParams();
   const navigate = useNavigate();
   const preselectedServiceId = searchParams.get("service");
 
+  const [selectedCategory, setSelectedCategory] = useState<string>("all");
   const [selectedService, setSelectedService] = useState<string>(preselectedServiceId || "");
+  const [serviceSearch, setServiceSearch] = useState("");
   const [link, setLink] = useState("");
   const [quantity, setQuantity] = useState("");
   const [dripFeedEnabled, setDripFeedEnabled] = useState(false);
@@ -40,6 +43,32 @@ const NewOrder = () => {
   const { data: wallet } = useWallet();
   const createOrder = useCreateOrder();
 
+  // Extract unique categories
+  const categories = useMemo(() => {
+    const cats = [...new Set(services.map(s => s.category))].sort();
+    return cats;
+  }, [services]);
+
+  // Filter services by category and search
+  const filteredServices = useMemo(() => {
+    let filtered = services;
+    
+    if (selectedCategory && selectedCategory !== "all") {
+      filtered = filtered.filter(s => s.category === selectedCategory);
+    }
+    
+    if (serviceSearch.trim()) {
+      const search = serviceSearch.toLowerCase();
+      filtered = filtered.filter(s => 
+        s.name.toLowerCase().includes(search) ||
+        s.provider_service_id?.toLowerCase().includes(search) ||
+        s.category.toLowerCase().includes(search)
+      );
+    }
+    
+    return filtered;
+  }, [services, selectedCategory, serviceSearch]);
+
   const service = services.find((s) => s.id === selectedService);
   const qty = parseInt(quantity) || 0;
   const totalPrice = service ? (qty / 1000) * Number(service.price) : 0;
@@ -47,12 +76,27 @@ const NewOrder = () => {
 
   useEffect(() => {
     if (preselectedServiceId && services.length > 0) {
-      setSelectedService(preselectedServiceId);
+      const preService = services.find(s => s.id === preselectedServiceId);
+      if (preService) {
+        setSelectedService(preselectedServiceId);
+        setSelectedCategory(preService.category);
+      }
     }
   }, [preselectedServiceId, services]);
 
+  // Reset service when category changes
+  useEffect(() => {
+    if (selectedCategory !== "all" && service && service.category !== selectedCategory) {
+      setSelectedService("");
+    }
+  }, [selectedCategory, service]);
+
   const handleApplyTemplate = (template: OrderTemplate) => {
     if (template.service_id) {
+      const templateService = services.find(s => s.id === template.service_id);
+      if (templateService) {
+        setSelectedCategory(templateService.category);
+      }
       setSelectedService(template.service_id);
     }
     if (template.quantity) {
@@ -111,7 +155,7 @@ const NewOrder = () => {
   return (
     <DashboardLayout>
       <div className="max-w-4xl mx-auto">
-        {/* Premium Header */}
+        {/* Header */}
         <div className="mb-6 sm:mb-8">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
             <div className="flex items-center gap-3">
@@ -135,115 +179,158 @@ const NewOrder = () => {
         <div className="grid lg:grid-cols-5 gap-6">
           {/* Order Form - Takes 3 columns */}
           <form onSubmit={handleSubmit} className="lg:col-span-3 space-y-5">
-            {/* Service Selection Card */}
-            <div className="rounded-2xl bg-card border border-border p-5 sm:p-6 space-y-5 shadow-sm">
-              <div className="flex items-center gap-2.5 pb-3 border-b border-border">
-                <div className="w-8 h-8 rounded-xl bg-primary/10 flex items-center justify-center">
-                  <ShoppingCart className="w-4 h-4 text-primary" />
-                </div>
-                <h2 className="font-display font-semibold text-foreground">Select Service</h2>
-              </div>
-
-              <div className="space-y-2">
-                <Label htmlFor="service" className="text-sm font-medium text-muted-foreground">
-                  Service Type
-                </Label>
-                <Select value={selectedService} onValueChange={setSelectedService} disabled={servicesLoading}>
-                  <SelectTrigger className="h-12 rounded-xl border-border bg-secondary/30 hover:bg-secondary/50 transition-colors">
-                    <SelectValue placeholder={servicesLoading ? "Loading..." : "Choose a service..."} />
-                  </SelectTrigger>
-                  <SelectContent className="max-h-[50vh] rounded-xl">
-                    {services.map((s) => (
-                      <SelectItem key={s.id} value={s.id} className="py-3 rounded-lg">
-                        <span className="flex min-w-0 flex-col gap-0.5">
-                          <span className="text-sm leading-snug line-clamp-2 font-medium">
-                            {s.name}
-                          </span>
-                          <span className="text-xs text-muted-foreground">
-                            ${Number(s.price).toFixed(2)} per 1000
-                          </span>
-                        </span>
-                      </SelectItem>
-                    ))}
-                  </SelectContent>
-                </Select>
-              </div>
-
-              {service && (
-                <div className="flex flex-wrap gap-2">
-                  <Badge variant="outline" className="bg-primary/5 border-primary/20 text-primary text-xs px-3 py-1">
-                    <Sparkles className="w-3 h-3 mr-1.5" />
-                    {service.category}
-                  </Badge>
-                  {service.speed && (
-                    <Badge variant="outline" className="bg-success/5 border-success/20 text-success text-xs px-3 py-1">
-                      <Zap className="w-3 h-3 mr-1.5" />
-                      {service.speed}
-                    </Badge>
-                  )}
-                </div>
-              )}
+            
+            {/* Search Bar */}
+            <div className="relative">
+              <Search className="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-muted-foreground" />
+              <Input
+                placeholder="Search service..."
+                value={serviceSearch}
+                onChange={(e) => setServiceSearch(e.target.value)}
+                className="h-12 pl-12 rounded-xl border-border bg-card text-base"
+              />
             </div>
 
-            {/* Link Input Card */}
+            {/* Category Selector */}
+            <div className="rounded-2xl bg-card border border-border p-5 sm:p-6 space-y-4 shadow-sm">
+              <div className="flex items-center gap-2.5 pb-3 border-b border-border">
+                <div className="w-8 h-8 rounded-xl bg-primary/10 flex items-center justify-center">
+                  <Grid3X3 className="w-4 h-4 text-primary" />
+                </div>
+                <h2 className="font-display font-semibold text-foreground">Category</h2>
+              </div>
+
+              <Select value={selectedCategory} onValueChange={setSelectedCategory}>
+                <SelectTrigger className="h-12 rounded-xl border-border bg-secondary/30 hover:bg-secondary/50 transition-colors">
+                  <SelectValue placeholder="Select category..." />
+                </SelectTrigger>
+                <SelectContent className="max-h-[50vh] rounded-xl bg-popover border border-border shadow-xl z-50">
+                  <SelectItem value="all" className="py-3 rounded-lg">
+                    <span className="flex items-center gap-2">
+                      <Grid3X3 className="w-4 h-4 text-muted-foreground" />
+                      <span>All Categories</span>
+                    </span>
+                  </SelectItem>
+                  {categories.map((cat) => (
+                    <SelectItem key={cat} value={cat} className="py-3 rounded-lg">
+                      <span className="flex items-center gap-2">
+                        <span className="w-2 h-2 rounded-full bg-primary"></span>
+                        <span>{cat}</span>
+                      </span>
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            </div>
+
+            {/* Service Selector */}
             <div className="rounded-2xl bg-card border border-border p-5 sm:p-6 space-y-4 shadow-sm">
               <div className="flex items-center gap-2.5 pb-3 border-b border-border">
                 <div className="w-8 h-8 rounded-xl bg-accent/10 flex items-center justify-center">
-                  <Link2 className="w-4 h-4 text-accent" />
+                  <ShoppingCart className="w-4 h-4 text-accent" />
                 </div>
-                <h2 className="font-display font-semibold text-foreground">Target Link</h2>
+                <h2 className="font-display font-semibold text-foreground">Service</h2>
+                {filteredServices.length > 0 && (
+                  <Badge variant="secondary" className="ml-auto text-xs">
+                    {filteredServices.length} services
+                  </Badge>
+                )}
               </div>
 
-              <div className="space-y-2">
-                <Label htmlFor="link" className="text-sm font-medium text-muted-foreground">
-                  Profile or Post URL
-                </Label>
-                <Input
-                  id="link"
-                  className="h-12 rounded-xl border-border bg-secondary/30 placeholder:text-muted-foreground/60"
-                  placeholder="https://instagram.com/username"
-                  value={link}
-                  onChange={(e) => setLink(e.target.value)}
-                />
-              </div>
+              <Select value={selectedService} onValueChange={setSelectedService} disabled={servicesLoading}>
+                <SelectTrigger className="h-auto min-h-12 rounded-xl border-border bg-secondary/30 hover:bg-secondary/50 transition-colors py-3">
+                  <SelectValue placeholder={servicesLoading ? "Loading..." : "Choose a service..."}>
+                    {service && (
+                      <span className="flex flex-col items-start gap-0.5 text-left">
+                        <span className="text-sm font-medium line-clamp-2">
+                          ⓢ {service.provider_service_id || "—"} - {service.name}
+                        </span>
+                        <span className="text-xs text-primary font-semibold">
+                          ₹ {Number(service.price).toFixed(4)} per 1000
+                        </span>
+                      </span>
+                    )}
+                  </SelectValue>
+                </SelectTrigger>
+                <SelectContent className="max-h-[60vh] rounded-xl bg-popover border border-border shadow-xl z-50">
+                  {filteredServices.length === 0 ? (
+                    <div className="py-6 text-center text-muted-foreground text-sm">
+                      No services found
+                    </div>
+                  ) : (
+                    filteredServices.map((s) => (
+                      <SelectItem 
+                        key={s.id} 
+                        value={s.id} 
+                        className={cn(
+                          "py-3 px-3 rounded-lg cursor-pointer",
+                          selectedService === s.id && "bg-primary/10"
+                        )}
+                      >
+                        <span className="flex flex-col gap-0.5">
+                          <span className="text-sm leading-snug font-medium">
+                            ⓢ {s.provider_service_id || "—"} - {s.name}
+                          </span>
+                          <span className="text-xs text-primary font-semibold">
+                            ₹ {Number(s.price).toFixed(4)} per 1000
+                          </span>
+                        </span>
+                      </SelectItem>
+                    ))
+                  )}
+                </SelectContent>
+              </Select>
             </div>
 
-            {/* Quantity Input Card */}
+            {/* Link Input */}
             <div className="rounded-2xl bg-card border border-border p-5 sm:p-6 space-y-4 shadow-sm">
               <div className="flex items-center gap-2.5 pb-3 border-b border-border">
                 <div className="w-8 h-8 rounded-xl bg-warning/10 flex items-center justify-center">
-                  <Hash className="w-4 h-4 text-warning" />
+                  <Link2 className="w-4 h-4 text-warning" />
+                </div>
+                <h2 className="font-display font-semibold text-foreground">Link / Username</h2>
+              </div>
+
+              <Input
+                id="link"
+                className="h-12 rounded-xl border-border bg-secondary/30 placeholder:text-muted-foreground/60"
+                placeholder="https://instagram.com/username"
+                value={link}
+                onChange={(e) => setLink(e.target.value)}
+              />
+            </div>
+
+            {/* Quantity Input */}
+            <div className="rounded-2xl bg-card border border-border p-5 sm:p-6 space-y-4 shadow-sm">
+              <div className="flex items-center gap-2.5 pb-3 border-b border-border">
+                <div className="w-8 h-8 rounded-xl bg-success/10 flex items-center justify-center">
+                  <Hash className="w-4 h-4 text-success" />
                 </div>
                 <h2 className="font-display font-semibold text-foreground">Quantity</h2>
               </div>
 
-              <div className="space-y-2">
-                <Label htmlFor="quantity" className="text-sm font-medium text-muted-foreground">
-                  Amount
-                </Label>
-                <Input
-                  id="quantity"
-                  type="number"
-                  className="h-12 rounded-xl border-border bg-secondary/30 placeholder:text-muted-foreground/60"
-                  placeholder={service ? `${service.min_quantity} - ${service.max_quantity}` : "Enter quantity"}
-                  value={quantity}
-                  onChange={(e) => setQuantity(e.target.value)}
-                  min={service?.min_quantity}
-                  max={service?.max_quantity}
-                />
-                {service && (
-                  <div className="flex items-center gap-4 text-xs text-muted-foreground pt-1">
-                    <span className="flex items-center gap-1.5">
-                      <span className="w-1.5 h-1.5 rounded-full bg-primary"></span>
-                      Min: {service.min_quantity.toLocaleString()}
-                    </span>
-                    <span className="flex items-center gap-1.5">
-                      <span className="w-1.5 h-1.5 rounded-full bg-accent"></span>
-                      Max: {service.max_quantity.toLocaleString()}
-                    </span>
-                  </div>
-                )}
-              </div>
+              <Input
+                id="quantity"
+                type="number"
+                className="h-12 rounded-xl border-border bg-secondary/30 placeholder:text-muted-foreground/60"
+                placeholder={service ? `${service.min_quantity} - ${service.max_quantity}` : "Enter quantity"}
+                value={quantity}
+                onChange={(e) => setQuantity(e.target.value)}
+                min={service?.min_quantity}
+                max={service?.max_quantity}
+              />
+              {service && (
+                <div className="flex items-center gap-4 text-xs text-muted-foreground pt-1">
+                  <span className="flex items-center gap-1.5">
+                    <span className="w-1.5 h-1.5 rounded-full bg-primary"></span>
+                    Min: {service.min_quantity.toLocaleString()}
+                  </span>
+                  <span className="flex items-center gap-1.5">
+                    <span className="w-1.5 h-1.5 rounded-full bg-accent"></span>
+                    Max: {service.max_quantity.toLocaleString()}
+                  </span>
+                </div>
+              )}
             </div>
 
             {/* Drip-Feed Options */}
@@ -293,7 +380,7 @@ const NewOrder = () => {
             )}
           </form>
 
-          {/* Order Summary Sidebar - Takes 2 columns */}
+          {/* Order Summary Sidebar */}
           <div className="lg:col-span-2">
             <div className="lg:sticky lg:top-6 rounded-2xl border-2 border-primary/20 bg-gradient-to-b from-primary/5 via-card to-card p-5 sm:p-6 space-y-5 shadow-lg">
               {/* Summary Header */}
@@ -309,7 +396,7 @@ const NewOrder = () => {
                 <div className="flex justify-between text-sm">
                   <span className="text-muted-foreground">Service</span>
                   <span className="text-foreground text-right max-w-[55%] truncate font-medium">
-                    {service?.name || "—"}
+                    {service?.provider_service_id ? `#${service.provider_service_id}` : "—"}
                   </span>
                 </div>
                 <div className="flex justify-between text-sm">
@@ -319,9 +406,9 @@ const NewOrder = () => {
                   </span>
                 </div>
                 <div className="flex justify-between text-sm">
-                  <span className="text-muted-foreground">Price/1000</span>
+                  <span className="text-muted-foreground">Rate/1000</span>
                   <span className="text-foreground font-medium">
-                    {service ? `$${Number(service.price).toFixed(2)}` : "—"}
+                    {service ? `₹${Number(service.price).toFixed(4)}` : "—"}
                   </span>
                 </div>
                 <div className="flex justify-between text-sm items-center">
@@ -343,13 +430,16 @@ const NewOrder = () => {
               {/* Total */}
               <div className="pt-4 border-t border-border">
                 <div className="flex justify-between items-center mb-1">
-                  <span className="text-sm text-muted-foreground">Total Amount</span>
+                  <span className="text-sm text-muted-foreground">Total</span>
                   <span className="text-2xl sm:text-3xl font-display font-bold text-primary">
-                    ${totalPrice.toFixed(2)}
+                    ₹{totalPrice.toFixed(2)}
                   </span>
                 </div>
-                <p className={`text-xs text-right ${hasSufficientFunds ? 'text-muted-foreground' : 'text-destructive font-medium'}`}>
-                  Balance: ${wallet?.balance?.toFixed(2) || "0.00"}
+                <p className={cn(
+                  "text-xs text-right",
+                  hasSufficientFunds ? "text-muted-foreground" : "text-destructive font-medium"
+                )}>
+                  Balance: ₹{wallet?.balance?.toFixed(2) || "0.00"}
                   {!hasSufficientFunds && totalPrice > 0 && " (Insufficient)"}
                 </p>
               </div>
@@ -375,11 +465,11 @@ const NewOrder = () => {
               <div className="flex items-center justify-center gap-4 pt-2 text-xs text-muted-foreground">
                 <span className="flex items-center gap-1">
                   <Zap className="w-3.5 h-3.5 text-success" />
-                  Fast Delivery
+                  Fast
                 </span>
                 <span className="flex items-center gap-1">
-                  <Sparkles className="w-3.5 h-3.5 text-primary" />
-                  Premium Quality
+                  <Clock className="w-3.5 h-3.5 text-primary" />
+                  24/7 Support
                 </span>
               </div>
             </div>
