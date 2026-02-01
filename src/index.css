@@ -6,74 +6,72 @@
 
 @layer base {
   :root {
-    /* Premium Dark Navy + Electric Blue Theme */
-    --background: 220 25% 97%;
-    --foreground: 220 50% 10%;
+    /* Clean Light Theme - White & Blue */
+    --background: 0 0% 100%;
+    --foreground: 222 47% 11%;
 
     --card: 0 0% 100%;
-    --card-foreground: 220 50% 10%;
+    --card-foreground: 222 47% 11%;
 
     --popover: 0 0% 100%;
-    --popover-foreground: 220 50% 10%;
+    --popover-foreground: 222 47% 11%;
 
     /* Electric Blue Primary */
     --primary: 230 85% 60%;
     --primary-foreground: 0 0% 100%;
 
-    /* Cool Gray Secondary */
-    --secondary: 220 20% 94%;
-    --secondary-foreground: 220 50% 10%;
+    /* Light Gray Secondary */
+    --secondary: 220 14% 96%;
+    --secondary-foreground: 222 47% 11%;
 
-    --muted: 220 20% 94%;
-    --muted-foreground: 220 15% 45%;
+    --muted: 220 14% 96%;
+    --muted-foreground: 220 9% 46%;
 
     /* Vivid Cyan Accent */
     --accent: 185 80% 45%;
     --accent-foreground: 0 0% 100%;
 
-    --destructive: 0 75% 55%;
+    --destructive: 0 84% 60%;
     --destructive-foreground: 0 0% 100%;
 
-    --success: 155 70% 40%;
+    --success: 142 76% 36%;
     --success-foreground: 0 0% 100%;
 
-    --warning: 40 95% 50%;
-    --warning-foreground: 220 50% 10%;
+    --warning: 38 92% 50%;
+    --warning-foreground: 0 0% 100%;
 
-    --border: 220 20% 88%;
-    --input: 220 20% 88%;
+    --border: 220 13% 91%;
+    --input: 220 13% 91%;
     --ring: 230 85% 60%;
 
     --radius: 0.875rem;
 
-    /* Sidebar - Light Premium */
-    --sidebar-background: 220 25% 97%;
-    --sidebar-foreground: 220 50% 15%;
+    /* Sidebar - Clean Light */
+    --sidebar-background: 0 0% 100%;
+    --sidebar-foreground: 222 47% 11%;
     --sidebar-primary: 230 85% 60%;
     --sidebar-primary-foreground: 0 0% 100%;
-    --sidebar-accent: 220 20% 92%;
-    --sidebar-accent-foreground: 220 50% 15%;
-    --sidebar-border: 220 20% 88%;
+    --sidebar-accent: 220 14% 96%;
+    --sidebar-accent-foreground: 222 47% 11%;
+    --sidebar-border: 220 13% 91%;
     --sidebar-ring: 230 85% 60%;
 
     /* Premium Gradients */
     --gradient-primary: linear-gradient(135deg, hsl(230, 85%, 60%) 0%, hsl(185, 80%, 45%) 100%);
     --gradient-hero: linear-gradient(135deg, hsl(230, 85%, 55%) 0%, hsl(270, 70%, 55%) 50%, hsl(185, 80%, 50%) 100%);
-    --gradient-card: linear-gradient(180deg, hsl(0, 0%, 100%) 0%, hsl(220, 25%, 97%) 100%);
-    --gradient-sidebar: linear-gradient(180deg, hsl(220, 25%, 98%) 0%, hsl(220, 20%, 94%) 100%);
-    --gradient-glow: radial-gradient(circle at 50% 50%, hsl(230, 85%, 60%, 0.15) 0%, transparent 70%);
-    --gradient-mesh: radial-gradient(at 40% 20%, hsl(230, 85%, 60%, 0.08) 0px, transparent 50%),
-                     radial-gradient(at 80% 0%, hsl(185, 80%, 45%, 0.08) 0px, transparent 50%),
-                     radial-gradient(at 0% 50%, hsl(270, 70%, 55%, 0.05) 0px, transparent 50%);
+    --gradient-card: linear-gradient(180deg, hsl(0, 0%, 100%) 0%, hsl(220, 14%, 96%) 100%);
+    --gradient-sidebar: linear-gradient(180deg, hsl(0, 0%, 100%) 0%, hsl(220, 14%, 96%) 100%);
+    --gradient-glow: radial-gradient(circle at 50% 50%, hsl(230, 85%, 60%, 0.1) 0%, transparent 70%);
+    --gradient-mesh: none;
 
     /* Premium Shadows */
-    --shadow-xs: 0 1px 2px hsl(220 50% 10% / 0.04);
-    --shadow-sm: 0 2px 4px hsl(220 50% 10% / 0.06);
-    --shadow-md: 0 4px 12px hsl(220 50% 10% / 0.08);
-    --shadow-lg: 0 8px 24px hsl(220 50% 10% / 0.12);
-    --shadow-xl: 0 16px 48px hsl(220 50% 10% / 0.16);
-    --shadow-glow: 0 0 60px hsl(230, 85%, 60%, 0.25);
-    --shadow-glow-accent: 0 0 40px hsl(185, 80%, 45%, 0.2);
+    --shadow-xs: 0 1px 2px hsl(222 47% 11% / 0.03);
+    --shadow-sm: 0 2px 4px hsl(222 47% 11% / 0.05);
+    --shadow-md: 0 4px 12px hsl(222 47% 11% / 0.08);
+    --shadow-lg: 0 8px 24px hsl(222 47% 11% / 0.1);
+    --shadow-xl: 0 16px 48px hsl(222 47% 11% / 0.12);
+    --shadow-glow: 0 0 60px hsl(230, 85%, 60%, 0.2);
+    --shadow-glow-accent: 0 0 40px hsl(185, 80%, 45%, 0.15);
   }
 
   .dark {
@@ -137,8 +135,6 @@
   body {
     @apply bg-background text-foreground antialiased;
     font-family: 'Inter', system-ui, sans-serif;
-    background-image: var(--gradient-mesh);
-    background-attachment: fixed;
     /* Prevent pull-to-refresh and bounce effects */
     overscroll-behavior: none;
     overscroll-behavior-y: contain;
