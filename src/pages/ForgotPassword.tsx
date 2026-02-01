@@ -4,10 +4,12 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { motion } from "framer-motion";
-import { Zap, Mail, ArrowLeft, Loader2, CheckCircle } from "lucide-react";
+import { Mail, ArrowLeft, Loader2, CheckCircle } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
 import { z } from "zod";
+import { BRAND_NAME } from "@/lib/brand";
+import logoIcon from "@/assets/logo-icon.png";
 
 const emailSchema = z.string().email("Please enter a valid email address");
 
@@ -82,11 +84,11 @@ const ForgotPassword = () => {
       >
         {/* Logo */}
         <Link to="/" className="flex items-center gap-2 mb-8 justify-center">
-          <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-primary to-accent flex items-center justify-center shadow-lg">
-            <Zap className="w-5 h-5 text-primary-foreground" />
+          <div className="w-10 h-10 rounded-xl overflow-hidden shadow-lg">
+            <img src={logoIcon} alt={BRAND_NAME} className="w-full h-full object-cover" />
           </div>
           <span className="text-xl font-display font-bold gradient-text">
-            SMM Pro
+            {BRAND_NAME}
           </span>
         </Link>
 

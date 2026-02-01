@@ -78,7 +78,7 @@ const Wallet = () => {
                 <div className="p-2.5 sm:p-3 rounded-lg sm:rounded-xl bg-white/20 backdrop-blur-sm">
                   <WalletIcon className="w-5 h-5 sm:w-6 sm:h-6" />
                 </div>
-                <span className="text-xs sm:text-sm font-medium opacity-80">SMM Pro</span>
+                <span className="text-xs sm:text-sm font-medium opacity-80">Digital Fame</span>
               </div>
               <p className="text-xs sm:text-sm opacity-80 mb-1">Available Balance</p>
               {walletLoading ? (
