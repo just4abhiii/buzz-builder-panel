@@ -1,7 +1,7 @@
 import { useState, useMemo } from "react";
-import { Link2, Zap, Clock, DollarSign, ArrowRight } from "lucide-react";
+import { Link2, Zap, Clock, DollarSign, ArrowRight, Sparkles, TrendingUp, Timer, Rocket, Target, CheckCircle2 } from "lucide-react";
 import DashboardLayout from "@/components/layout/DashboardLayout";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Card, CardContent } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
@@ -16,8 +16,9 @@ import { useServices } from "@/hooks/useServices";
 import { useDripPresets, detectServiceType } from "@/hooks/useDripPresets";
 import { useCreateOrder } from "@/hooks/useOrders";
 import { useWallet } from "@/hooks/useWallet";
+import { useSelectedCurrency } from "@/hooks/useProfile";
 import { PresetCard } from "@/components/orders/PresetCard";
-import { toast } from "sonner";
+import { motion } from "framer-motion";
 
 const QuickDripFeed = () => {
   const [link, setLink] = useState("");
@@ -27,6 +28,7 @@ const QuickDripFeed = () => {
 
   const { data: services = [], isLoading: servicesLoading } = useServices();
   const { data: wallet } = useWallet();
+  const { formatCurrency } = useSelectedCurrency();
   const createOrder = useCreateOrder();
 
   // Get the selected service
@@ -54,14 +56,12 @@ const QuickDripFeed = () => {
   const totalPrice = quantity * pricePerUnit;
   
   // Calculate how many "runs" needed and total delivery time
-  // IMPORTANT: For drip-feed, each run delivers preset.quantity items
-  // So runs = total_quantity / preset_quantity
   const deliveryInfo = useMemo(() => {
     if (!selectedPreset || quantity <= 0) return null;
     
-    const perRunQuantity = selectedPreset.quantity; // e.g., 110 views per run
+    const perRunQuantity = selectedPreset.quantity;
     const runs = Math.ceil(quantity / perRunQuantity);
-    const actualTotalQuantity = runs * perRunQuantity; // Actual quantity that will be delivered
+    const actualTotalQuantity = runs * perRunQuantity;
     const totalMinutes = runs * selectedPreset.interval_value;
     
     let timeString = "";
@@ -104,14 +104,10 @@ const QuickDripFeed = () => {
     if (!canOrder || !selectedPreset || !selectedService || !deliveryInfo) return;
 
     try {
-      // For drip-feed orders:
-      // - quantity: the per-run quantity (preset.quantity) - this goes to provider
-      // - runs: how many times to run (total / per-run)
-      // - interval: time between runs
       await createOrder.mutateAsync({
         service_id: selectedServiceId,
         link: link.trim(),
-        quantity: deliveryInfo.perRunQuantity, // Send per-run quantity to provider
+        quantity: deliveryInfo.perRunQuantity,
         price: totalPrice,
         is_drip_feed: true,
         drip_runs: deliveryInfo.runs,
@@ -119,7 +115,6 @@ const QuickDripFeed = () => {
         drip_interval_unit: selectedPreset.interval_unit as "minutes" | "hours" | "days",
       });
       
-      // Reset form
       setLink("");
       setQuantity(1000);
     } catch (error) {
@@ -130,218 +125,347 @@ const QuickDripFeed = () => {
   // Filter drip-feed enabled services
   const dripFeedServices = services.filter(s => s.drip_feed_enabled && s.is_active);
 
+  // Step indicator
+  const currentStep = !link.trim() ? 1 : !selectedServiceId ? 2 : !selectedPresetId ? 3 : 4;
+
   return (
     <DashboardLayout>
-      <div className="p-4 md:p-6 max-w-3xl mx-auto space-y-6">
-        {/* Header */}
-        <div className="text-center space-y-2">
-          <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-primary/10 text-primary">
-            <Zap className="w-4 h-4" />
-            <span className="text-sm font-medium">Quick Drip-Feed</span>
-          </div>
-          <h1 className="text-2xl md:text-3xl font-bold text-foreground">
-            Fast Drip-Feed Order
-          </h1>
-          <p className="text-muted-foreground">
-            Link paste करें, preset चुनें, और order place करें - बस!
-          </p>
-        </div>
-
-        {/* Main Card */}
-        <Card className="border-2">
-          <CardHeader className="pb-4">
-            <CardTitle className="text-lg flex items-center gap-2">
-              <Link2 className="w-5 h-5 text-primary" />
-              Order Details
-            </CardTitle>
-          </CardHeader>
-          <CardContent className="space-y-6">
-            {/* Link Input */}
-            <div className="space-y-2">
-              <Label htmlFor="link" className="text-base font-medium">
-                📎 Paste your link
-              </Label>
-              <Input
-                id="link"
-                placeholder="https://instagram.com/p/..."
-                value={link}
-                onChange={(e) => setLink(e.target.value)}
-                className="h-12 text-base"
-              />
-            </div>
-
-            {/* Service Select */}
-            <div className="space-y-2">
-              <Label className="text-base font-medium">
-                📦 Select Service
-              </Label>
-              <Select 
-                value={selectedServiceId} 
-                onValueChange={(value) => {
-                  setSelectedServiceId(value);
-                  setSelectedPresetId(""); // Reset preset when service changes
-                }}
-              >
-                <SelectTrigger className="h-12">
-                  <SelectValue placeholder="Choose a service..." />
-                </SelectTrigger>
-                <SelectContent className="max-h-[300px]">
-                  {servicesLoading ? (
-                    <SelectItem value="loading" disabled>Loading...</SelectItem>
-                  ) : dripFeedServices.length === 0 ? (
-                    <SelectItem value="none" disabled>No drip-feed services available</SelectItem>
-                  ) : (
-                    dripFeedServices.map((service) => (
-                      <SelectItem key={service.id} value={service.id}>
-                        <div className="flex items-center justify-between gap-4 w-full">
-                          <span>{service.name}</span>
-                          <span className="text-muted-foreground text-sm">
-                            ${Number(service.price).toFixed(2)}/1k
-                          </span>
-                        </div>
-                      </SelectItem>
-                    ))
-                  )}
-                </SelectContent>
-              </Select>
-            </div>
-
-            {/* Presets Grid */}
-            {selectedServiceId && (
-              <div className="space-y-3">
-                <Label className="text-base font-medium">
-                  ⏰ Choose Delivery Speed
-                </Label>
-                
-                {presetsLoading ? (
-                  <div className="text-center text-muted-foreground py-4">Loading presets...</div>
-                ) : presets.length === 0 ? (
-                  <div className="text-center text-muted-foreground py-4">No presets available for this service type</div>
-                ) : (
-                  <div className="flex flex-wrap gap-3">
-                    {presets.map((preset) => (
-                      <PresetCard
-                        key={preset.id}
-                        preset={preset}
-                        isSelected={selectedPresetId === preset.id}
-                        onClick={() => setSelectedPresetId(preset.id)}
-                        pricePerUnit={pricePerUnit}
-                      />
-                    ))}
-                  </div>
-                )}
-              </div>
-            )}
-
-            {/* Quantity Input */}
-            {selectedPresetId && (
-              <div className="space-y-2">
-                <Label htmlFor="quantity" className="text-base font-medium">
-                  📊 Total Quantity
-                </Label>
-                <div className="flex gap-2">
-                  <Input
-                    id="quantity"
-                    type="number"
-                    min={selectedService?.min_quantity || 100}
-                    max={selectedService?.max_quantity || 100000}
-                    value={quantity}
-                    onChange={(e) => setQuantity(Number(e.target.value))}
-                    className="h-12 text-base flex-1"
-                  />
-                  {deliveryInfo && deliveryInfo.actualTotalQuantity !== quantity && (
-                    <Button
-                      type="button"
-                      variant="outline"
-                      className="h-12 px-3 whitespace-nowrap text-primary border-primary/30 hover:bg-primary/10"
-                      onClick={() => setQuantity(deliveryInfo.actualTotalQuantity)}
-                    >
-                      <ArrowRight className="w-4 h-4 mr-1" />
-                      {deliveryInfo.actualTotalQuantity}
-                    </Button>
-                  )}
-                </div>
-                {quantityError && (
-                  <p className="text-sm text-destructive">{quantityError}</p>
-                )}
-                {selectedService && !quantityError && (
-                  <p className="text-sm text-muted-foreground">
-                    Min: {selectedService.min_quantity} | Max: {selectedService.max_quantity}
-                  </p>
-                )}
-              </div>
-            )}
-
-            {/* Summary */}
-            {selectedPresetId && quantity > 0 && (
-              <div className="rounded-xl bg-muted/50 p-4 space-y-3">
-                <div className="flex items-center justify-between">
-                  <div className="flex items-center gap-2 text-muted-foreground">
-                    <DollarSign className="w-4 h-4" />
-                    <span>Total Price</span>
-                  </div>
-                  <span className="text-xl font-bold text-foreground">
-                    ${totalPrice.toFixed(4)}
-                  </span>
-                </div>
-                
-                {deliveryInfo && (
-                  <>
-                    <div className="flex items-center justify-between">
-                      <div className="flex items-center gap-2 text-muted-foreground">
-                        <Zap className="w-4 h-4" />
-                        <span>Delivery Plan</span>
-                      </div>
-                      <span className="font-medium text-foreground">
-                        {deliveryInfo.perRunQuantity} × {deliveryInfo.runs} runs = {deliveryInfo.actualTotalQuantity}
-                      </span>
-                    </div>
-                    <div className="flex items-center justify-between">
-                      <div className="flex items-center gap-2 text-muted-foreground">
-                        <Clock className="w-4 h-4" />
-                        <span>Estimated Time</span>
-                      </div>
-                      <span className="font-medium text-foreground">
-                        ~{deliveryInfo.time}
-                      </span>
-                    </div>
-                  </>
-                )}
-
-                <div className="flex items-center justify-between pt-2 border-t border-border">
-                  <span className="text-sm text-muted-foreground">Your Balance</span>
-                  <span className={`font-medium ${(wallet?.balance || 0) < totalPrice ? 'text-destructive' : 'text-green-500'}`}>
-                    ${(wallet?.balance || 0).toFixed(2)}
-                  </span>
-                </div>
-              </div>
-            )}
-
-            {/* Place Order Button */}
-            <Button
-              size="lg"
-              className="w-full h-14 text-lg font-semibold"
-              disabled={!canOrder || createOrder.isPending || !!quantityError}
-              onClick={handlePlaceOrder}
+      <div className="max-w-4xl mx-auto space-y-6 sm:space-y-8">
+        {/* Premium Hero Header */}
+        <motion.div 
+          initial={{ opacity: 0, y: -20 }}
+          animate={{ opacity: 1, y: 0 }}
+          className="relative overflow-hidden rounded-2xl p-6 sm:p-8"
+          style={{
+            background: 'linear-gradient(135deg, hsl(var(--primary)) 0%, hsl(var(--accent)) 50%, hsl(270 70% 55%) 100%)',
+          }}
+        >
+          {/* Floating decorations */}
+          <div className="absolute top-4 right-8 w-20 h-20 rounded-full bg-white/10 blur-xl animate-float" />
+          <div className="absolute bottom-4 left-12 w-16 h-16 rounded-full bg-white/10 blur-lg animate-float" style={{ animationDelay: '-2s' }} />
+          <div className="absolute top-1/2 right-1/4 w-8 h-8 rounded-full bg-white/20 blur-md animate-pulse" />
+          
+          {/* Sparkle effects */}
+          <Sparkles className="absolute top-6 right-6 w-6 h-6 text-white/40 animate-pulse" />
+          <Sparkles className="absolute bottom-8 left-8 w-4 h-4 text-white/30 animate-pulse" style={{ animationDelay: '-1s' }} />
+          
+          <div className="relative z-10 text-center space-y-3">
+            <motion.div 
+              initial={{ scale: 0.8 }}
+              animate={{ scale: 1 }}
+              className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-white/20 backdrop-blur-sm text-white border border-white/30"
             >
-              {createOrder.isPending ? (
-                "Placing Order..."
-              ) : (
-                <>
-                  <Zap className="w-5 h-5 mr-2" />
-                  Place Order (${totalPrice.toFixed(4)})
-                  <ArrowRight className="w-5 h-5 ml-2" />
-                </>
-              )}
-            </Button>
+              <Rocket className="w-4 h-4" />
+              <span className="text-sm font-semibold">Quick Drip-Feed</span>
+              <Zap className="w-4 h-4" />
+            </motion.div>
+            
+            <h1 className="text-2xl sm:text-4xl font-display font-bold text-white text-shadow">
+              Instant Drip Delivery
+            </h1>
+            <p className="text-white/80 text-sm sm:text-base max-w-md mx-auto">
+              Natural growth, automated delivery, maximum engagement 🚀
+            </p>
+          </div>
+        </motion.div>
 
-            {(wallet?.balance || 0) < totalPrice && totalPrice > 0 && (
-              <p className="text-center text-sm text-destructive">
-                Insufficient balance. Please add funds to your wallet.
-              </p>
-            )}
-          </CardContent>
-        </Card>
+        {/* Progress Steps */}
+        <motion.div 
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          transition={{ delay: 0.1 }}
+          className="flex items-center justify-center gap-2 sm:gap-4"
+        >
+          {[
+            { step: 1, label: "Link", icon: Link2 },
+            { step: 2, label: "Service", icon: Target },
+            { step: 3, label: "Speed", icon: Timer },
+            { step: 4, label: "Order", icon: Rocket },
+          ].map(({ step, label, icon: Icon }, idx) => (
+            <div key={step} className="flex items-center">
+              <motion.div 
+                className={`flex items-center gap-1.5 sm:gap-2 px-3 sm:px-4 py-2 rounded-full transition-all duration-300 ${
+                  currentStep >= step 
+                    ? 'bg-primary text-primary-foreground shadow-lg' 
+                    : 'bg-muted text-muted-foreground'
+                }`}
+                whileHover={{ scale: 1.05 }}
+              >
+                {currentStep > step ? (
+                  <CheckCircle2 className="w-4 h-4" />
+                ) : (
+                  <Icon className="w-4 h-4" />
+                )}
+                <span className="text-xs sm:text-sm font-medium hidden sm:inline">{label}</span>
+                <span className="text-xs font-bold sm:hidden">{step}</span>
+              </motion.div>
+              {idx < 3 && (
+                <div className={`w-6 sm:w-12 h-0.5 mx-1 transition-colors ${
+                  currentStep > step ? 'bg-primary' : 'bg-muted'
+                }`} />
+              )}
+            </div>
+          ))}
+        </motion.div>
+
+        {/* Main Order Card */}
+        <motion.div
+          initial={{ opacity: 0, y: 20 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ delay: 0.2 }}
+        >
+          <Card className="overflow-hidden border-2 border-primary/20 shadow-xl">
+            {/* Card gradient header */}
+            <div className="h-1.5 w-full" style={{ background: 'var(--gradient-primary)' }} />
+            
+            <CardContent className="p-4 sm:p-6 space-y-6">
+              {/* Step 1: Link Input */}
+              <motion.div 
+                className={`space-y-3 p-4 rounded-xl transition-all duration-300 ${
+                  currentStep === 1 ? 'bg-primary/5 ring-2 ring-primary/20' : ''
+                }`}
+                whileHover={{ scale: 1.01 }}
+              >
+                <div className="flex items-center gap-3">
+                  <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-primary to-accent flex items-center justify-center shadow-lg">
+                    <Link2 className="w-5 h-5 text-white" />
+                  </div>
+                  <div>
+                    <Label className="text-base font-semibold">Paste Your Link</Label>
+                    <p className="text-xs text-muted-foreground">Instagram, YouTube, TikTok & more</p>
+                  </div>
+                </div>
+                <Input
+                  placeholder="https://instagram.com/p/example..."
+                  value={link}
+                  onChange={(e) => setLink(e.target.value)}
+                  className="h-12 text-base border-2 focus:border-primary transition-colors"
+                />
+              </motion.div>
+
+              {/* Step 2: Service Select */}
+              <motion.div 
+                className={`space-y-3 p-4 rounded-xl transition-all duration-300 ${
+                  currentStep === 2 ? 'bg-primary/5 ring-2 ring-primary/20' : ''
+                }`}
+                whileHover={{ scale: 1.01 }}
+              >
+                <div className="flex items-center gap-3">
+                  <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-accent to-primary flex items-center justify-center shadow-lg">
+                    <Target className="w-5 h-5 text-white" />
+                  </div>
+                  <div>
+                    <Label className="text-base font-semibold">Select Service</Label>
+                    <p className="text-xs text-muted-foreground">Views, Likes, Followers & more</p>
+                  </div>
+                </div>
+                <Select 
+                  value={selectedServiceId} 
+                  onValueChange={(value) => {
+                    setSelectedServiceId(value);
+                    setSelectedPresetId("");
+                  }}
+                >
+                  <SelectTrigger className="h-12 border-2 focus:border-primary">
+                    <SelectValue placeholder="Choose a service..." />
+                  </SelectTrigger>
+                  <SelectContent className="max-h-[300px]">
+                    {servicesLoading ? (
+                      <SelectItem value="loading" disabled>Loading...</SelectItem>
+                    ) : dripFeedServices.length === 0 ? (
+                      <SelectItem value="none" disabled>No drip-feed services available</SelectItem>
+                    ) : (
+                      dripFeedServices.map((service) => (
+                        <SelectItem key={service.id} value={service.id}>
+                          <div className="flex items-center justify-between gap-4 w-full">
+                            <span className="truncate">{service.name}</span>
+                            <span className="text-primary text-sm font-semibold">
+                              ${Number(service.price).toFixed(2)}/1k
+                            </span>
+                          </div>
+                        </SelectItem>
+                      ))
+                    )}
+                  </SelectContent>
+                </Select>
+              </motion.div>
+
+              {/* Step 3: Presets Grid */}
+              {selectedServiceId && (
+                <motion.div 
+                  initial={{ opacity: 0, height: 0 }}
+                  animate={{ opacity: 1, height: 'auto' }}
+                  className={`space-y-3 p-4 rounded-xl transition-all duration-300 ${
+                    currentStep === 3 ? 'bg-primary/5 ring-2 ring-primary/20' : ''
+                  }`}
+                >
+                  <div className="flex items-center gap-3">
+                    <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-warning to-destructive flex items-center justify-center shadow-lg">
+                      <Timer className="w-5 h-5 text-white" />
+                    </div>
+                    <div>
+                      <Label className="text-base font-semibold">Delivery Speed</Label>
+                      <p className="text-xs text-muted-foreground">How fast do you want delivery?</p>
+                    </div>
+                  </div>
+                  
+                  {presetsLoading ? (
+                    <div className="text-center text-muted-foreground py-4">Loading presets...</div>
+                  ) : presets.length === 0 ? (
+                    <div className="text-center text-muted-foreground py-4">No presets available</div>
+                  ) : (
+                    <div className="flex flex-wrap gap-3">
+                      {presets.map((preset) => (
+                        <PresetCard
+                          key={preset.id}
+                          preset={preset}
+                          isSelected={selectedPresetId === preset.id}
+                          onClick={() => setSelectedPresetId(preset.id)}
+                          pricePerUnit={pricePerUnit}
+                        />
+                      ))}
+                    </div>
+                  )}
+                </motion.div>
+              )}
+
+              {/* Step 4: Quantity Input */}
+              {selectedPresetId && (
+                <motion.div 
+                  initial={{ opacity: 0, height: 0 }}
+                  animate={{ opacity: 1, height: 'auto' }}
+                  className="space-y-3 p-4 rounded-xl bg-gradient-to-br from-muted/50 to-muted"
+                >
+                  <div className="flex items-center gap-3">
+                    <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-success to-accent flex items-center justify-center shadow-lg">
+                      <TrendingUp className="w-5 h-5 text-white" />
+                    </div>
+                    <div>
+                      <Label className="text-base font-semibold">Total Quantity</Label>
+                      <p className="text-xs text-muted-foreground">
+                        Min: {selectedService?.min_quantity} | Max: {selectedService?.max_quantity}
+                      </p>
+                    </div>
+                  </div>
+                  <div className="flex gap-2">
+                    <Input
+                      type="number"
+                      min={selectedService?.min_quantity || 100}
+                      max={selectedService?.max_quantity || 100000}
+                      value={quantity}
+                      onChange={(e) => setQuantity(Number(e.target.value))}
+                      className="h-12 text-base border-2 flex-1"
+                    />
+                    {deliveryInfo && deliveryInfo.actualTotalQuantity !== quantity && (
+                      <Button
+                        type="button"
+                        variant="outline"
+                        className="h-12 px-4 whitespace-nowrap border-2 border-primary text-primary hover:bg-primary hover:text-primary-foreground"
+                        onClick={() => setQuantity(deliveryInfo.actualTotalQuantity)}
+                      >
+                        Auto: {deliveryInfo.actualTotalQuantity}
+                      </Button>
+                    )}
+                  </div>
+                  {quantityError && (
+                    <p className="text-sm text-destructive font-medium">{quantityError}</p>
+                  )}
+                </motion.div>
+              )}
+
+              {/* Order Summary */}
+              {selectedPresetId && quantity > 0 && (
+                <motion.div 
+                  initial={{ opacity: 0, y: 10 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  className="rounded-2xl overflow-hidden border-2 border-primary/30"
+                  style={{
+                    background: 'linear-gradient(135deg, hsl(var(--primary) / 0.05) 0%, hsl(var(--accent) / 0.05) 100%)',
+                  }}
+                >
+                  <div className="p-4 space-y-3">
+                    <div className="flex items-center justify-between py-2">
+                      <div className="flex items-center gap-2">
+                        <DollarSign className="w-5 h-5 text-primary" />
+                        <span className="font-medium">Total Price</span>
+                      </div>
+                      <span className="text-2xl font-bold gradient-text">
+                        {formatCurrency(totalPrice)}
+                      </span>
+                    </div>
+                    
+                    {deliveryInfo && (
+                      <>
+                        <div className="h-px bg-border" />
+                        <div className="grid grid-cols-2 gap-4 text-sm">
+                          <div className="flex items-center gap-2">
+                            <Zap className="w-4 h-4 text-accent" />
+                            <span className="text-muted-foreground">Delivery:</span>
+                            <span className="font-semibold">
+                              {deliveryInfo.perRunQuantity} × {deliveryInfo.runs}
+                            </span>
+                          </div>
+                          <div className="flex items-center gap-2">
+                            <Clock className="w-4 h-4 text-warning" />
+                            <span className="text-muted-foreground">Time:</span>
+                            <span className="font-semibold">~{deliveryInfo.time}</span>
+                          </div>
+                        </div>
+                      </>
+                    )}
+
+                    <div className="h-px bg-border" />
+                    <div className="flex items-center justify-between">
+                      <span className="text-sm text-muted-foreground">Your Balance</span>
+                      <span className={`font-bold ${(wallet?.balance || 0) < totalPrice ? 'text-destructive' : 'text-success'}`}>
+                        {formatCurrency(wallet?.balance || 0)}
+                      </span>
+                    </div>
+                  </div>
+                </motion.div>
+              )}
+
+              {/* Place Order Button */}
+              <motion.div whileHover={{ scale: 1.02 }} whileTap={{ scale: 0.98 }}>
+                <Button
+                  size="lg"
+                  className="w-full h-14 text-lg font-bold relative overflow-hidden group"
+                  style={{
+                    background: canOrder ? 'var(--gradient-primary)' : undefined,
+                  }}
+                  disabled={!canOrder || createOrder.isPending || !!quantityError}
+                  onClick={handlePlaceOrder}
+                >
+                  {/* Shimmer effect */}
+                  <div className="absolute inset-0 bg-gradient-to-r from-transparent via-white/20 to-transparent -translate-x-full group-hover:translate-x-full transition-transform duration-700" />
+                  
+                  {createOrder.isPending ? (
+                    <span className="flex items-center gap-2">
+                      <div className="w-5 h-5 border-2 border-white/30 border-t-white rounded-full animate-spin" />
+                      Processing...
+                    </span>
+                  ) : (
+                    <span className="flex items-center gap-2 relative z-10">
+                      <Rocket className="w-5 h-5" />
+                      Place Order ({formatCurrency(totalPrice)})
+                      <ArrowRight className="w-5 h-5" />
+                    </span>
+                  )}
+                </Button>
+              </motion.div>
+
+              {(wallet?.balance || 0) < totalPrice && totalPrice > 0 && (
+                <motion.p 
+                  initial={{ opacity: 0 }}
+                  animate={{ opacity: 1 }}
+                  className="text-center text-sm text-destructive font-medium"
+                >
+                  ⚠️ Insufficient balance. Please add funds to continue.
+                </motion.p>
+              )}
+            </CardContent>
+          </Card>
+        </motion.div>
       </div>
     </DashboardLayout>
   );
