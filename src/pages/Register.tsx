@@ -5,8 +5,10 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Checkbox } from "@/components/ui/checkbox";
 import { motion } from "framer-motion";
-import { Zap, Mail, Lock, User, ArrowRight, Eye, EyeOff, CheckCircle, Loader2 } from "lucide-react";
+import { Mail, Lock, User, Eye, EyeOff, Loader2 } from "lucide-react";
 import { useAuth } from "@/contexts/AuthContext";
+import { BRAND_NAME } from "@/lib/brand";
+import logoIcon from "@/assets/logo-icon.png";
 import { z } from "zod";
 
 const registerSchema = z.object({
@@ -18,13 +20,6 @@ const registerSchema = z.object({
   message: "Passwords do not match",
   path: ["confirmPassword"],
 });
-
-const benefits = [
-  "Instant delivery on most services",
-  "24/7 customer support",
-  "API access for resellers",
-  "Best prices guaranteed",
-];
 
 const Register = () => {
   const [name, setName] = useState("");
@@ -54,7 +49,6 @@ const Register = () => {
       return;
     }
 
-    // Validate inputs
     const result = registerSchema.safeParse({ name, email, password, confirmPassword });
     if (!result.success) {
       const fieldErrors: typeof errors = {};
@@ -84,124 +78,82 @@ const Register = () => {
   }
 
   return (
-    <div className="min-h-screen flex">
-      {/* Left Side - Visual */}
-      <div className="hidden lg:flex flex-1 relative overflow-hidden">
-        <div className="absolute inset-0 bg-gradient-to-br from-primary via-primary to-accent" />
-        <div className="absolute inset-0 bg-[url('data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iNjAiIGhlaWdodD0iNjAiIHZpZXdCb3g9IjAgMCA2MCA2MCIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj48ZyBmaWxsPSJub25lIiBmaWxsLXJ1bGU9ImV2ZW5vZGQiPjxnIGZpbGw9IiNmZmZmZmYiIGZpbGwtb3BhY2l0eT0iMC4xIj48Y2lyY2xlIGN4PSIzMCIgY3k9IjMwIiByPSIyIi8+PC9nPjwvZz48L3N2Zz4=')] opacity-50" />
-        <div className="relative z-10 flex items-center justify-center p-12">
-          <div className="text-primary-foreground">
-            <motion.div
-              initial={{ opacity: 0, y: 20 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ delay: 0.2 }}
-              className="w-20 h-20 mb-8 rounded-2xl bg-white/20 backdrop-blur-sm flex items-center justify-center"
-            >
-              <Zap className="w-10 h-10" />
-            </motion.div>
-            <motion.h2
-              initial={{ opacity: 0, y: 20 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ delay: 0.3 }}
-              className="text-4xl font-display font-bold mb-6"
-            >
-              Join 100K+ Users
-            </motion.h2>
-            <motion.ul
-              initial={{ opacity: 0, y: 20 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ delay: 0.4 }}
-              className="space-y-4"
-            >
-              {benefits.map((benefit, index) => (
-                <li key={index} className="flex items-center gap-3">
-                  <div className="w-6 h-6 rounded-full bg-white/20 flex items-center justify-center">
-                    <CheckCircle className="w-4 h-4" />
-                  </div>
-                  <span className="text-lg">{benefit}</span>
-                </li>
-              ))}
-            </motion.ul>
-          </div>
-        </div>
-      </div>
-
-      {/* Right Side - Form */}
-      <div className="flex-1 flex items-center justify-center p-8">
-        <motion.div
-          initial={{ opacity: 0, x: 20 }}
-          animate={{ opacity: 1, x: 0 }}
-          className="w-full max-w-md"
-        >
+    <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-background via-background to-muted/30 px-4 py-8">
+      <motion.div
+        initial={{ opacity: 0, y: 20 }}
+        animate={{ opacity: 1, y: 0 }}
+        className="w-full max-w-sm"
+      >
+        {/* Card Container */}
+        <div className="bg-card border border-border rounded-2xl shadow-xl p-6 sm:p-8">
           {/* Logo */}
-          <Link to="/" className="flex items-center gap-2 mb-8">
-            <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-primary to-accent flex items-center justify-center shadow-lg">
-              <Zap className="w-5 h-5 text-primary-foreground" />
+          <Link to="/" className="flex items-center justify-center gap-2 mb-6">
+            <div className="w-12 h-12 rounded-xl overflow-hidden shadow-lg">
+              <img src={logoIcon} alt={BRAND_NAME} className="w-full h-full object-cover" />
             </div>
-            <span className="text-xl font-display font-bold gradient-text">
-              SMM Pro
-            </span>
           </Link>
 
-          <h1 className="text-3xl font-display font-bold text-foreground mb-2">
-            Create an account
-          </h1>
-          <p className="text-muted-foreground mb-8">
-            Get started with your free account today.
-          </p>
+          <div className="text-center mb-6">
+            <h1 className="text-2xl font-display font-bold text-foreground mb-1">
+              Create Account
+            </h1>
+            <p className="text-sm text-muted-foreground">
+              Get started with your free account
+            </p>
+          </div>
 
-          <form onSubmit={handleSubmit} className="space-y-5">
+          <form onSubmit={handleSubmit} className="space-y-4">
             <div className="space-y-2">
-              <Label htmlFor="name">Full Name</Label>
+              <Label htmlFor="name" className="text-sm">Full Name</Label>
               <div className="relative">
                 <User className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
                 <Input
                   id="name"
                   type="text"
-                  placeholder="John Doe"
+                  placeholder="Enter your name"
                   value={name}
                   onChange={(e) => setName(e.target.value)}
-                  className="pl-10"
+                  className="pl-10 h-11"
                   disabled={isLoading}
                   autoComplete="name"
                 />
               </div>
               {errors.name && (
-                <p className="text-sm text-destructive">{errors.name}</p>
+                <p className="text-xs text-destructive">{errors.name}</p>
               )}
             </div>
 
             <div className="space-y-2">
-              <Label htmlFor="email">Email</Label>
+              <Label htmlFor="email" className="text-sm">Email</Label>
               <div className="relative">
                 <Mail className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
                 <Input
                   id="email"
                   type="email"
-                  placeholder="you@example.com"
+                  placeholder="Enter your email"
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
-                  className="pl-10"
+                  className="pl-10 h-11"
                   disabled={isLoading}
                   autoComplete="email"
                 />
               </div>
               {errors.email && (
-                <p className="text-sm text-destructive">{errors.email}</p>
+                <p className="text-xs text-destructive">{errors.email}</p>
               )}
             </div>
 
             <div className="space-y-2">
-              <Label htmlFor="password">Password</Label>
+              <Label htmlFor="password" className="text-sm">Password</Label>
               <div className="relative">
                 <Lock className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
                 <Input
                   id="password"
                   type={showPassword ? "text" : "password"}
-                  placeholder="••••••••"
+                  placeholder="Create a password"
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
-                  className="pl-10 pr-10"
+                  className="pl-10 pr-10 h-11"
                   disabled={isLoading}
                   autoComplete="new-password"
                 />
@@ -218,27 +170,27 @@ const Register = () => {
                 </button>
               </div>
               {errors.password && (
-                <p className="text-sm text-destructive">{errors.password}</p>
+                <p className="text-xs text-destructive">{errors.password}</p>
               )}
             </div>
 
             <div className="space-y-2">
-              <Label htmlFor="confirmPassword">Confirm Password</Label>
+              <Label htmlFor="confirmPassword" className="text-sm">Confirm Password</Label>
               <div className="relative">
                 <Lock className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
                 <Input
                   id="confirmPassword"
                   type={showPassword ? "text" : "password"}
-                  placeholder="••••••••"
+                  placeholder="Confirm your password"
                   value={confirmPassword}
                   onChange={(e) => setConfirmPassword(e.target.value)}
-                  className="pl-10"
+                  className="pl-10 h-11"
                   disabled={isLoading}
                   autoComplete="new-password"
                 />
               </div>
               {errors.confirmPassword && (
-                <p className="text-sm text-destructive">{errors.confirmPassword}</p>
+                <p className="text-xs text-destructive">{errors.confirmPassword}</p>
               )}
             </div>
 
@@ -247,12 +199,12 @@ const Register = () => {
                 id="terms"
                 checked={agreeToTerms}
                 onCheckedChange={(checked) => setAgreeToTerms(checked as boolean)}
-                className="mt-1"
+                className="mt-0.5"
               />
-              <Label htmlFor="terms" className="text-sm text-muted-foreground">
+              <Label htmlFor="terms" className="text-xs text-muted-foreground leading-relaxed">
                 I agree to the{" "}
                 <Link to="/terms" className="text-primary hover:underline">
-                  Terms of Service
+                  Terms
                 </Link>{" "}
                 and{" "}
                 <Link to="/privacy" className="text-primary hover:underline">
@@ -263,18 +215,13 @@ const Register = () => {
 
             <Button 
               type="submit" 
-              variant="hero" 
-              size="lg" 
-              className="w-full gap-2"
+              className="w-full h-11 font-semibold"
               disabled={isLoading}
             >
               {isLoading ? (
                 <Loader2 className="w-4 h-4 animate-spin" />
               ) : (
-                <>
-                  Create Account
-                  <ArrowRight className="w-4 h-4" />
-                </>
+                "Create Account"
               )}
             </Button>
           </form>
@@ -282,11 +229,11 @@ const Register = () => {
           <p className="text-center text-sm text-muted-foreground mt-6">
             Already have an account?{" "}
             <Link to="/login" className="text-primary font-medium hover:underline">
-              Sign in
+              Sign In
             </Link>
           </p>
-        </motion.div>
-      </div>
+        </div>
+      </motion.div>
     </div>
   );
 };
