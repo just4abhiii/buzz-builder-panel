@@ -75,34 +75,25 @@ const Services = () => {
 
         {/* Services Grid */}
         {!isLoading && (
-          <motion.div
-            layout
-            className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 sm:gap-4"
-          >
-            {filteredServices.map((service, index) => (
-              <motion.div
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 sm:gap-4">
+            {filteredServices.map((service) => (
+              <ServiceCard
                 key={service.id}
-                initial={{ opacity: 0, y: 20 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ delay: index * 0.05 }}
-              >
-                <ServiceCard
-                  id={service.id}
-                  serviceNumber={service.provider_service_id || undefined}
-                  name={service.name}
-                  category={service.category}
-                  price={Number(service.price)}
-                  minQty={service.min_quantity}
-                  maxQty={service.max_quantity}
-                  description={service.description || undefined}
-                  speed={service.speed}
-                  quality={service.quality}
-                  dripFeed={service.drip_feed_enabled}
-                  onOrder={() => handleOrder(service.id)}
-                />
-              </motion.div>
+                id={service.id}
+                serviceNumber={service.provider_service_id || undefined}
+                name={service.name}
+                category={service.category}
+                price={Number(service.price)}
+                minQty={service.min_quantity}
+                maxQty={service.max_quantity}
+                description={service.description || undefined}
+                speed={service.speed}
+                quality={service.quality}
+                dripFeed={service.drip_feed_enabled}
+                onOrder={() => handleOrder(service.id)}
+              />
             ))}
-          </motion.div>
+          </div>
         )}
 
         {!isLoading && filteredServices.length === 0 && (
