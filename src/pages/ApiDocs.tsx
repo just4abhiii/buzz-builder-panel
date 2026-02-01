@@ -16,6 +16,7 @@ import {
 } from "lucide-react";
 import { useState } from "react";
 import { toast } from "sonner";
+import { BRAND_URL } from "@/lib/brand";
 
 const endpoints = [
   {
@@ -148,9 +149,11 @@ const endpoints = [
   },
 ];
 
+const API_BASE_URL = `${BRAND_URL}/api/v1`;
+
 const codeExamples = {
   php: `<?php
-$api_url = "https://smmpro.com/api/v1";
+$api_url = "${BRAND_URL}/api/v1";
 
 $post = [
     'key' => 'YOUR_API_KEY',
@@ -172,7 +175,7 @@ print_r(json_decode($response, true));
 ?>`,
   python: `import requests
 
-api_url = "https://smmpro.com/api/v1"
+api_url = "${BRAND_URL}/api/v1"
 
 payload = {
     "key": "YOUR_API_KEY",
@@ -184,7 +187,7 @@ payload = {
 
 response = requests.post(api_url, data=payload)
 print(response.json())`,
-  javascript: `const apiUrl = "https://smmpro.com/api/v1";
+  javascript: `const apiUrl = "${BRAND_URL}/api/v1";
 
 const payload = {
   key: "YOUR_API_KEY",
@@ -201,7 +204,7 @@ fetch(apiUrl, {
 })
   .then(res => res.json())
   .then(data => console.log(data));`,
-  curl: `curl -X POST "https://smmpro.com/api/v1" \\
+  curl: `curl -X POST "${BRAND_URL}/api/v1" \\
   -H "Content-Type: application/x-www-form-urlencoded" \\
   -d "key=YOUR_API_KEY" \\
   -d "action=add" \\
@@ -259,7 +262,7 @@ const ApiDocs = () => {
               <span className="text-foreground">
                 Base URL:{" "}
                 <code className="px-2 py-1 rounded bg-muted font-mono text-primary">
-                  https://smmpro.com/api/v1
+                  {API_BASE_URL}
                 </code>
               </span>
             </div>
