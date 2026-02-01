@@ -40,7 +40,7 @@ const DashboardLayout = ({ children }: DashboardLayoutProps) => {
   };
 
   return (
-    <div className="min-h-screen bg-background overflow-x-hidden overscroll-none">
+    <div className="min-h-screen bg-background overflow-x-hidden">
       <DashboardSidebar 
         isAdmin={isAdmin} 
         open={sidebarOpen} 
