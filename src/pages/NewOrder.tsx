@@ -11,21 +11,18 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import { Loader2, Clock, AlertCircle, Save, Search, ChevronRight } from "lucide-react";
+import { Loader2, Clock, AlertCircle, Search, ChevronRight, Zap } from "lucide-react";
 import { useServices } from "@/hooks/useServices";
 import { useCreateOrder } from "@/hooks/useOrders";
 import { useWallet } from "@/hooks/useWallet";
 import { toast } from "sonner";
-import DripFeedSection from "@/components/orders/DripFeedSection";
 import { Badge } from "@/components/ui/badge";
-import TemplateSelector from "@/components/orders/TemplateSelector";
-import SaveTemplateDialog from "@/components/orders/SaveTemplateDialog";
-import { OrderTemplate } from "@/hooks/useOrderTemplates";
 import WelcomeHeader from "@/components/orders/WelcomeHeader";
 import CategoryChips from "@/components/orders/CategoryChips";
 import ServiceDetails from "@/components/orders/ServiceDetails";
 import RecentOrdersSidebar from "@/components/orders/RecentOrdersSidebar";
 import { useSelectedCurrency } from "@/hooks/useProfile";
+import { Link } from "react-router-dom";
 
 const NewOrder = () => {
   const [searchParams] = useSearchParams();
@@ -37,11 +34,6 @@ const NewOrder = () => {
   const [serviceSearch, setServiceSearch] = useState("");
   const [link, setLink] = useState("");
   const [quantity, setQuantity] = useState("");
-  const [dripFeedEnabled, setDripFeedEnabled] = useState(false);
-  const [quantityPerInterval, setQuantityPerInterval] = useState("");
-  const [dripInterval, setDripInterval] = useState("");
-  const [intervalUnit, setIntervalUnit] = useState<"minutes" | "hours" | "days">("minutes");
-  const [saveTemplateOpen, setSaveTemplateOpen] = useState(false);
 
   const { data: services = [], isLoading: servicesLoading } = useServices();
   const { data: wallet } = useWallet();
@@ -106,30 +98,6 @@ const NewOrder = () => {
     }
   }, [selectedCategory, service]);
 
-  const handleApplyTemplate = (template: OrderTemplate) => {
-    if (template.service_id) {
-      const templateService = services.find(s => s.id === template.service_id);
-      if (templateService) {
-        setSelectedCategory(templateService.category);
-      }
-      setSelectedService(template.service_id);
-    }
-    if (template.quantity) {
-      setQuantity(template.quantity.toString());
-    }
-    setDripFeedEnabled(template.is_drip_feed);
-    if (template.drip_runs) {
-      setQuantityPerInterval(template.drip_runs.toString());
-    }
-    if (template.drip_interval) {
-      setDripInterval(template.drip_interval.toString());
-    }
-    if (template.drip_interval_unit) {
-      setIntervalUnit(template.drip_interval_unit);
-    }
-    toast.success(`Template "${template.name}" applied!`);
-  };
-
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     
@@ -153,63 +121,12 @@ const NewOrder = () => {
       return;
     }
 
-    // Validate drip-feed parameters
-    const parsedQtyPerInterval = parseInt(quantityPerInterval) || 0;
-    const parsedInterval = parseInt(dripInterval) || 0;
-    
-    if (dripFeedEnabled) {
-      // Check if service supports drip-feed
-      if (!service.drip_feed_enabled) {
-        toast.error("This service does not support drip-feed delivery");
-        return;
-      }
-      
-      // Validate quantity per interval
-      if (parsedQtyPerInterval < 1) {
-        toast.error("Please enter a valid quantity per interval (at least 1)");
-        return;
-      }
-      
-      if (parsedQtyPerInterval > qty) {
-        toast.error("Quantity per interval cannot exceed total quantity");
-        return;
-      }
-      
-      // Validate interval
-      if (parsedInterval < 1) {
-        toast.error("Please enter a valid interval (at least 1)");
-        return;
-      }
-    }
-
-    // For drip-feed: calculate runs from quantity and quantityPerInterval
-    // We round DOWN as per user preference (delivers slightly less)
-    const calculatedRuns = parsedQtyPerInterval > 0 ? Math.floor(qty / parsedQtyPerInterval) : undefined;
-    
-    // Actual total quantity that will be delivered (runs × qty per run)
-    const actualQuantity = dripFeedEnabled && calculatedRuns ? calculatedRuns * parsedQtyPerInterval : qty;
-
-    // Log the order details for debugging
-    console.log("Submitting order:", {
-      service_id: selectedService,
-      quantity: actualQuantity, // Use adjusted quantity for drip-feed
-      is_drip_feed: dripFeedEnabled,
-      drip_runs: dripFeedEnabled ? calculatedRuns : undefined,
-      drip_interval: dripFeedEnabled ? parsedInterval : undefined,
-      drip_interval_unit: dripFeedEnabled ? intervalUnit : undefined,
-      drip_quantity_per_run: dripFeedEnabled ? parsedQtyPerInterval : undefined,
-    });
-
     await createOrder.mutateAsync({
       service_id: selectedService,
       link,
-      quantity: actualQuantity, // Use adjusted quantity
-      price: service ? (actualQuantity / 1000) * Number(service.price) : totalPrice, // Recalculate price with actual quantity
-      is_drip_feed: dripFeedEnabled,
-      drip_runs: dripFeedEnabled ? calculatedRuns : undefined,
-      drip_interval: dripFeedEnabled ? parsedInterval : undefined,
-      drip_interval_unit: dripFeedEnabled ? intervalUnit : undefined,
-      drip_quantity_per_run: dripFeedEnabled ? parsedQtyPerInterval : undefined,
+      quantity: qty,
+      price: totalPrice,
+      is_drip_feed: false,
     });
 
     navigate("/orders");
@@ -286,7 +203,6 @@ const NewOrder = () => {
                     )}
                   </SelectValue>
                 </SelectTrigger>
-                {/* Avoid 100vw-based widths (can cause horizontal scroll on mobile); let Radix size to trigger width with max-width clamp */}
                 <SelectContent className="max-h-[60vh] rounded-lg bg-popover border-2 border-border z-50">
                   {filteredServices.length === 0 ? (
                     <div className="py-4 text-center text-muted-foreground text-xs sm:text-sm">
@@ -333,11 +249,11 @@ const NewOrder = () => {
               />
             </div>
 
-            {/* Quantity - shows "Target Quantity" when drip-feed is enabled */}
+            {/* Quantity */}
             <div className="rounded-xl bg-card border-2 border-border p-3 sm:p-4 space-y-2 shadow-sm hover:shadow-md hover:border-primary/50 transition-all">
               <Label htmlFor="quantity" className="text-xs sm:text-sm font-semibold text-foreground flex items-center gap-2">
                 <span className="w-1.5 h-1.5 rounded-full bg-warning" />
-                {dripFeedEnabled ? "Target Quantity" : "Quantity"}
+                Quantity
               </Label>
               <Input
                 id="quantity"
@@ -362,45 +278,25 @@ const NewOrder = () => {
               </div>
             )}
 
-            {/* Drip Feed */}
+            {/* Drip Feed Promo Banner */}
             {service?.drip_feed_enabled && (
-              <div className="space-y-3">
-                <DripFeedSection
-                  enabled={dripFeedEnabled}
-                  onEnabledChange={setDripFeedEnabled}
-                  quantityPerInterval={quantityPerInterval}
-                  onQuantityPerIntervalChange={setQuantityPerInterval}
-                  interval={dripInterval}
-                  onIntervalChange={setDripInterval}
-                  intervalUnit={intervalUnit}
-                  onIntervalUnitChange={setIntervalUnit}
-                  quantity={qty}
-                  minQuantity={service.min_quantity}
-                  serviceId={selectedService}
-                />
-                
-                {dripFeedEnabled && quantityPerInterval && dripInterval && (
-                  <Button
-                    type="button"
-                    variant="outline"
-                    size="sm"
-                    className="gap-2"
-                    onClick={() => setSaveTemplateOpen(true)}
-                  >
-                    <Save className="w-4 h-4" />
-                    Save as Template
-                  </Button>
-                )}
-              </div>
-            )}
-
-            {service && !service.drip_feed_enabled && (
-              <div className="rounded-lg bg-muted/50 p-2.5 sm:p-3 flex items-center gap-2 sm:gap-3">
-                <AlertCircle className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-muted-foreground shrink-0" />
-                <p className="text-xs sm:text-sm text-muted-foreground">
-                  Drip-feed not available for this service
-                </p>
-              </div>
+              <Link 
+                to="/quick-drip" 
+                className="block rounded-xl bg-gradient-to-r from-accent/20 via-primary/20 to-accent/20 border-2 border-accent/30 p-3 sm:p-4 hover:shadow-lg hover:border-accent/50 transition-all group"
+              >
+                <div className="flex items-center justify-between">
+                  <div className="flex items-center gap-2 sm:gap-3">
+                    <div className="p-2 rounded-lg bg-gradient-to-br from-accent to-primary text-white">
+                      <Zap className="w-4 h-4 sm:w-5 sm:h-5" />
+                    </div>
+                    <div>
+                      <p className="text-xs sm:text-sm font-bold text-foreground">Want Natural Delivery?</p>
+                      <p className="text-[10px] sm:text-xs text-muted-foreground">Use Quick Drip-Feed for gradual, natural growth</p>
+                    </div>
+                  </div>
+                  <ChevronRight className="w-5 h-5 text-accent group-hover:translate-x-1 transition-transform" />
+                </div>
+              </Link>
             )}
 
             {/* Order Button */}
@@ -447,17 +343,6 @@ const NewOrder = () => {
             </div>
           </div>
         </div>
-
-        <SaveTemplateDialog
-          open={saveTemplateOpen}
-          onOpenChange={setSaveTemplateOpen}
-          templateData={{
-            service_id: selectedService || undefined,
-            quantity_per_interval: parseInt(quantityPerInterval) || undefined,
-            drip_interval: parseInt(dripInterval) || undefined,
-            drip_interval_unit: intervalUnit,
-          }}
-        />
       </div>
     </DashboardLayout>
   );
