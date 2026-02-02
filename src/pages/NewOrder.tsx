@@ -242,22 +242,27 @@ const NewOrder = () => {
                     )}
                   </SelectValue>
                 </SelectTrigger>
-                <SelectContent className="max-h-[60vh] rounded-lg bg-popover border-2 border-border z-50">
+                <SelectContent className="max-h-[60vh] w-[calc(100vw-2rem)] sm:w-auto min-w-[280px] rounded-lg bg-popover border-2 border-border z-50">
                   {filteredServices.length === 0 ? (
                     <div className="py-4 text-center text-muted-foreground text-xs sm:text-sm">
                       No services found
                     </div>
                   ) : (
                     filteredServices.map((s) => (
-                      <SelectItem key={s.id} value={s.id} className="py-2 hover:bg-primary/5">
-                        <span className="flex items-center gap-1.5 sm:gap-2">
-                          <Badge className="text-[10px] sm:text-xs font-mono shrink-0 bg-primary/10 text-primary border border-primary/20">
-                            {s.provider_service_id || "—"}
-                          </Badge>
-                          <span className="text-xs sm:text-sm truncate">
-                            {s.name} - {formatCurrency(Number(s.price))}/1K
+                      <SelectItem key={s.id} value={s.id} className="py-2.5 px-2 hover:bg-primary/5">
+                        <div className="flex flex-col gap-0.5 w-full min-w-0">
+                          <div className="flex items-center gap-1.5">
+                            <Badge className="text-[9px] sm:text-[10px] font-mono shrink-0 bg-primary/10 text-primary border border-primary/20 px-1.5">
+                              {s.provider_service_id || "—"}
+                            </Badge>
+                            <span className="text-[10px] sm:text-xs font-semibold text-primary shrink-0">
+                              {formatCurrency(Number(s.price))}/1K
+                            </span>
+                          </div>
+                          <span className="text-[11px] sm:text-xs text-foreground leading-tight line-clamp-2">
+                            {s.name}
                           </span>
-                        </span>
+                        </div>
                       </SelectItem>
                     ))
                   )}
