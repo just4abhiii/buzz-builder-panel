@@ -93,145 +93,125 @@ const Services = () => {
 
   return (
     <DashboardLayout>
-      <div className="space-y-4 sm:space-y-6">
-        {/* Header */}
-        <div>
-          <h1 className="text-2xl sm:text-3xl font-display font-bold text-foreground">
-            Services
-          </h1>
-          <p className="text-sm sm:text-base text-muted-foreground">
-            Browse and order from our wide range of SMM services.
-          </p>
+      <div className="space-y-4">
+        {/* Search Bar - Full Width */}
+        <div className="relative">
+          <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
+          <Input
+            placeholder="Search services..."
+            value={searchQuery}
+            onChange={(e) => setSearchQuery(e.target.value)}
+            className="pl-10 pr-10 h-12 text-base bg-card border-2 border-border rounded-xl"
+          />
+          {searchQuery && (
+            <button
+              onClick={() => setSearchQuery("")}
+              className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground"
+            >
+              <X className="w-4 h-4" />
+            </button>
+          )}
         </div>
 
-        {/* Search & Filters */}
-        <div className="flex flex-col sm:flex-row gap-3 sm:gap-4">
-          <div className="relative flex-1">
-            <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
-            <Input
-              placeholder="Search services..."
-              value={searchQuery}
-              onChange={(e) => setSearchQuery(e.target.value)}
-              className="pl-10 h-11 sm:h-10 text-base sm:text-sm touch-manipulation"
-            />
-            {searchQuery && (
-              <button
-                onClick={() => setSearchQuery("")}
-                className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground"
-              >
-                <X className="w-4 h-4" />
-              </button>
-            )}
-          </div>
-          
-          <Sheet open={showFilters} onOpenChange={setShowFilters}>
-            <SheetTrigger asChild>
-              <Button 
-                variant="outline" 
-                className={`gap-2 h-11 sm:h-10 touch-manipulation ${hasActiveFilters ? 'border-primary text-primary' : ''}`}
-              >
-                <SlidersHorizontal className="w-4 h-4" />
+        {/* Filters Button */}
+        <Sheet open={showFilters} onOpenChange={setShowFilters}>
+          <SheetTrigger asChild>
+            <Button 
+              variant="outline" 
+              className={`w-full h-12 gap-2 border-2 rounded-xl text-base font-medium ${hasActiveFilters ? 'border-primary text-primary' : ''}`}
+            >
+              <SlidersHorizontal className="w-4 h-4" />
+              Filters
+              {hasActiveFilters && (
+                <span className="w-2 h-2 rounded-full bg-primary" />
+              )}
+            </Button>
+          </SheetTrigger>
+          <SheetContent side="right" className="w-[300px] sm:w-[400px]">
+            <SheetHeader>
+              <SheetTitle className="flex items-center justify-between">
                 Filters
                 {hasActiveFilters && (
-                  <span className="w-2 h-2 rounded-full bg-primary" />
+                  <Button variant="ghost" size="sm" onClick={clearFilters}>
+                    Clear all
+                  </Button>
                 )}
-              </Button>
-            </SheetTrigger>
-            <SheetContent side="right" className="w-[300px] sm:w-[400px]">
-              <SheetHeader>
-                <SheetTitle className="flex items-center justify-between">
-                  Filters
-                  {hasActiveFilters && (
-                    <Button variant="ghost" size="sm" onClick={clearFilters}>
-                      Clear all
-                    </Button>
-                  )}
-                </SheetTitle>
-              </SheetHeader>
-              
-              <div className="space-y-6 mt-6">
-                {/* Sort By */}
-                <div className="space-y-3">
-                  <Label className="text-sm font-semibold">Sort By</Label>
-                  <RadioGroup value={sortBy} onValueChange={setSortBy}>
-                    <div className="flex items-center space-x-2">
-                      <RadioGroupItem value="name" id="sort-name" />
-                      <Label htmlFor="sort-name" className="font-normal cursor-pointer">Name (A-Z)</Label>
-                    </div>
-                    <div className="flex items-center space-x-2">
-                      <RadioGroupItem value="price-low" id="sort-price-low" />
-                      <Label htmlFor="sort-price-low" className="font-normal cursor-pointer">Price: Low to High</Label>
-                    </div>
-                    <div className="flex items-center space-x-2">
-                      <RadioGroupItem value="price-high" id="sort-price-high" />
-                      <Label htmlFor="sort-price-high" className="font-normal cursor-pointer">Price: High to Low</Label>
-                    </div>
-                  </RadioGroup>
-                </div>
-
-                {/* Quality Filter */}
-                <div className="space-y-3">
-                  <Label className="text-sm font-semibold">Quality</Label>
-                  <div className="space-y-2">
-                    {["standard", "premium", "ultra"].map((quality) => (
-                      <div key={quality} className="flex items-center space-x-2">
-                        <Checkbox 
-                          id={`quality-${quality}`}
-                          checked={filterQuality.includes(quality)}
-                          onCheckedChange={(checked) => {
-                            if (checked) {
-                              setFilterQuality([...filterQuality, quality]);
-                            } else {
-                              setFilterQuality(filterQuality.filter(q => q !== quality));
-                            }
-                          }}
-                        />
-                        <Label htmlFor={`quality-${quality}`} className="font-normal cursor-pointer capitalize">
-                          {quality}
-                        </Label>
-                      </div>
-                    ))}
-                  </div>
-                </div>
-
-                {/* Drip Feed Filter */}
-                <div className="space-y-3">
-                  <Label className="text-sm font-semibold">Features</Label>
+              </SheetTitle>
+            </SheetHeader>
+            
+            <div className="space-y-6 mt-6">
+              {/* Sort By */}
+              <div className="space-y-3">
+                <Label className="text-sm font-semibold">Sort By</Label>
+                <RadioGroup value={sortBy} onValueChange={setSortBy}>
                   <div className="flex items-center space-x-2">
-                    <Checkbox 
-                      id="drip-feed"
-                      checked={filterDripFeed}
-                      onCheckedChange={(checked) => setFilterDripFeed(checked === true)}
-                    />
-                    <Label htmlFor="drip-feed" className="font-normal cursor-pointer">
-                      Drip Feed Available
-                    </Label>
+                    <RadioGroupItem value="name" id="sort-name" />
+                    <Label htmlFor="sort-name" className="font-normal cursor-pointer">Name (A-Z)</Label>
                   </div>
-                </div>
-
-                <Button className="w-full" onClick={() => setShowFilters(false)}>
-                  Apply Filters
-                </Button>
+                  <div className="flex items-center space-x-2">
+                    <RadioGroupItem value="price-low" id="sort-price-low" />
+                    <Label htmlFor="sort-price-low" className="font-normal cursor-pointer">Price: Low to High</Label>
+                  </div>
+                  <div className="flex items-center space-x-2">
+                    <RadioGroupItem value="price-high" id="sort-price-high" />
+                    <Label htmlFor="sort-price-high" className="font-normal cursor-pointer">Price: High to Low</Label>
+                  </div>
+                </RadioGroup>
               </div>
-            </SheetContent>
-          </Sheet>
-        </div>
 
-        {/* Categories */}
+              {/* Quality Filter */}
+              <div className="space-y-3">
+                <Label className="text-sm font-semibold">Quality</Label>
+                <div className="space-y-2">
+                  {["standard", "premium", "ultra"].map((quality) => (
+                    <div key={quality} className="flex items-center space-x-2">
+                      <Checkbox 
+                        id={`quality-${quality}`}
+                        checked={filterQuality.includes(quality)}
+                        onCheckedChange={(checked) => {
+                          if (checked) {
+                            setFilterQuality([...filterQuality, quality]);
+                          } else {
+                            setFilterQuality(filterQuality.filter(q => q !== quality));
+                          }
+                        }}
+                      />
+                      <Label htmlFor={`quality-${quality}`} className="font-normal cursor-pointer capitalize">
+                        {quality}
+                      </Label>
+                    </div>
+                  ))}
+                </div>
+              </div>
+
+              {/* Drip Feed Filter */}
+              <div className="space-y-3">
+                <Label className="text-sm font-semibold">Features</Label>
+                <div className="flex items-center space-x-2">
+                  <Checkbox 
+                    id="drip-feed"
+                    checked={filterDripFeed}
+                    onCheckedChange={(checked) => setFilterDripFeed(checked === true)}
+                  />
+                  <Label htmlFor="drip-feed" className="font-normal cursor-pointer">
+                    Drip Feed Available
+                  </Label>
+                </div>
+              </div>
+
+              <Button className="w-full" onClick={() => setShowFilters(false)}>
+                Apply Filters
+              </Button>
+            </div>
+          </SheetContent>
+        </Sheet>
+
+        {/* Category Chips - Horizontal Scroll */}
         <CategoryTabs
           activeCategory={activeCategory}
           onCategoryChange={setActiveCategory}
           serviceCounts={serviceCounts}
         />
-
-        {/* Results Count */}
-        {!isLoading && (
-          <p className="text-sm text-muted-foreground">
-            Showing {filteredServices.length} of {services.length} services
-            {activeCategory !== "all" && ` in ${activeCategory}`}
-            {searchQuery && ` matching "${searchQuery}"`}
-          </p>
-        )}
 
         {/* Loading State */}
         {isLoading && (
@@ -240,9 +220,9 @@ const Services = () => {
           </div>
         )}
 
-        {/* Services Grid */}
+        {/* Services List - Single Column on Mobile */}
         {!isLoading && (
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 sm:gap-4">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
             {filteredServices.map((service) => (
               <ServiceCard
                 key={service.id}
