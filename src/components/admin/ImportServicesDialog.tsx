@@ -66,6 +66,7 @@ export function ImportServicesDialog({
   const [customSpeeds, setCustomSpeeds] = useState<Record<string, "slow" | "medium" | "fast" | "instant">>({});
   const [customQualities, setCustomQualities] = useState<Record<string, "standard" | "premium" | "ultra">>({});
   const [customDescriptions, setCustomDescriptions] = useState<Record<string, string>>({});
+  const [customDripFeed, setCustomDripFeed] = useState<Record<string, boolean>>({});
 
   const fetchServices = useFetchProviderServices();
   const importServices = useImportServices();
@@ -111,6 +112,7 @@ export function ImportServicesDialog({
       setCustomSpeeds({});
       setCustomQualities({});
       setCustomDescriptions({});
+      setCustomDripFeed({});
     }
   }, [open]);
 
@@ -148,6 +150,10 @@ export function ImportServicesDialog({
     setCustomDescriptions(prev => ({ ...prev, [serviceId]: description }));
   }, []);
 
+  const handleDripFeedChange = useCallback((serviceId: string, enabled: boolean) => {
+    setCustomDripFeed(prev => ({ ...prev, [serviceId]: enabled }));
+  }, []);
+
   const getSpeed = useCallback((service: ProviderServiceItem) => {
     return customSpeeds[service.provider_service_id] ?? "medium";
   }, [customSpeeds]);
@@ -159,6 +165,10 @@ export function ImportServicesDialog({
   const getDescription = useCallback((service: ProviderServiceItem) => {
     return customDescriptions[service.provider_service_id] ?? "";
   }, [customDescriptions]);
+
+  const getDripFeed = useCallback((service: ProviderServiceItem) => {
+    return customDripFeed[service.provider_service_id] ?? service.drip_feed_enabled;
+  }, [customDripFeed]);
 
   // Reset page when filters change
   useEffect(() => {
@@ -233,7 +243,7 @@ export function ImportServicesDialog({
       price: s.rate,
       min_quantity: s.min_quantity,
       max_quantity: s.max_quantity,
-      drip_feed_enabled: s.drip_feed_enabled,
+      drip_feed_enabled: getDripFeed(s),
       markup_percent: parseFloat(markupPercent) || 20,
       speed: getSpeed(s),
       quality: getQuality(s),
@@ -261,7 +271,7 @@ export function ImportServicesDialog({
         price: s.rate,
         min_quantity: s.min_quantity,
         max_quantity: s.max_quantity,
-        drip_feed_enabled: s.drip_feed_enabled,
+        drip_feed_enabled: getDripFeed(s),
         markup_percent: parseFloat(markupPercent) || 20,
         speed: getSpeed(s),
         quality: getQuality(s),
@@ -493,21 +503,41 @@ export function ImportServicesDialog({
                                     ID: {service.provider_service_id}
                                   </span>
                                 ) : (
-                                  <div className="flex items-center gap-1.5" onClick={(e) => e.stopPropagation()}>
-                                    <span className="text-xs text-muted-foreground font-medium">ID:</span>
-                                    <Input
-                                      value={getServiceNumber(service)}
-                                      onChange={(e) => {
+                                  <>
+                                    <div className="flex items-center gap-1.5" onClick={(e) => e.stopPropagation()}>
+                                      <span className="text-xs text-muted-foreground font-medium">ID:</span>
+                                      <Input
+                                        value={getServiceNumber(service)}
+                                        onChange={(e) => {
+                                          e.stopPropagation();
+                                          handleServiceNumberChange(service.provider_service_id, e.target.value);
+                                        }}
+                                        onClick={(e) => e.stopPropagation()}
+                                        className="h-7 w-24 text-sm font-mono px-2 bg-background border-primary/30 focus:border-primary"
+                                        placeholder="ID..."
+                                      />
+                                    </div>
+                                    <div 
+                                      className="flex items-center gap-1.5 cursor-pointer" 
+                                      onClick={(e) => {
                                         e.stopPropagation();
-                                        handleServiceNumberChange(service.provider_service_id, e.target.value);
+                                        handleDripFeedChange(service.provider_service_id, !getDripFeed(service));
                                       }}
-                                      onClick={(e) => e.stopPropagation()}
-                                      className="h-7 w-28 text-sm font-mono px-2 bg-background border-primary/30 focus:border-primary"
-                                      placeholder="Service ID..."
-                                    />
-                                  </div>
+                                    >
+                                      <Checkbox
+                                        checked={getDripFeed(service)}
+                                        onCheckedChange={(checked) => handleDripFeedChange(service.provider_service_id, !!checked)}
+                                        onClick={(e) => e.stopPropagation()}
+                                        className="h-4 w-4"
+                                      />
+                                      <span className="text-xs text-muted-foreground font-medium flex items-center gap-1">
+                                        <Droplets className="h-3 w-3" />
+                                        Drip
+                                      </span>
+                                    </div>
+                                  </>
                                 )}
-                                {service.drip_feed_enabled && (
+                                {isImported && service.drip_feed_enabled && (
                                   <Badge variant="outline" className="text-xs gap-1">
                                     <Droplets className="h-3 w-3" />
                                     Drip
