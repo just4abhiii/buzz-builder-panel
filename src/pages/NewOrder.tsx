@@ -1,4 +1,4 @@
-import { useState, useEffect, useMemo } from "react";
+import { useState, useEffect, useMemo, useRef } from "react";
 import { useSearchParams, useNavigate } from "react-router-dom";
 import DashboardLayout from "@/components/layout/DashboardLayout";
 import { Button } from "@/components/ui/button";
@@ -56,6 +56,7 @@ const NewOrder = () => {
   const [quantity, setQuantity] = useState("");
   const [searchQuery, setSearchQuery] = useState("");
   const [serviceSelectOpen, setServiceSelectOpen] = useState(false);
+  const serviceSectionRef = useRef<HTMLDivElement | null>(null);
 
   const { data: services = [], isLoading: servicesLoading } = useServices();
   const { data: wallet } = useWallet();
@@ -100,6 +101,11 @@ const NewOrder = () => {
   useEffect(() => {
     if (normalizedQuery.length > 0) {
       setServiceSelectOpen(true);
+
+      // On mobile, the Service select may be below the fold; scroll it into view so results are visible.
+      requestAnimationFrame(() => {
+        serviceSectionRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
+      });
     }
   }, [normalizedQuery]);
 
@@ -238,7 +244,7 @@ const NewOrder = () => {
           </div>
 
           {/* Service */}
-          <div className="space-y-2">
+          <div ref={serviceSectionRef} className="space-y-2">
             <Label className="text-base font-bold text-primary flex items-center gap-2 tracking-tight">
               <span className="w-2.5 h-2.5 rounded-full bg-primary"></span>
               Service
