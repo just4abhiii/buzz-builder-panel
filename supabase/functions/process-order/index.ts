@@ -2,8 +2,12 @@ import { createClient } from 'https://esm.sh/@supabase/supabase-js@2'
 
 const corsHeaders = {
   'Access-Control-Allow-Origin': '*',
-  'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type',
+  'Access-Control-Allow-Headers':
+    'authorization, x-client-info, apikey, content-type, x-supabase-client-platform, x-supabase-client-platform-version, x-supabase-client-runtime, x-supabase-client-runtime-version',
 }
+
+const uuidRegex =
+  /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i
 
 interface ProviderResponse {
   order?: string | number;
@@ -15,7 +19,7 @@ interface ProviderResponse {
 Deno.serve(async (req) => {
   // Handle CORS preflight requests
   if (req.method === 'OPTIONS') {
-    return new Response(null, { headers: corsHeaders })
+    return new Response('ok', { headers: corsHeaders })
   }
 
   try {
@@ -24,6 +28,13 @@ Deno.serve(async (req) => {
     if (!order_id) {
       return new Response(
         JSON.stringify({ error: 'order_id is required' }),
+        { status: 400, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
+      )
+    }
+
+    if (typeof order_id !== 'string' || !uuidRegex.test(order_id)) {
+      return new Response(
+        JSON.stringify({ error: 'order_id must be a valid UUID' }),
         { status: 400, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
       )
     }
@@ -130,16 +141,27 @@ Deno.serve(async (req) => {
     }
 
     // Determine if this is a drip-feed order with valid parameters
-    const isDripFeed = order.is_drip_feed && order.drip_runs && order.drip_runs >= 1 && order.drip_interval && order.drip_interval >= 1
+    const isDripFeed =
+      order.is_drip_feed &&
+      order.drip_runs &&
+      order.drip_runs >= 1 &&
+      order.drip_interval &&
+      order.drip_interval >= 1
 
-    // For drip-feed orders, provider expects: quantity = per-run amount, runs = number of runs
-    // We use drip_quantity_per_run if set, otherwise calculate from total quantity / runs
+    // IMPORTANT (provider mapping): For YoYoMedia-style APIs, drip-feed uses:
+    // - quantity = TOTAL quantity (not per-run)
+    // - runs + interval
+    // Quantity-per-run is only used to *derive / validate* totals and prevent 0 quantity.
     let quantityToSend = order.quantity
+    // 0 means “not applicable” for non-drip orders
+    let quantityPerRun = 0
     if (isDripFeed) {
-      // Use stored per-run quantity if available, otherwise derive from total / runs
-      quantityToSend = order.drip_quantity_per_run || Math.floor(order.quantity / order.drip_runs)
-      
-      if (quantityToSend < 1) {
+      quantityPerRun =
+        typeof order.drip_quantity_per_run === 'number' && order.drip_quantity_per_run > 0
+          ? order.drip_quantity_per_run
+          : Math.floor(order.quantity / order.drip_runs)
+
+      if (quantityPerRun < 1) {
         await supabase
           .from('orders')
           .update({ status: 'failed', error_message: 'Invalid drip-feed: quantity per run must be at least 1' })
@@ -149,13 +171,40 @@ Deno.serve(async (req) => {
           { status: 400, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
         )
       }
+
+      // Rounding policy: round down by using only full runs * quantityPerRun
+      // This avoids accidental over-delivery and prevents provider rejecting mismatched quantities.
+      const effectiveTotal = quantityPerRun * order.drip_runs
+      if (effectiveTotal < 1) {
+        await supabase
+          .from('orders')
+          .update({ status: 'failed', error_message: 'Invalid drip-feed: effective total quantity must be at least 1' })
+          .eq('id', order_id)
+        return new Response(
+          JSON.stringify({ error: 'Invalid drip-feed: effective total quantity must be at least 1' }),
+          { status: 400, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
+        )
+      }
+      quantityToSend = effectiveTotal
+    }
+
+    if (!service?.provider_service_id) {
+      await supabase
+        .from('orders')
+        .update({ status: 'failed', error_message: 'Provider service mapping is missing for this service' })
+        .eq('id', order_id)
+
+      return new Response(
+        JSON.stringify({ error: 'Provider service mapping is missing for this service' }),
+        { status: 400, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
+      )
     }
 
     // Call provider API (standard SMM panel API format)
     const providerPayload = new URLSearchParams({
       key: provider.api_key,
       action: 'add',
-      service: service.provider_service_id || '',
+      service: service.provider_service_id,
       link: order.link,
       quantity: quantityToSend.toString(),
     })
@@ -190,11 +239,15 @@ Deno.serve(async (req) => {
       providerPayload.append('runs', order.drip_runs!.toString())
       providerPayload.append('interval', intervalInMinutes.toString())
       
-      console.log(`Drip-feed order: quantity_per_run=${quantityToSend}, runs=${order.drip_runs}, interval=${intervalInMinutes} minutes (original: ${order.drip_interval} ${order.drip_interval_unit}), total_quantity=${order.quantity}`)
+      console.log(
+        `Drip-feed order: quantity_total=${quantityToSend}, quantity_per_run=${quantityPerRun}, runs=${order.drip_runs}, interval=${intervalInMinutes} minutes (original: ${order.drip_interval} ${order.drip_interval_unit}), requested_total=${order.quantity}`
+      )
     }
 
     console.log(`Calling provider API: ${provider.api_url}`)
-    console.log(`Request payload (excluding API key): action=add, service=${service.provider_service_id}, link=${order.link}, quantity=${quantityToSend}${isDripFeed ? `, runs=${order.drip_runs}, interval=${convertIntervalToMinutes(order.drip_interval || 0, order.drip_interval_unit)}` : ''}`)
+    console.log(
+      `Request payload (excluding API key): action=add, service=${service.provider_service_id}, link=${order.link}, quantity=${quantityToSend}${isDripFeed ? `, runs=${order.drip_runs}, interval=${convertIntervalToMinutes(order.drip_interval || 0, order.drip_interval_unit)}` : ''}`
+    )
 
     const providerResponse = await fetch(provider.api_url, {
       method: 'POST',
