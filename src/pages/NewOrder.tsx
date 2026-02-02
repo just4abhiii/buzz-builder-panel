@@ -136,7 +136,7 @@ const NewOrder = () => {
 
   return (
     <DashboardLayout>
-      <div className="max-w-2xl mx-auto pb-8 px-4">
+      <div className="max-w-4xl mx-auto pb-8 px-4">
         {/* Search Bar */}
         <div className="relative mb-6">
           <Search className="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-muted-foreground" />
