@@ -195,7 +195,8 @@ const DashboardLayout = ({ children }: DashboardLayoutProps) => {
         </header>
 
         {/* Main Content */}
-        <main className="p-3 sm:p-6 lg:p-8 pb-20 lg:pb-8 animate-fade-in">{children}</main>
+        {/* Extra bottom padding on mobile so content never sits under the fixed bottom nav (incl. the raised center button). */}
+        <main className="p-3 sm:p-6 lg:p-8 pb-32 sm:pb-28 lg:pb-8 animate-fade-in">{children}</main>
       </div>
 
       {/* Mobile Bottom Navigation */}
