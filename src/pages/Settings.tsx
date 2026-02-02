@@ -19,7 +19,6 @@ import {
   Lock,
   Bell,
   Shield,
-  Smartphone,
   Eye,
   EyeOff,
   Loader2,
@@ -32,6 +31,7 @@ import {
 import { useAuth } from "@/contexts/AuthContext";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
+import SpeedTemplatesSection from "@/components/settings/SpeedTemplatesSection";
 
 const Settings = () => {
   const { user } = useAuth();
@@ -221,6 +221,9 @@ const Settings = () => {
             </CardContent>
           </Card>
         </motion.div>
+
+        {/* Speed Templates Section */}
+        <SpeedTemplatesSection />
 
         {/* API Access */}
         <motion.div
