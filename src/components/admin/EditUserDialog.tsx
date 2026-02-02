@@ -87,14 +87,52 @@ export function EditUserDialog({ open, onOpenChange, user }: EditUserDialogProps
       const balance = parseFloat(newBalance);
       if (isNaN(balance) || balance < 0) throw new Error("Invalid balance amount");
 
+      const currentBalance = user.balance;
+      const difference = balance - currentBalance;
+
+      // Update wallet
       const { error } = await supabase
         .from("wallets")
-        .update({ balance })
+        .update({ 
+          balance,
+          total_deposited: difference > 0 ? user.balance + difference : undefined
+        })
         .eq("user_id", user.user_id);
       if (error) throw error;
+
+      // If balance increased, create deposit transaction to trigger referral commission
+      if (difference > 0) {
+        const { error: txError } = await supabase
+          .from("transactions")
+          .insert({
+            user_id: user.user_id,
+            amount: difference,
+            balance_after: balance,
+            type: "deposit",
+            description: "Admin balance set",
+            status: "completed",
+            payment_method: "admin_adjustment",
+          });
+        if (txError) throw txError;
+      } else if (difference < 0) {
+        // If balance decreased, log as withdrawal
+        const { error: txError } = await supabase
+          .from("transactions")
+          .insert({
+            user_id: user.user_id,
+            amount: Math.abs(difference),
+            balance_after: balance,
+            type: "withdrawal",
+            description: "Admin balance adjustment",
+            status: "completed",
+            payment_method: "admin_adjustment",
+          });
+        if (txError) throw txError;
+      }
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["admin-wallets"] });
+      queryClient.invalidateQueries({ queryKey: ["admin-users"] });
       toast.success("Balance updated successfully");
     },
     onError: (error) => {
