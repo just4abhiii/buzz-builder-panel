@@ -220,11 +220,18 @@ const NewOrder = () => {
 
             {/* Quantity */}
             <div className="p-4 rounded-xl bg-card border border-border">
-              <Label htmlFor="quantity" className="text-sm font-medium text-foreground mb-2 block">Quantity</Label>
+              <div className="flex items-center justify-between mb-2">
+                <Label htmlFor="quantity" className="text-sm font-medium text-foreground">Quantity</Label>
+                {service && (
+                  <span className="text-xs text-muted-foreground">
+                    Min: <span className="font-medium text-foreground">{service.min_quantity.toLocaleString()}</span> — Max: <span className="font-medium text-foreground">{service.max_quantity.toLocaleString()}</span>
+                  </span>
+                )}
+              </div>
               <Input
                 id="quantity"
                 type="number"
-                placeholder={service ? `Min: ${service.min_quantity.toLocaleString()} - Max: ${service.max_quantity.toLocaleString()}` : "Enter quantity"}
+                placeholder={service ? `Enter between ${service.min_quantity.toLocaleString()} - ${service.max_quantity.toLocaleString()}` : "Select a service first"}
                 value={quantity}
                 onChange={(e) => setQuantity(e.target.value)}
                 min={service?.min_quantity}
