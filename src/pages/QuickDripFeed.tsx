@@ -563,7 +563,7 @@ const QuickDripFeed = () => {
           onOpenChange={setSaveTemplateOpen}
           templateData={{
             service_id: selectedServiceId || undefined,
-            drip_runs: selectedPreset?.quantity || undefined,
+            quantity_per_interval: selectedPreset?.quantity || undefined,
             drip_interval: selectedPreset?.interval_value || undefined,
             drip_interval_unit: selectedPreset?.interval_unit as "minutes" | "hours" | "days" | undefined,
           }}

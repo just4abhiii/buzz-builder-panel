@@ -56,28 +56,6 @@ const SpeedTemplateCard = ({ template, onEdit, onDelete }: SpeedTemplateCardProp
   const IconComponent = iconMap[template.icon] || Zap;
   const colors = colorMap[template.color] || colorMap.primary;
 
-  const getTimeDescription = () => {
-    const totalMinutes = template.interval_value * (template.runs - 1);
-    
-    if (template.interval_unit === "minutes") {
-      if (totalMinutes >= 1440) {
-        return `~${(totalMinutes / 1440).toFixed(1)} days`;
-      } else if (totalMinutes >= 60) {
-        return `~${(totalMinutes / 60).toFixed(1)} hrs`;
-      }
-      return `~${totalMinutes} min`;
-    } else if (template.interval_unit === "hours") {
-      const hours = template.interval_value * (template.runs - 1);
-      if (hours >= 24) {
-        return `~${(hours / 24).toFixed(1)} days`;
-      }
-      return `~${hours} hrs`;
-    } else {
-      const days = template.interval_value * (template.runs - 1);
-      return `~${days} days`;
-    }
-  };
-
   return (
     <div
       className={`relative flex flex-col p-3 sm:p-4 rounded-xl border-2 transition-all ${colors.bg} ${colors.border}`}
@@ -89,7 +67,9 @@ const SpeedTemplateCard = ({ template, onEdit, onDelete }: SpeedTemplateCardProp
         </div>
         <div className="flex-1 min-w-0">
           <h4 className={`font-bold text-sm sm:text-base ${colors.text} truncate`}>{template.name}</h4>
-          <p className="text-[10px] sm:text-xs text-muted-foreground">{getTimeDescription()}</p>
+          <p className="text-[10px] sm:text-xs text-muted-foreground">
+            {template.quantity_per_interval || 100} per {template.interval_value} {template.interval_unit.slice(0, 3)}
+          </p>
           {template.services ? (
             <Badge variant="outline" className="mt-1 text-[9px] px-1.5 py-0 gap-1 bg-muted/50">
               <Target className="w-2.5 h-2.5" />
@@ -108,8 +88,8 @@ const SpeedTemplateCard = ({ template, onEdit, onDelete }: SpeedTemplateCardProp
       {/* Stats */}
       <div className="grid grid-cols-2 gap-2 text-[10px] sm:text-xs mb-3">
         <div className="bg-background/60 rounded-lg px-2 py-1.5 border border-border/50">
-          <span className="text-muted-foreground">Batches:</span>
-          <span className={`ml-1 font-bold ${colors.text}`}>{template.runs}</span>
+          <span className="text-muted-foreground">Quantity:</span>
+          <span className={`ml-1 font-bold ${colors.text}`}>{template.quantity_per_interval || 100}</span>
         </div>
         <div className="bg-background/60 rounded-lg px-2 py-1.5 border border-border/50">
           <span className="text-muted-foreground">Every:</span>

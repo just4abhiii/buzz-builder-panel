@@ -718,6 +718,7 @@ export type Database = {
           interval_value: number
           is_default: boolean | null
           name: string
+          quantity_per_interval: number | null
           runs: number
           service_id: string | null
           sort_order: number | null
@@ -733,6 +734,7 @@ export type Database = {
           interval_value?: number
           is_default?: boolean | null
           name: string
+          quantity_per_interval?: number | null
           runs?: number
           service_id?: string | null
           sort_order?: number | null
@@ -748,6 +750,7 @@ export type Database = {
           interval_value?: number
           is_default?: boolean | null
           name?: string
+          quantity_per_interval?: number | null
           runs?: number
           service_id?: string | null
           sort_order?: number | null

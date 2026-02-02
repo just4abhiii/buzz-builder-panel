@@ -38,7 +38,7 @@ const NewOrder = () => {
   const [link, setLink] = useState("");
   const [quantity, setQuantity] = useState("");
   const [dripFeedEnabled, setDripFeedEnabled] = useState(false);
-  const [dripRuns, setDripRuns] = useState("");
+  const [quantityPerInterval, setQuantityPerInterval] = useState("");
   const [dripInterval, setDripInterval] = useState("");
   const [intervalUnit, setIntervalUnit] = useState<"minutes" | "hours" | "days">("minutes");
   const [saveTemplateOpen, setSaveTemplateOpen] = useState(false);
@@ -119,7 +119,7 @@ const NewOrder = () => {
     }
     setDripFeedEnabled(template.is_drip_feed);
     if (template.drip_runs) {
-      setDripRuns(template.drip_runs.toString());
+      setQuantityPerInterval(template.drip_runs.toString());
     }
     if (template.drip_interval) {
       setDripInterval(template.drip_interval.toString());
@@ -153,13 +153,17 @@ const NewOrder = () => {
       return;
     }
 
+    // Calculate runs from quantity and quantityPerInterval
+    const parsedQtyPerInterval = parseInt(quantityPerInterval) || 0;
+    const calculatedRuns = parsedQtyPerInterval > 0 ? Math.ceil(qty / parsedQtyPerInterval) : undefined;
+
     await createOrder.mutateAsync({
       service_id: selectedService,
       link,
       quantity: qty,
       price: totalPrice,
       is_drip_feed: dripFeedEnabled,
-      drip_runs: dripFeedEnabled ? parseInt(dripRuns) : undefined,
+      drip_runs: dripFeedEnabled ? calculatedRuns : undefined,
       drip_interval: dripFeedEnabled ? parseInt(dripInterval) : undefined,
       drip_interval_unit: dripFeedEnabled ? intervalUnit : undefined,
     });
@@ -314,8 +318,8 @@ const NewOrder = () => {
                 <DripFeedSection
                   enabled={dripFeedEnabled}
                   onEnabledChange={setDripFeedEnabled}
-                  runs={dripRuns}
-                  onRunsChange={setDripRuns}
+                  quantityPerInterval={quantityPerInterval}
+                  onQuantityPerIntervalChange={setQuantityPerInterval}
                   interval={dripInterval}
                   onIntervalChange={setDripInterval}
                   intervalUnit={intervalUnit}
@@ -325,7 +329,7 @@ const NewOrder = () => {
                   serviceId={selectedService}
                 />
                 
-                {dripFeedEnabled && dripRuns && dripInterval && (
+                {dripFeedEnabled && quantityPerInterval && dripInterval && (
                   <Button
                     type="button"
                     variant="outline"
@@ -401,7 +405,7 @@ const NewOrder = () => {
           onOpenChange={setSaveTemplateOpen}
           templateData={{
             service_id: selectedService || undefined,
-            drip_runs: parseInt(dripRuns) || undefined,
+            quantity_per_interval: parseInt(quantityPerInterval) || undefined,
             drip_interval: parseInt(dripInterval) || undefined,
             drip_interval_unit: intervalUnit,
           }}

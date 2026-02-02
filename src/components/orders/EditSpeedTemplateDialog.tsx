@@ -46,7 +46,7 @@ const colorOptions = [
 
 const EditSpeedTemplateDialog = ({ template, open, onOpenChange }: EditSpeedTemplateDialogProps) => {
   const [name, setName] = useState("");
-  const [runs, setRuns] = useState("5");
+  const [quantityPerInterval, setQuantityPerInterval] = useState("100");
   const [intervalValue, setIntervalValue] = useState("30");
   const [intervalUnit, setIntervalUnit] = useState<"minutes" | "hours" | "days">("minutes");
   const [icon, setIcon] = useState("zap");
@@ -59,7 +59,7 @@ const EditSpeedTemplateDialog = ({ template, open, onOpenChange }: EditSpeedTemp
   useEffect(() => {
     if (template) {
       setName(template.name);
-      setRuns(template.runs.toString());
+      setQuantityPerInterval(template.quantity_per_interval?.toString() || "100");
       setIntervalValue(template.interval_value.toString());
       setIntervalUnit(template.interval_unit);
       setIcon(template.icon || "zap");
@@ -73,7 +73,7 @@ const EditSpeedTemplateDialog = ({ template, open, onOpenChange }: EditSpeedTemp
     updateMutation.mutate({
       id: template.id,
       name: name.trim(),
-      runs: parseInt(runs) || 5,
+      quantity_per_interval: parseInt(quantityPerInterval) || 100,
       interval_value: parseInt(intervalValue) || 30,
       interval_unit: intervalUnit,
       icon,
@@ -114,16 +114,16 @@ const EditSpeedTemplateDialog = ({ template, open, onOpenChange }: EditSpeedTemp
             />
           </div>
 
-          {/* Runs & Interval */}
+          {/* Quantity & Interval */}
           <div className="grid grid-cols-2 gap-3">
             <div className="space-y-1.5">
-              <Label className="text-xs font-semibold">Batches</Label>
+              <Label className="text-xs font-semibold">Quantity / Interval</Label>
               <Input
                 type="number"
-                value={runs}
-                onChange={(e) => setRuns(e.target.value)}
-                min={2}
-                max={100}
+                value={quantityPerInterval}
+                onChange={(e) => setQuantityPerInterval(e.target.value)}
+                min={1}
+                max={10000}
                 className="h-10"
               />
             </div>

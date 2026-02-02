@@ -8,6 +8,7 @@ export interface UserSpeedTemplate {
   user_id: string;
   name: string;
   runs: number;
+  quantity_per_interval: number;
   interval_value: number;
   interval_unit: "minutes" | "hours" | "days";
   icon: string;
@@ -26,7 +27,7 @@ export interface UserSpeedTemplate {
 
 export interface CreateTemplateInput {
   name: string;
-  runs: number;
+  quantity_per_interval: number;
   interval_value: number;
   interval_unit: "minutes" | "hours" | "days";
   icon?: string;
@@ -87,7 +88,7 @@ export const useCreateUserSpeedTemplate = () => {
         .insert({
           user_id: user.id,
           name: input.name,
-          runs: input.runs,
+          quantity_per_interval: input.quantity_per_interval,
           interval_value: input.interval_value,
           interval_unit: input.interval_unit,
           icon: input.icon || "zap",

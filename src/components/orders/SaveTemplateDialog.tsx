@@ -18,7 +18,7 @@ interface SaveTemplateDialogProps {
   onOpenChange: (open: boolean) => void;
   templateData: {
     service_id?: string;
-    drip_runs?: number;
+    quantity_per_interval?: number;
     drip_interval?: number;
     drip_interval_unit?: "minutes" | "hours" | "days";
   };
@@ -33,7 +33,7 @@ const SaveTemplateDialog = ({ open, onOpenChange, templateData }: SaveTemplateDi
 
     await createSpeedTemplate.mutateAsync({
       name: name.trim(),
-      runs: templateData.drip_runs || 5,
+      quantity_per_interval: templateData.quantity_per_interval || 100,
       interval_value: templateData.drip_interval || 30,
       interval_unit: templateData.drip_interval_unit || "minutes",
       icon: "zap",
@@ -73,7 +73,7 @@ const SaveTemplateDialog = ({ open, onOpenChange, templateData }: SaveTemplateDi
           <div className="p-3 rounded-lg bg-muted/50 text-sm space-y-1">
             <p className="font-medium">Configuration:</p>
             <p className="text-muted-foreground">
-              {templateData.drip_runs || 5} batches, every {templateData.drip_interval || 30}{" "}
+              {templateData.quantity_per_interval || 100} per interval, every {templateData.drip_interval || 30}{" "}
               {templateData.drip_interval_unit || "minutes"}
             </p>
           </div>
