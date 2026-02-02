@@ -267,16 +267,6 @@ const NewOrder = () => {
               />
             </div>
 
-            {/* Delivery Time */}
-            {estimatedDelivery && (
-              <div className="rounded-xl bg-gradient-to-r from-primary/10 via-accent/10 to-primary/10 border-2 border-primary/20 p-3 sm:p-4">
-                <div className="flex items-center gap-2 mb-1">
-                  <Clock className="w-4 h-4 sm:w-5 sm:h-5 text-primary" />
-                  <Label className="text-xs sm:text-sm font-semibold text-foreground">Estimated Delivery</Label>
-                </div>
-                <p className="text-base sm:text-lg font-bold text-primary">{estimatedDelivery}</p>
-              </div>
-            )}
 
             {/* Drip Feed Promo Banner */}
             {service?.drip_feed_enabled && (
