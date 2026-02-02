@@ -1,10 +1,10 @@
 import { Link, useLocation } from "react-router-dom";
-import { LayoutDashboard, ShoppingCart, History, Wallet, Package, Sparkles, Zap } from "lucide-react";
+import { ShoppingCart, History, Wallet, Package, Sparkles, Gift } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { motion } from "framer-motion";
 
 const navItems = [
-  { href: "/dashboard", label: "Home", icon: LayoutDashboard },
+  { href: "/dashboard/affiliates", label: "Affiliates", icon: Gift },
   { href: "/dashboard/services", label: "Services", icon: Package },
   { href: "/dashboard/new-order", label: "Order", icon: ShoppingCart, primary: true },
   { href: "/dashboard/orders", label: "Orders", icon: History },
@@ -15,9 +15,6 @@ const MobileBottomNav = () => {
   const location = useLocation();
   
   const isActive = (href: string) => {
-    if (href === "/dashboard") {
-      return location.pathname === "/dashboard";
-    }
     return location.pathname.startsWith(href);
   };
 
