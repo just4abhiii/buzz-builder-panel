@@ -292,26 +292,26 @@ const QuickDripFeed = () => {
                 <motion.div 
                   initial={{ opacity: 0, height: 0 }}
                   animate={{ opacity: 1, height: 'auto' }}
-                  className={`space-y-3 p-4 rounded-xl transition-all duration-300 ${
+                  className={`space-y-2.5 sm:space-y-3 p-3 sm:p-4 rounded-xl transition-all duration-300 ${
                     currentStep === 3 ? 'bg-primary/5 ring-2 ring-primary/20' : ''
                   }`}
                 >
-                  <div className="flex items-center gap-3">
-                    <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-warning to-destructive flex items-center justify-center shadow-lg">
-                      <Timer className="w-5 h-5 text-white" />
+                  <div className="flex items-center gap-2.5 sm:gap-3">
+                    <div className="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-gradient-to-br from-warning to-destructive flex items-center justify-center shadow-lg shrink-0">
+                      <Timer className="w-4 h-4 sm:w-5 sm:h-5 text-white" />
                     </div>
-                    <div>
-                      <Label className="text-base font-semibold">Delivery Speed</Label>
-                      <p className="text-xs text-muted-foreground">How fast do you want delivery?</p>
+                    <div className="min-w-0">
+                      <Label className="text-sm sm:text-base font-semibold">Delivery Speed</Label>
+                      <p className="text-[10px] sm:text-xs text-muted-foreground">How fast do you want delivery?</p>
                     </div>
                   </div>
                   
                   {presetsLoading ? (
-                    <div className="text-center text-muted-foreground py-4">Loading presets...</div>
+                    <div className="text-center text-muted-foreground py-4 text-sm">Loading presets...</div>
                   ) : presets.length === 0 ? (
-                    <div className="text-center text-muted-foreground py-4">No presets available</div>
+                    <div className="text-center text-muted-foreground py-4 text-sm">No presets available</div>
                   ) : (
-                    <div className="flex flex-wrap gap-3">
+                    <div className="grid grid-cols-2 sm:grid-cols-3 md:flex md:flex-wrap gap-2 sm:gap-3">
                       {presets.map((preset) => (
                         <PresetCard
                           key={preset.id}
@@ -331,33 +331,33 @@ const QuickDripFeed = () => {
                 <motion.div 
                   initial={{ opacity: 0, height: 0 }}
                   animate={{ opacity: 1, height: 'auto' }}
-                  className="space-y-3 p-4 rounded-xl bg-gradient-to-br from-muted/50 to-muted"
+                  className="space-y-2.5 sm:space-y-3 p-3 sm:p-4 rounded-xl bg-gradient-to-br from-muted/50 to-muted"
                 >
-                  <div className="flex items-center gap-3">
-                    <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-success to-accent flex items-center justify-center shadow-lg">
-                      <TrendingUp className="w-5 h-5 text-white" />
+                  <div className="flex items-center gap-2.5 sm:gap-3">
+                    <div className="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-gradient-to-br from-success to-accent flex items-center justify-center shadow-lg shrink-0">
+                      <TrendingUp className="w-4 h-4 sm:w-5 sm:h-5 text-white" />
                     </div>
-                    <div>
-                      <Label className="text-base font-semibold">Total Quantity</Label>
-                      <p className="text-xs text-muted-foreground">
+                    <div className="min-w-0">
+                      <Label className="text-sm sm:text-base font-semibold">Total Quantity</Label>
+                      <p className="text-[10px] sm:text-xs text-muted-foreground">
                         Min: {selectedService?.min_quantity} | Max: {selectedService?.max_quantity}
                       </p>
                     </div>
                   </div>
-                  <div className="flex gap-2">
+                  <div className="flex flex-col sm:flex-row gap-2">
                     <Input
                       type="number"
                       min={selectedService?.min_quantity || 100}
                       max={selectedService?.max_quantity || 100000}
                       value={quantity}
                       onChange={(e) => setQuantity(Number(e.target.value))}
-                      className="h-12 text-base border-2 flex-1"
+                      className="h-11 sm:h-12 text-sm sm:text-base border-2 flex-1 touch-manipulation"
                     />
                     {deliveryInfo && deliveryInfo.actualTotalQuantity !== quantity && (
                       <Button
                         type="button"
                         variant="outline"
-                        className="h-12 px-4 whitespace-nowrap border-2 border-primary text-primary hover:bg-primary hover:text-primary-foreground"
+                        className="h-11 sm:h-12 px-4 whitespace-nowrap border-2 border-primary text-primary hover:bg-primary hover:text-primary-foreground touch-manipulation"
                         onClick={() => setQuantity(deliveryInfo.actualTotalQuantity)}
                       >
                         Auto: {deliveryInfo.actualTotalQuantity}
@@ -365,7 +365,7 @@ const QuickDripFeed = () => {
                     )}
                   </div>
                   {quantityError && (
-                    <p className="text-sm text-destructive font-medium">{quantityError}</p>
+                    <p className="text-xs sm:text-sm text-destructive font-medium">{quantityError}</p>
                   )}
                 </motion.div>
               )}
