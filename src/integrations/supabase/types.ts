@@ -89,6 +89,53 @@ export type Database = {
         }
         Relationships: []
       }
+      drip_run_logs: {
+        Row: {
+          completed_at: string | null
+          created_at: string
+          error_message: string | null
+          id: string
+          order_id: string
+          provider_response: Json | null
+          quantity_sent: number
+          run_number: number
+          started_at: string | null
+          status: string
+        }
+        Insert: {
+          completed_at?: string | null
+          created_at?: string
+          error_message?: string | null
+          id?: string
+          order_id: string
+          provider_response?: Json | null
+          quantity_sent?: number
+          run_number?: number
+          started_at?: string | null
+          status?: string
+        }
+        Update: {
+          completed_at?: string | null
+          created_at?: string
+          error_message?: string | null
+          id?: string
+          order_id?: string
+          provider_response?: Json | null
+          quantity_sent?: number
+          run_number?: number
+          started_at?: string | null
+          status?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "drip_run_logs_order_id_fkey"
+            columns: ["order_id"]
+            isOneToOne: false
+            referencedRelation: "orders"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       notifications: {
         Row: {
           created_at: string
