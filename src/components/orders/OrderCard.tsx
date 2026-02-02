@@ -143,10 +143,17 @@ const OrderCard = ({
               </Badge>
             </div>
             
-            {/* Service Name */}
-            <h3 className="text-sm font-semibold text-foreground leading-snug line-clamp-2">
-              {order.services?.name || "Unknown Service"}
-            </h3>
+            {/* Service Name with ID */}
+            <div className="flex items-center gap-2 flex-wrap">
+              {order.services?.provider_service_id && (
+                <Badge variant="secondary" className="text-[10px] font-mono font-bold px-1.5 py-0 bg-muted">
+                  #{order.services.provider_service_id}
+                </Badge>
+              )}
+              <h3 className="text-sm font-semibold text-foreground leading-snug line-clamp-2">
+                {order.services?.name || "Unknown Service"}
+              </h3>
+            </div>
           </div>
           
           {/* Actions Menu */}
