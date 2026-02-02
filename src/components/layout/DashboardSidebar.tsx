@@ -1,6 +1,5 @@
 import { Link, useLocation } from "react-router-dom";
 import {
-  LayoutDashboard,
   ShoppingCart,
   Package,
   History,
@@ -12,25 +11,19 @@ import {
   Database,
   BarChart3,
   Key,
-  ChevronLeft,
-  ChevronRight,
   Receipt,
-  Sparkles,
   Zap,
   ArrowDownLeft,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { BRAND_NAME } from "@/lib/brand";
 import { Sheet, SheetContent } from "@/components/ui/sheet";
-import { Button } from "@/components/ui/button";
-import { useState } from "react";
 import logoIcon from "@/assets/logo-icon.png";
 
 interface SidebarLink {
   href: string;
   label: string;
   icon: React.ReactNode;
-  badge?: string;
 }
 
 interface SidebarSection {
@@ -42,7 +35,7 @@ const userSections: SidebarSection[] = [
   {
     links: [
       { href: "/order", label: "New Order", icon: <ShoppingCart className="w-5 h-5" /> },
-      { href: "/quick-drip", label: "Quick Drip", icon: <Zap className="w-5 h-5" />, badge: "New" },
+      { href: "/quick-drip", label: "Quick Drip", icon: <Zap className="w-5 h-5" /> },
       { href: "/services", label: "Services", icon: <Package className="w-5 h-5" /> },
       { href: "/orders", label: "Orders", icon: <History className="w-5 h-5" /> },
       { href: "/wallet", label: "Wallet", icon: <Wallet className="w-5 h-5" /> },
@@ -54,7 +47,7 @@ const userSections: SidebarSection[] = [
     links: [
       { href: "/api", label: "API Access", icon: <Key className="w-5 h-5" /> },
       { href: "/settings", label: "Settings", icon: <Settings className="w-5 h-5" /> },
-      { href: "/support", label: "Support", icon: <HelpCircle className="w-5 h-5" />, badge: "2" },
+      { href: "/support", label: "Support", icon: <HelpCircle className="w-5 h-5" /> },
     ],
   },
 ];
@@ -84,11 +77,9 @@ interface DashboardSidebarProps {
 
 const SidebarContent = ({ 
   isAdmin = false, 
-  collapsed = false, 
   onNavigate 
 }: { 
   isAdmin: boolean; 
-  collapsed?: boolean;
   onNavigate?: () => void;
 }) => {
   const location = useLocation();
@@ -98,22 +89,10 @@ const SidebarContent = ({
   return (
     <div className="flex flex-col h-full bg-sidebar">
       {/* Logo */}
-      <div className="p-5 border-b border-sidebar-border/50">
-        <Link to="/order" className="flex items-center gap-3 group" onClick={onNavigate}>
-          <div className="relative w-11 h-11 rounded-xl overflow-hidden shadow-lg shadow-primary/25 flex-shrink-0 group-hover:shadow-primary/40 transition-shadow">
-            <img src={logoIcon} alt={BRAND_NAME} className="w-full h-full object-cover" />
-            <Sparkles className="absolute top-1 right-1 w-3 h-3 text-white/60 animate-pulse-subtle" />
-          </div>
-          {!collapsed && (
-            <div className="flex flex-col">
-              <span className="text-xl font-display font-bold text-sidebar-foreground tracking-tight">
-                {BRAND_NAME}
-              </span>
-              <span className="text-[10px] text-sidebar-foreground/50 uppercase tracking-widest">
-                Premium Panel
-              </span>
-            </div>
-          )}
+      <div className="p-5 border-b border-sidebar-border">
+        <Link to="/order" className="flex items-center gap-3" onClick={onNavigate}>
+          <img src={logoIcon} alt={BRAND_NAME} className="w-10 h-10 rounded-lg" />
+          <span className="text-lg font-bold text-sidebar-foreground">{BRAND_NAME}</span>
         </Link>
       </div>
 
@@ -121,8 +100,8 @@ const SidebarContent = ({
       <nav className="flex-1 overflow-y-auto p-4 space-y-6 scrollbar-thin">
         {sections.map((section, idx) => (
           <div key={idx}>
-            {section.title && !collapsed && (
-              <h3 className="text-[11px] font-semibold text-sidebar-foreground/40 uppercase tracking-[0.15em] mb-3 px-3">
+            {section.title && (
+              <h3 className="text-xs font-medium text-muted-foreground uppercase tracking-wider mb-3 px-3">
                 {section.title}
               </h3>
             )}
@@ -133,28 +112,14 @@ const SidebarContent = ({
                     to={link.href}
                     onClick={onNavigate}
                     className={cn(
-                      "flex items-center gap-3 px-3 py-3 rounded-xl text-sm font-medium transition-all duration-200",
+                      "flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium",
                       isActive(link.href)
-                        ? "sidebar-link-active text-primary-foreground"
-                        : "text-sidebar-foreground/70 hover:bg-sidebar-accent hover:text-sidebar-foreground active:scale-[0.98]"
+                        ? "bg-primary text-primary-foreground"
+                        : "text-sidebar-foreground/70 hover:bg-sidebar-accent hover:text-sidebar-foreground"
                     )}
                   >
-                    <span className={cn(
-                      "transition-transform duration-200",
-                      isActive(link.href) && "scale-110"
-                    )}>
-                      {link.icon}
-                    </span>
-                    {!collapsed && (
-                      <>
-                        <span className="flex-1">{link.label}</span>
-                        {link.badge && (
-                          <span className="px-2 py-0.5 text-[10px] font-bold rounded-full bg-destructive text-destructive-foreground animate-pulse-subtle">
-                            {link.badge}
-                          </span>
-                        )}
-                      </>
-                    )}
+                    {link.icon}
+                    <span>{link.label}</span>
                   </Link>
                 </li>
               ))}
@@ -164,14 +129,14 @@ const SidebarContent = ({
       </nav>
 
       {/* Footer */}
-      <div className="p-4 border-t border-sidebar-border/50">
+      <div className="p-4 border-t border-sidebar-border">
         <Link
           to="/"
           onClick={onNavigate}
-          className="flex items-center gap-3 px-3 py-3 rounded-xl text-sm font-medium text-sidebar-foreground/60 hover:bg-destructive/10 hover:text-destructive transition-all duration-200"
+          className="flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium text-muted-foreground hover:bg-destructive/10 hover:text-destructive"
         >
           <LogOut className="w-5 h-5" />
-          {!collapsed && <span>Logout</span>}
+          <span>Logout</span>
         </Link>
       </div>
     </div>
@@ -180,34 +145,9 @@ const SidebarContent = ({
 
 // Desktop Sidebar
 const DesktopSidebar = ({ isAdmin = false }: { isAdmin: boolean }) => {
-  const [collapsed, setCollapsed] = useState(false);
-
   return (
-    <aside
-      className={cn(
-        "fixed left-0 top-0 z-40 h-screen border-r border-sidebar-border/30 transition-all duration-300 hidden lg:block shadow-xl",
-        collapsed ? "w-20" : "w-64"
-      )}
-    >
-      <div className="flex flex-col h-full">
-        <SidebarContent isAdmin={isAdmin} collapsed={collapsed} />
-        
-        {/* Collapse Toggle */}
-        <div className="absolute bottom-20 right-0 translate-x-1/2">
-          <Button
-            variant="outline"
-            size="icon"
-            className="rounded-full w-8 h-8 bg-card border-border shadow-lg hover:shadow-xl hover:scale-110 transition-all duration-200"
-            onClick={() => setCollapsed(!collapsed)}
-          >
-            {collapsed ? (
-              <ChevronRight className="w-4 h-4" />
-            ) : (
-              <ChevronLeft className="w-4 h-4" />
-            )}
-          </Button>
-        </div>
-      </div>
+    <aside className="fixed left-0 top-0 z-40 h-screen w-64 border-r border-sidebar-border hidden lg:block bg-sidebar">
+      <SidebarContent isAdmin={isAdmin} />
     </aside>
   );
 };

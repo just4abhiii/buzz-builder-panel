@@ -1,17 +1,13 @@
 import { useAuth } from "@/contexts/AuthContext";
 import { useProfile, useSelectedCurrency } from "@/hooks/useProfile";
 import { useWallet } from "@/hooks/useWallet";
-import { useOrders } from "@/hooks/useOrders";
-import { Wallet, Package, Sparkles, Crown } from "lucide-react";
-import { Button } from "@/components/ui/button";
+import { Wallet, Package } from "lucide-react";
 import { useNavigate } from "react-router-dom";
-import { cn } from "@/lib/utils";
 
 const WelcomeHeader = () => {
   const { user } = useAuth();
   const { data: profile } = useProfile();
   const { data: wallet } = useWallet();
-  const { data: orders = [] } = useOrders();
   const { formatCurrency } = useSelectedCurrency();
   const navigate = useNavigate();
 
@@ -20,82 +16,38 @@ const WelcomeHeader = () => {
                    "User";
 
   return (
-    <div className="space-y-3">
-      {/* Welcome Banner - Clean Gradient */}
-      <div 
-        className="relative overflow-hidden rounded-2xl p-4"
-        style={{
-          background: "linear-gradient(135deg, hsl(230, 85%, 55%) 0%, hsl(270, 70%, 50%) 50%, hsl(185, 80%, 45%) 100%)"
-        }}
-      >
-        <div className="relative flex items-center justify-between gap-3">
-          <div className="min-w-0 flex-1">
-            <div className="flex items-center gap-1.5 mb-0.5">
-              <Crown className="w-3.5 h-3.5 text-yellow-300" />
-              <span className="text-[11px] text-white/80 font-medium">Welcome back,</span>
-            </div>
-            <h1 className="text-lg font-bold text-white uppercase tracking-wide truncate">
-              {userName}
-            </h1>
-          </div>
-          <Button
-            onClick={() => navigate("/wallet")}
-            size="sm"
-            className="bg-white text-primary hover:bg-white/90 rounded-full px-4 h-9 text-xs font-bold shadow-lg shrink-0 gap-1.5"
-          >
-            <Sparkles className="w-3.5 h-3.5" />
-            Recharge
-          </Button>
-        </div>
+    <div className="space-y-4">
+      {/* Welcome Text */}
+      <div>
+        <p className="text-sm text-muted-foreground">Welcome back,</p>
+        <h1 className="text-xl font-bold text-foreground">{userName}</h1>
       </div>
 
-      {/* Stats Row - 2 Clean Cards */}
-      <div className="grid grid-cols-2 gap-2.5">
-        {/* Balance Card */}
+      {/* Stats Cards */}
+      <div className="grid grid-cols-2 gap-3">
         <button
           onClick={() => navigate("/wallet")}
-          className={cn(
-            "relative rounded-xl p-3 text-left transition-all duration-200",
-            "hover:scale-[1.02] active:scale-[0.98]"
-          )}
-          style={{
-            background: "linear-gradient(135deg, hsl(230, 80%, 58%) 0%, hsl(240, 75%, 50%) 100%)"
-          }}
+          className="flex items-center gap-3 p-4 rounded-xl bg-card border border-border hover:border-primary/50 text-left"
         >
-          <div className="flex items-center gap-2.5">
-            <div className="w-9 h-9 rounded-lg bg-white/20 flex items-center justify-center shrink-0">
-              <Wallet className="w-4.5 h-4.5 text-white" />
-            </div>
-            <div className="min-w-0">
-              <p className="text-[10px] text-white/70 font-semibold uppercase tracking-wide">Balance</p>
-              <p className="text-base font-bold text-white truncate">
-                {formatCurrency(wallet?.balance || 0)}
-              </p>
-            </div>
+          <div className="w-10 h-10 rounded-lg bg-primary/10 flex items-center justify-center">
+            <Wallet className="w-5 h-5 text-primary" />
+          </div>
+          <div>
+            <p className="text-xs text-muted-foreground">Balance</p>
+            <p className="text-lg font-bold text-foreground">{formatCurrency(wallet?.balance || 0)}</p>
           </div>
         </button>
 
-        {/* Orders Card */}
         <button
           onClick={() => navigate("/orders")}
-          className={cn(
-            "relative rounded-xl p-3 text-left transition-all duration-200",
-            "hover:scale-[1.02] active:scale-[0.98]"
-          )}
-          style={{
-            background: "linear-gradient(135deg, hsl(270, 70%, 55%) 0%, hsl(280, 75%, 45%) 100%)"
-          }}
+          className="flex items-center gap-3 p-4 rounded-xl bg-card border border-border hover:border-primary/50 text-left"
         >
-          <div className="flex items-center gap-2.5">
-            <div className="w-9 h-9 rounded-lg bg-white/20 flex items-center justify-center shrink-0">
-              <Package className="w-4.5 h-4.5 text-white" />
-            </div>
-            <div className="min-w-0">
-              <p className="text-[10px] text-white/70 font-semibold uppercase tracking-wide">Orders</p>
-              <p className="text-base font-bold text-white">
-                {orders.length}
-              </p>
-            </div>
+          <div className="w-10 h-10 rounded-lg bg-accent/10 flex items-center justify-center">
+            <Package className="w-5 h-5 text-accent" />
+          </div>
+          <div>
+            <p className="text-xs text-muted-foreground">Total Orders</p>
+            <p className="text-lg font-bold text-foreground">View All</p>
           </div>
         </button>
       </div>

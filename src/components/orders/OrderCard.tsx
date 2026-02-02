@@ -36,7 +36,7 @@ import {
 import { cn } from "@/lib/utils";
 import { Order } from "@/hooks/useOrders";
 import { format } from "date-fns";
-import { motion } from "framer-motion";
+
 import { useIsAdmin } from "@/hooks/useUserRole";
 import { useDripRunLogs } from "@/hooks/useDripRunLogs";
 
@@ -121,10 +121,8 @@ const OrderCard = ({
   const canCancelOrder = ["pending", "processing"].includes(order.status);
 
   return (
-    <motion.div 
-      initial={{ opacity: 0, y: 10 }}
-      animate={{ opacity: 1, y: 0 }}
-      className="group bg-card border border-border rounded-2xl overflow-hidden shadow-sm hover:shadow-md transition-all duration-300 touch-manipulation"
+    <div 
+      className="group bg-card border border-border rounded-xl overflow-hidden shadow-sm"
     >
       {/* Top accent bar based on status */}
       <div className={cn("h-1 w-full", status.bgClass.replace('bg-', 'bg-').replace('/10', ''))} 
@@ -492,7 +490,7 @@ interval: ${order.drip_interval ? (
           )}
         </div>
       </div>
-    </motion.div>
+    </div>
   );
 };
 

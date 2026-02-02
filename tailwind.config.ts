@@ -26,8 +26,7 @@ export default {
     },
     extend: {
       fontFamily: {
-        sans: ['Inter', 'system-ui', 'sans-serif'],
-        display: ['Space Grotesk', 'Inter', 'system-ui', 'sans-serif'],
+        sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
       },
       colors: {
         border: "hsl(var(--border))",
@@ -90,11 +89,9 @@ export default {
         "2xl": "calc(var(--radius) + 8px)",
       },
       boxShadow: {
-        'glow': '0 0 60px hsl(230, 85%, 60%, 0.25)',
-        'glow-sm': '0 0 30px hsl(230, 85%, 60%, 0.15)',
-        'glow-accent': '0 0 40px hsl(185, 80%, 45%, 0.2)',
-        'premium': '0 8px 32px hsl(220 50% 10% / 0.12)',
-        'premium-lg': '0 16px 48px hsl(220 50% 10% / 0.16)',
+        'soft': '0 2px 8px hsl(220 20% 15% / 0.04)',
+        'medium': '0 4px 16px hsl(220 20% 15% / 0.06)',
+        'large': '0 8px 32px hsl(220 20% 15% / 0.08)',
       },
       spacing: {
         '18': '4.5rem',
@@ -107,27 +104,19 @@ export default {
       minWidth: {
         'touch': '44px',
       },
-      /* All keyframes and animations disabled site-wide */
       keyframes: {
-        /* Accordion keyframes kept for Radix UI but animations disabled via CSS */
         "accordion-down": {
-          from: { height: "0" },
-          to: { height: "var(--radix-accordion-content-height)" },
+          from: { height: "0", opacity: "0" },
+          to: { height: "var(--radix-accordion-content-height)", opacity: "1" },
         },
         "accordion-up": {
-          from: { height: "var(--radix-accordion-content-height)" },
-          to: { height: "0" },
+          from: { height: "var(--radix-accordion-content-height)", opacity: "1" },
+          to: { height: "0", opacity: "0" },
         },
       },
       animation: {
-        /* All animations disabled - classes exist but do nothing due to global CSS override */
-        "accordion-down": "none",
-        "accordion-up": "none",
-        "fade-in": "none",
-        "scale-in": "none",
-      },
-      backdropBlur: {
-        xs: '2px',
+        "accordion-down": "accordion-down 0.2s ease-out",
+        "accordion-up": "accordion-up 0.2s ease-out",
       },
     },
   },
