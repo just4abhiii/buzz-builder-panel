@@ -401,8 +401,6 @@ const NewOrder = () => {
           onOpenChange={setSaveTemplateOpen}
           templateData={{
             service_id: selectedService || undefined,
-            quantity: qty || undefined,
-            is_drip_feed: dripFeedEnabled,
             drip_runs: parseInt(dripRuns) || undefined,
             drip_interval: parseInt(dripInterval) || undefined,
             drip_interval_unit: intervalUnit,
