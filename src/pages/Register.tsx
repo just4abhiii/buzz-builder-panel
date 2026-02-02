@@ -88,12 +88,12 @@ const Register = () => {
   }
 
   return (
-    <div className="min-h-screen flex items-center justify-center bg-background px-4 py-8">
+    <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-background via-background to-primary/5 px-4 py-8">
       <div className="w-full max-w-md">
-        <div className="bg-card border border-border rounded-xl shadow-sm p-6 sm:p-8">
+        <div className="bg-card border border-border rounded-2xl shadow-lg p-6 sm:p-8">
           {/* Logo */}
           <Link to="/" className="flex items-center justify-center gap-3 mb-8">
-            <img src={logoIcon} alt={BRAND_NAME} className="w-12 h-12 rounded-xl" />
+            <img src={logoIcon} alt={BRAND_NAME} className="w-14 h-14 rounded-xl shadow-md" />
           </Link>
 
           <div className="text-center mb-8">
@@ -155,7 +155,7 @@ const Register = () => {
                 <button
                   type="button"
                   onClick={() => setShowPassword(!showPassword)}
-                  className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground"
+                  className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground transition-colors"
                 >
                   {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
                 </button>
@@ -181,7 +181,7 @@ const Register = () => {
               {errors.confirmPassword && <p className="text-xs text-destructive">{errors.confirmPassword}</p>}
             </div>
 
-            <div className="flex items-start gap-3 p-3 rounded-lg bg-secondary/50">
+            <div className="flex items-start gap-3 p-3 rounded-xl bg-secondary/50 border border-border">
               <Checkbox
                 id="terms"
                 checked={agreeToTerms}
@@ -190,23 +190,40 @@ const Register = () => {
               />
               <Label htmlFor="terms" className="text-xs text-muted-foreground leading-relaxed cursor-pointer">
                 I agree to the{" "}
-                <Link to="/terms" className="text-primary hover:underline">Terms</Link> and{" "}
-                <Link to="/privacy" className="text-primary hover:underline">Privacy Policy</Link>
+                <Link to="/terms" className="text-primary font-medium hover:underline">Terms of Service</Link> and{" "}
+                <Link to="/privacy" className="text-primary font-medium hover:underline">Privacy Policy</Link>
               </Label>
             </div>
 
-            <Button type="submit" className="w-full" disabled={isLoading}>
+            <Button type="submit" className="w-full h-11 font-semibold" disabled={isLoading}>
               {isLoading ? <Loader2 className="w-4 h-4 animate-spin" /> : "Create Account"}
             </Button>
           </form>
 
-          <p className="text-center text-sm text-muted-foreground mt-6">
-            Already have an account?{" "}
-            <Link to="/login" className="text-primary font-medium hover:underline">
-              Sign In
-            </Link>
-          </p>
+          {/* Divider */}
+          <div className="relative my-6">
+            <div className="absolute inset-0 flex items-center">
+              <div className="w-full border-t border-border"></div>
+            </div>
+            <div className="relative flex justify-center text-xs">
+              <span className="bg-card px-3 text-muted-foreground">Already registered?</span>
+            </div>
+          </div>
+
+          {/* Sign In CTA */}
+          <Link to="/login" className="block">
+            <Button variant="outline" className="w-full h-11 font-semibold border-2 border-primary/30 hover:border-primary hover:bg-primary/5 text-primary transition-all">
+              Sign In to Your Account
+            </Button>
+          </Link>
         </div>
+
+        {/* Back to Home */}
+        <p className="text-center text-sm text-muted-foreground mt-6">
+          <Link to="/" className="hover:text-foreground transition-colors">
+            ← Back to Home
+          </Link>
+        </p>
       </div>
     </div>
   );

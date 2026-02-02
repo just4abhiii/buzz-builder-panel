@@ -66,12 +66,12 @@ const Login = () => {
   }
 
   return (
-    <div className="min-h-screen flex items-center justify-center bg-background px-4 py-8">
+    <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-background via-background to-primary/5 px-4 py-8">
       <div className="w-full max-w-md">
-        <div className="bg-card border border-border rounded-xl shadow-sm p-6 sm:p-8">
+        <div className="bg-card border border-border rounded-2xl shadow-lg p-6 sm:p-8">
           {/* Logo */}
           <Link to="/" className="flex items-center justify-center gap-3 mb-8">
-            <img src={logoIcon} alt={BRAND_NAME} className="w-12 h-12 rounded-xl" />
+            <img src={logoIcon} alt={BRAND_NAME} className="w-14 h-14 rounded-xl shadow-md" />
           </Link>
 
           <div className="text-center mb-8">
@@ -101,8 +101,8 @@ const Login = () => {
             <div className="space-y-2">
               <div className="flex items-center justify-between">
                 <Label htmlFor="password">Password</Label>
-                <Link to="/forgot-password" className="text-xs text-primary hover:underline">
-                  Forgot?
+                <Link to="/forgot-password" className="text-xs text-primary font-medium hover:underline transition-colors">
+                  Forgot Password?
                 </Link>
               </div>
               <div className="relative">
@@ -120,7 +120,7 @@ const Login = () => {
                 <button
                   type="button"
                   onClick={() => setShowPassword(!showPassword)}
-                  className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground"
+                  className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground transition-colors"
                 >
                   {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
                 </button>
@@ -128,18 +128,35 @@ const Login = () => {
               {errors.password && <p className="text-xs text-destructive">{errors.password}</p>}
             </div>
 
-            <Button type="submit" className="w-full" disabled={isLoading}>
+            <Button type="submit" className="w-full h-11 font-semibold" disabled={isLoading}>
               {isLoading ? <Loader2 className="w-4 h-4 animate-spin" /> : "Sign In"}
             </Button>
           </form>
 
-          <p className="text-center text-sm text-muted-foreground mt-6">
-            Don't have an account?{" "}
-            <Link to="/register" className="text-primary font-medium hover:underline">
-              Sign Up
-            </Link>
-          </p>
+          {/* Divider */}
+          <div className="relative my-6">
+            <div className="absolute inset-0 flex items-center">
+              <div className="w-full border-t border-border"></div>
+            </div>
+            <div className="relative flex justify-center text-xs">
+              <span className="bg-card px-3 text-muted-foreground">New to {BRAND_NAME}?</span>
+            </div>
+          </div>
+
+          {/* Sign Up CTA */}
+          <Link to="/register" className="block">
+            <Button variant="outline" className="w-full h-11 font-semibold border-2 border-primary/30 hover:border-primary hover:bg-primary/5 text-primary transition-all">
+              Create New Account
+            </Button>
+          </Link>
         </div>
+
+        {/* Back to Home */}
+        <p className="text-center text-sm text-muted-foreground mt-6">
+          <Link to="/" className="hover:text-foreground transition-colors">
+            ← Back to Home
+          </Link>
+        </p>
       </div>
     </div>
   );
