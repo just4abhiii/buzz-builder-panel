@@ -22,6 +22,7 @@ interface DripFeedSectionProps {
   onIntervalUnitChange: (unit: "minutes" | "hours" | "days") => void;
   quantity: number;
   minQuantity: number;
+  serviceId?: string;
 }
 
 const iconMap: Record<string, React.ComponentType<{ className?: string }>> = {
@@ -110,15 +111,21 @@ const DripFeedSection = ({
   onIntervalUnitChange,
   quantity,
   minQuantity,
+  serviceId,
 }: DripFeedSectionProps) => {
-  const { data: userTemplates = [] } = useUserSpeedTemplates();
+  const { data: userTemplates = [] } = useUserSpeedTemplates(serviceId);
   
   const parsedRuns = parseInt(runs) || 0;
   const parsedInterval = parseInt(interval) || 0;
   const perBatch = parsedRuns > 0 ? Math.floor(quantity / parsedRuns) : 0;
 
+  // Filter user templates that match this service or are global
+  const filteredUserTemplates = userTemplates.filter((t: UserSpeedTemplate) => 
+    !t.service_id || t.service_id === serviceId
+  );
+
   // Convert user templates to preset format
-  const userPresets = userTemplates.map((t: UserSpeedTemplate) => {
+  const userPresets = filteredUserTemplates.map((t: UserSpeedTemplate) => {
     const colors = colorMap[t.color] || colorMap.primary;
     return {
       name: t.name,

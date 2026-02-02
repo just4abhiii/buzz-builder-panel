@@ -719,6 +719,7 @@ export type Database = {
           is_default: boolean | null
           name: string
           runs: number
+          service_id: string | null
           sort_order: number | null
           updated_at: string | null
           user_id: string
@@ -733,6 +734,7 @@ export type Database = {
           is_default?: boolean | null
           name: string
           runs?: number
+          service_id?: string | null
           sort_order?: number | null
           updated_at?: string | null
           user_id: string
@@ -747,11 +749,20 @@ export type Database = {
           is_default?: boolean | null
           name?: string
           runs?: number
+          service_id?: string | null
           sort_order?: number | null
           updated_at?: string | null
           user_id?: string
         }
-        Relationships: []
+        Relationships: [
+          {
+            foreignKeyName: "user_speed_templates_service_id_fkey"
+            columns: ["service_id"]
+            isOneToOne: false
+            referencedRelation: "services"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       wallets: {
         Row: {
