@@ -192,45 +192,6 @@ const DashboardLayout = ({ children }: DashboardLayoutProps) => {
             </div>
           </div>
           
-          {/* Platform Chips - Shown on relevant pages */}
-          {showPlatformChips && platforms.length > 0 && (
-            <div className="px-3 sm:px-6 lg:px-8 py-2 overflow-x-auto scrollbar-hide">
-              <div 
-                className="rounded-full p-1.5 inline-flex gap-1.5 min-w-max"
-                style={{
-                  background: "linear-gradient(135deg, #1e3a5c 0%, #0f2744 100%)"
-                }}
-              >
-                {/* All Button */}
-                <button
-                  onClick={() => handlePlatformClick()}
-                  className="flex items-center gap-2 px-4 py-2 rounded-full text-sm font-medium transition-all bg-[#3B82F6] text-white shadow-lg"
-                >
-                  <CheckCircle className="w-4 h-4" />
-                  All
-                </button>
-                
-                {/* Platform Buttons */}
-                {platforms.map((platform) => (
-                  <button
-                    key={platform}
-                    onClick={() => handlePlatformClick(platform)}
-                    className="flex items-center gap-2 px-4 py-2 rounded-full text-sm font-medium transition-all text-white/80 hover:text-white hover:bg-white/10"
-                  >
-                    <span className={cn(
-                      "w-6 h-6 rounded-full flex items-center justify-center text-white shrink-0",
-                      getPlatformColor(platform)
-                    )}>
-                      {getPlatformIcon(platform)}
-                    </span>
-                    <span className="truncate max-w-[120px]">
-                      {platform.length > 18 ? platform.slice(0, 15) + "..." : platform}
-                    </span>
-                  </button>
-                ))}
-              </div>
-            </div>
-          )}
         </header>
 
         {/* Main Content */}
