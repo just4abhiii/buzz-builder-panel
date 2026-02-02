@@ -80,35 +80,35 @@ const Landing = () => {
   const { user } = useAuth();
   
   return (
-    <div className="min-h-screen bg-background overflow-x-hidden">
+    <div className="min-h-screen bg-background overflow-x-hidden w-full max-w-full">
       <Navbar />
 
       {/* Hero Section - Clean & Bold */}
-      <section className="relative pt-20 sm:pt-28 pb-12 sm:pb-20">
+      <section className="relative pt-20 sm:pt-24 md:pt-28 pb-10 sm:pb-16 md:pb-20 px-4">
         {/* Subtle Background */}
         <div className="absolute inset-0 overflow-hidden pointer-events-none">
-          <div className="absolute top-20 right-0 w-[600px] h-[600px] bg-primary/5 rounded-full blur-[120px]" />
-          <div className="absolute bottom-0 left-0 w-[500px] h-[500px] bg-accent/5 rounded-full blur-[100px]" />
+          <div className="absolute top-20 right-0 w-[300px] sm:w-[400px] lg:w-[600px] h-[300px] sm:h-[400px] lg:h-[600px] bg-primary/5 rounded-full blur-[80px] sm:blur-[120px]" />
+          <div className="absolute bottom-0 left-0 w-[250px] sm:w-[350px] lg:w-[500px] h-[250px] sm:h-[350px] lg:h-[500px] bg-accent/5 rounded-full blur-[60px] sm:blur-[100px]" />
         </div>
 
-        <div className="container relative mx-auto px-4 sm:px-6 lg:px-8">
+        <div className="container relative mx-auto px-0 sm:px-6 lg:px-8 max-w-6xl">
           {/* Main Content */}
-          <div className="text-center max-w-4xl mx-auto mb-12 sm:mb-16">
+          <div className="text-center max-w-4xl mx-auto mb-8 sm:mb-12 lg:mb-16">
             {/* Badge */}
-            <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-primary/10 border border-primary/20 text-primary text-sm font-semibold mb-6">
-              <div className="w-2 h-2 rounded-full bg-success animate-pulse" />
+            <div className="inline-flex items-center gap-2 px-3 sm:px-4 py-1.5 sm:py-2 rounded-full bg-primary/10 border border-primary/20 text-primary text-xs sm:text-sm font-semibold mb-4 sm:mb-6">
+              <div className="w-1.5 h-1.5 sm:w-2 sm:h-2 rounded-full bg-success animate-pulse" />
               #1 Trusted SMM Panel in India
             </div>
 
             {/* Headline */}
-            <h1 className="text-4xl sm:text-5xl md:text-6xl lg:text-7xl font-display font-bold text-foreground leading-[1.1] mb-6 tracking-tight">
+            <h1 className="text-3xl sm:text-4xl md:text-5xl lg:text-6xl xl:text-7xl font-display font-bold text-foreground leading-[1.1] mb-4 sm:mb-6 tracking-tight px-2">
               Grow Your
               <span className="block gradient-text">Social Media</span>
               <span className="block text-foreground">Like Never Before</span>
             </h1>
 
             {/* Subtitle */}
-            <p className="text-lg sm:text-xl text-muted-foreground max-w-2xl mx-auto mb-8 leading-relaxed">
+            <p className="text-base sm:text-lg md:text-xl text-muted-foreground max-w-xl sm:max-w-2xl mx-auto mb-6 sm:mb-8 leading-relaxed px-4">
               Cheapest prices. Fastest delivery. Real results.
               <span className="block mt-1 text-foreground font-medium">
                 Join 100,000+ customers growing with us.
@@ -116,14 +116,14 @@ const Landing = () => {
             </p>
 
             {/* CTA */}
-            <div className="flex flex-col sm:flex-row items-center justify-center gap-4 mb-10">
-              <Button variant="hero" size="xl" asChild className="w-full sm:w-auto text-base">
+            <div className="flex flex-col sm:flex-row items-center justify-center gap-3 sm:gap-4 mb-8 sm:mb-10 px-4">
+              <Button variant="hero" size="lg" asChild className="w-full sm:w-auto text-sm sm:text-base h-12 sm:h-14 touch-manipulation">
                 <Link to="/register" className="gap-2">
                   Start Growing Now
-                  <ArrowRight className="w-5 h-5" />
+                  <ArrowRight className="w-4 h-4 sm:w-5 sm:h-5" />
                 </Link>
               </Button>
-              <Button variant="outline" size="xl" asChild className="w-full sm:w-auto gap-2">
+              <Button variant="outline" size="lg" asChild className="w-full sm:w-auto gap-2 h-12 sm:h-14 touch-manipulation">
                 <Link to="/services">
                   View All Services
                 </Link>
@@ -131,10 +131,10 @@ const Landing = () => {
             </div>
 
             {/* Trust Points */}
-            <div className="flex flex-wrap items-center justify-center gap-x-6 gap-y-2 text-sm text-muted-foreground">
-              {["No Password Needed", "Instant Start", "Money Back Guarantee", "Secure Payment"].map((item) => (
-                <span key={item} className="flex items-center gap-1.5">
-                  <CheckCircle2 className="w-4 h-4 text-success" />
+            <div className="flex flex-wrap items-center justify-center gap-x-4 sm:gap-x-6 gap-y-2 text-xs sm:text-sm text-muted-foreground px-2">
+              {["No Password Needed", "Instant Start", "Money Back", "Secure"].map((item) => (
+                <span key={item} className="flex items-center gap-1 sm:gap-1.5">
+                  <CheckCircle2 className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-success shrink-0" />
                   {item}
                 </span>
               ))}
@@ -142,8 +142,8 @@ const Landing = () => {
           </div>
 
           {/* Video Section */}
-          <div className="max-w-4xl mx-auto mb-16 sm:mb-20">
-            <div className="relative rounded-2xl overflow-hidden shadow-2xl border border-border/50 bg-card">
+          <div className="max-w-4xl mx-auto mb-12 sm:mb-16 lg:mb-20">
+            <div className="relative rounded-xl sm:rounded-2xl overflow-hidden shadow-xl sm:shadow-2xl border border-border/50 bg-card">
               {/* Video Embed - Replace VIDEO_ID with actual YouTube video ID */}
               <div className="aspect-video w-full bg-muted">
                 <iframe
@@ -155,45 +155,46 @@ const Landing = () => {
                 />
               </div>
               {/* Video Overlay Label */}
-              <div className="absolute top-4 left-4 flex items-center gap-2 px-3 py-1.5 rounded-full bg-black/70 backdrop-blur-sm text-white text-sm font-medium">
-                <Play className="w-4 h-4 fill-current" />
-                Watch How It Works
+              <div className="absolute top-2 left-2 sm:top-4 sm:left-4 flex items-center gap-1.5 sm:gap-2 px-2 sm:px-3 py-1 sm:py-1.5 rounded-full bg-black/70 backdrop-blur-sm text-white text-xs sm:text-sm font-medium">
+                <Play className="w-3 h-3 sm:w-4 sm:h-4 fill-current" />
+                <span className="hidden xs:inline">Watch How It Works</span>
+                <span className="xs:hidden">Watch</span>
               </div>
             </div>
           </div>
 
           {/* Platform Pills */}
-          <div className="max-w-3xl mx-auto mb-16 sm:mb-20">
-            <p className="text-center text-sm text-muted-foreground mb-4 font-medium">
+          <div className="max-w-3xl mx-auto mb-12 sm:mb-16 lg:mb-20">
+            <p className="text-center text-xs sm:text-sm text-muted-foreground mb-3 sm:mb-4 font-medium">
               All Major Platforms Supported
             </p>
-            <div className="flex flex-wrap justify-center gap-3">
+            <div className="flex flex-wrap justify-center gap-2 sm:gap-3 px-2">
               {platforms.map((platform) => (
                 <div
                   key={platform.name}
-                  className={`flex items-center gap-2 px-5 py-2.5 rounded-full bg-gradient-to-r ${platform.color} text-white font-semibold text-sm shadow-lg hover:scale-105 transition-transform cursor-default`}
+                  className={`flex items-center gap-1.5 sm:gap-2 px-3 sm:px-5 py-2 sm:py-2.5 rounded-full bg-gradient-to-r ${platform.color} text-white font-semibold text-xs sm:text-sm shadow-md sm:shadow-lg hover:scale-105 transition-transform cursor-default touch-manipulation`}
                 >
                   {platform.icon}
-                  {platform.name}
+                  <span className="hidden xs:inline">{platform.name}</span>
                 </div>
               ))}
             </div>
           </div>
 
           {/* Stats Grid */}
-          <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 max-w-4xl mx-auto">
+          <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4 max-w-4xl mx-auto px-2">
             {stats.map((stat) => (
               <div
                 key={stat.label}
-                className="text-center p-6 rounded-2xl bg-card border border-border/60 shadow-lg hover:shadow-xl hover:border-primary/30 transition-all group"
+                className="text-center p-4 sm:p-6 rounded-xl sm:rounded-2xl bg-card border border-border/60 shadow-md sm:shadow-lg hover:shadow-xl hover:border-primary/30 transition-all group"
               >
-                <div className="w-12 h-12 mx-auto mb-3 rounded-xl bg-primary/10 flex items-center justify-center text-primary group-hover:scale-110 transition-transform">
+                <div className="w-10 h-10 sm:w-12 sm:h-12 mx-auto mb-2 sm:mb-3 rounded-lg sm:rounded-xl bg-primary/10 flex items-center justify-center text-primary group-hover:scale-110 transition-transform">
                   {stat.icon}
                 </div>
-                <p className="text-3xl sm:text-4xl font-display font-bold gradient-text mb-1">
+                <p className="text-2xl sm:text-3xl lg:text-4xl font-display font-bold gradient-text mb-0.5 sm:mb-1">
                   {stat.value}
                 </p>
-                <p className="text-sm text-muted-foreground">{stat.label}</p>
+                <p className="text-xs sm:text-sm text-muted-foreground">{stat.label}</p>
               </div>
             ))}
           </div>
