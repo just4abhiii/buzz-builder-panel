@@ -30,6 +30,9 @@ export const useWallet = () => {
       return data as Wallet | null;
     },
     enabled: !!user,
-    staleTime: 15_000, // 15 seconds - balance updates need to be fairly fresh
+    staleTime: 30_000, // 30 seconds
+    gcTime: 120_000, // 2 minutes cache
+    refetchOnWindowFocus: false,
+    refetchOnMount: false,
   });
 };

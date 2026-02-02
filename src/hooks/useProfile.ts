@@ -42,7 +42,10 @@ export const useProfile = () => {
       return data as UserProfile | null;
     },
     enabled: !!user,
-    staleTime: 60_000, // 1 minute - profile rarely changes
+    staleTime: 300_000, // 5 minutes
+    gcTime: 600_000, // 10 minutes cache
+    refetchOnWindowFocus: false,
+    refetchOnMount: false,
   });
 };
 
@@ -87,7 +90,10 @@ export const useCurrencies = () => {
       if (error) throw error;
       return data as Currency[];
     },
-    staleTime: 300_000, // 5 minutes - currencies very rarely change
+    staleTime: 600_000, // 10 minutes - currencies very rarely change
+    gcTime: 1800_000, // 30 minutes cache
+    refetchOnWindowFocus: false,
+    refetchOnMount: false,
   });
 };
 
