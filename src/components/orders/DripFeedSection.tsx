@@ -282,21 +282,10 @@ const DripFeedSection = ({
             {/* User Templates Section */}
             {(userPresets.length > 0) && (
               <div className="space-y-2">
-                <div className="flex items-center justify-between">
-                  <Label className="text-[10px] sm:text-xs text-accent uppercase tracking-wider font-bold flex items-center gap-1.5">
-                    <User className="w-3 h-3 sm:w-3.5 sm:h-3.5" />
-                    My Templates
-                  </Label>
-                  <Button
-                    variant="ghost"
-                    size="sm"
-                    className="h-6 text-[10px] text-muted-foreground hover:text-primary gap-1"
-                    onClick={() => navigate("/settings")}
-                  >
-                    <Plus className="w-3 h-3" />
-                    New
-                  </Button>
-                </div>
+              <Label className="text-[10px] sm:text-xs text-accent uppercase tracking-wider font-bold flex items-center gap-1.5">
+                <User className="w-3 h-3 sm:w-3.5 sm:h-3.5" />
+                My Templates
+              </Label>
                 <div className="grid grid-cols-3 gap-2">
                   {userPresets.map((preset) => (
                     <button
