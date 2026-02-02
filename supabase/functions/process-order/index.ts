@@ -326,6 +326,23 @@ Deno.serve(async (req) => {
         }
       }
 
+      // Create referral earning automatically (10% commission to referrer)
+      try {
+        const { error: refError } = await supabase.rpc('create_referral_earning', {
+          p_order_id: order_id,
+          p_user_id: order.user_id,
+          p_order_amount: order.price
+        })
+        
+        if (refError) {
+          console.error('Error creating referral earning:', refError)
+        } else {
+          console.log(`Referral earning check completed for order ${order_id}`)
+        }
+      } catch (refErr) {
+        console.error('Referral earning creation failed:', refErr)
+      }
+
       console.log(`Order ${order_id} successfully sent to provider. Provider order ID: ${providerData.order}`)
 
       return new Response(

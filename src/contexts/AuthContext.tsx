@@ -7,7 +7,7 @@ interface AuthContextType {
   user: User | null;
   session: Session | null;
   loading: boolean;
-  signUp: (email: string, password: string, name: string) => Promise<{ error: Error | null; user: User | null }>;
+  signUp: (email: string, password: string, name: string, referrerCode?: string) => Promise<{ error: Error | null; user: User | null }>;
   signIn: (email: string, password: string) => Promise<{ error: Error | null }>;
   signOut: () => Promise<void>;
 }
@@ -65,18 +65,25 @@ export const AuthProvider = ({ children }: AuthProviderProps) => {
     };
   }, []);
 
-  const signUp = async (email: string, password: string, name: string) => {
+  const signUp = async (email: string, password: string, name: string, referrerCode?: string) => {
     try {
       const redirectUrl = `${window.location.origin}/`;
+      
+      // Build user metadata - include referrer code if present
+      const userData: Record<string, string> = {
+        full_name: name,
+      };
+      
+      if (referrerCode) {
+        userData.referrer_code = referrerCode.toUpperCase();
+      }
       
       const { data, error } = await supabase.auth.signUp({
         email,
         password,
         options: {
           emailRedirectTo: redirectUrl,
-          data: {
-            full_name: name,
-          },
+          data: userData,
         },
       });
 

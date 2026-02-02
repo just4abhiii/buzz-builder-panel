@@ -415,7 +415,7 @@ export type Database = {
           {
             foreignKeyName: "referral_earnings_order_id_fkey"
             columns: ["order_id"]
-            isOneToOne: false
+            isOneToOne: true
             referencedRelation: "orders"
             referencedColumns: ["id"]
           },
@@ -855,6 +855,10 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      create_referral_earning: {
+        Args: { p_order_amount: number; p_order_id: string; p_user_id: string }
+        Returns: undefined
+      }
       has_role: {
         Args: {
           _role: Database["public"]["Enums"]["app_role"]
