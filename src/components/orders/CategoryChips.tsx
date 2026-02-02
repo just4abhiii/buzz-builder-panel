@@ -3,7 +3,6 @@ import {
   Instagram, 
   Youtube, 
   Facebook, 
-  CheckCircle,
   Send
 } from "lucide-react";
 
@@ -27,54 +26,53 @@ const XIcon = ({ className }: { className?: string }) => (
   </svg>
 );
 
-// Fixed platform list with proper icons and colors
+// Platform configuration
 const PLATFORMS = [
   {
     id: "instagram",
-    name: "Instagram Services",
+    name: "Instagram",
     icon: Instagram,
-    color: "bg-gradient-to-br from-[#f09433] via-[#e6683c] to-[#bc1888]",
+    bgColor: "bg-gradient-to-br from-[#f09433] via-[#e6683c] to-[#bc1888]",
     iconBg: "bg-gradient-to-br from-[#f09433] via-[#e6683c] to-[#bc1888]"
   },
   {
     id: "youtube",
-    name: "YouTube Services",
+    name: "YouTube",
     icon: Youtube,
-    color: "bg-[#FF0000]",
+    bgColor: "bg-[#FF0000]",
     iconBg: "bg-[#FF0000]"
   },
   {
     id: "telegram",
-    name: "Telegram Services",
+    name: "Telegram",
     icon: Send,
-    color: "bg-[#0088cc]",
+    bgColor: "bg-[#0088cc]",
     iconBg: "bg-[#0088cc]"
   },
   {
     id: "facebook",
-    name: "Facebook Services",
+    name: "Facebook",
     icon: Facebook,
-    color: "bg-[#1877F2]",
+    bgColor: "bg-[#1877F2]",
     iconBg: "bg-[#1877F2]"
   },
   {
     id: "twitter",
-    name: "Twitter/X Services",
+    name: "X",
     icon: XIcon,
-    color: "bg-[#1DA1F2]",
-    iconBg: "bg-[#1DA1F2]"
+    bgColor: "bg-black",
+    iconBg: "bg-black"
   },
   {
     id: "tiktok",
-    name: "TikTok Services",
+    name: "TikTok",
     icon: TikTokIcon,
-    color: "bg-black",
-    iconBg: "bg-black"
+    bgColor: "bg-black",
+    iconBg: "bg-gradient-to-br from-[#00f2ea] to-[#ff0050]"
   }
 ];
 
 const CategoryChips = ({ categories, selectedCategory, onSelect }: CategoryChipsProps) => {
-  // Check which platforms have services
   const availablePlatforms = PLATFORMS.filter(platform => 
     categories.some(cat => cat.toLowerCase().includes(platform.id))
   );
@@ -85,7 +83,6 @@ const CategoryChips = ({ categories, selectedCategory, onSelect }: CategoryChips
       return;
     }
     
-    // Find the first matching category for this platform
     const matchingCategory = categories.find(cat => 
       cat.toLowerCase().includes(platformId)
     );
@@ -102,31 +99,31 @@ const CategoryChips = ({ categories, selectedCategory, onSelect }: CategoryChips
 
   return (
     <div className="relative -mx-3 sm:mx-0">
-      {/* Gradient fade on edges for mobile */}
-      <div className="absolute left-0 top-0 bottom-0 w-6 z-10 pointer-events-none sm:hidden" 
+      {/* Fade edges for scroll indication on mobile */}
+      <div className="absolute left-0 top-0 bottom-0 w-4 z-10 pointer-events-none sm:hidden" 
            style={{ background: "linear-gradient(to right, hsl(var(--background)), transparent)" }} />
-      <div className="absolute right-0 top-0 bottom-0 w-6 z-10 pointer-events-none sm:hidden" 
+      <div className="absolute right-0 top-0 bottom-0 w-4 z-10 pointer-events-none sm:hidden" 
            style={{ background: "linear-gradient(to left, hsl(var(--background)), transparent)" }} />
       
+      {/* Chip Container */}
       <div 
-        className="rounded-2xl p-1.5 sm:p-2 overflow-x-auto scrollbar-hide mx-3 sm:mx-0 shadow-lg"
+        className="rounded-2xl p-1.5 overflow-x-auto scrollbar-hide mx-3 sm:mx-0"
         style={{
           background: "linear-gradient(135deg, hsl(225, 55%, 12%) 0%, hsl(230, 60%, 8%) 100%)"
         }}
       >
-        <div className="flex gap-1.5 sm:gap-2 min-w-max">
+        <div className="flex gap-1.5 min-w-max">
           {/* All Chip */}
           <button
             type="button"
             onClick={() => handlePlatformSelect("all")}
             className={cn(
-              "flex items-center gap-2 px-4 sm:px-5 py-2.5 sm:py-3 rounded-xl text-sm font-bold transition-all whitespace-nowrap",
+              "flex items-center justify-center px-4 py-2.5 rounded-xl text-sm font-bold transition-all whitespace-nowrap min-w-[52px]",
               isSelected("all")
-                ? "bg-gradient-to-r from-primary to-accent text-white shadow-lg shadow-primary/30"
-                : "text-white/70 hover:text-white hover:bg-white/10"
+                ? "bg-gradient-to-r from-primary to-accent text-white shadow-md"
+                : "text-white/60 hover:text-white hover:bg-white/10"
             )}
           >
-            {isSelected("all") && <CheckCircle className="w-4 h-4" />}
             All
           </button>
           
@@ -141,21 +138,20 @@ const CategoryChips = ({ categories, selectedCategory, onSelect }: CategoryChips
                 type="button"
                 onClick={() => handlePlatformSelect(platform.id)}
                 className={cn(
-                  "flex items-center gap-2 px-4 sm:px-5 py-2.5 sm:py-3 rounded-xl text-sm font-bold transition-all whitespace-nowrap",
+                  "flex items-center gap-2 px-3 py-2 rounded-xl text-sm font-semibold transition-all whitespace-nowrap",
                   selected
-                    ? cn(platform.color, "text-white shadow-lg")
-                    : "text-white/70 hover:text-white hover:bg-white/10"
+                    ? cn(platform.bgColor, "text-white shadow-md")
+                    : "text-white/60 hover:text-white hover:bg-white/10"
                 )}
               >
                 <span className={cn(
-                  "w-8 h-8 rounded-lg flex items-center justify-center shrink-0 transition-all",
-                  selected ? "bg-white/25 shadow-inner" : platform.iconBg,
+                  "w-7 h-7 rounded-lg flex items-center justify-center shrink-0",
+                  selected ? "bg-white/25" : platform.iconBg,
                   "text-white"
                 )}>
-                  <Icon className="w-4 h-4" />
+                  <Icon className="w-3.5 h-3.5" />
                 </span>
-                <span className="hidden sm:inline">{platform.name}</span>
-                <span className="sm:hidden">{platform.name.split(' ')[0]}</span>
+                <span>{platform.name}</span>
               </button>
             );
           })}
