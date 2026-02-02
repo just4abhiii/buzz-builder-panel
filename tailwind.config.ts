@@ -70,6 +70,13 @@ export default {
           DEFAULT: "hsl(var(--card))",
           foreground: "hsl(var(--card-foreground))",
         },
+        // Unique Color Palette
+        purple: "hsl(var(--purple))",
+        pink: "hsl(var(--pink))",
+        cyan: "hsl(var(--cyan))",
+        orange: "hsl(var(--orange))",
+        lime: "hsl(var(--lime))",
+        blue: "hsl(var(--blue))",
         sidebar: {
           DEFAULT: "hsl(var(--sidebar-background))",
           foreground: "hsl(var(--sidebar-foreground))",

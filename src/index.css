@@ -6,108 +6,134 @@
 
 @layer base {
   :root {
-    /* Clean Light Theme - Soft & Professional */
-    --background: 0 0% 98%;
-    --foreground: 220 20% 15%;
+    /* Vibrant Light Theme - Unique & Colorful */
+    --background: 240 20% 98%;
+    --foreground: 230 25% 15%;
 
     --card: 0 0% 100%;
-    --card-foreground: 220 20% 15%;
+    --card-foreground: 230 25% 15%;
 
     --popover: 0 0% 100%;
-    --popover-foreground: 220 20% 15%;
+    --popover-foreground: 230 25% 15%;
 
-    /* Soft Blue Primary */
-    --primary: 225 70% 55%;
+    /* Vibrant Indigo Primary */
+    --primary: 245 75% 58%;
     --primary-foreground: 0 0% 100%;
 
-    /* Warm Gray Secondary */
-    --secondary: 220 15% 95%;
-    --secondary-foreground: 220 20% 25%;
+    /* Soft Lavender Secondary */
+    --secondary: 250 30% 96%;
+    --secondary-foreground: 245 40% 35%;
 
-    --muted: 220 12% 92%;
-    --muted-foreground: 220 10% 50%;
+    --muted: 240 15% 93%;
+    --muted-foreground: 240 10% 45%;
 
-    /* Teal Accent */
-    --accent: 175 60% 45%;
+    /* Coral/Pink Accent */
+    --accent: 340 80% 60%;
     --accent-foreground: 0 0% 100%;
 
-    --destructive: 0 65% 55%;
-    --destructive-foreground: 0 0% 100%;
-
-    --success: 150 55% 42%;
+    /* Teal Success */
+    --success: 165 65% 42%;
     --success-foreground: 0 0% 100%;
 
-    --warning: 38 90% 50%;
-    --warning-foreground: 0 0% 10%;
+    /* Amber Warning */
+    --warning: 42 95% 52%;
+    --warning-foreground: 30 50% 15%;
 
-    --border: 220 15% 90%;
-    --input: 220 15% 90%;
-    --ring: 225 70% 55%;
+    /* Rose Destructive */
+    --destructive: 350 70% 55%;
+    --destructive-foreground: 0 0% 100%;
 
-    --radius: 0.75rem;
+    --border: 245 20% 90%;
+    --input: 245 20% 90%;
+    --ring: 245 75% 58%;
 
-    /* Sidebar - Clean White */
-    --sidebar-background: 0 0% 100%;
-    --sidebar-foreground: 220 20% 15%;
-    --sidebar-primary: 225 70% 55%;
+    --radius: 0.875rem;
+
+    /* Sidebar - Soft Gradient Feel */
+    --sidebar-background: 250 35% 98%;
+    --sidebar-foreground: 230 25% 15%;
+    --sidebar-primary: 245 75% 58%;
     --sidebar-primary-foreground: 0 0% 100%;
-    --sidebar-accent: 220 15% 96%;
-    --sidebar-accent-foreground: 220 20% 25%;
-    --sidebar-border: 220 15% 92%;
-    --sidebar-ring: 225 70% 55%;
+    --sidebar-accent: 250 40% 96%;
+    --sidebar-accent-foreground: 245 40% 35%;
+    --sidebar-border: 250 25% 92%;
+    --sidebar-ring: 245 75% 58%;
 
-    /* Soft Shadows */
-    --shadow-xs: 0 1px 2px hsl(220 20% 15% / 0.03);
-    --shadow-sm: 0 2px 8px hsl(220 20% 15% / 0.04);
-    --shadow-md: 0 4px 16px hsl(220 20% 15% / 0.06);
-    --shadow-lg: 0 8px 32px hsl(220 20% 15% / 0.08);
-    --shadow-xl: 0 16px 48px hsl(220 20% 15% / 0.10);
+    /* Unique Color Palette */
+    --purple: 270 70% 60%;
+    --pink: 330 75% 60%;
+    --cyan: 185 75% 48%;
+    --orange: 25 90% 55%;
+    --lime: 85 70% 45%;
+    --blue: 215 80% 55%;
+
+    /* Soft Shadows with Color */
+    --shadow-xs: 0 1px 2px hsl(245 30% 20% / 0.04);
+    --shadow-sm: 0 2px 8px hsl(245 30% 20% / 0.06);
+    --shadow-md: 0 4px 16px hsl(245 30% 20% / 0.08);
+    --shadow-lg: 0 8px 32px hsl(245 30% 20% / 0.10);
+    --shadow-xl: 0 16px 48px hsl(245 30% 20% / 0.12);
   }
 
   .dark {
-    /* Dark Theme - Deep & Clean */
-    --background: 222 25% 8%;
-    --foreground: 220 15% 95%;
+    /* Rich Dark Theme - Vibrant Accents */
+    --background: 235 30% 8%;
+    --foreground: 240 15% 95%;
 
-    --card: 222 22% 11%;
-    --card-foreground: 220 15% 95%;
+    --card: 235 28% 12%;
+    --card-foreground: 240 15% 95%;
 
-    --popover: 222 22% 12%;
-    --popover-foreground: 220 15% 95%;
+    --popover: 235 28% 13%;
+    --popover-foreground: 240 15% 95%;
 
-    --primary: 225 75% 60%;
+    /* Vibrant Purple Primary */
+    --primary: 250 80% 65%;
     --primary-foreground: 0 0% 100%;
 
-    --secondary: 222 20% 16%;
-    --secondary-foreground: 220 15% 90%;
+    /* Deep Purple Secondary */
+    --secondary: 235 25% 18%;
+    --secondary-foreground: 250 20% 85%;
 
-    --muted: 222 18% 18%;
-    --muted-foreground: 220 10% 55%;
+    --muted: 235 22% 20%;
+    --muted-foreground: 240 12% 55%;
 
-    --accent: 175 55% 50%;
+    /* Hot Pink Accent */
+    --accent: 335 75% 58%;
     --accent-foreground: 0 0% 100%;
 
-    --destructive: 0 60% 55%;
-    --destructive-foreground: 220 15% 95%;
+    /* Teal Success */
+    --success: 165 60% 48%;
+    --success-foreground: 0 0% 100%;
 
-    --success: 155 50% 45%;
-    --success-foreground: 220 15% 95%;
+    /* Amber Warning */
+    --warning: 40 90% 55%;
+    --warning-foreground: 40 90% 10%;
 
-    --warning: 40 85% 55%;
-    --warning-foreground: 220 15% 95%;
+    /* Rose Destructive */
+    --destructive: 350 65% 55%;
+    --destructive-foreground: 0 0% 100%;
 
-    --border: 222 18% 18%;
-    --input: 222 18% 18%;
-    --ring: 225 75% 60%;
+    --border: 235 22% 20%;
+    --input: 235 22% 20%;
+    --ring: 250 80% 65%;
 
-    --sidebar-background: 222 25% 9%;
-    --sidebar-foreground: 220 15% 95%;
-    --sidebar-primary: 225 75% 60%;
+    /* Dark Sidebar */
+    --sidebar-background: 235 32% 10%;
+    --sidebar-foreground: 240 15% 95%;
+    --sidebar-primary: 250 80% 65%;
     --sidebar-primary-foreground: 0 0% 100%;
-    --sidebar-accent: 222 20% 14%;
-    --sidebar-accent-foreground: 220 15% 90%;
-    --sidebar-border: 222 18% 15%;
-    --sidebar-ring: 225 75% 60%;
+    --sidebar-accent: 235 25% 16%;
+    --sidebar-accent-foreground: 250 20% 85%;
+    --sidebar-border: 235 22% 16%;
+    --sidebar-ring: 250 80% 65%;
+
+    /* Dark Unique Colors */
+    --purple: 270 75% 65%;
+    --pink: 330 80% 65%;
+    --cyan: 185 80% 55%;
+    --orange: 25 95% 58%;
+    --lime: 85 75% 50%;
+    --blue: 215 85% 60%;
   }
 }
 
@@ -188,57 +214,164 @@
 }
 
 @layer components {
-  /* Clean Card Style */
+  /* Clean Card Style with subtle gradient */
   .card-clean {
     @apply bg-card border border-border rounded-xl shadow-sm;
+    background: linear-gradient(135deg, hsl(var(--card)) 0%, hsl(var(--secondary) / 0.3) 100%);
   }
 
   .card-clean:hover {
     @apply shadow-md;
   }
 
-  /* Gradient Text */
+  /* Gradient Text - Multiple Options */
   .gradient-text {
     @apply bg-clip-text text-transparent font-bold;
     background-image: linear-gradient(135deg, hsl(var(--primary)) 0%, hsl(var(--accent)) 100%);
     -webkit-background-clip: text;
   }
 
-  /* Status Badges */
+  .gradient-text-purple {
+    @apply bg-clip-text text-transparent font-bold;
+    background-image: linear-gradient(135deg, hsl(var(--purple)) 0%, hsl(var(--pink)) 100%);
+    -webkit-background-clip: text;
+  }
+
+  .gradient-text-cyan {
+    @apply bg-clip-text text-transparent font-bold;
+    background-image: linear-gradient(135deg, hsl(var(--cyan)) 0%, hsl(var(--blue)) 100%);
+    -webkit-background-clip: text;
+  }
+
+  /* Gradient Backgrounds */
+  .gradient-primary {
+    background: linear-gradient(135deg, hsl(var(--primary)) 0%, hsl(var(--purple)) 100%);
+  }
+
+  .gradient-accent {
+    background: linear-gradient(135deg, hsl(var(--accent)) 0%, hsl(var(--orange)) 100%);
+  }
+
+  .gradient-success {
+    background: linear-gradient(135deg, hsl(var(--success)) 0%, hsl(var(--cyan)) 100%);
+  }
+
+  .gradient-purple-pink {
+    background: linear-gradient(135deg, hsl(var(--purple)) 0%, hsl(var(--pink)) 100%);
+  }
+
+  .gradient-cyan-blue {
+    background: linear-gradient(135deg, hsl(var(--cyan)) 0%, hsl(var(--blue)) 100%);
+  }
+
+  .gradient-orange-pink {
+    background: linear-gradient(135deg, hsl(var(--orange)) 0%, hsl(var(--pink)) 100%);
+  }
+
+  /* Subtle Background Gradients */
+  .bg-gradient-subtle {
+    background: linear-gradient(180deg, hsl(var(--background)) 0%, hsl(var(--secondary)) 100%);
+  }
+
+  /* Status Badges - Colorful */
   .status-pending {
-    @apply bg-warning/10 text-warning border border-warning/30 font-medium;
+    @apply font-medium;
+    background: linear-gradient(135deg, hsl(var(--warning) / 0.15) 0%, hsl(var(--orange) / 0.1) 100%);
+    color: hsl(var(--warning));
+    border: 1px solid hsl(var(--warning) / 0.3);
   }
 
   .status-processing {
-    @apply bg-primary/10 text-primary border border-primary/30 font-medium;
+    @apply font-medium;
+    background: linear-gradient(135deg, hsl(var(--primary) / 0.15) 0%, hsl(var(--purple) / 0.1) 100%);
+    color: hsl(var(--primary));
+    border: 1px solid hsl(var(--primary) / 0.3);
   }
 
   .status-completed {
-    @apply bg-success/10 text-success border border-success/30 font-medium;
+    @apply font-medium;
+    background: linear-gradient(135deg, hsl(var(--success) / 0.15) 0%, hsl(var(--cyan) / 0.1) 100%);
+    color: hsl(var(--success));
+    border: 1px solid hsl(var(--success) / 0.3);
   }
 
   .status-failed {
-    @apply bg-destructive/10 text-destructive border border-destructive/30 font-medium;
+    @apply font-medium;
+    background: linear-gradient(135deg, hsl(var(--destructive) / 0.15) 0%, hsl(var(--pink) / 0.1) 100%);
+    color: hsl(var(--destructive));
+    border: 1px solid hsl(var(--destructive) / 0.3);
   }
 
   .status-partial {
-    @apply bg-accent/10 text-accent border border-accent/30 font-medium;
+    @apply font-medium;
+    background: linear-gradient(135deg, hsl(var(--accent) / 0.15) 0%, hsl(var(--purple) / 0.1) 100%);
+    color: hsl(var(--accent));
+    border: 1px solid hsl(var(--accent) / 0.3);
   }
 
-  /* Sidebar Active Link */
+  /* Sidebar Active Link - Gradient */
   .sidebar-link-active {
-    @apply bg-primary text-primary-foreground;
+    background: linear-gradient(135deg, hsl(var(--primary)) 0%, hsl(var(--purple)) 100%);
+    @apply text-primary-foreground shadow-md;
   }
 
-  /* Premium Card */
+  /* Premium Card with Gradient Border */
   .premium-card {
-    @apply bg-card border border-border rounded-xl shadow-sm hover:shadow-md;
+    @apply bg-card rounded-xl shadow-md relative overflow-hidden;
+    border: 1px solid hsl(var(--border));
   }
 
-  /* Glass Card for special sections */
+  .premium-card::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 3px;
+    background: linear-gradient(90deg, hsl(var(--primary)) 0%, hsl(var(--accent)) 50%, hsl(var(--purple)) 100%);
+  }
+
+  /* Glass Card with Color Tint */
   .glass-card {
-    @apply backdrop-blur-lg border border-border/50;
-    background: hsl(var(--card) / 0.9);
+    @apply backdrop-blur-xl border border-border/50 rounded-xl;
+    background: linear-gradient(135deg, hsl(var(--card) / 0.9) 0%, hsl(var(--primary) / 0.05) 100%);
+  }
+
+  /* Colorful Icon Containers */
+  .icon-box-primary {
+    @apply p-3 rounded-xl;
+    background: linear-gradient(135deg, hsl(var(--primary) / 0.15) 0%, hsl(var(--purple) / 0.1) 100%);
+    color: hsl(var(--primary));
+  }
+
+  .icon-box-accent {
+    @apply p-3 rounded-xl;
+    background: linear-gradient(135deg, hsl(var(--accent) / 0.15) 0%, hsl(var(--pink) / 0.1) 100%);
+    color: hsl(var(--accent));
+  }
+
+  .icon-box-success {
+    @apply p-3 rounded-xl;
+    background: linear-gradient(135deg, hsl(var(--success) / 0.15) 0%, hsl(var(--cyan) / 0.1) 100%);
+    color: hsl(var(--success));
+  }
+
+  .icon-box-warning {
+    @apply p-3 rounded-xl;
+    background: linear-gradient(135deg, hsl(var(--warning) / 0.15) 0%, hsl(var(--orange) / 0.1) 100%);
+    color: hsl(var(--warning));
+  }
+
+  .icon-box-purple {
+    @apply p-3 rounded-xl;
+    background: linear-gradient(135deg, hsl(var(--purple) / 0.15) 0%, hsl(var(--pink) / 0.1) 100%);
+    color: hsl(var(--purple));
+  }
+
+  .icon-box-cyan {
+    @apply p-3 rounded-xl;
+    background: linear-gradient(135deg, hsl(var(--cyan) / 0.15) 0%, hsl(var(--blue) / 0.1) 100%);
+    color: hsl(var(--cyan));
   }
 }
 
