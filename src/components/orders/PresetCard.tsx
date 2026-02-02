@@ -90,30 +90,30 @@ export const PresetCard = React.forwardRef<
       ref={ref}
       onClick={onClick}
       className={cn(
-        "relative flex flex-col items-center justify-center p-4 rounded-xl border-2 transition-all duration-200",
-        "hover:scale-105 hover:shadow-lg min-w-[120px]",
+        "relative flex flex-col items-center justify-center p-3 sm:p-4 rounded-xl border-2 transition-all duration-200 touch-manipulation",
+        "hover:scale-105 active:scale-95 hover:shadow-lg min-w-[100px] sm:min-w-[120px]",
         isSelected
           ? `${colors.selectedBg} border-transparent text-white shadow-lg`
           : `${colors.bg} ${colors.border} ${colors.text}`
       )}
     >
-      <Icon className={cn("h-6 w-6 mb-2", isSelected ? "text-white" : colors.text)} />
+      <Icon className={cn("h-5 w-5 sm:h-6 sm:w-6 mb-1.5 sm:mb-2", isSelected ? "text-white" : colors.text)} />
       
-      <div className={cn("text-2xl font-bold", isSelected ? "text-white" : "text-foreground")}>
+      <div className={cn("text-xl sm:text-2xl font-bold", isSelected ? "text-white" : "text-foreground")}>
         {preset.quantity}
       </div>
       
-      <div className={cn("text-xs opacity-80", isSelected ? "text-white/80" : "text-muted-foreground")}>
+      <div className={cn("text-[10px] sm:text-xs opacity-80", isSelected ? "text-white/80" : "text-muted-foreground")}>
         /{preset.interval_value} {preset.interval_unit === "minutes" ? "min" : preset.interval_unit}
       </div>
       
-      <div className={cn("text-xs font-medium mt-1", isSelected ? "text-white/90" : colors.text)}>
+      <div className={cn("text-[10px] sm:text-xs font-medium mt-0.5 sm:mt-1", isSelected ? "text-white/90" : colors.text)}>
         {preset.name}
       </div>
 
       {pricePerUnit > 0 && (
         <div className={cn(
-          "text-[10px] mt-1 px-2 py-0.5 rounded-full",
+          "text-[9px] sm:text-[10px] mt-1 px-1.5 sm:px-2 py-0.5 rounded-full",
           isSelected ? "bg-white/20 text-white" : "bg-muted text-muted-foreground"
         )}>
           ${presetPrice}
@@ -121,8 +121,8 @@ export const PresetCard = React.forwardRef<
       )}
 
       {isSelected && (
-        <div className="absolute -top-1 -right-1 w-4 h-4 bg-white rounded-full flex items-center justify-center">
-          <div className={cn("w-2 h-2 rounded-full", colors.selectedBg)} />
+        <div className="absolute -top-1 -right-1 w-3.5 h-3.5 sm:w-4 sm:h-4 bg-white rounded-full flex items-center justify-center">
+          <div className={cn("w-1.5 h-1.5 sm:w-2 sm:h-2 rounded-full", colors.selectedBg)} />
         </div>
       )}
     </button>
