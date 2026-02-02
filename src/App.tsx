@@ -51,7 +51,7 @@ const App = () => (
           <BrowserRouter>
           <Routes>
             <Route path="/" element={<Landing />} />
-            <Route path="/services" element={<PublicServices />} />
+            <Route path="/public-services" element={<PublicServices />} />
             
             <Route path="/terms" element={<Terms />} />
             <Route path="/privacy" element={<Privacy />} />
