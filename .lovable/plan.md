@@ -1,183 +1,134 @@
 
+# Drip-Feed System - Full Working Implementation Plan
 
-# Plan: Change Drip-Feed from "Batches" to "Quantity per Interval"
+## Current Status Analysis
 
-## Overview
+The drip-feed system has all the core components in place but has a few issues causing errors and incomplete functionality:
 
-Currently the drip-feed system asks users to set number of **batches**. The user wants to change this to a simpler model where users set **quantity per interval** - how much to deliver in each time period.
+### What's Already Working:
+1. **Order Placement** - `process-order` sends drip-feed orders to providers with `quantity`, `runs`, and `interval` parameters
+2. **Order Cancellation** - `cancel-order` handles provider API cancel + local refunds (returns 200 OK for graceful error handling)
+3. **Order Editing** - `update-drip-order` uses "cancel and replace" strategy with retry mechanism
+4. **Status Checking** - `check-order-status` syncs order status from provider
+5. **UI Components** - Quick Drip-Feed page, Orders page, EditOrderDialog all in place
 
-**Current flow:**
-- Total quantity: 1000
-- Batches: 10
-- Interval: 30 min
-- Result: 100 per batch, delivered every 30 min
+### Issues to Fix:
 
-**New flow:**
-- Total quantity: 1000  
-- Quantity per interval: 100
-- Interval: 30 min
-- Result: 10 runs (auto-calculated), 100 delivered every 30 min
-
----
-
-## Files to Modify
-
-| File | Changes |
-|------|---------|
-| `src/components/orders/DripFeedSection.tsx` | Replace "Batches" with "Quantity" input, remove Delivery Preview |
-| `src/hooks/useUserSpeedTemplates.ts` | Change `runs` to `quantity_per_interval` in interface |
-| `src/components/settings/CreateSpeedTemplateDialog.tsx` | Replace "Batches" with "Quantity" field |
-| `src/components/orders/EditSpeedTemplateDialog.tsx` | Replace "Batches" with "Quantity" field |
-| `src/components/settings/SpeedTemplateCard.tsx` | Update display from "Batches" to "Quantity" |
-| Database migration | Rename/add column `quantity_per_interval` |
+1. **Provider API URL Configuration** - Need to verify `dripfeedpanel.com/api/v2` is saved correctly in providers table
+2. **Error Response Standardization** - Some edge functions still return non-200 status codes causing blank screens
+3. **Better User Feedback** - When provider blocks cancel/edit, users need clearer guidance
 
 ---
 
-## Technical Changes
+## Implementation Steps
 
-### 1. DripFeedSection.tsx
+### Step 1: Add/Update Provider Configuration
+The user mentioned `dripfeedpanel.com/api/v2` - ensure this provider is properly configured in the database:
+- Go to Admin Providers page (`/admin/providers`)
+- Add or update provider with:
+  - **API URL**: `https://dripfeedpanel.com/api/v2`
+  - **API Key**: (user needs to enter their key)
+  - **Is Active**: true
 
-**Remove:**
-- "Batches" input field
-- "Delivery Preview" section (entire block with Per batch, Batches, Every, Total grid)
+### Step 2: Standardize Error Handling in All Edge Functions
+Update remaining edge functions that may still return non-200 for business errors:
 
-**Add:**
-- "Quantity" input - how much to deliver per interval
-- Auto-calculate runs internally: `runs = Math.ceil(totalQuantity / quantityPerInterval)`
+**Files to update:**
+- `supabase/functions/check-order-status/index.ts` - Apply `okError` pattern for consistency
+- `supabase/functions/process-order/index.ts` - Already refunds on failure but ensure clean error extraction
 
-**Props change:**
-```tsx
-// Before
-runs: string;
-onRunsChange: (runs: string) => void;
-
-// After  
-quantityPerInterval: string;
-onQuantityPerIntervalChange: (qty: string) => void;
+**Changes:**
+```typescript
+// Add helper function for consistent error responses
+const okError = (error: string) =>
+  new Response(
+    JSON.stringify({ success: false, error }),
+    { status: 200, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
+  );
 ```
 
-### 2. Template System
+### Step 3: Improve Cancel Order Logic
+Update `cancel-order` to better handle the refund flow:
+- If provider says "Cancel unavailable" - show clear message to user
+- If order hasn't been sent to provider yet - allow immediate local cancellation
+- Calculate proportional refund based on `remains` vs `quantity`
 
-**Change template structure from:**
-```tsx
-{
-  runs: number;           // e.g., 10 batches
-  interval_value: number; // e.g., 30
-  interval_unit: "minutes" | "hours" | "days";
-}
-```
+### Step 4: Add Universal Scheduler Support (Optional Enhancement)
+For providers without native drip-feed API support, the system already has `execute-drip-run` function. Ensure:
+- Cron job is set up to call `execute-drip-run` every 5 minutes (via Supabase scheduled functions or pg_cron)
+- `drip_run_logs` table tracks individual run status
 
-**To:**
-```tsx
-{
-  quantity_per_interval: number;  // e.g., 100 views per interval
-  interval_value: number;         // e.g., 30
-  interval_unit: "minutes" | "hours" | "days";
-}
-```
-
-### 3. Quick Presets
-
-**Update default presets:**
-```tsx
-// Before
-{ name: "Fast", runs: 5, interval: 30, unit: "minutes" }
-
-// After
-{ name: "Fast", quantityPerInterval: 100, interval: 30, unit: "minutes" }
-```
-
-### 4. Order Submission
-
-When placing order, calculate runs from quantity:
-```tsx
-const runsToSend = Math.ceil(totalQuantity / quantityPerInterval);
-
-await createOrder.mutateAsync({
-  drip_runs: runsToSend,
-  drip_interval: interval,
-  drip_interval_unit: intervalUnit,
-});
-```
+### Step 5: UI Improvements
+Already done in previous messages:
+- Provider Cancel Limited badge in EditOrderDialog
+- Inline error banners instead of crashes
+- Warning text for active orders
 
 ---
 
-## UI Changes
+## Technical Details
 
-### DripFeedSection New Layout
+### Provider API Standard (SMM Panel API v2)
+The dripfeedpanel.com uses standard SMM Panel API format:
 
-```text
-┌─────────────────────────────────────────┐
-│ 🌊 Drip-Feed Delivery           [ON/OFF]│
-│    ✨ Natural delivery enabled           │
-├─────────────────────────────────────────┤
-│ ⚡ Quick Presets                          │
-│ ┌─────┐ ┌─────────┐ ┌───────┐            │
-│ │Fast │ │ Natural │ │ Safe  │            │
-│ │100  │ │  50/2hr │ │25/day │            │
-│ └─────┘ └─────────┘ └───────┘            │
-│                                          │
-│ ⏱️ Custom Settings                        │
-│ ┌──────────────┐ ┌──────────────────────┐│
-│ │ Quantity     │ │ Interval             ││
-│ │ [100     ]   │ │ [30] [Minutes ▼]     ││
-│ └──────────────┘ └──────────────────────┘│
-└─────────────────────────────────────────┘
+**Place Order (with drip-feed):**
+```
+POST /api/v2
+key=API_KEY&action=add&service=123&link=URL&quantity=100&runs=10&interval=30
 ```
 
-**Removed:** Delivery Preview box
+**Cancel Order:**
+```
+POST /api/v2
+key=API_KEY&action=cancel&order=PROVIDER_ORDER_ID
+```
+Response: `{"cancel": true}` or `{"error": "Cancel unavailable..."}`
 
-### Template Dialog New Layout
+**Check Status:**
+```
+POST /api/v2
+key=API_KEY&action=status&order=PROVIDER_ORDER_ID
+```
+Response: `{"status": "Processing", "start_count": 100, "remains": 50}`
 
-```text
-┌───────────────────────────────────┐
-│ Create Speed Template              │
-├───────────────────────────────────┤
-│ Template Name                      │
-│ [Ultra Fast Boost              ]   │
-│                                    │
-│ Quantity per Interval  │ Interval  │
-│ [100              ]    │ [30][Min] │
-│                                    │
-│ Icon: [⚡][🚀][📈][🛡️]...           │
-│ Color: [●][●][●][●][●]             │
-│                                    │
-│ Preview:                           │
-│ ⚡ Ultra Fast Boost                 │
-│    100/interval × 30 min           │
-│                                    │
-│ [Cancel]          [Create Template]│
-└───────────────────────────────────┘
+### Refund Calculation
+When cancel is successful:
+```javascript
+const remainsRatio = order.remains / order.quantity;
+const refundAmount = Number(order.price) * remainsRatio;
 ```
 
 ---
 
-## Database Migration
+## Summary of Code Changes
 
-Add new column and migrate data:
-
-```sql
--- Add new column for quantity per interval
-ALTER TABLE user_speed_templates 
-ADD COLUMN quantity_per_interval integer DEFAULT 100;
-
--- Optionally keep runs for backward compatibility
--- or rename runs to be used differently
-```
+| File | Change |
+|------|--------|
+| `supabase/functions/check-order-status/index.ts` | Add `okError` helper, standardize error responses |
+| `supabase/functions/process-order/index.ts` | Ensure clean error extraction pattern |
+| `supabase/functions/cancel-order/index.ts` | Already updated (return 200 for errors) |
+| `supabase/functions/refill-order/index.ts` | Already updated (return 200 for errors) |
+| `supabase/functions/update-drip-order/index.ts` | Already updated (return 200 for errors) |
 
 ---
 
-## User Experience
+## User Action Required
 
-**Before:**
-1. User enters 1000 quantity
-2. User thinks "How many batches?" (confusing)
-3. Enters 10 batches
-4. Has to check preview to see 100 per batch
+Before testing:
+1. **Add Provider**: Go to Admin > Providers
+2. **Enter API URL**: `https://dripfeedpanel.com/api/v2`
+3. **Enter API Key**: Your dripfeedpanel.com API key
+4. **Import Services**: Use "Import Services" to fetch available services from the provider
+5. **Test Order**: Place a drip-feed order and verify it appears on provider panel
+6. **Test Cancel**: Try cancelling - if provider allows, refund will happen automatically
 
-**After:**
-1. User enters 1000 quantity  
-2. User thinks "100 per interval sounds good"
-3. Enters 100 quantity, 30 min interval
-4. Done! System figures out 10 runs automatically
+---
 
+## What This Fixes
+
+After implementation:
+- Orders placed on your website will be sent to dripfeedpanel.com
+- Cancel on your website will cancel on provider + refund user wallet
+- Edit drip-feed will cancel old + create new order at provider
+- No more blank screens on any error
+- Clear error messages shown to users
