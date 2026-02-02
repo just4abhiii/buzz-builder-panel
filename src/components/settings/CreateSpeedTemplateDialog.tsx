@@ -54,7 +54,7 @@ const CreateSpeedTemplateDialog = ({
   editingTemplate,
 }: CreateSpeedTemplateDialogProps) => {
   const [name, setName] = useState("");
-  const [runs, setRuns] = useState("5");
+  const [quantityPerInterval, setQuantityPerInterval] = useState("100");
   const [intervalValue, setIntervalValue] = useState("30");
   const [intervalUnit, setIntervalUnit] = useState<"minutes" | "hours" | "days">("minutes");
   const [icon, setIcon] = useState("zap");
@@ -69,7 +69,7 @@ const CreateSpeedTemplateDialog = ({
   useEffect(() => {
     if (editingTemplate) {
       setName(editingTemplate.name);
-      setRuns(editingTemplate.runs.toString());
+      setQuantityPerInterval(editingTemplate.quantity_per_interval?.toString() || "100");
       setIntervalValue(editingTemplate.interval_value.toString());
       setIntervalUnit(editingTemplate.interval_unit);
       setIcon(editingTemplate.icon);
@@ -77,7 +77,7 @@ const CreateSpeedTemplateDialog = ({
       setServiceId(editingTemplate.service_id || "all");
     } else {
       setName("");
-      setRuns("5");
+      setQuantityPerInterval("100");
       setIntervalValue("30");
       setIntervalUnit("minutes");
       setIcon("zap");
@@ -86,42 +86,16 @@ const CreateSpeedTemplateDialog = ({
     }
   }, [editingTemplate, open]);
 
-  const getTimeDescription = () => {
-    const parsedRuns = parseInt(runs) || 0;
-    const parsedInterval = parseInt(intervalValue) || 0;
-    if (parsedRuns < 2 || parsedInterval < 1) return null;
-
-    const totalMinutes = parsedInterval * (parsedRuns - 1);
-
-    if (intervalUnit === "minutes") {
-      if (totalMinutes >= 1440) {
-        return `~${(totalMinutes / 1440).toFixed(1)} days`;
-      } else if (totalMinutes >= 60) {
-        return `~${(totalMinutes / 60).toFixed(1)} hrs`;
-      }
-      return `~${totalMinutes} min`;
-    } else if (intervalUnit === "hours") {
-      const hours = parsedInterval * (parsedRuns - 1);
-      if (hours >= 24) {
-        return `~${(hours / 24).toFixed(1)} days`;
-      }
-      return `~${hours} hrs`;
-    } else {
-      const days = parsedInterval * (parsedRuns - 1);
-      return `~${days} days`;
-    }
-  };
-
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    const parsedRuns = parseInt(runs);
+    const parsedQuantity = parseInt(quantityPerInterval);
     const parsedInterval = parseInt(intervalValue);
 
-    if (!name.trim() || parsedRuns < 2 || parsedInterval < 1) return;
+    if (!name.trim() || parsedQuantity < 1 || parsedInterval < 1) return;
 
     onSubmit({
       name: name.trim(),
-      runs: parsedRuns,
+      quantity_per_interval: parsedQuantity,
       interval_value: parsedInterval,
       interval_unit: intervalUnit,
       icon,
@@ -134,7 +108,6 @@ const CreateSpeedTemplateDialog = ({
 
   const SelectedIcon = icons.find((i) => i.value === icon)?.Icon || Zap;
   const selectedColor = colors.find((c) => c.value === color)?.class || "bg-primary";
-  const timeDesc = getTimeDescription();
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
@@ -192,18 +165,18 @@ const CreateSpeedTemplateDialog = ({
             />
           </div>
 
-          {/* Batches & Interval */}
+          {/* Quantity per Interval & Interval */}
           <div className="grid grid-cols-2 gap-3">
             <div className="space-y-2">
-              <Label htmlFor="runs">Batches</Label>
+              <Label htmlFor="quantity">Quantity / Interval</Label>
               <Input
-                id="runs"
+                id="quantity"
                 type="number"
-                min={2}
-                max={100}
-                placeholder="5"
-                value={runs}
-                onChange={(e) => setRuns(e.target.value)}
+                min={1}
+                max={10000}
+                placeholder="100"
+                value={quantityPerInterval}
+                onChange={(e) => setQuantityPerInterval(e.target.value)}
                 className="h-11"
               />
             </div>
@@ -283,7 +256,7 @@ const CreateSpeedTemplateDialog = ({
               <div>
                 <p className="font-bold text-sm">{name || "Template Name"}</p>
                 <p className="text-xs text-muted-foreground">
-                  {runs || 0} batches × {intervalValue || 0} {intervalUnit} = {timeDesc || "..."}
+                  {quantityPerInterval || 0} per {intervalValue || 0} {intervalUnit}
                 </p>
               </div>
             </div>
@@ -303,7 +276,7 @@ const CreateSpeedTemplateDialog = ({
             <Button
               type="submit"
               className="flex-1 h-11"
-              disabled={isLoading || !name.trim() || parseInt(runs) < 2 || parseInt(intervalValue) < 1}
+              disabled={isLoading || !name.trim() || parseInt(quantityPerInterval) < 1 || parseInt(intervalValue) < 1}
             >
               {isLoading ? (
                 <>

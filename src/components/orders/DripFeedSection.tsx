@@ -1,9 +1,8 @@
 import { useState } from "react";
-import { Clock, Info, Zap, TrendingUp, Shield, Timer, Droplets, Rocket, Sparkles, User, Pencil, Plus } from "lucide-react";
+import { Clock, Info, Zap, TrendingUp, Shield, Timer, Droplets, Rocket, Sparkles, User, Pencil } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Switch } from "@/components/ui/switch";
-import { Button } from "@/components/ui/button";
 import {
   Select,
   SelectContent,
@@ -13,14 +12,13 @@ import {
 } from "@/components/ui/select";
 import { useUserSpeedTemplates, UserSpeedTemplate } from "@/hooks/useUserSpeedTemplates";
 import EditSpeedTemplateDialog from "./EditSpeedTemplateDialog";
-import { useNavigate } from "react-router-dom";
 import { cn } from "@/lib/utils";
 
 interface DripFeedSectionProps {
   enabled: boolean;
   onEnabledChange: (enabled: boolean) => void;
-  runs: string;
-  onRunsChange: (runs: string) => void;
+  quantityPerInterval: string;
+  onQuantityPerIntervalChange: (quantity: string) => void;
   interval: string;
   onIntervalChange: (interval: string) => void;
   intervalUnit: "minutes" | "hours" | "days";
@@ -54,10 +52,9 @@ const defaultPresets = [
     name: "Fast", 
     icon: Zap, 
     iconKey: "zap",
-    runs: 5, 
+    quantityPerInterval: 200, 
     interval: 30, 
     unit: "minutes" as const,
-    desc: "~2.5 hrs",
     bgColor: "bg-warning/10",
     borderColor: "border-warning/30",
     textColor: "text-warning",
@@ -69,10 +66,9 @@ const defaultPresets = [
     name: "Natural", 
     icon: TrendingUp, 
     iconKey: "trending",
-    runs: 10, 
-    interval: 2, 
+    quantityPerInterval: 100, 
+    interval: 1, 
     unit: "hours" as const,
-    desc: "~20 hrs",
     bgColor: "bg-success/10",
     borderColor: "border-success/30",
     textColor: "text-success",
@@ -84,10 +80,9 @@ const defaultPresets = [
     name: "Safe", 
     icon: Shield, 
     iconKey: "shield",
-    runs: 7, 
-    interval: 1, 
-    unit: "days" as const,
-    desc: "~7 days",
+    quantityPerInterval: 50, 
+    interval: 2, 
+    unit: "hours" as const,
     bgColor: "bg-primary/10",
     borderColor: "border-primary/30",
     textColor: "text-primary",
@@ -96,26 +91,11 @@ const defaultPresets = [
   },
 ];
 
-const getTimeDesc = (runs: number, intervalValue: number, intervalUnit: string) => {
-  const totalMinutes = intervalValue * (runs - 1);
-  if (intervalUnit === "minutes") {
-    if (totalMinutes >= 1440) return `~${(totalMinutes / 1440).toFixed(1)} days`;
-    if (totalMinutes >= 60) return `~${(totalMinutes / 60).toFixed(1)} hrs`;
-    return `~${totalMinutes} min`;
-  } else if (intervalUnit === "hours") {
-    const hours = intervalValue * (runs - 1);
-    if (hours >= 24) return `~${(hours / 24).toFixed(1)} days`;
-    return `~${hours} hrs`;
-  } else {
-    return `~${intervalValue * (runs - 1)} days`;
-  }
-};
-
 const DripFeedSection = ({
   enabled,
   onEnabledChange,
-  runs,
-  onRunsChange,
+  quantityPerInterval,
+  onQuantityPerIntervalChange,
   interval,
   onIntervalChange,
   intervalUnit,
@@ -124,13 +104,14 @@ const DripFeedSection = ({
   minQuantity,
   serviceId,
 }: DripFeedSectionProps) => {
-  const navigate = useNavigate();
   const { data: userTemplates = [] } = useUserSpeedTemplates(serviceId);
   const [editingTemplate, setEditingTemplate] = useState<UserSpeedTemplate | null>(null);
   
-  const parsedRuns = parseInt(runs) || 0;
+  const parsedQuantityPerInterval = parseInt(quantityPerInterval) || 0;
   const parsedInterval = parseInt(interval) || 0;
-  const perBatch = parsedRuns > 0 ? Math.floor(quantity / parsedRuns) : 0;
+
+  // Calculate runs from total quantity and quantity per interval
+  const calculatedRuns = parsedQuantityPerInterval > 0 ? Math.ceil(quantity / parsedQuantityPerInterval) : 0;
 
   // Filter user templates that match this service or are global
   const filteredUserTemplates = userTemplates.filter((t: UserSpeedTemplate) => 
@@ -145,10 +126,9 @@ const DripFeedSection = ({
       name: t.name,
       icon: iconMap[t.icon] || Zap,
       iconKey: t.icon,
-      runs: t.runs,
+      quantityPerInterval: t.quantity_per_interval || 100,
       interval: t.interval_value,
       unit: t.interval_unit as "minutes" | "hours" | "days",
-      desc: getTimeDesc(t.runs, t.interval_value, t.interval_unit),
       ...colors,
       isUserTemplate: true,
       templateData: t,
@@ -156,8 +136,8 @@ const DripFeedSection = ({
   });
 
   const getTotalTime = () => {
-    if (!parsedRuns || !parsedInterval) return null;
-    const totalMinutes = parsedInterval * (parsedRuns - 1);
+    if (!calculatedRuns || !parsedInterval) return null;
+    const totalMinutes = parsedInterval * (calculatedRuns - 1);
     
     let displayValue = 0;
     let displayUnit = "";
@@ -174,7 +154,7 @@ const DripFeedSection = ({
         displayUnit = "min";
       }
     } else if (intervalUnit === "hours") {
-      const hours = parsedInterval * (parsedRuns - 1);
+      const hours = parsedInterval * (calculatedRuns - 1);
       if (hours >= 24) {
         displayValue = +(hours / 24).toFixed(1);
         displayUnit = displayValue === 1 ? "day" : "days";
@@ -183,7 +163,7 @@ const DripFeedSection = ({
         displayUnit = displayValue === 1 ? "hr" : "hrs";
       }
     } else {
-      const days = parsedInterval * (parsedRuns - 1);
+      const days = parsedInterval * (calculatedRuns - 1);
       displayValue = days;
       displayUnit = days === 1 ? "day" : "days";
     }
@@ -192,7 +172,7 @@ const DripFeedSection = ({
   };
 
   const applyPreset = (preset: typeof defaultPresets[0] | typeof userPresets[0]) => {
-    onRunsChange(preset.runs.toString());
+    onQuantityPerIntervalChange(preset.quantityPerInterval.toString());
     onIntervalChange(preset.interval.toString());
     onIntervalUnitChange(preset.unit);
   };
@@ -204,7 +184,7 @@ const DripFeedSection = ({
     }
   };
 
-  const isValidDripFeed = parsedRuns >= 2 && parsedInterval >= 1 && perBatch >= minQuantity;
+  const isValidDripFeed = parsedQuantityPerInterval >= 1 && parsedInterval >= 1 && parsedQuantityPerInterval <= quantity;
   const totalTime = getTotalTime();
 
   return (
@@ -237,7 +217,7 @@ const DripFeedSection = ({
                 )}
               </div>
               <p className="text-[10px] sm:text-xs text-muted-foreground font-medium">
-                {enabled ? '✨ Natural delivery enabled' : 'Split into batches'}
+                {enabled ? '✨ Natural delivery enabled' : 'Gradual delivery over time'}
               </p>
             </div>
           </div>
@@ -274,7 +254,9 @@ const DripFeedSection = ({
                       <preset.icon className={cn("w-3.5 h-3.5 sm:w-4 sm:h-4", preset.textColor)} />
                     </div>
                     <span className={cn("font-bold text-xs sm:text-sm truncate max-w-full px-1", preset.textColor)}>{preset.name}</span>
-                    <span className={cn("text-[9px] sm:text-[10px] opacity-70 font-medium", preset.textColor)}>{preset.desc}</span>
+                    <span className={cn("text-[9px] sm:text-[10px] opacity-70 font-medium", preset.textColor)}>
+                      {preset.quantityPerInterval}/{preset.interval}{preset.unit.slice(0, 1)}
+                    </span>
                   </button>
                 ))}
                 
@@ -307,7 +289,9 @@ const DripFeedSection = ({
                       <preset.icon className={cn("w-3.5 h-3.5 sm:w-4 sm:h-4", preset.textColor)} />
                     </div>
                     <span className={cn("font-bold text-xs sm:text-sm truncate max-w-full px-1", preset.textColor)}>{preset.name}</span>
-                    <span className={cn("text-[9px] sm:text-[10px] opacity-70 font-medium", preset.textColor)}>{preset.desc}</span>
+                    <span className={cn("text-[9px] sm:text-[10px] opacity-70 font-medium", preset.textColor)}>
+                      {preset.quantityPerInterval}/{preset.interval}{preset.unit.slice(0, 1)}
+                    </span>
                   </button>
                 ))}
               </div>
@@ -321,19 +305,19 @@ const DripFeedSection = ({
               </Label>
               
               <div className="grid grid-cols-2 gap-2 sm:gap-3">
-                {/* Batches */}
+                {/* Quantity per Interval */}
                 <div className="space-y-1">
-                  <Label htmlFor="runs" className="text-[10px] sm:text-xs font-bold text-foreground">
-                    Batches
+                  <Label htmlFor="quantity-per-interval" className="text-[10px] sm:text-xs font-bold text-foreground">
+                    Quantity / Interval
                   </Label>
                   <Input
-                    id="runs"
+                    id="quantity-per-interval"
                     type="number"
-                    placeholder="e.g., 10"
-                    value={runs}
-                    onChange={(e) => onRunsChange(e.target.value)}
-                    min={2}
-                    max={100}
+                    placeholder="e.g., 100"
+                    value={quantityPerInterval}
+                    onChange={(e) => onQuantityPerIntervalChange(e.target.value)}
+                    min={1}
+                    max={quantity}
                     className="h-10 sm:h-11 border-2 border-primary/20 focus:border-primary/50 font-medium text-sm"
                   />
                 </div>
@@ -366,59 +350,23 @@ const DripFeedSection = ({
                   </div>
                 </div>
               </div>
-            </div>
 
-            {/* Live Preview */}
-            {quantity > 0 && parsedRuns > 0 && parsedInterval > 0 && (
-              <div
-                className={cn(
-                  "rounded-xl p-3",
-                  isValidDripFeed 
-                    ? "bg-gradient-to-br from-success/10 to-success/5 border-2 border-success/30" 
-                    : "bg-gradient-to-br from-warning/10 to-warning/5 border-2 border-warning/30"
-                )}
-              >
-                <div className="flex items-center gap-2 mb-2">
-                  <div className={cn("p-1 rounded-lg", isValidDripFeed ? "bg-success/20" : "bg-warning/20")}>
-                    <Clock className={cn("w-3.5 h-3.5", isValidDripFeed ? "text-success" : "text-warning")} />
-                  </div>
-                  <span className="text-xs sm:text-sm font-bold text-foreground">Delivery Preview</span>
+              {/* Info message */}
+              {quantity > 0 && parsedQuantityPerInterval > 0 && (
+                <div className="flex items-center gap-2 p-2 rounded-lg bg-muted/50 text-xs text-muted-foreground">
+                  <Info className="w-3.5 h-3.5 shrink-0" />
+                  <span>
+                    {parsedQuantityPerInterval} every {interval || 0} {intervalUnit} = ~{calculatedRuns} deliveries
+                  </span>
                 </div>
-                
-                <div className="grid grid-cols-4 gap-1.5 sm:gap-2.5 text-xs">
-                  <div className="bg-background/80 rounded-lg px-2 sm:px-3 py-2 border border-border/50">
-                    <div className="text-muted-foreground font-semibold uppercase text-[8px] sm:text-[10px]">Per batch</div>
-                    <div className="font-extrabold text-foreground text-xs sm:text-sm">~{perBatch.toLocaleString()}</div>
-                  </div>
-                  <div className="bg-background/80 rounded-lg px-2 sm:px-3 py-2 border border-border/50">
-                    <div className="text-muted-foreground font-semibold uppercase text-[8px] sm:text-[10px]">Batches</div>
-                    <div className="font-extrabold text-foreground text-xs sm:text-sm">{parsedRuns}</div>
-                  </div>
-                  <div className="bg-background/80 rounded-lg px-2 sm:px-3 py-2 border border-border/50">
-                    <div className="text-muted-foreground font-semibold uppercase text-[8px] sm:text-[10px]">Every</div>
-                    <div className="font-extrabold text-foreground text-xs sm:text-sm">{interval} {intervalUnit.slice(0, 1)}</div>
-                  </div>
-                  <div className="bg-gradient-to-br from-primary/10 to-accent/10 rounded-lg px-2 sm:px-3 py-2 border border-primary/20">
-                    <div className="text-primary font-semibold uppercase text-[8px] sm:text-[10px]">Total</div>
-                    <div className="font-extrabold text-primary text-xs sm:text-sm">{totalTime || '-'}</div>
-                  </div>
-                </div>
-                
-                {!isValidDripFeed && perBatch < minQuantity && (
-                  <p className="text-[10px] sm:text-xs text-warning mt-2 flex items-center gap-1.5 font-bold bg-warning/10 rounded-lg px-2 sm:px-3 py-1.5">
-                    <Info className="w-3 h-3 sm:w-4 sm:h-4 shrink-0" />
-                    Min {minQuantity}/batch required
-                  </p>
-                )}
-              </div>
-            )}
+              )}
 
-            {/* Info Tip */}
-            <div className="flex items-start gap-2 text-[10px] sm:text-xs bg-gradient-to-r from-primary/5 to-accent/5 border border-primary/20 rounded-xl p-2.5 sm:p-3">
-              <div className="p-0.5 sm:p-1 rounded-md bg-primary/10 shrink-0">
-                <Info className="w-3 h-3 sm:w-3.5 sm:h-3.5 text-primary" />
-              </div>
-              <span className="font-medium text-foreground/80 leading-relaxed">Drip-feed mimics organic growth and reduces detection risk for safer delivery.</span>
+              {!isValidDripFeed && parsedQuantityPerInterval > quantity && quantity > 0 && (
+                <p className="text-[10px] sm:text-xs text-warning flex items-center gap-1.5 font-bold bg-warning/10 rounded-lg px-2 sm:px-3 py-1.5">
+                  <Info className="w-3 h-3 sm:w-4 sm:h-4 shrink-0" />
+                  Quantity per interval cannot exceed total quantity
+                </p>
+              )}
             </div>
           </div>
         )}
