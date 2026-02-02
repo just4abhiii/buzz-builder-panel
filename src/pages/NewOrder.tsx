@@ -43,9 +43,9 @@ const NewOrder = () => {
   const { data: wallet } = useWallet();
   const createOrder = useCreateOrder();
 
-  // Extract unique categories
+  // Extract unique categories (filter out empty strings)
   const categories = useMemo(() => {
-    const cats = [...new Set(services.map(s => s.category))].sort();
+    const cats = [...new Set(services.map(s => s.category).filter(c => c && c.trim() !== ""))].sort();
     return cats;
   }, [services]);
 
