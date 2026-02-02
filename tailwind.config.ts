@@ -7,10 +7,22 @@ export default {
   theme: {
     container: {
       center: true,
-      padding: "2rem",
+      padding: {
+        DEFAULT: "1rem",
+        sm: "1.5rem",
+        lg: "2rem",
+      },
       screens: {
         "2xl": "1400px",
       },
+    },
+    screens: {
+      'xs': '375px',
+      'sm': '640px',
+      'md': '768px',
+      'lg': '1024px',
+      'xl': '1280px',
+      '2xl': '1536px',
     },
     extend: {
       fontFamily: {
@@ -83,6 +95,17 @@ export default {
         'glow-accent': '0 0 40px hsl(185, 80%, 45%, 0.2)',
         'premium': '0 8px 32px hsl(220 50% 10% / 0.12)',
         'premium-lg': '0 16px 48px hsl(220 50% 10% / 0.16)',
+      },
+      spacing: {
+        '18': '4.5rem',
+        '22': '5.5rem',
+        'safe-bottom': 'env(safe-area-inset-bottom, 0px)',
+      },
+      minHeight: {
+        'touch': '44px',
+      },
+      minWidth: {
+        'touch': '44px',
       },
       keyframes: {
         "accordion-down": {
