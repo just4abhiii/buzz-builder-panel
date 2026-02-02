@@ -4,6 +4,7 @@ import AffiliateStats from "@/components/affiliates/AffiliateStats";
 import PayoutHistory from "@/components/affiliates/PayoutHistory";
 import AffiliateFAQ from "@/components/affiliates/AffiliateFAQ";
 import ImportantNotes from "@/components/affiliates/ImportantNotes";
+import RequestPayoutDialog from "@/components/affiliates/RequestPayoutDialog";
 import { useAffiliateStats, usePayoutHistory } from "@/hooks/useAffiliates";
 import { Skeleton } from "@/components/ui/skeleton";
 
@@ -15,13 +16,21 @@ const Affiliates = () => {
     <DashboardLayout>
       <div className="space-y-6 md:space-y-8">
         {/* Page Header */}
-        <div>
-          <h1 className="text-2xl md:text-3xl font-display font-bold text-foreground">
-            Affiliate Program
-          </h1>
-          <p className="text-muted-foreground mt-1">
-            Earn lifetime commissions by referring new customers
-          </p>
+        <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+          <div>
+            <h1 className="text-2xl md:text-3xl font-display font-bold text-foreground">
+              Affiliate Program
+            </h1>
+            <p className="text-muted-foreground mt-1">
+              Earn lifetime commissions by referring new customers
+            </p>
+          </div>
+          {!statsLoading && stats && (
+            <RequestPayoutDialog 
+              availableEarnings={stats.availableEarnings} 
+              minimumPayout={stats.minimumPayout}
+            />
+          )}
         </div>
 
         {/* Share Banner */}
