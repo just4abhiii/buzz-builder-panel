@@ -72,15 +72,15 @@ const DashboardLayout = ({ children }: DashboardLayoutProps) => {
   const userName = profile?.full_name || user?.user_metadata?.full_name || "User";
   
   // Check if we're on a page that should show platform chips
-  const showPlatformChips = location.pathname.includes('/dashboard/new-order') || 
-                            location.pathname === '/dashboard' ||
-                            location.pathname.includes('/dashboard/services');
+  const showPlatformChips = location.pathname.includes('/order') || 
+                            location.pathname === '/order' ||
+                            location.pathname.includes('/services');
 
   const handlePlatformClick = (platform?: string) => {
     if (platform) {
-      navigate(`/dashboard/new-order?category=${encodeURIComponent(platform)}`);
+      navigate(`/order?category=${encodeURIComponent(platform)}`);
     } else {
-      navigate('/dashboard/new-order');
+      navigate('/order');
     }
   };
 
@@ -128,7 +128,7 @@ const DashboardLayout = ({ children }: DashboardLayoutProps) => {
                 variant="ghost"
                 size="sm"
                 className="sm:hidden gap-1 text-xs px-2 h-8 rounded-lg touch-manipulation"
-                onClick={() => navigate("/dashboard/wallet")}
+                onClick={() => navigate("/wallet")}
               >
                 <Wallet className="w-3.5 h-3.5 text-primary" />
                 <span className="font-semibold text-xs">{formatCurrency(wallet?.balance || 0)}</span>
@@ -141,7 +141,7 @@ const DashboardLayout = ({ children }: DashboardLayoutProps) => {
                   background: 'linear-gradient(135deg, hsl(var(--primary) / 0.08) 0%, hsl(var(--accent) / 0.08) 100%)',
                   border: '1px solid hsl(var(--primary) / 0.15)'
                 }}
-                onClick={() => navigate("/dashboard/wallet")}
+                onClick={() => navigate("/wallet")}
               >
                 <div className="flex items-center gap-1">
                   <Wallet className="w-4 h-4 text-primary" />

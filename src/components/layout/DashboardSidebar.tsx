@@ -40,20 +40,20 @@ interface SidebarSection {
 const userSections: SidebarSection[] = [
   {
     links: [
-      { href: "/dashboard/new-order", label: "New Order", icon: <ShoppingCart className="w-5 h-5" /> },
-      { href: "/dashboard/quick-drip", label: "Quick Drip", icon: <Zap className="w-5 h-5" />, badge: "New" },
-      { href: "/dashboard/services", label: "Services", icon: <Package className="w-5 h-5" /> },
-      { href: "/dashboard/orders", label: "Orders", icon: <History className="w-5 h-5" /> },
-      { href: "/dashboard/wallet", label: "Wallet", icon: <Wallet className="w-5 h-5" /> },
-      { href: "/dashboard/affiliates", label: "Affiliates", icon: <Users className="w-5 h-5" /> },
+      { href: "/order", label: "New Order", icon: <ShoppingCart className="w-5 h-5" /> },
+      { href: "/quick-drip", label: "Quick Drip", icon: <Zap className="w-5 h-5" />, badge: "New" },
+      { href: "/services", label: "Services", icon: <Package className="w-5 h-5" /> },
+      { href: "/orders", label: "Orders", icon: <History className="w-5 h-5" /> },
+      { href: "/wallet", label: "Wallet", icon: <Wallet className="w-5 h-5" /> },
+      { href: "/affiliates", label: "Affiliates", icon: <Users className="w-5 h-5" /> },
     ],
   },
   {
     title: "Account",
     links: [
-      { href: "/dashboard/api", label: "API Access", icon: <Key className="w-5 h-5" /> },
-      { href: "/dashboard/settings", label: "Settings", icon: <Settings className="w-5 h-5" /> },
-      { href: "/dashboard/support", label: "Support", icon: <HelpCircle className="w-5 h-5" />, badge: "2" },
+      { href: "/api", label: "API Access", icon: <Key className="w-5 h-5" /> },
+      { href: "/settings", label: "Settings", icon: <Settings className="w-5 h-5" /> },
+      { href: "/support", label: "Support", icon: <HelpCircle className="w-5 h-5" />, badge: "2" },
     ],
   },
 ];
@@ -97,7 +97,7 @@ const SidebarContent = ({
     <div className="flex flex-col h-full bg-sidebar">
       {/* Logo */}
       <div className="p-5 border-b border-sidebar-border/50">
-        <Link to="/dashboard" className="flex items-center gap-3 group" onClick={onNavigate}>
+        <Link to="/order" className="flex items-center gap-3 group" onClick={onNavigate}>
           <div className="relative w-11 h-11 rounded-xl overflow-hidden shadow-lg shadow-primary/25 flex-shrink-0 group-hover:shadow-primary/40 transition-shadow">
             <img src={logoIcon} alt={BRAND_NAME} className="w-full h-full object-cover" />
             <Sparkles className="absolute top-1 right-1 w-3 h-3 text-white/60 animate-pulse-subtle" />

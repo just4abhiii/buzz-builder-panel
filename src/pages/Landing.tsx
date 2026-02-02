@@ -353,7 +353,7 @@ const Landing = () => {
               <h4 className="font-semibold text-foreground mb-4">Support</h4>
               <ul className="space-y-2 text-sm">
                 <li><Link to="/contact" className="text-muted-foreground hover:text-primary transition-colors">Contact Us</Link></li>
-                <li><Link to="/dashboard/support" className="text-muted-foreground hover:text-primary transition-colors">Help Center</Link></li>
+                <li><Link to="/support" className="text-muted-foreground hover:text-primary transition-colors">Help Center</Link></li>
               </ul>
             </div>
 

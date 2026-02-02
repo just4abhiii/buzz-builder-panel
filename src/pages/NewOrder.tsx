@@ -164,7 +164,7 @@ const NewOrder = () => {
       drip_interval_unit: dripFeedEnabled ? intervalUnit : undefined,
     });
 
-    navigate("/dashboard/orders");
+    navigate("/orders");
   };
 
   return (

@@ -4,11 +4,11 @@ import { cn } from "@/lib/utils";
 import { motion } from "framer-motion";
 
 const navItems = [
-  { href: "/dashboard/services", label: "Services", icon: Package },
-  { href: "/dashboard/affiliates", label: "Affiliates", icon: Gift },
-  { href: "/dashboard/new-order", label: "Order", icon: ShoppingCart, primary: true },
-  { href: "/dashboard/orders", label: "History", icon: History },
-  { href: "/dashboard/wallet", label: "Wallet", icon: Wallet },
+  { href: "/order", label: "Order", icon: ShoppingCart, primary: true },
+  { href: "/services", label: "Services", icon: Package },
+  { href: "/affiliates", label: "Affiliates", icon: Gift },
+  { href: "/orders", label: "History", icon: History },
+  { href: "/wallet", label: "Wallet", icon: Wallet },
 ];
 
 const MobileBottomNav = () => {

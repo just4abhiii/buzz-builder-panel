@@ -80,7 +80,7 @@ const RecentOrdersSidebar = () => {
             variant="outline"
             size="sm"
             className="w-full text-primary text-xs sm:text-sm h-9 font-semibold border-2 border-primary hover:bg-primary hover:text-primary-foreground gap-2 transition-all"
-            onClick={() => navigate("/dashboard/orders")}
+            onClick={() => navigate("/orders")}
           >
             View All Orders
             <ArrowRight className="w-4 h-4" />
@@ -145,7 +145,7 @@ const OrderItem = ({ order, orderNumber }: { order: Order; orderNumber: number }
         variant="outline"
         size="sm"
         className="w-full gap-1.5 sm:gap-2 h-8 sm:h-9 text-[10px] sm:text-sm border-2 border-border text-foreground hover:bg-primary hover:text-primary-foreground hover:border-primary font-semibold transition-all"
-        onClick={() => navigate("/dashboard/support")}
+        onClick={() => navigate("/support")}
       >
         <MessageCircle className="w-3 h-3 sm:w-4 sm:h-4" />
         Support

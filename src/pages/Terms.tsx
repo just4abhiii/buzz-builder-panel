@@ -83,7 +83,7 @@ const Terms = () => {
                   <h2 className="text-xl font-semibold text-foreground mb-4">7. Contact Information</h2>
                   <p className="text-muted-foreground leading-relaxed">
                     If you have any questions about these Terms of Service, please contact us through our 
-                    <Link to="/dashboard/support" className="text-primary hover:underline mx-1">support page</Link>
+                    <Link to="/support" className="text-primary hover:underline mx-1">support page</Link>
                     or email us at support@{BRAND_NAME.toLowerCase()}.com
                   </p>
                 </section>

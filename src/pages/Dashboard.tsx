@@ -19,7 +19,7 @@ const Dashboard = () => {
   const handleCategorySelect = (category: string) => {
     setSelectedCategory(category);
     // Navigate to new order page with selected category
-    navigate(`/dashboard/new-order${category !== "all" ? `?category=${encodeURIComponent(category)}` : ""}`);
+    navigate(`/order${category !== "all" ? `?category=${encodeURIComponent(category)}` : ""}`);
   };
 
   return (

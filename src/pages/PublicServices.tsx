@@ -243,7 +243,7 @@ const PublicServices = () => {
                                 <td className="py-4 px-6 text-right">
                                   <Button size="sm" variant="ghost" asChild>
                                     <Link
-                                      to={`/dashboard/new-order?service=${service.id}`}
+                                      to={`/order?service=${service.id}`}
                                     >
                                       Order
                                       <ArrowRight className="w-4 h-4 ml-1" />
