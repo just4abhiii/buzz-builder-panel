@@ -31,6 +31,11 @@ const QuickDripFeed = () => {
   const [quantity, setQuantity] = useState<number>(1000);
   const [saveTemplateOpen, setSaveTemplateOpen] = useState(false);
   const [createTemplateOpen, setCreateTemplateOpen] = useState(false);
+  
+  // Custom speed settings
+  const [customQuantityPerInterval, setCustomQuantityPerInterval] = useState<string>("100");
+  const [customIntervalValue, setCustomIntervalValue] = useState<string>("30");
+  const [customIntervalUnit, setCustomIntervalUnit] = useState<"minutes" | "hours" | "days">("minutes");
 
   const { data: services = [], isLoading: servicesLoading } = useServices();
   const { data: wallet } = useWallet();
@@ -86,18 +91,40 @@ const QuickDripFeed = () => {
     [allPresets, selectedPresetId]
   );
 
+  // When preset is selected, update custom settings
+  const handlePresetSelect = (presetId: string) => {
+    setSelectedPresetId(presetId);
+    const preset = allPresets.find(p => p.id === presetId);
+    if (preset) {
+      setCustomQuantityPerInterval(preset.quantity.toString());
+      setCustomIntervalValue(preset.interval_value.toString());
+      setCustomIntervalUnit(preset.interval_unit as "minutes" | "hours" | "days");
+    }
+  };
+
+  // Use custom values for delivery calculation
+  const activeQuantityPerInterval = parseInt(customQuantityPerInterval) || 100;
+  const activeIntervalValue = parseInt(customIntervalValue) || 30;
+  const activeIntervalUnit = customIntervalUnit;
+
   // Calculate price and delivery time
   const pricePerUnit = selectedService ? Number(selectedService.price) / 1000 : 0;
   const totalPrice = quantity * pricePerUnit;
   
-  // Calculate how many "runs" needed and total delivery time
+  // Calculate how many "runs" needed and total delivery time using custom values
   const deliveryInfo = useMemo(() => {
-    if (!selectedPreset || quantity <= 0) return null;
+    if (!selectedPresetId || quantity <= 0 || activeQuantityPerInterval <= 0) return null;
     
-    const perRunQuantity = selectedPreset.quantity;
+    const perRunQuantity = activeQuantityPerInterval;
     const runs = Math.ceil(quantity / perRunQuantity);
     const actualTotalQuantity = runs * perRunQuantity;
-    const totalMinutes = runs * selectedPreset.interval_value;
+    
+    // Convert interval to minutes for calculation
+    let intervalInMinutes = activeIntervalValue;
+    if (activeIntervalUnit === 'hours') intervalInMinutes = activeIntervalValue * 60;
+    if (activeIntervalUnit === 'days') intervalInMinutes = activeIntervalValue * 1440;
+    
+    const totalMinutes = runs * intervalInMinutes;
     
     let timeString = "";
     if (totalMinutes < 60) {
@@ -118,7 +145,7 @@ const QuickDripFeed = () => {
       perRunQuantity,
       actualTotalQuantity 
     };
-  }, [selectedPreset, quantity]);
+  }, [selectedPresetId, quantity, activeQuantityPerInterval, activeIntervalValue, activeIntervalUnit]);
 
   // Check if can order
   const canOrder = link.trim() && selectedServiceId && selectedPresetId && quantity > 0 && totalPrice <= (wallet?.balance || 0);
@@ -136,7 +163,7 @@ const QuickDripFeed = () => {
   }, [selectedService, quantity]);
 
   const handlePlaceOrder = async () => {
-    if (!canOrder || !selectedPreset || !selectedService || !deliveryInfo) return;
+    if (!canOrder || !selectedService || !deliveryInfo) return;
 
     try {
       await createOrder.mutateAsync({
@@ -146,8 +173,8 @@ const QuickDripFeed = () => {
         price: totalPrice,
         is_drip_feed: true,
         drip_runs: deliveryInfo.runs,
-        drip_interval: selectedPreset.interval_value,
-        drip_interval_unit: selectedPreset.interval_unit as "minutes" | "hours" | "days",
+        drip_interval: activeIntervalValue,
+        drip_interval_unit: activeIntervalUnit,
       });
       
       setLink("");
@@ -355,7 +382,7 @@ const QuickDripFeed = () => {
                               key={preset.id}
                               preset={preset}
                               isSelected={selectedPresetId === preset.id}
-                              onClick={() => setSelectedPresetId(preset.id)}
+                              onClick={() => handlePresetSelect(preset.id)}
                               pricePerUnit={pricePerUnit}
                             />
                           ))}
@@ -384,7 +411,7 @@ const QuickDripFeed = () => {
                             <PresetCard
                               preset={preset}
                               isSelected={selectedPresetId === preset.id}
-                              onClick={() => setSelectedPresetId(preset.id)}
+                              onClick={() => handlePresetSelect(preset.id)}
                               pricePerUnit={pricePerUnit}
                             />
                             <Badge 
@@ -401,6 +428,65 @@ const QuickDripFeed = () => {
                       </div>
                     </div>
                   )}
+                </motion.div>
+              )}
+
+              {/* Custom Speed Settings */}
+              {selectedPresetId && (
+                <motion.div 
+                  initial={{ opacity: 0, height: 0 }}
+                  animate={{ opacity: 1, height: 'auto' }}
+                  className="space-y-2.5 sm:space-y-3 p-3 sm:p-4 rounded-xl bg-gradient-to-br from-accent/10 to-primary/10 border border-primary/20"
+                >
+                  <div className="flex items-center gap-2.5 sm:gap-3">
+                    <div className="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-gradient-to-br from-primary to-accent flex items-center justify-center shadow-lg shrink-0">
+                      <Zap className="w-4 h-4 sm:w-5 sm:h-5 text-white" />
+                    </div>
+                    <div className="min-w-0">
+                      <Label className="text-sm sm:text-base font-semibold">Custom Speed</Label>
+                      <p className="text-[10px] sm:text-xs text-muted-foreground">Adjust quantity & time as needed</p>
+                    </div>
+                  </div>
+                  
+                  <div className="grid grid-cols-2 gap-3">
+                    {/* Quantity per interval */}
+                    <div className="space-y-1.5">
+                      <Label className="text-xs text-muted-foreground">Quantity / Interval</Label>
+                      <Input
+                        type="number"
+                        min={1}
+                        value={customQuantityPerInterval}
+                        onChange={(e) => setCustomQuantityPerInterval(e.target.value)}
+                        className="h-10 text-sm border-2 touch-manipulation"
+                        placeholder="100"
+                      />
+                    </div>
+                    
+                    {/* Interval */}
+                    <div className="space-y-1.5">
+                      <Label className="text-xs text-muted-foreground">Every</Label>
+                      <div className="flex gap-2">
+                        <Input
+                          type="number"
+                          min={1}
+                          value={customIntervalValue}
+                          onChange={(e) => setCustomIntervalValue(e.target.value)}
+                          className="h-10 text-sm border-2 flex-1 touch-manipulation"
+                          placeholder="30"
+                        />
+                        <Select value={customIntervalUnit} onValueChange={(v) => setCustomIntervalUnit(v as "minutes" | "hours" | "days")}>
+                          <SelectTrigger className="h-10 w-24 border-2 text-sm touch-manipulation">
+                            <SelectValue />
+                          </SelectTrigger>
+                          <SelectContent>
+                            <SelectItem value="minutes">Min</SelectItem>
+                            <SelectItem value="hours">Hours</SelectItem>
+                            <SelectItem value="days">Days</SelectItem>
+                          </SelectContent>
+                        </Select>
+                      </div>
+                    </div>
+                  </div>
                 </motion.div>
               )}
 
@@ -563,9 +649,9 @@ const QuickDripFeed = () => {
           onOpenChange={setSaveTemplateOpen}
           templateData={{
             service_id: selectedServiceId || undefined,
-            quantity_per_interval: selectedPreset?.quantity || undefined,
-            drip_interval: selectedPreset?.interval_value || undefined,
-            drip_interval_unit: selectedPreset?.interval_unit as "minutes" | "hours" | "days" | undefined,
+            quantity_per_interval: activeQuantityPerInterval,
+            drip_interval: activeIntervalValue,
+            drip_interval_unit: activeIntervalUnit,
           }}
         />
 
