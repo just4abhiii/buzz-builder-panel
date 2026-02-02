@@ -2,7 +2,8 @@ import { createClient } from 'https://esm.sh/@supabase/supabase-js@2'
 
 const corsHeaders = {
   'Access-Control-Allow-Origin': '*',
-  'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type',
+  'Access-Control-Allow-Headers':
+    'authorization, x-client-info, apikey, content-type, x-supabase-client-platform, x-supabase-client-platform-version, x-supabase-client-runtime, x-supabase-client-runtime-version',
 }
 
 interface ProviderResponse {
@@ -13,17 +14,22 @@ interface ProviderResponse {
 Deno.serve(async (req) => {
   // Handle CORS preflight requests
   if (req.method === 'OPTIONS') {
-    return new Response(null, { headers: corsHeaders })
+    return new Response('ok', { headers: corsHeaders })
   }
+
+  // Helper to return business/provider errors as 200 OK with { success: false, error }
+  // This prevents the frontend from crashing on non-2xx responses
+  const okError = (error: string) =>
+    new Response(
+      JSON.stringify({ success: false, error }),
+      { status: 200, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
+    )
 
   try {
     const { order_id } = await req.json()
 
     if (!order_id) {
-      return new Response(
-        JSON.stringify({ error: 'order_id is required' }),
-        { status: 400, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
-      )
+      return okError('order_id is required')
     }
 
     // Get authorization header for user verification
@@ -79,40 +85,25 @@ Deno.serve(async (req) => {
 
     if (orderError) {
       console.error('Error fetching order:', orderError)
-      return new Response(
-        JSON.stringify({ error: 'Failed to fetch order' }),
-        { status: 500, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
-      )
+      return okError('Failed to fetch order')
     }
 
     if (!order) {
-      return new Response(
-        JSON.stringify({ error: 'Order not found' }),
-        { status: 404, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
-      )
+      return okError('Order not found or you do not have permission to refill it')
     }
 
     // Check if order is eligible for refill (completed or partial)
     if (!['completed', 'partial'].includes(order.status)) {
-      return new Response(
-        JSON.stringify({ error: `Cannot refill order with status: ${order.status}` }),
-        { status: 400, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
-      )
+      return okError(`Cannot refill order with status: ${order.status}. Only completed or partial orders can be refilled.`)
     }
 
     if (!order.provider_order_id) {
-      return new Response(
-        JSON.stringify({ error: 'Order has no provider reference' }),
-        { status: 400, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
-      )
+      return okError('Order has no provider reference - cannot request refill')
     }
 
     const provider = order.services?.providers
     if (!provider || !provider.is_active) {
-      return new Response(
-        JSON.stringify({ error: 'No active provider configured' }),
-        { status: 400, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
-      )
+      return okError('No active provider configured for this service')
     }
 
     console.log(`Requesting refill for order ${order_id} with provider ${provider.id}`)
@@ -124,22 +115,26 @@ Deno.serve(async (req) => {
       order: order.provider_order_id,
     })
 
-    const providerResponse = await fetch(provider.api_url, {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/x-www-form-urlencoded',
-      },
-      body: providerPayload.toString(),
-    })
+    let providerData: ProviderResponse
+    try {
+      const providerResponse = await fetch(provider.api_url, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/x-www-form-urlencoded',
+        },
+        body: providerPayload.toString(),
+      })
 
-    const providerData: ProviderResponse = await providerResponse.json()
-    console.log('Provider refill response:', providerData)
+      providerData = await providerResponse.json()
+      console.log('Provider refill response:', providerData)
+    } catch (fetchError) {
+      console.error('Provider API call failed:', fetchError)
+      return okError('Failed to contact provider. Please try again later.')
+    }
 
     if (providerData.error) {
-      return new Response(
-        JSON.stringify({ error: providerData.error }),
-        { status: 400, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
-      )
+      // Provider returned an error - show it to user gracefully
+      return okError(`Provider: ${providerData.error}`)
     }
 
     if (providerData.refill) {
@@ -164,17 +159,11 @@ Deno.serve(async (req) => {
       )
     }
 
-    return new Response(
-      JSON.stringify({ error: 'Unexpected provider response' }),
-      { status: 500, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
-    )
+    return okError('Unexpected provider response - no refill ID returned')
 
   } catch (error) {
     const errorMessage = error instanceof Error ? error.message : 'Unknown error'
     console.error('Error refilling order:', error)
-    return new Response(
-      JSON.stringify({ error: errorMessage }),
-      { status: 500, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
-    )
+    return okError(errorMessage)
   }
 })

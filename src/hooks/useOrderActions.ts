@@ -21,14 +21,24 @@ export const useRefillOrder = () => {
 
   return useMutation({
     mutationFn: async (orderId: string) => {
-      const { data, error } = await supabase.functions.invoke<RefillResponse>('refill-order', {
-        body: { order_id: orderId }
-      });
+      let response;
+      try {
+        response = await supabase.functions.invoke<RefillResponse>('refill-order', {
+          body: { order_id: orderId }
+        });
+      } catch (invokeError) {
+        console.error("[useRefillOrder] invoke failed:", invokeError);
+        throw new Error("Network error while requesting refill. Please try again.");
+      }
 
-      if (error) throw new Error(error.message);
-      if (data?.error) throw new Error(data.error);
+      // Prefer function-returned error payload (we return success:false with an error message)
+      const errorMessage = response?.data?.error;
+      if (errorMessage) throw new Error(errorMessage);
+
+      // Fall back to invoke error (non-2xx, etc.)
+      if (response?.error) throw new Error(response.error.message);
       
-      return data;
+      return response?.data;
     },
     onSuccess: (data) => {
       queryClient.invalidateQueries({ queryKey: ["orders"] });
