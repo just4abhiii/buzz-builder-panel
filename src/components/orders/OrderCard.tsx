@@ -267,7 +267,7 @@ const OrderCard = ({
                 Drip-Feed Delivery
               </p>
               <p className="text-[11px] text-muted-foreground">
-                {order.drip_runs} runs × every {order.drip_interval} {order.drip_interval_unit || 'minutes'}
+                {(order as any).drip_quantity_per_run || Math.floor(order.quantity / order.drip_runs)}/run × {order.drip_runs} runs × every {order.drip_interval} {order.drip_interval_unit || 'minutes'}
               </p>
             </div>
           </div>

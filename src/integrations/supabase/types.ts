@@ -127,6 +127,7 @@ export type Database = {
           created_at: string
           drip_interval: number | null
           drip_interval_unit: string | null
+          drip_quantity_per_run: number | null
           drip_runs: number | null
           id: string
           is_drip_feed: boolean | null
@@ -140,6 +141,7 @@ export type Database = {
           created_at?: string
           drip_interval?: number | null
           drip_interval_unit?: string | null
+          drip_quantity_per_run?: number | null
           drip_runs?: number | null
           id?: string
           is_drip_feed?: boolean | null
@@ -153,6 +155,7 @@ export type Database = {
           created_at?: string
           drip_interval?: number | null
           drip_interval_unit?: string | null
+          drip_quantity_per_run?: number | null
           drip_runs?: number | null
           id?: string
           is_drip_feed?: boolean | null
@@ -177,6 +180,7 @@ export type Database = {
           created_at: string
           drip_interval: number | null
           drip_interval_unit: string | null
+          drip_quantity_per_run: number | null
           drip_runs: number | null
           error_message: string | null
           id: string
@@ -196,6 +200,7 @@ export type Database = {
           created_at?: string
           drip_interval?: number | null
           drip_interval_unit?: string | null
+          drip_quantity_per_run?: number | null
           drip_runs?: number | null
           error_message?: string | null
           id?: string
@@ -215,6 +220,7 @@ export type Database = {
           created_at?: string
           drip_interval?: number | null
           drip_interval_unit?: string | null
+          drip_quantity_per_run?: number | null
           drip_runs?: number | null
           error_message?: string | null
           id?: string

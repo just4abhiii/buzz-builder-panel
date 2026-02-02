@@ -182,28 +182,34 @@ const NewOrder = () => {
       }
     }
 
-    // Calculate runs from quantity and quantityPerInterval
-    const calculatedRuns = parsedQtyPerInterval > 0 ? Math.ceil(qty / parsedQtyPerInterval) : undefined;
+    // For drip-feed: calculate runs from quantity and quantityPerInterval
+    // We round DOWN as per user preference (delivers slightly less)
+    const calculatedRuns = parsedQtyPerInterval > 0 ? Math.floor(qty / parsedQtyPerInterval) : undefined;
+    
+    // Actual total quantity that will be delivered (runs × qty per run)
+    const actualQuantity = dripFeedEnabled && calculatedRuns ? calculatedRuns * parsedQtyPerInterval : qty;
 
     // Log the order details for debugging
     console.log("Submitting order:", {
       service_id: selectedService,
-      quantity: qty,
+      quantity: actualQuantity, // Use adjusted quantity for drip-feed
       is_drip_feed: dripFeedEnabled,
       drip_runs: dripFeedEnabled ? calculatedRuns : undefined,
       drip_interval: dripFeedEnabled ? parsedInterval : undefined,
       drip_interval_unit: dripFeedEnabled ? intervalUnit : undefined,
+      drip_quantity_per_run: dripFeedEnabled ? parsedQtyPerInterval : undefined,
     });
 
     await createOrder.mutateAsync({
       service_id: selectedService,
       link,
-      quantity: qty,
-      price: totalPrice,
+      quantity: actualQuantity, // Use adjusted quantity
+      price: service ? (actualQuantity / 1000) * Number(service.price) : totalPrice, // Recalculate price with actual quantity
       is_drip_feed: dripFeedEnabled,
       drip_runs: dripFeedEnabled ? calculatedRuns : undefined,
       drip_interval: dripFeedEnabled ? parsedInterval : undefined,
       drip_interval_unit: dripFeedEnabled ? intervalUnit : undefined,
+      drip_quantity_per_run: dripFeedEnabled ? parsedQtyPerInterval : undefined,
     });
 
     navigate("/orders");
