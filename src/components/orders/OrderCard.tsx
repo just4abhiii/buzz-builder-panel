@@ -277,20 +277,50 @@ const OrderCard = ({
           </div>
         </div>
 
-        {/* Drip-Feed Details */}
-        {order.is_drip_feed && order.drip_runs && order.drip_interval && (
-          <div className="flex items-center gap-2 px-3 py-2 rounded-lg bg-accent/10 border border-accent/20">
-            <Zap className="w-4 h-4 text-accent shrink-0" />
-            <div className="flex-1 min-w-0">
-              <p className="text-xs font-medium text-accent">
-                Drip-Feed Delivery
-              </p>
-              <p className="text-[11px] text-muted-foreground">
-                {(order as any).drip_quantity_per_run || Math.floor(order.quantity / order.drip_runs)}/run × {order.drip_runs} runs × every {order.drip_interval} {order.drip_interval_unit || 'minutes'}
-              </p>
+        {/* Drip-Feed Details with Effective Total */}
+        {order.is_drip_feed && order.drip_runs && order.drip_interval && (() => {
+          const perRunQty = order.drip_quantity_per_run || Math.floor(order.quantity / order.drip_runs);
+          const effectiveTotal = perRunQty * order.drip_runs;
+          const difference = order.quantity - effectiveTotal;
+          
+          return (
+            <div className="p-3 rounded-xl bg-accent/10 border border-accent/20 space-y-2">
+              <div className="flex items-center gap-2">
+                <Zap className="w-4 h-4 text-accent shrink-0" />
+                <p className="text-xs font-semibold text-accent">Drip-Feed Delivery Plan</p>
+              </div>
+              
+              {/* Delivery breakdown grid */}
+              <div className="grid grid-cols-3 gap-2 text-center">
+                <div className="bg-background/60 rounded-lg p-2">
+                  <p className="text-[10px] text-muted-foreground uppercase tracking-wider">Per Run</p>
+                  <p className="text-sm font-bold text-foreground">{perRunQty.toLocaleString()}</p>
+                </div>
+                <div className="bg-background/60 rounded-lg p-2">
+                  <p className="text-[10px] text-muted-foreground uppercase tracking-wider">Runs</p>
+                  <p className="text-sm font-bold text-foreground">{order.drip_runs}</p>
+                </div>
+                <div className="bg-background/60 rounded-lg p-2">
+                  <p className="text-[10px] text-muted-foreground uppercase tracking-wider">Interval</p>
+                  <p className="text-sm font-bold text-foreground">{order.drip_interval} {order.drip_interval_unit?.slice(0, 3) || 'min'}</p>
+                </div>
+              </div>
+              
+              {/* Effective total highlight */}
+              <div className="flex items-center justify-between bg-accent/20 rounded-lg px-3 py-2">
+                <span className="text-[11px] font-medium text-accent">Effective Total:</span>
+                <span className="text-sm font-bold text-accent">{effectiveTotal.toLocaleString()}</span>
+              </div>
+              
+              {/* Show difference if any quantity is dropped */}
+              {difference > 0 && (
+                <p className="text-[10px] text-muted-foreground text-center">
+                  ({difference.toLocaleString()} dropped due to rounding)
+                </p>
+              )}
             </div>
-          </div>
-        )}
+          );
+        })()}
 
         {/* Error Message */}
         {order.error_message && (
