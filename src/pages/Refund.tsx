@@ -153,7 +153,7 @@ const Refund = () => {
                     <ol className="space-y-3">
                       <li className="flex items-start gap-3">
                         <span className="w-7 h-7 rounded-full bg-primary text-primary-foreground flex items-center justify-center text-sm font-semibold shrink-0">1</span>
-                        <span>Log in to your account and go to the <Link to="/dashboard/support" className="text-primary hover:underline">Support</Link> section</span>
+                        <span>Log in to your account and go to the <Link to="/support" className="text-primary hover:underline">Support</Link> section</span>
                       </li>
                       <li className="flex items-start gap-3">
                         <span className="w-7 h-7 rounded-full bg-primary text-primary-foreground flex items-center justify-center text-sm font-semibold shrink-0">2</span>
@@ -209,7 +209,7 @@ const Refund = () => {
                   <h2 className="text-xl font-semibold text-foreground mb-4">Contact Us</h2>
                   <p className="text-muted-foreground leading-relaxed">
                     If you have any questions about our Refund and Cancellation Policy, please contact us through our 
-                    <Link to="/dashboard/support" className="text-primary hover:underline mx-1">support page</Link>
+                    <Link to="/support" className="text-primary hover:underline mx-1">support page</Link>
                     or email us at support@{BRAND_NAME.toLowerCase().replace(' ', '')}.store. Our team is available 
                     24/7 to assist you.
                   </p>

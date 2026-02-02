@@ -46,7 +46,7 @@ const Register = () => {
 
   useEffect(() => {
     if (!loading && user) {
-      navigate("/dashboard", { replace: true });
+      navigate("/order", { replace: true });
     }
   }, [user, loading, navigate]);
 
@@ -79,7 +79,7 @@ const Register = () => {
       if (referrerCode) {
         await linkReferral(newUser.id, referrerCode);
       }
-      navigate("/dashboard", { replace: true });
+      navigate("/order", { replace: true });
     }
     
     setIsLoading(false);

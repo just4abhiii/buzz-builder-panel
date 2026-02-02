@@ -63,7 +63,7 @@ const App = () => (
             <Route path="/forgot-password" element={<ForgotPassword />} />
             <Route path="/reset-password" element={<ResetPassword />} />
             <Route
-              path="/dashboard"
+              path="/order"
               element={
                 <ProtectedRoute>
                   <NewOrder />
@@ -71,7 +71,7 @@ const App = () => (
               }
             />
             <Route
-              path="/dashboard/services"
+              path="/services"
               element={
                 <ProtectedRoute>
                   <Services />
@@ -79,15 +79,7 @@ const App = () => (
               }
             />
             <Route
-              path="/dashboard/new-order"
-              element={
-                <ProtectedRoute>
-                  <NewOrder />
-                </ProtectedRoute>
-              }
-            />
-            <Route
-              path="/dashboard/quick-drip"
+              path="/quick-drip"
               element={
                 <ProtectedRoute>
                   <QuickDripFeed />
@@ -95,7 +87,7 @@ const App = () => (
               }
             />
             <Route
-              path="/dashboard/orders"
+              path="/orders"
               element={
                 <ProtectedRoute>
                   <Orders />
@@ -103,7 +95,7 @@ const App = () => (
               }
             />
             <Route
-              path="/dashboard/affiliates"
+              path="/affiliates"
               element={
                 <ProtectedRoute>
                   <Affiliates />
@@ -111,7 +103,7 @@ const App = () => (
               }
             />
             <Route
-              path="/dashboard/wallet"
+              path="/wallet"
               element={
                 <ProtectedRoute>
                   <Wallet />
@@ -119,7 +111,7 @@ const App = () => (
               }
             />
             <Route
-              path="/dashboard/support"
+              path="/support"
               element={
                 <ProtectedRoute>
                   <Support />
@@ -127,7 +119,7 @@ const App = () => (
               }
             />
             <Route
-              path="/dashboard/settings"
+              path="/settings"
               element={
                 <ProtectedRoute>
                   <Settings />
@@ -135,7 +127,7 @@ const App = () => (
               }
             />
             <Route
-              path="/dashboard/api"
+              path="/api"
               element={
                 <ProtectedRoute>
                   <ApiDocs />

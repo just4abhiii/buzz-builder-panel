@@ -47,9 +47,9 @@ const NotFound = () => {
             </Link>
           </Button>
           <Button variant="outline" size="lg" asChild className="gap-2 w-full sm:w-auto">
-            <Link to="/dashboard">
+            <Link to="/order">
               <ArrowLeft className="w-4 h-4" />
-              Dashboard
+              Order Now
             </Link>
           </Button>
         </div>

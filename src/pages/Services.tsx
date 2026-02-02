@@ -80,7 +80,7 @@ const Services = () => {
   }, [services, activeCategory, searchQuery, sortBy, filterDripFeed, filterQuality]);
 
   const handleOrder = (serviceId: string) => {
-    navigate(`/dashboard/new-order?service=${serviceId}`);
+    navigate(`/order?service=${serviceId}`);
   };
 
   const hasActiveFilters = filterDripFeed || filterQuality.length > 0 || sortBy !== "name";

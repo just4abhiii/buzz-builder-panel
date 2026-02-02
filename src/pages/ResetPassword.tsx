@@ -69,7 +69,7 @@ const ResetPassword = () => {
     toast.success("Password updated successfully!");
     
     setTimeout(() => {
-      navigate("/dashboard");
+      navigate("/order");
     }, 2000);
   };
 

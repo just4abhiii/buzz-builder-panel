@@ -111,7 +111,7 @@ const Contact = () => {
                       <p className="text-muted-foreground text-sm mb-2">
                         For registered users
                       </p>
-                      <Link to="/dashboard/support" className="text-primary hover:underline font-medium">
+                      <Link to="/support" className="text-primary hover:underline font-medium">
                         Open Support Ticket
                       </Link>
                     </div>

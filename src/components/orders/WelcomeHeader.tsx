@@ -42,7 +42,7 @@ const WelcomeHeader = () => {
             </h1>
           </div>
           <Button
-            onClick={() => navigate("/dashboard/wallet")}
+            onClick={() => navigate("/wallet")}
             size="sm"
             className="bg-white text-primary hover:bg-white/90 rounded-full px-4 sm:px-5 h-9 sm:h-10 text-xs sm:text-sm font-bold shadow-lg hover:shadow-xl transition-all shrink-0 gap-1.5"
           >
@@ -60,7 +60,7 @@ const WelcomeHeader = () => {
           style={{
             background: "linear-gradient(135deg, hsl(230, 85%, 55%) 0%, hsl(230, 90%, 45%) 100%)"
           }}
-          onClick={() => navigate("/dashboard/wallet")}
+          onClick={() => navigate("/wallet")}
         >
           <div className="absolute inset-0 bg-gradient-to-br from-white/20 to-transparent opacity-0 group-hover:opacity-100 transition-opacity" />
           <div className="relative flex items-center gap-2.5 sm:gap-3">
@@ -82,7 +82,7 @@ const WelcomeHeader = () => {
           style={{
             background: "linear-gradient(135deg, hsl(270, 75%, 50%) 0%, hsl(280, 85%, 40%) 100%)"
           }}
-          onClick={() => navigate("/dashboard/orders")}
+          onClick={() => navigate("/orders")}
         >
           <div className="absolute inset-0 bg-gradient-to-br from-white/20 to-transparent opacity-0 group-hover:opacity-100 transition-opacity" />
           <div className="relative flex items-center gap-2.5 sm:gap-3">
@@ -104,7 +104,7 @@ const WelcomeHeader = () => {
           style={{
             background: "linear-gradient(135deg, hsl(155, 70%, 40%) 0%, hsl(160, 80%, 32%) 100%)"
           }}
-          onClick={() => navigate("/dashboard/orders")}
+          onClick={() => navigate("/orders")}
         >
           <div className="absolute inset-0 bg-gradient-to-br from-white/20 to-transparent opacity-0 group-hover:opacity-100 transition-opacity" />
           <div className="relative flex items-center gap-2.5 sm:gap-3">
@@ -126,7 +126,7 @@ const WelcomeHeader = () => {
           style={{
             background: "linear-gradient(135deg, hsl(25, 90%, 50%) 0%, hsl(15, 85%, 45%) 100%)"
           }}
-          onClick={() => navigate("/dashboard/wallet")}
+          onClick={() => navigate("/wallet")}
         >
           <div className="absolute inset-0 bg-gradient-to-br from-white/20 to-transparent opacity-0 group-hover:opacity-100 transition-opacity" />
           <div className="relative flex items-center gap-2.5 sm:gap-3">
