@@ -11,18 +11,19 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import { Loader2, AlertCircle, Search, ChevronRight, Zap } from "lucide-react";
+import { Loader2, AlertCircle, Clock, Info } from "lucide-react";
 import { useServices } from "@/hooks/useServices";
 import { useCreateOrder } from "@/hooks/useOrders";
 import { useWallet } from "@/hooks/useWallet";
 import { toast } from "sonner";
 import { Badge } from "@/components/ui/badge";
-import WelcomeHeader from "@/components/orders/WelcomeHeader";
-import CategoryChips from "@/components/orders/CategoryChips";
-import ServiceDetails from "@/components/orders/ServiceDetails";
-import RecentOrdersSidebar from "@/components/orders/RecentOrdersSidebar";
 import { useSelectedCurrency } from "@/hooks/useProfile";
-import { Link } from "react-router-dom";
+import {
+  Tooltip,
+  TooltipContent,
+  TooltipProvider,
+  TooltipTrigger,
+} from "@/components/ui/tooltip";
 
 const NewOrder = () => {
   const [searchParams] = useSearchParams();
@@ -31,7 +32,6 @@ const NewOrder = () => {
 
   const [selectedCategory, setSelectedCategory] = useState<string>("all");
   const [selectedService, setSelectedService] = useState<string>(preselectedServiceId || "");
-  const [serviceSearch, setServiceSearch] = useState("");
   const [link, setLink] = useState("");
   const [quantity, setQuantity] = useState("");
 
@@ -52,22 +52,25 @@ const NewOrder = () => {
       filtered = filtered.filter(s => s.category === selectedCategory);
     }
     
-    if (serviceSearch.trim()) {
-      const search = serviceSearch.toLowerCase();
-      filtered = filtered.filter(s => 
-        s.name.toLowerCase().includes(search) ||
-        s.provider_service_id?.toLowerCase().includes(search) ||
-        s.category.toLowerCase().includes(search)
-      );
-    }
-    
     return filtered;
-  }, [services, selectedCategory, serviceSearch]);
+  }, [services, selectedCategory]);
 
   const service = services.find((s) => s.id === selectedService);
   const qty = parseInt(quantity) || 0;
   const totalPrice = service ? (qty / 1000) * Number(service.price) : 0;
   const hasSufficientFunds = (wallet?.balance || 0) >= totalPrice;
+
+  // Get average time based on service speed
+  const getAverageTime = () => {
+    if (!service) return "—";
+    switch (service.speed) {
+      case "instant": return "0-5 minutes";
+      case "fast": return "5-30 minutes";
+      case "medium": return "1-6 hours";
+      case "slow": return "6-24 hours";
+      default: return "1-6 hours";
+    }
+  };
 
   useEffect(() => {
     if (preselectedServiceId && services.length > 0) {
@@ -119,178 +122,187 @@ const NewOrder = () => {
     navigate("/orders");
   };
 
+  // Get category icon
+  const getCategoryIcon = (category: string) => {
+    const lower = category.toLowerCase();
+    if (lower.includes("instagram")) return "📸";
+    if (lower.includes("youtube")) return "▶️";
+    if (lower.includes("tiktok")) return "🎵";
+    if (lower.includes("facebook")) return "👤";
+    if (lower.includes("twitter") || lower.includes("x")) return "🐦";
+    if (lower.includes("telegram")) return "✈️";
+    if (lower.includes("spotify")) return "🎧";
+    if (lower.includes("linkedin")) return "💼";
+    return "📱";
+  };
+
   return (
     <DashboardLayout>
-      <div className="max-w-5xl mx-auto space-y-6">
-        <WelcomeHeader />
-
-        <CategoryChips
-          categories={categories}
-          selectedCategory={selectedCategory}
-          onSelect={setSelectedCategory}
-        />
-
-        <div className="grid lg:grid-cols-3 gap-6">
-          <div className="lg:col-span-2 space-y-4">
-            {/* Search */}
-            <div className="relative">
-              <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
-              <Input
-                placeholder="Search services..."
-                value={serviceSearch}
-                onChange={(e) => setServiceSearch(e.target.value)}
-                className="pl-10"
-              />
-            </div>
-
-            {/* Category */}
-            <div className="p-4 rounded-xl bg-card border border-border">
-              <Label className="text-sm font-medium text-foreground mb-2 block">Category</Label>
-              <Select value={selectedCategory} onValueChange={setSelectedCategory}>
-                <SelectTrigger>
-                  <SelectValue placeholder="Select category..." />
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectItem value="all">All Categories</SelectItem>
-                  {categories.map((cat) => (
-                    <SelectItem key={cat} value={cat}>{cat}</SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
-            </div>
-
-            {/* Service */}
-            <div className="p-4 rounded-xl bg-card border border-border">
-              <Label className="text-sm font-medium text-foreground mb-2 block">Service</Label>
-              <Select value={selectedService} onValueChange={setSelectedService} disabled={servicesLoading}>
-                <SelectTrigger className="h-auto min-h-10 py-2">
-                  <SelectValue placeholder={servicesLoading ? "Loading..." : "Choose a service..."}>
-                    {service && (
-                      <span className="flex items-center gap-2 text-left">
-                        <Badge variant="secondary" className="text-xs font-mono">
-                          {service.provider_service_id || "—"}
-                        </Badge>
-                        <span className="text-sm truncate">
-                          {service.name} - {formatCurrency(Number(service.price))}/1K
-                        </span>
-                      </span>
-                    )}
-                  </SelectValue>
-                </SelectTrigger>
-                <SelectContent className="max-h-[60vh]">
-                  {filteredServices.length === 0 ? (
-                    <div className="py-4 text-center text-muted-foreground text-sm">
-                      No services found
-                    </div>
-                  ) : (
-                    filteredServices.map((s) => (
-                      <SelectItem key={s.id} value={s.id} className="py-2.5">
-                        <div className="flex flex-col gap-0.5">
-                          <div className="flex items-center gap-2">
-                            <Badge variant="outline" className="text-xs font-mono">
-                              {s.provider_service_id || "—"}
-                            </Badge>
-                            <span className="text-xs font-medium text-primary">
-                              {formatCurrency(Number(s.price))}/1K
-                            </span>
-                          </div>
-                          <span className="text-sm text-foreground line-clamp-2">
-                            {s.name}
-                          </span>
-                        </div>
-                      </SelectItem>
-                    ))
+      <div className="max-w-2xl mx-auto">
+        <form onSubmit={handleSubmit} className="space-y-5">
+          {/* Category */}
+          <div className="space-y-2">
+            <Label className="text-sm font-medium text-foreground">Category</Label>
+            <Select value={selectedCategory} onValueChange={setSelectedCategory}>
+              <SelectTrigger className="h-12 bg-card">
+                <SelectValue placeholder="Select category...">
+                  {selectedCategory && selectedCategory !== "all" && (
+                    <span className="flex items-center gap-2">
+                      <span>{getCategoryIcon(selectedCategory)}</span>
+                      <span>{selectedCategory}</span>
+                    </span>
                   )}
-                </SelectContent>
-              </Select>
-            </div>
+                  {selectedCategory === "all" && "All Categories"}
+                </SelectValue>
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="all">All Categories</SelectItem>
+                {categories.map((cat) => (
+                  <SelectItem key={cat} value={cat}>
+                    <span className="flex items-center gap-2">
+                      <span>{getCategoryIcon(cat)}</span>
+                      <span>{cat}</span>
+                    </span>
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+          </div>
 
-            {service && <ServiceDetails service={service} />}
-
-            {/* Link */}
-            <div className="p-4 rounded-xl bg-card border border-border">
-              <Label htmlFor="link" className="text-sm font-medium text-foreground mb-2 block">Link</Label>
-              <Input
-                id="link"
-                placeholder="Paste your link here (Account must be public)"
-                value={link}
-                onChange={(e) => setLink(e.target.value)}
-              />
-            </div>
-
-            {/* Quantity */}
-            <div className="p-4 rounded-xl bg-card border border-border">
-              <div className="flex items-center justify-between mb-2">
-                <Label htmlFor="quantity" className="text-sm font-medium text-foreground">Quantity</Label>
-                {service && (
-                  <span className="text-xs text-muted-foreground">
-                    Min: <span className="font-medium text-foreground">{service.min_quantity.toLocaleString()}</span> — Max: <span className="font-medium text-foreground">{service.max_quantity.toLocaleString()}</span>
-                  </span>
+          {/* Service */}
+          <div className="space-y-2">
+            <Label className="text-sm font-medium text-foreground">Service</Label>
+            <Select value={selectedService} onValueChange={setSelectedService} disabled={servicesLoading}>
+              <SelectTrigger className="h-auto min-h-12 py-3 bg-card">
+                <SelectValue placeholder={servicesLoading ? "Loading..." : "Choose a service..."}>
+                  {service && (
+                    <span className="flex items-center gap-2 text-left">
+                      <Badge variant="secondary" className="text-xs font-mono bg-primary/10 text-primary border-0">
+                        {service.provider_service_id || "—"}
+                      </Badge>
+                      <span className="text-sm truncate">
+                        {service.name} - ~ {formatCurrency(Number(service.price))}
+                      </span>
+                    </span>
+                  )}
+                </SelectValue>
+              </SelectTrigger>
+              <SelectContent className="max-h-[60vh]">
+                {filteredServices.length === 0 ? (
+                  <div className="py-4 text-center text-muted-foreground text-sm">
+                    No services found
+                  </div>
+                ) : (
+                  filteredServices.map((s) => (
+                    <SelectItem key={s.id} value={s.id} className="py-3">
+                      <div className="flex items-start gap-2">
+                        <Badge variant="secondary" className="text-xs font-mono bg-primary/10 text-primary border-0 shrink-0">
+                          {s.provider_service_id || "—"}
+                        </Badge>
+                        <span className="text-sm text-foreground">
+                          {s.name} - ~ {formatCurrency(Number(s.price))}
+                        </span>
+                      </div>
+                    </SelectItem>
+                  ))
                 )}
-              </div>
-              <Input
-                id="quantity"
-                type="number"
-                placeholder={service ? `Enter between ${service.min_quantity.toLocaleString()} - ${service.max_quantity.toLocaleString()}` : "Select a service first"}
-                value={quantity}
-                onChange={(e) => setQuantity(e.target.value)}
-                min={service?.min_quantity}
-                max={service?.max_quantity}
-              />
-            </div>
+              </SelectContent>
+            </Select>
+          </div>
 
-            {/* Drip Feed Banner */}
-            {service?.drip_feed_enabled && (
-              <Link 
-                to="/quick-drip" 
-                className="flex items-center justify-between p-4 rounded-xl bg-accent/10 border border-accent/30 hover:bg-accent/15"
-              >
-                <div className="flex items-center gap-3">
-                  <div className="p-2 rounded-lg bg-accent text-accent-foreground">
-                    <Zap className="w-4 h-4" />
-                  </div>
-                  <div>
-                    <p className="text-sm font-medium text-foreground">Want Natural Delivery?</p>
-                    <p className="text-xs text-muted-foreground">Use Quick Drip-Feed for gradual growth</p>
-                  </div>
-                </div>
-                <ChevronRight className="w-5 h-5 text-muted-foreground" />
-              </Link>
+          {/* Link */}
+          <div className="space-y-2">
+            <Label htmlFor="link" className="text-sm font-medium text-foreground">Link</Label>
+            <Input
+              id="link"
+              placeholder="Paste your link here"
+              value={link}
+              onChange={(e) => setLink(e.target.value)}
+              className="h-12 bg-card"
+            />
+          </div>
+
+          {/* Quantity */}
+          <div className="space-y-2">
+            <Label htmlFor="quantity" className="text-sm font-medium text-foreground">Quantity</Label>
+            <Input
+              id="quantity"
+              type="number"
+              placeholder="Enter quantity"
+              value={quantity}
+              onChange={(e) => setQuantity(e.target.value)}
+              min={service?.min_quantity}
+              max={service?.max_quantity}
+              className="h-12 bg-card"
+            />
+            {service && (
+              <p className="text-xs text-muted-foreground">
+                Min: {service.min_quantity.toLocaleString()} - Max: {service.max_quantity.toLocaleString()}
+              </p>
             )}
+          </div>
 
-            {/* Order Button */}
-            <Button 
-              type="submit"
-              onClick={handleSubmit}
-              className="w-full h-12"
-              disabled={createOrder.isPending || !hasSufficientFunds || !service}
-            >
-              {createOrder.isPending ? (
-                <Loader2 className="w-5 h-5 animate-spin" />
-              ) : (
-                <span className="flex items-center gap-3">
-                  <span>Place Order</span>
-                  <span className="font-bold">{totalPrice > 0 ? formatCurrency(totalPrice) : "—"}</span>
+          {/* Average Time */}
+          <div className="space-y-2">
+            <div className="flex items-center gap-1.5">
+              <Label className="text-sm font-medium text-foreground">Average time</Label>
+              <TooltipProvider>
+                <Tooltip>
+                  <TooltipTrigger asChild>
+                    <Info className="w-3.5 h-3.5 text-muted-foreground cursor-help" />
+                  </TooltipTrigger>
+                  <TooltipContent>
+                    <p>Estimated delivery time for this service</p>
+                  </TooltipContent>
+                </Tooltip>
+              </TooltipProvider>
+            </div>
+            <div className="h-12 px-4 rounded-lg border border-border bg-muted/30 flex items-center">
+              <div className="flex items-center gap-2 text-sm text-foreground">
+                <Clock className="w-4 h-4 text-muted-foreground" />
+                {getAverageTime()}
+              </div>
+            </div>
+          </div>
+
+          {/* Charge */}
+          <div className="space-y-2">
+            <Label className="text-sm font-medium text-foreground">Charge</Label>
+            <div className="h-12 px-4 rounded-lg border border-border bg-muted/30 flex items-center justify-between">
+              <span className="text-lg font-semibold text-foreground">
+                {totalPrice > 0 ? formatCurrency(totalPrice) : "—"}
+              </span>
+              {totalPrice > 0 && (
+                <span className="text-xs text-muted-foreground">
+                  Balance: {formatCurrency(wallet?.balance || 0)}
                 </span>
               )}
-            </Button>
-
-            {!hasSufficientFunds && totalPrice > 0 && (
-              <div className="flex items-center gap-2 p-3 rounded-lg bg-destructive/10 border border-destructive/30">
-                <AlertCircle className="w-4 h-4 text-destructive" />
-                <p className="text-sm text-destructive">
-                  Insufficient balance. Current: {formatCurrency(wallet?.balance || 0)}
-                </p>
-              </div>
-            )}
-          </div>
-
-          <div className="hidden lg:block">
-            <div className="sticky top-20">
-              <RecentOrdersSidebar />
             </div>
           </div>
-        </div>
+
+          {/* Insufficient Balance Warning */}
+          {!hasSufficientFunds && totalPrice > 0 && (
+            <div className="flex items-center gap-2 p-3 rounded-lg bg-destructive/10 border border-destructive/30">
+              <AlertCircle className="w-4 h-4 text-destructive shrink-0" />
+              <p className="text-sm text-destructive">
+                Insufficient balance. Current: {formatCurrency(wallet?.balance || 0)}
+              </p>
+            </div>
+          )}
+
+          {/* Submit Button */}
+          <Button 
+            type="submit"
+            className="w-full h-12 text-base font-semibold"
+            disabled={createOrder.isPending || !hasSufficientFunds || !service || !link || !quantity}
+          >
+            {createOrder.isPending ? (
+              <Loader2 className="w-5 h-5 animate-spin" />
+            ) : (
+              "Submit"
+            )}
+          </Button>
+        </form>
       </div>
     </DashboardLayout>
   );
