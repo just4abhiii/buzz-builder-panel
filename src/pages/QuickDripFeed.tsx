@@ -236,11 +236,52 @@ const QuickDripFeed = () => {
           <div className="h-1.5 w-full" style={{ background: 'var(--gradient-primary)' }} />
           
           <CardContent className="p-4 sm:p-6 space-y-4">
-            {/* Link Input */}
+            {/* Step 1: Service Select - First */}
+            <div className="rounded-xl bg-card border-2 border-border p-4 space-y-2 hover:border-primary/50 transition-all">
+              <Label className="text-sm font-semibold flex items-center gap-2">
+                <span className="w-2 h-2 rounded-full bg-primary" />
+                <span className="inline-flex items-center gap-1.5">
+                  <Badge variant="outline" className="text-[10px] px-1.5 py-0 h-4">1</Badge>
+                  Select Service
+                </span>
+              </Label>
+              <Select value={selectedServiceId} onValueChange={setSelectedServiceId}>
+                <SelectTrigger className="h-11 border-2 focus:border-primary">
+                  <SelectValue placeholder={servicesLoading ? "Loading..." : "Choose a service..."} />
+                </SelectTrigger>
+                <SelectContent className="max-h-[300px]">
+                  {servicesLoading ? (
+                    <SelectItem value="loading" disabled>Loading services...</SelectItem>
+                  ) : servicesError ? (
+                    <SelectItem value="error" disabled>Error loading services</SelectItem>
+                  ) : dripServices.length === 0 ? (
+                    <SelectItem value="none" disabled>
+                      {services.length === 0 ? "No services available" : "No drip-feed enabled services"}
+                    </SelectItem>
+                  ) : (
+                    dripServices.map((s) => (
+                      <SelectItem key={s.id} value={s.id}>
+                        <div className="flex items-center justify-between gap-3 w-full">
+                          <span className="truncate text-sm">{s.name}</span>
+                          <span className="text-primary text-xs font-semibold shrink-0">
+                            {formatCurrency(Number(s.price))}/1k
+                          </span>
+                        </div>
+                      </SelectItem>
+                    ))
+                  )}
+                </SelectContent>
+              </Select>
+            </div>
+
+            {/* Step 2: Link Input */}
             <div className="rounded-xl bg-card border-2 border-border p-4 space-y-2 hover:border-primary/50 transition-all">
               <Label className="text-sm font-semibold flex items-center gap-2">
                 <span className="w-2 h-2 rounded-full bg-success" />
-                Link
+                <span className="inline-flex items-center gap-1.5">
+                  <Badge variant="outline" className="text-[10px] px-1.5 py-0 h-4">2</Badge>
+                  Link
+                </span>
               </Label>
               <Input
                 placeholder="🔗 Paste your link here (Account must be public)"
@@ -250,11 +291,14 @@ const QuickDripFeed = () => {
               />
             </div>
 
-            {/* Target Quantity */}
+            {/* Step 3: Target Quantity */}
             <div className="rounded-xl bg-card border-2 border-border p-4 space-y-2 hover:border-primary/50 transition-all">
               <Label className="text-sm font-semibold flex items-center gap-2">
                 <span className="w-2 h-2 rounded-full bg-warning" />
-                Target Quantity
+                <span className="inline-flex items-center gap-1.5">
+                  <Badge variant="outline" className="text-[10px] px-1.5 py-0 h-4">3</Badge>
+                  Target Quantity
+                </span>
               </Label>
               <Input
                 type="number"
@@ -451,41 +495,6 @@ const QuickDripFeed = () => {
                   </div>
                 </div>
               )}
-            </div>
-
-            {/* Service Select - Full Width at bottom */}
-            <div className="rounded-xl bg-card border-2 border-border p-4 space-y-2 hover:border-primary/50 transition-all">
-              <Label className="text-sm font-semibold flex items-center gap-2">
-                <span className="w-2 h-2 rounded-full bg-primary" />
-                Select Service
-              </Label>
-              <Select value={selectedServiceId} onValueChange={setSelectedServiceId}>
-                <SelectTrigger className="h-11 border-2 focus:border-primary">
-                  <SelectValue placeholder={servicesLoading ? "Loading..." : "Choose a service..."} />
-                </SelectTrigger>
-                <SelectContent className="max-h-[300px]">
-                  {servicesLoading ? (
-                    <SelectItem value="loading" disabled>Loading services...</SelectItem>
-                  ) : servicesError ? (
-                    <SelectItem value="error" disabled>Error loading services</SelectItem>
-                  ) : dripServices.length === 0 ? (
-                    <SelectItem value="none" disabled>
-                      {services.length === 0 ? "No services available" : "No drip-feed enabled services"}
-                    </SelectItem>
-                  ) : (
-                    dripServices.map((s) => (
-                      <SelectItem key={s.id} value={s.id}>
-                        <div className="flex items-center justify-between gap-3 w-full">
-                          <span className="truncate text-sm">{s.name}</span>
-                          <span className="text-primary text-xs font-semibold shrink-0">
-                            {formatCurrency(Number(s.price))}/1k
-                          </span>
-                        </div>
-                      </SelectItem>
-                    ))
-                  )}
-                </SelectContent>
-              </Select>
             </div>
 
             {/* Order Summary */}
