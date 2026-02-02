@@ -40,31 +40,37 @@ export const useUpdateOrder = () => {
       if (is_drip_feed && order.provider_order_id) {
         console.log("[useUpdateOrder] Calling update-drip-order edge function...");
         
-        const response = await supabase.functions.invoke("update-drip-order", {
-          body: {
-            order_id: id,
-            drip_runs,
-            drip_interval,
-            drip_interval_unit,
-            drip_quantity_per_run,
-          },
-        });
+        let response;
+        try {
+          response = await supabase.functions.invoke("update-drip-order", {
+            body: {
+              order_id: id,
+              drip_runs,
+              drip_interval,
+              drip_interval_unit,
+              drip_quantity_per_run,
+            },
+          });
+        } catch (invokeError) {
+          console.error("[useUpdateOrder] Edge function invoke failed:", invokeError);
+          throw new Error("Network error while updating order. Please try again.");
+        }
 
         // Extract error from response body first (edge function sends JSON with error field)
-        const errorMessage = response.data?.error;
+        const errorMessage = response?.data?.error;
         if (errorMessage) {
           console.error("[useUpdateOrder] Edge function returned error:", errorMessage);
           throw new Error(errorMessage);
         }
 
         // Fall back to generic error if invoke itself failed
-        if (response.error) {
+        if (response?.error) {
           console.error("[useUpdateOrder] Edge function invoke error:", response.error);
           throw new Error("Failed to update order at provider. Please try again.");
         }
 
-        console.log("[useUpdateOrder] Edge function response:", response.data);
-        return response.data;
+        console.log("[useUpdateOrder] Edge function response:", response?.data);
+        return response?.data;
       }
 
       // For orders without provider_order_id or non-drip changes, update locally
