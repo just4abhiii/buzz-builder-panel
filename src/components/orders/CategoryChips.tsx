@@ -3,7 +3,6 @@ import {
   Instagram, 
   Youtube, 
   Facebook, 
-  Globe,
   CheckCircle,
   Send
 } from "lucide-react";
@@ -28,29 +27,79 @@ const XIcon = ({ className }: { className?: string }) => (
   </svg>
 );
 
-const getCategoryIcon = (category: string) => {
-  const lower = category.toLowerCase();
-  if (lower.includes("instagram")) return <Instagram className="w-3.5 h-3.5 sm:w-4 sm:h-4" />;
-  if (lower.includes("youtube")) return <Youtube className="w-3.5 h-3.5 sm:w-4 sm:h-4" />;
-  if (lower.includes("facebook")) return <Facebook className="w-3.5 h-3.5 sm:w-4 sm:h-4" />;
-  if (lower.includes("telegram")) return <Send className="w-3.5 h-3.5 sm:w-4 sm:h-4" />;
-  if (lower.includes("tiktok")) return <TikTokIcon className="w-3.5 h-3.5 sm:w-4 sm:h-4" />;
-  if (lower.includes("twitter") || lower.includes("x service") || lower.includes("x ")) return <XIcon className="w-3.5 h-3.5 sm:w-4 sm:h-4" />;
-  return <Globe className="w-3.5 h-3.5 sm:w-4 sm:h-4" />;
-};
-
-const getCategoryColor = (category: string) => {
-  const lower = category.toLowerCase();
-  if (lower.includes("instagram")) return "bg-gradient-to-br from-[#f09433] via-[#e6683c] to-[#bc1888]";
-  if (lower.includes("youtube")) return "bg-[#FF0000]";
-  if (lower.includes("facebook")) return "bg-[#1877F2]";
-  if (lower.includes("telegram")) return "bg-[#0088cc]";
-  if (lower.includes("tiktok")) return "bg-black";
-  if (lower.includes("twitter") || lower.includes("x service") || lower.includes("x ")) return "bg-black";
-  return "bg-primary";
-};
+// Fixed platform list with proper icons and colors
+const PLATFORMS = [
+  {
+    id: "instagram",
+    name: "Instagram Services",
+    icon: Instagram,
+    color: "bg-gradient-to-br from-[#f09433] via-[#e6683c] to-[#bc1888]",
+    iconBg: "bg-gradient-to-br from-[#f09433] via-[#e6683c] to-[#bc1888]"
+  },
+  {
+    id: "youtube",
+    name: "YouTube Services",
+    icon: Youtube,
+    color: "bg-[#FF0000]",
+    iconBg: "bg-[#FF0000]"
+  },
+  {
+    id: "telegram",
+    name: "Telegram Services",
+    icon: Send,
+    color: "bg-[#0088cc]",
+    iconBg: "bg-[#0088cc]"
+  },
+  {
+    id: "facebook",
+    name: "Facebook Services",
+    icon: Facebook,
+    color: "bg-[#1877F2]",
+    iconBg: "bg-[#1877F2]"
+  },
+  {
+    id: "twitter",
+    name: "Twitter/X Services",
+    icon: XIcon,
+    color: "bg-[#1DA1F2]",
+    iconBg: "bg-[#1DA1F2]"
+  },
+  {
+    id: "tiktok",
+    name: "TikTok Services",
+    icon: TikTokIcon,
+    color: "bg-black",
+    iconBg: "bg-black"
+  }
+];
 
 const CategoryChips = ({ categories, selectedCategory, onSelect }: CategoryChipsProps) => {
+  // Check which platforms have services
+  const availablePlatforms = PLATFORMS.filter(platform => 
+    categories.some(cat => cat.toLowerCase().includes(platform.id))
+  );
+
+  const handlePlatformSelect = (platformId: string) => {
+    if (platformId === "all") {
+      onSelect("all");
+      return;
+    }
+    
+    // Find the first matching category for this platform
+    const matchingCategory = categories.find(cat => 
+      cat.toLowerCase().includes(platformId)
+    );
+    
+    if (matchingCategory) {
+      onSelect(matchingCategory);
+    }
+  };
+
+  const isSelected = (platformId: string) => {
+    if (platformId === "all") return selectedCategory === "all";
+    return selectedCategory.toLowerCase().includes(platformId);
+  };
+
   return (
     <div className="relative -mx-3 sm:mx-0">
       {/* Gradient fade on edges for mobile */}
@@ -69,42 +118,43 @@ const CategoryChips = ({ categories, selectedCategory, onSelect }: CategoryChips
           {/* All Chip */}
           <button
             type="button"
-            onClick={() => onSelect("all")}
+            onClick={() => handlePlatformSelect("all")}
             className={cn(
-              "flex items-center gap-2 px-4 py-2 rounded-full text-sm font-medium transition-all whitespace-nowrap",
-              selectedCategory === "all"
+              "flex items-center gap-2 px-4 py-2.5 rounded-full text-sm font-medium transition-all whitespace-nowrap",
+              isSelected("all")
                 ? "bg-[#3B82F6] text-white shadow-lg"
                 : "text-white/80 hover:text-white hover:bg-white/10"
             )}
           >
-            {selectedCategory === "all" && <CheckCircle className="w-4 h-4" />}
+            {isSelected("all") && <CheckCircle className="w-4 h-4" />}
             All
           </button>
           
-          {categories.slice(0, 10).map((cat) => {
-            const isSelected = selectedCategory === cat;
+          {/* Platform Chips */}
+          {availablePlatforms.map((platform) => {
+            const Icon = platform.icon;
+            const selected = isSelected(platform.id);
+            
             return (
               <button
-                key={cat}
+                key={platform.id}
                 type="button"
-                onClick={() => onSelect(cat)}
+                onClick={() => handlePlatformSelect(platform.id)}
                 className={cn(
-                  "flex items-center gap-2 px-4 py-2 rounded-full text-sm font-medium transition-all whitespace-nowrap",
-                  isSelected
-                    ? cn(getCategoryColor(cat), "text-white shadow-lg")
+                  "flex items-center gap-2 px-4 py-2.5 rounded-full text-sm font-medium transition-all whitespace-nowrap",
+                  selected
+                    ? cn(platform.color, "text-white shadow-lg")
                     : "text-white/80 hover:text-white hover:bg-white/10"
                 )}
               >
                 <span className={cn(
-                  "w-6 h-6 rounded-full flex items-center justify-center shrink-0",
-                  isSelected ? "bg-white/20" : getCategoryColor(cat),
+                  "w-7 h-7 rounded-full flex items-center justify-center shrink-0",
+                  selected ? "bg-white/20" : platform.iconBg,
                   "text-white"
                 )}>
-                  {getCategoryIcon(cat)}
+                  <Icon className="w-4 h-4" />
                 </span>
-                <span className="truncate max-w-[100px]">
-                  {cat.length > 15 ? cat.slice(0, 12) + "..." : cat}
-                </span>
+                <span>{platform.name}</span>
               </button>
             );
           })}
