@@ -173,11 +173,6 @@ const NewOrder = () => {
         {/* Welcome Header */}
         <WelcomeHeader />
 
-        {/* Template Selector */}
-        <div className="flex justify-end">
-          <TemplateSelector onSelect={handleApplyTemplate} />
-        </div>
-
         {/* Category Chips */}
         <CategoryChips
           categories={categories}
