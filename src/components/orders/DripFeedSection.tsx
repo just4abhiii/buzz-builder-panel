@@ -259,6 +259,7 @@ const DripFeedSection = ({
                 Quick Presets
               </Label>
               <div className="grid grid-cols-3 gap-2">
+                {/* Default Presets */}
                 {defaultPresets.map((preset) => (
                   <button
                     key={preset.id}
@@ -276,42 +277,41 @@ const DripFeedSection = ({
                     <span className={cn("text-[9px] sm:text-[10px] opacity-70 font-medium", preset.textColor)}>{preset.desc}</span>
                   </button>
                 ))}
+                
+                {/* User Templates - merged in same grid */}
+                {userPresets.map((preset) => (
+                  <button
+                    key={preset.id}
+                    type="button"
+                    className={cn(
+                      "group relative flex flex-col items-center justify-center p-2.5 sm:p-3 rounded-xl border-2 transition-all hover:scale-[1.02] active:scale-[0.98]",
+                      preset.bgColor, preset.borderColor, "hover:shadow-md"
+                    )}
+                    onClick={() => applyPreset(preset)}
+                  >
+                    {/* Edit Button */}
+                    <button
+                      type="button"
+                      onClick={(e) => handleEditTemplate(preset, e)}
+                      className="absolute -top-1.5 -right-1.5 w-5 h-5 rounded-full bg-accent hover:bg-accent/80 flex items-center justify-center shadow-sm opacity-0 group-hover:opacity-100 transition-opacity"
+                    >
+                      <Pencil className="w-2.5 h-2.5 text-accent-foreground" />
+                    </button>
+                    
+                    {/* User badge */}
+                    <div className="absolute -top-1 -left-1 w-4 h-4 rounded-full bg-accent/20 flex items-center justify-center">
+                      <User className="w-2.5 h-2.5 text-accent" />
+                    </div>
+                    
+                    <div className={cn("w-7 h-7 sm:w-8 sm:h-8 rounded-lg flex items-center justify-center mb-1.5", preset.iconBg)}>
+                      <preset.icon className={cn("w-3.5 h-3.5 sm:w-4 sm:h-4", preset.textColor)} />
+                    </div>
+                    <span className={cn("font-bold text-xs sm:text-sm truncate max-w-full px-1", preset.textColor)}>{preset.name}</span>
+                    <span className={cn("text-[9px] sm:text-[10px] opacity-70 font-medium", preset.textColor)}>{preset.desc}</span>
+                  </button>
+                ))}
               </div>
             </div>
-
-            {/* User Templates Section */}
-            {(userPresets.length > 0) && (
-              <div className="space-y-2">
-                <div className="grid grid-cols-3 gap-2">
-                  {userPresets.map((preset) => (
-                    <button
-                      key={preset.id}
-                      type="button"
-                      className={cn(
-                        "group relative flex flex-col items-center justify-center p-2.5 sm:p-3 rounded-xl border-2 transition-all hover:scale-[1.02] active:scale-[0.98]",
-                        preset.bgColor, preset.borderColor, "hover:shadow-md"
-                      )}
-                      onClick={() => applyPreset(preset)}
-                    >
-                      {/* Edit Button */}
-                      <button
-                        type="button"
-                        onClick={(e) => handleEditTemplate(preset, e)}
-                        className="absolute -top-1.5 -right-1.5 w-5 h-5 rounded-full bg-accent hover:bg-accent/80 flex items-center justify-center shadow-sm opacity-0 group-hover:opacity-100 transition-opacity"
-                      >
-                        <Pencil className="w-2.5 h-2.5 text-accent-foreground" />
-                      </button>
-                      
-                      <div className={cn("w-7 h-7 sm:w-8 sm:h-8 rounded-lg flex items-center justify-center mb-1.5", preset.iconBg)}>
-                        <preset.icon className={cn("w-3.5 h-3.5 sm:w-4 sm:h-4", preset.textColor)} />
-                      </div>
-                      <span className={cn("font-bold text-xs sm:text-sm truncate max-w-full px-1", preset.textColor)}>{preset.name}</span>
-                      <span className={cn("text-[9px] sm:text-[10px] opacity-70 font-medium", preset.textColor)}>{preset.desc}</span>
-                    </button>
-                  ))}
-                </div>
-              </div>
-            )}
 
             {/* Custom Settings */}
             <div className="space-y-2">
