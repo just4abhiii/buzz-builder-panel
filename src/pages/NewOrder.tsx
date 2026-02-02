@@ -198,19 +198,19 @@ const NewOrder = () => {
                   placeholder="Search services..."
                   value={serviceSearch}
                   onChange={(e) => setServiceSearch(e.target.value)}
-                  className="h-10 sm:h-12 pl-10 sm:pl-12 rounded-xl border-2 border-primary/20 bg-card text-sm sm:text-base focus:border-primary/50 transition-all shadow-sm"
+                  className="h-10 sm:h-12 pl-10 sm:pl-12 rounded-xl border-2 border-border bg-card text-sm sm:text-base focus:border-primary transition-all shadow-sm"
                 />
               </div>
             </div>
 
             {/* Category */}
-            <div className="rounded-xl bg-gradient-to-br from-card to-card/80 border-2 border-primary/10 p-3 sm:p-4 space-y-2 shadow-sm hover:shadow-md hover:border-primary/20 transition-all">
+            <div className="rounded-xl bg-card border-2 border-border p-3 sm:p-4 space-y-2 shadow-sm hover:shadow-md hover:border-primary/50 transition-all">
               <Label className="text-xs sm:text-sm font-semibold text-foreground flex items-center gap-2">
                 <span className="w-1.5 h-1.5 rounded-full bg-primary animate-pulse" />
                 Category
               </Label>
               <Select value={selectedCategory} onValueChange={setSelectedCategory}>
-                <SelectTrigger className="h-10 sm:h-11 rounded-lg border-2 border-border/60 bg-background text-sm font-medium hover:border-primary/40 transition-colors">
+                <SelectTrigger className="h-10 sm:h-11 rounded-lg border-2 border-border bg-background text-sm font-medium hover:border-primary transition-colors">
                   <SelectValue placeholder="Select category..." />
                 </SelectTrigger>
                 <SelectContent className="max-h-[50vh] rounded-lg bg-popover border-2 border-border z-50">
@@ -223,13 +223,13 @@ const NewOrder = () => {
             </div>
 
             {/* Service */}
-            <div className="rounded-xl bg-gradient-to-br from-card to-card/80 border-2 border-primary/10 p-3 sm:p-4 space-y-2 shadow-sm hover:shadow-md hover:border-primary/20 transition-all">
+            <div className="rounded-xl bg-card border-2 border-border p-3 sm:p-4 space-y-2 shadow-sm hover:shadow-md hover:border-primary/50 transition-all">
               <Label className="text-xs sm:text-sm font-semibold text-foreground flex items-center gap-2">
                 <span className="w-1.5 h-1.5 rounded-full bg-accent" />
                 Service
               </Label>
               <Select value={selectedService} onValueChange={setSelectedService} disabled={servicesLoading}>
-                <SelectTrigger className="h-auto min-h-10 sm:min-h-11 rounded-lg border-2 border-border/60 bg-background py-2 text-sm font-medium hover:border-primary/40 transition-colors">
+                <SelectTrigger className="h-auto min-h-10 sm:min-h-11 rounded-lg border-2 border-border bg-background py-2 text-sm font-medium hover:border-primary transition-colors">
                   <SelectValue placeholder={servicesLoading ? "Loading..." : "Choose a service..."}>
                     {service && (
                       <span className="flex items-center gap-1.5 sm:gap-2 text-left">
@@ -270,14 +270,14 @@ const NewOrder = () => {
             {service && <ServiceDetails service={service} />}
 
             {/* Link */}
-            <div className="rounded-xl bg-gradient-to-br from-card to-card/80 border-2 border-primary/10 p-3 sm:p-4 space-y-2 shadow-sm hover:shadow-md hover:border-primary/20 transition-all">
+            <div className="rounded-xl bg-card border-2 border-border p-3 sm:p-4 space-y-2 shadow-sm hover:shadow-md hover:border-primary/50 transition-all">
               <Label htmlFor="link" className="text-xs sm:text-sm font-semibold text-foreground flex items-center gap-2">
                 <span className="w-1.5 h-1.5 rounded-full bg-success" />
                 Link
               </Label>
               <Input
                 id="link"
-                className="h-10 sm:h-11 rounded-lg border-2 border-primary/20 bg-background text-sm font-medium focus:border-primary/50 transition-colors"
+                className="h-10 sm:h-11 rounded-lg border-2 border-border bg-background text-sm font-medium focus:border-primary transition-colors"
                 placeholder="🔗 Paste your link here (Account must be public)"
                 value={link}
                 onChange={(e) => setLink(e.target.value)}
@@ -285,7 +285,7 @@ const NewOrder = () => {
             </div>
 
             {/* Quantity */}
-            <div className="rounded-xl bg-gradient-to-br from-card to-card/80 border-2 border-primary/10 p-3 sm:p-4 space-y-2 shadow-sm hover:shadow-md hover:border-primary/20 transition-all">
+            <div className="rounded-xl bg-card border-2 border-border p-3 sm:p-4 space-y-2 shadow-sm hover:shadow-md hover:border-primary/50 transition-all">
               <Label htmlFor="quantity" className="text-xs sm:text-sm font-semibold text-foreground flex items-center gap-2">
                 <span className="w-1.5 h-1.5 rounded-full bg-warning" />
                 Quantity
@@ -293,7 +293,7 @@ const NewOrder = () => {
               <Input
                 id="quantity"
                 type="number"
-                className="h-10 sm:h-11 rounded-lg border-2 border-primary/20 bg-background text-sm font-medium focus:border-primary/50 transition-colors"
+                className="h-10 sm:h-11 rounded-lg border-2 border-border bg-background text-sm font-medium focus:border-primary transition-colors"
                 placeholder={service ? `Min: ${service.min_quantity.toLocaleString()} - Max: ${service.max_quantity.toLocaleString()}` : "Enter quantity"}
                 value={quantity}
                 onChange={(e) => setQuantity(e.target.value)}
