@@ -1,5 +1,5 @@
 import { useState, useMemo } from "react";
-import { Link2, Zap, Clock, DollarSign, ArrowRight, Sparkles, TrendingUp, Timer, Rocket, Target, CheckCircle2, User } from "lucide-react";
+import { Link2, Zap, Clock, DollarSign, ArrowRight, Sparkles, TrendingUp, Timer, Rocket, Target, CheckCircle2, User, Save } from "lucide-react";
 import DashboardLayout from "@/components/layout/DashboardLayout";
 import { Card, CardContent } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
@@ -20,6 +20,7 @@ import { useCreateOrder } from "@/hooks/useOrders";
 import { useWallet } from "@/hooks/useWallet";
 import { useSelectedCurrency } from "@/hooks/useProfile";
 import { PresetCard } from "@/components/orders/PresetCard";
+import SaveTemplateDialog from "@/components/orders/SaveTemplateDialog";
 import { motion } from "framer-motion";
 
 const QuickDripFeed = () => {
@@ -27,6 +28,7 @@ const QuickDripFeed = () => {
   const [selectedServiceId, setSelectedServiceId] = useState<string>("");
   const [selectedPresetId, setSelectedPresetId] = useState<string>("");
   const [quantity, setQuantity] = useState<number>(1000);
+  const [saveTemplateOpen, setSaveTemplateOpen] = useState(false);
 
   const { data: services = [], isLoading: servicesLoading } = useServices();
   const { data: wallet } = useWallet();
@@ -481,6 +483,21 @@ const QuickDripFeed = () => {
                         {formatCurrency(wallet?.balance || 0)}
                       </span>
                     </div>
+                    
+                    {/* Save as Template Button */}
+                    {selectedPreset && (
+                      <div className="pt-2">
+                        <Button
+                          variant="outline"
+                          size="sm"
+                          className="w-full gap-2 border-dashed"
+                          onClick={() => setSaveTemplateOpen(true)}
+                        >
+                          <Save className="w-4 h-4" />
+                          Save as Template
+                        </Button>
+                      </div>
+                    )}
                   </div>
                 </motion.div>
               )}
@@ -526,6 +543,18 @@ const QuickDripFeed = () => {
             </CardContent>
           </Card>
         </motion.div>
+
+        {/* Save Template Dialog */}
+        <SaveTemplateDialog
+          open={saveTemplateOpen}
+          onOpenChange={setSaveTemplateOpen}
+          templateData={{
+            service_id: selectedServiceId || undefined,
+            drip_runs: selectedPreset?.quantity || undefined,
+            drip_interval: selectedPreset?.interval_value || undefined,
+            drip_interval_unit: selectedPreset?.interval_unit as "minutes" | "hours" | "days" | undefined,
+          }}
+        />
       </div>
     </DashboardLayout>
   );
