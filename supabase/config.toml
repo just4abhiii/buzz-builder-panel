@@ -23,3 +23,6 @@ verify_jwt = false
 
 [functions.track-referral-visit]
 verify_jwt = false
+
+[functions.execute-drip-run]
+verify_jwt = false
