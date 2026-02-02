@@ -93,7 +93,6 @@ Deno.serve(async (req) => {
     const provider = service?.providers
 
     if (!provider || !provider.is_active) {
-      // Update order as failed if no provider configured
       await supabase
         .from('orders')
         .update({ 
@@ -151,10 +150,9 @@ Deno.serve(async (req) => {
     // IMPORTANT (provider mapping): For YoYoMedia-style APIs, drip-feed uses:
     // - quantity = TOTAL quantity (not per-run)
     // - runs + interval
-    // Quantity-per-run is only used to *derive / validate* totals and prevent 0 quantity.
     let quantityToSend = order.quantity
-    // 0 means “not applicable” for non-drip orders
     let quantityPerRun = 0
+    
     if (isDripFeed) {
       quantityPerRun =
         typeof order.drip_quantity_per_run === 'number' && order.drip_quantity_per_run > 0
@@ -173,7 +171,6 @@ Deno.serve(async (req) => {
       }
 
       // Rounding policy: round down by using only full runs * quantityPerRun
-      // This avoids accidental over-delivery and prevents provider rejecting mismatched quantities.
       const effectiveTotal = quantityPerRun * order.drip_runs
       if (effectiveTotal < 1) {
         await supabase
@@ -200,7 +197,7 @@ Deno.serve(async (req) => {
       )
     }
 
-    // Call provider API (standard SMM panel API format)
+    // Build provider API payload
     const providerPayload = new URLSearchParams({
       key: provider.api_key,
       action: 'add',
@@ -209,11 +206,12 @@ Deno.serve(async (req) => {
       quantity: quantityToSend.toString(),
     })
 
-    // Add drip feed parameters if enabled - CRITICAL: convert interval to minutes!
+    let intervalInMinutes = 0
+    
+    // Add drip feed parameters if enabled
     if (isDripFeed) {
-      const intervalInMinutes = convertIntervalToMinutes(order.drip_interval!, order.drip_interval_unit)
+      intervalInMinutes = convertIntervalToMinutes(order.drip_interval!, order.drip_interval_unit)
       
-      // Validate drip-feed parameters
       if (order.drip_runs! < 1) {
         await supabase
           .from('orders')
@@ -246,7 +244,7 @@ Deno.serve(async (req) => {
 
     console.log(`Calling provider API: ${provider.api_url}`)
     console.log(
-      `Request payload (excluding API key): action=add, service=${service.provider_service_id}, link=${order.link}, quantity=${quantityToSend}${isDripFeed ? `, runs=${order.drip_runs}, interval=${convertIntervalToMinutes(order.drip_interval || 0, order.drip_interval_unit)}` : ''}`
+      `Request payload (excluding API key): action=add, service=${service.provider_service_id}, link=${order.link}, quantity=${quantityToSend}${isDripFeed ? `, runs=${order.drip_runs}, interval=${intervalInMinutes}` : ''}`
     )
 
     const providerResponse = await fetch(provider.api_url, {
@@ -265,7 +263,6 @@ Deno.serve(async (req) => {
       (providerData.status === 'fail' ? providerData.message : null);
     
     if (errorMessage) {
-      // Update order as failed
       await supabase
         .from('orders')
         .update({ 
@@ -273,6 +270,20 @@ Deno.serve(async (req) => {
           error_message: errorMessage 
         })
         .eq('id', order_id)
+
+      // Log failed drip run attempt
+      if (isDripFeed) {
+        await supabase.from('drip_run_logs').insert({
+          order_id: order_id,
+          run_number: 1,
+          quantity_sent: 0,
+          status: 'failed',
+          provider_response: providerData,
+          error_message: errorMessage,
+          started_at: new Date().toISOString(),
+          completed_at: new Date().toISOString(),
+        })
+      }
 
       return new Response(
         JSON.stringify({ error: errorMessage }),
@@ -290,6 +301,28 @@ Deno.serve(async (req) => {
           error_message: null
         })
         .eq('id', order_id)
+
+      // Log drip run entries for tracking (if drip-feed order)
+      if (isDripFeed && order.drip_runs) {
+        const runLogs = []
+        for (let i = 1; i <= order.drip_runs; i++) {
+          runLogs.push({
+            order_id: order_id,
+            run_number: i,
+            quantity_sent: quantityPerRun,
+            status: i === 1 ? 'started' : 'pending',
+            provider_response: i === 1 ? providerData : null,
+            started_at: i === 1 ? new Date().toISOString() : null,
+          })
+        }
+        
+        const { error: logError } = await supabase.from('drip_run_logs').insert(runLogs)
+        if (logError) {
+          console.error('Error inserting drip run logs:', logError)
+        } else {
+          console.log(`Created ${runLogs.length} drip run log entries for order ${order_id}`)
+        }
+      }
 
       console.log(`Order ${order_id} successfully sent to provider. Provider order ID: ${providerData.order}`)
 
