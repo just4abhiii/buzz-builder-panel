@@ -128,7 +128,6 @@ Deno.serve(async (req) => {
     console.log(`[update-drip-order] New settings: runs=${drip_runs}, interval=${drip_interval} ${drip_interval_unit}, qty_per_run=${drip_quantity_per_run}`)
 
     // Step 1: Cancel old order at provider (if it exists)
-    let oldOrderCancelled = false
     if (order.provider_order_id) {
       console.log(`[update-drip-order] Cancelling old order at provider...`)
       
@@ -148,21 +147,30 @@ Deno.serve(async (req) => {
         const cancelData: ProviderResponse = await cancelResponse.json()
         console.log(`[update-drip-order] Cancel response:`, cancelData)
         
-        if (cancelData.cancel || cancelData.error?.includes('already')) {
-          oldOrderCancelled = true
-          console.log(`[update-drip-order] Old order cancelled successfully`)
-        } else if (cancelData.error) {
-          // Some providers don't allow cancel - we'll proceed anyway
-          console.log(`[update-drip-order] Cancel warning: ${cancelData.error}`)
-          oldOrderCancelled = true // Proceed anyway
+        // Check if cancel was successful
+        const cancelSuccess = cancelData.cancel === true || 
+          cancelData.error?.toLowerCase().includes('already cancelled') ||
+          cancelData.error?.toLowerCase().includes('already completed')
+        
+        if (!cancelSuccess && cancelData.error) {
+          // Provider did NOT allow cancellation - cannot proceed
+          console.error(`[update-drip-order] Cancel failed: ${cancelData.error}`)
+          return new Response(
+            JSON.stringify({ 
+              error: `Cannot edit order: Provider says "${cancelData.error}". Please wait for the current order to complete or try again later.` 
+            }),
+            { status: 400, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
+          )
         }
+        
+        console.log(`[update-drip-order] Old order cancelled or already finished`)
       } catch (cancelError) {
-        console.error(`[update-drip-order] Cancel error:`, cancelError)
-        // Continue anyway - the old order may timeout on provider side
-        oldOrderCancelled = true
+        console.error(`[update-drip-order] Cancel network error:`, cancelError)
+        return new Response(
+          JSON.stringify({ error: 'Failed to contact provider for cancellation. Please try again.' }),
+          { status: 500, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
+        )
       }
-    } else {
-      oldOrderCancelled = true // No old order to cancel
     }
 
     // Step 2: Calculate new order details
@@ -288,7 +296,7 @@ Deno.serve(async (req) => {
         success: true, 
         message: 'Drip-feed order updated successfully',
         provider_order_id: newProviderOrderId,
-        old_cancelled: oldOrderCancelled,
+        old_cancelled: true,
         new_settings: {
           quantity_per_run: newQtyPerRun,
           runs: newRuns,
