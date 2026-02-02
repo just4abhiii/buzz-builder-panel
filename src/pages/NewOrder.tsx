@@ -44,6 +44,7 @@ import { useCreateOrder, useOrders } from "@/hooks/useOrders";
 import { useWallet } from "@/hooks/useWallet";
 import { toast } from "sonner";
 import { useSelectedCurrency } from "@/hooks/useProfile";
+import ServiceSearchAutocomplete from "@/components/orders/ServiceSearchAutocomplete";
 
 const NewOrder = () => {
   const [searchParams] = useSearchParams();
@@ -97,17 +98,10 @@ const NewOrder = () => {
     return filtered;
   }, [services, selectedCategory, normalizedQuery]);
 
-  // Typing in the search bar should open the Service dropdown so users can pick quickly.
-  useEffect(() => {
-    if (normalizedQuery.length > 0) {
-      setServiceSelectOpen(true);
-
-      // On mobile, the Service select may be below the fold; scroll it into view so results are visible.
-      requestAnimationFrame(() => {
-        serviceSectionRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
-      });
-    }
-  }, [normalizedQuery]);
+  const searchResults = useMemo(() => {
+    if (!normalizedQuery) return [];
+    return filteredServices.slice(0, 12);
+  }, [filteredServices, normalizedQuery]);
 
   // If user types an exact service number (e.g. 513), auto-select it when unique.
   useEffect(() => {
@@ -121,6 +115,12 @@ const NewOrder = () => {
       setSelectedService(match.id);
       setSelectedCategory(match.category || "all");
       setServiceSelectOpen(false);
+
+      // Clear the top search after successful pick and show the selected service section.
+      setSearchQuery("");
+      requestAnimationFrame(() => {
+        serviceSectionRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
+      });
     }
   }, [normalizedQuery, services]);
 
@@ -211,8 +211,22 @@ const NewOrder = () => {
             placeholder="Search services..."
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
-            onFocus={() => setServiceSelectOpen(true)}
             className="pl-12 h-12 bg-card border-border rounded-full text-base shadow-sm"
+          />
+
+          <ServiceSearchAutocomplete
+            open={normalizedQuery.length > 0}
+            loading={servicesLoading}
+            results={searchResults}
+            onPick={(picked) => {
+              setSelectedService(picked.id);
+              setSelectedCategory(picked.category || "all");
+              setServiceSelectOpen(false);
+              setSearchQuery("");
+              requestAnimationFrame(() => {
+                serviceSectionRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
+              });
+            }}
           />
         </div>
 
