@@ -29,39 +29,37 @@ const ServiceDetails = ({ service }: ServiceDetailsProps) => {
         Description
       </h3>
 
-      {/* Stats Grid - 3 columns on mobile, 6 on larger screens */}
-      <div className="grid grid-cols-3 sm:grid-cols-6 gap-2 sm:gap-4">
+      {/* Stats Grid - 3 columns */}
+      <div className="grid grid-cols-3 gap-2 sm:gap-3">
         {stats.map((stat) => (
           <div 
             key={stat.label} 
-            className="flex flex-col items-center text-center sm:flex-row sm:text-left sm:items-start gap-1 sm:gap-2 p-2 rounded-lg bg-background/50 border border-border/50 hover:border-primary/30 transition-colors"
+            className="flex flex-col items-center text-center p-2.5 sm:p-3 rounded-xl bg-background/80 border border-border/50 hover:border-primary/30 transition-colors"
           >
-            <div className={`w-7 h-7 sm:w-8 sm:h-8 rounded-full bg-gradient-to-br from-primary/10 to-accent/10 flex items-center justify-center shrink-0`}>
-              <stat.icon className={`w-3.5 h-3.5 sm:w-4 sm:h-4 ${stat.color}`} />
+            <div className={`w-9 h-9 sm:w-10 sm:h-10 rounded-full bg-gradient-to-br from-primary/10 to-accent/10 flex items-center justify-center mb-1.5 sm:mb-2`}>
+              <stat.icon className={`w-4 h-4 sm:w-5 sm:h-5 ${stat.color}`} />
             </div>
-            <div className="min-w-0">
-              <span className="text-[9px] sm:text-xs text-muted-foreground block font-medium">{stat.label}</span>
-              <p className="text-[10px] sm:text-sm font-bold text-foreground truncate">{stat.value}</p>
-            </div>
+            <span className="text-[10px] sm:text-xs text-muted-foreground font-medium leading-tight">{stat.label}</span>
+            <p className="text-[11px] sm:text-sm font-bold text-foreground mt-0.5">{stat.value}</p>
           </div>
         ))}
       </div>
 
       {/* Read before you order */}
       <div className="pt-2 sm:pt-3 border-t border-border/50">
-        <div className="flex items-start gap-2 p-3 rounded-lg bg-warning/5 border border-warning/20">
+        <div className="flex items-start gap-2 sm:gap-3 p-3 sm:p-4 rounded-xl bg-warning/5 border border-warning/20">
           <AlertCircle className="w-4 h-4 sm:w-5 sm:h-5 text-warning mt-0.5 shrink-0" />
-          <div className="min-w-0">
-            <p className="text-xs sm:text-sm font-bold text-foreground mb-1 sm:mb-2">Read before you order :</p>
+          <div className="min-w-0 flex-1">
+            <p className="text-xs sm:text-sm font-bold text-foreground mb-1.5 sm:mb-2">Read before you order :</p>
             {service.description ? (
-              <p className="text-[10px] sm:text-sm text-muted-foreground whitespace-pre-line leading-relaxed">{service.description}</p>
+              <p className="text-[11px] sm:text-sm text-muted-foreground whitespace-pre-line leading-relaxed">{service.description}</p>
             ) : (
-              <ul className="text-[10px] sm:text-sm text-muted-foreground space-y-0.5 sm:space-y-1">
-                <li className="flex items-center gap-1.5"><span className="w-1 h-1 rounded-full bg-warning" />Real Reel Views.</li>
-                <li className="flex items-center gap-1.5"><span className="w-1 h-1 rounded-full bg-warning" />Use reels link.</li>
-                <li className="flex items-center gap-1.5"><span className="w-1 h-1 rounded-full bg-destructive" />Wrong links are non refundable.</li>
-                <li className="flex items-center gap-1.5"><span className="w-1 h-1 rounded-full bg-destructive" />Private accounts not accepted.</li>
-                <li className="flex items-center gap-1.5"><span className="w-1 h-1 rounded-full bg-warning" />Start and speed can be slow sometimes.</li>
+              <ul className="text-[11px] sm:text-sm text-muted-foreground space-y-1 sm:space-y-1.5">
+                <li className="flex items-center gap-1.5"><span className="w-1.5 h-1.5 rounded-full bg-warning shrink-0" />Real Reel Views.</li>
+                <li className="flex items-center gap-1.5"><span className="w-1.5 h-1.5 rounded-full bg-warning shrink-0" />Use reels link.</li>
+                <li className="flex items-center gap-1.5"><span className="w-1.5 h-1.5 rounded-full bg-destructive shrink-0" />Wrong links are non refundable.</li>
+                <li className="flex items-center gap-1.5"><span className="w-1.5 h-1.5 rounded-full bg-destructive shrink-0" />Private accounts not accepted.</li>
+                <li className="flex items-center gap-1.5"><span className="w-1.5 h-1.5 rounded-full bg-warning shrink-0" />Start and speed can be slow sometimes.</li>
               </ul>
             )}
           </div>
