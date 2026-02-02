@@ -316,9 +316,11 @@ Deno.serve(async (req) => {
             order_id: order_id,
             run_number: i,
             quantity_sent: quantityPerRun,
-            status: i === 1 ? 'started' : 'pending',
+            // First run is completed since provider already received it
+            status: i === 1 ? 'completed' : 'pending',
             provider_response: i === 1 ? providerData : null,
             started_at: i === 1 ? new Date().toISOString() : null,
+            completed_at: i === 1 ? new Date().toISOString() : null,
           })
         }
         
@@ -326,7 +328,7 @@ Deno.serve(async (req) => {
         if (logError) {
           console.error('Error inserting drip run logs:', logError)
         } else {
-          console.log(`Created ${runLogs.length} drip run log entries for order ${order_id}`)
+          console.log(`Created ${runLogs.length} drip run log entries for order ${order_id} (first run already completed, ${order.drip_runs - 1} pending)`)
         }
       }
 
