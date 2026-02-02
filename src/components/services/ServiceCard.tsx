@@ -1,7 +1,6 @@
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { ShoppingCart, Clock, Zap, Sparkles, ArrowRight } from "lucide-react";
-import { motion } from "framer-motion";
 import { cn } from "@/lib/utils";
 
 interface ServiceCardProps {
@@ -46,93 +45,103 @@ const ServiceCard = ({
   dripFeed = false,
   onOrder,
 }: ServiceCardProps) => {
+  const handleCardClick = () => {
+    if (onOrder) {
+      onOrder();
+    }
+  };
+
+  const handleButtonClick = (e: React.MouseEvent) => {
+    e.stopPropagation();
+    if (onOrder) {
+      onOrder();
+    }
+  };
+
   return (
-    <motion.div
-      initial={{ opacity: 0, y: 20 }}
-      animate={{ opacity: 1, y: 0 }}
-      whileHover={{ y: -4 }}
-      className="group relative overflow-hidden rounded-xl sm:rounded-2xl bg-card border border-border/60 hover:border-primary/40 hover:shadow-xl transition-all duration-300"
+    <div
+      onClick={handleCardClick}
+      className="group relative overflow-hidden rounded-xl bg-card border-2 border-border/60 hover:border-primary/50 hover:shadow-xl cursor-pointer transition-all duration-200 active:scale-[0.98] touch-manipulation"
     >
       {/* Top accent gradient */}
-      <div className="absolute top-0 left-0 right-0 h-0.5 sm:h-1 bg-gradient-to-r from-primary via-primary to-accent opacity-0 group-hover:opacity-100 transition-opacity duration-300" />
+      <div className="absolute top-0 left-0 right-0 h-1 bg-gradient-to-r from-primary via-primary to-accent opacity-0 group-hover:opacity-100 transition-opacity duration-200" />
       
-      <div className="p-4 sm:p-5 lg:p-6">
+      <div className="p-3 sm:p-4 lg:p-5">
         {/* Service Number Badge */}
         {serviceNumber && (
-          <div className="absolute top-3 right-3 sm:top-4 sm:right-4">
-            <Badge variant="outline" className="text-[10px] sm:text-xs font-mono bg-muted/80 border-border/60 backdrop-blur-sm px-2 py-0.5">
+          <div className="absolute top-2 right-2 sm:top-3 sm:right-3">
+            <Badge variant="outline" className="text-[10px] font-mono font-bold bg-muted/90 border-border px-1.5 py-0.5">
               #{serviceNumber}
             </Badge>
           </div>
         )}
 
         {/* Header */}
-        <div className="flex items-start justify-between gap-3 mb-2 sm:mb-3 pr-16 sm:pr-20">
-          <div className="flex-1 min-w-0">
-            <p className="text-[10px] sm:text-xs font-bold text-primary uppercase tracking-wider mb-1.5">
-              {category}
-            </p>
-            <h3 className="text-sm sm:text-base lg:text-lg font-display font-bold text-foreground line-clamp-2 group-hover:text-primary transition-colors duration-200 leading-tight">
-              {name}
-            </h3>
-          </div>
+        <div className="mb-2 sm:mb-3 pr-12 sm:pr-16">
+          <p className="text-[10px] sm:text-xs font-bold text-primary uppercase tracking-wider mb-1">
+            {category}
+          </p>
+          <h3 className="text-sm sm:text-base font-display font-bold text-foreground line-clamp-2 group-hover:text-primary transition-colors duration-200 leading-snug">
+            {name}
+          </h3>
         </div>
 
-        {/* Stats */}
-        <div className="flex flex-wrap items-center gap-1.5 sm:gap-2 mb-3 sm:mb-4">
-          <Badge variant="outline" className={cn("text-[10px] sm:text-xs font-semibold px-2 py-0.5", speedColors[speed])}>
-            <Zap className="w-3 h-3 mr-1" />
+        {/* Stats - Horizontal scroll on mobile */}
+        <div className="flex items-center gap-1 sm:gap-1.5 mb-2 sm:mb-3 overflow-x-auto scrollbar-hide -mx-1 px-1">
+          <Badge variant="outline" className={cn("text-[9px] sm:text-[10px] font-bold px-1.5 py-0.5 shrink-0", speedColors[speed])}>
+            <Zap className="w-2.5 h-2.5 sm:w-3 sm:h-3 mr-0.5" />
             {speed}
           </Badge>
           {dripFeed && (
-            <Badge variant="outline" className="text-[10px] sm:text-xs font-semibold px-2 py-0.5 bg-accent/15 text-accent border-accent/30">
-              <Clock className="w-3 h-3 mr-1" />
+            <Badge variant="outline" className="text-[9px] sm:text-[10px] font-bold px-1.5 py-0.5 shrink-0 bg-accent/15 text-accent border-accent/30">
+              <Clock className="w-2.5 h-2.5 sm:w-3 sm:h-3 mr-0.5" />
               Drip
             </Badge>
           )}
           {quality === "ultra" && (
-            <Badge className={cn("text-[10px] sm:text-xs font-semibold px-2 py-0.5", qualityBadges[quality])}>
-              <Sparkles className="w-3 h-3 mr-1" />
+            <Badge className={cn("text-[9px] sm:text-[10px] font-bold px-1.5 py-0.5 shrink-0", qualityBadges[quality])}>
+              <Sparkles className="w-2.5 h-2.5 sm:w-3 sm:h-3 mr-0.5" />
               Ultra
             </Badge>
           )}
           {quality === "premium" && (
-            <Badge variant="outline" className={cn("text-[10px] sm:text-xs font-semibold px-2 py-0.5", qualityBadges[quality])}>
+            <Badge variant="outline" className={cn("text-[9px] sm:text-[10px] font-bold px-1.5 py-0.5 shrink-0", qualityBadges[quality])}>
               Premium
             </Badge>
           )}
         </div>
 
-        {/* Quantity Range */}
-        <div className="flex items-center gap-2 text-xs sm:text-sm text-muted-foreground mb-3 sm:mb-4 bg-muted/50 rounded-lg px-3 py-2">
-          <span className="font-medium">Qty:</span>
+        {/* Quantity Range - Compact */}
+        <div className="flex items-center gap-1.5 text-[10px] sm:text-xs text-muted-foreground mb-2 sm:mb-3 bg-muted/60 rounded-lg px-2 py-1.5">
+          <span className="font-semibold">Qty:</span>
           <span className="font-bold text-foreground">
             {minQty.toLocaleString()} - {maxQty.toLocaleString()}
           </span>
         </div>
 
-        {/* Price & Action */}
-        <div className="flex items-center justify-between pt-3 sm:pt-4 border-t border-border/60 gap-3">
+        {/* Price & Action - More compact on mobile */}
+        <div className="flex items-center justify-between pt-2 sm:pt-3 border-t-2 border-border/60 gap-2">
           <div className="min-w-0">
-            <p className="text-xl sm:text-2xl lg:text-3xl font-display font-bold text-primary">
+            <p className="text-lg sm:text-xl lg:text-2xl font-display font-extrabold text-primary leading-none">
               ${price.toFixed(4)}
             </p>
-            <p className="text-[10px] sm:text-xs text-muted-foreground font-medium">per 1000</p>
+            <p className="text-[9px] sm:text-[10px] text-muted-foreground font-semibold mt-0.5">per 1000</p>
           </div>
           <Button
-            onClick={onOrder}
-            className="gap-2 h-10 sm:h-11 px-4 sm:px-6 text-sm font-semibold shrink-0 bg-primary hover:bg-primary/90 text-primary-foreground shadow-lg shadow-primary/25 hover:shadow-primary/40 transition-all duration-200"
+            onClick={handleButtonClick}
+            size="sm"
+            className="gap-1 sm:gap-1.5 h-8 sm:h-9 px-3 sm:px-4 text-xs sm:text-sm font-bold shrink-0 bg-primary hover:bg-primary/90 text-primary-foreground shadow-lg shadow-primary/30 hover:shadow-primary/50 transition-all duration-200"
           >
-            <ShoppingCart className="w-4 h-4" />
-            <span>Order</span>
-            <ArrowRight className="w-4 h-4 hidden sm:block" />
+            <ShoppingCart className="w-3.5 h-3.5" />
+            <span className="hidden xs:inline">Order</span>
+            <ArrowRight className="w-3 h-3 sm:w-3.5 sm:h-3.5" />
           </Button>
         </div>
       </div>
       
-      {/* Decorative background */}
-      <div className="absolute -bottom-12 -right-12 w-32 h-32 sm:w-40 sm:h-40 bg-gradient-to-br from-primary/5 to-accent/5 rounded-full blur-3xl opacity-0 group-hover:opacity-100 transition-opacity duration-500" />
-    </motion.div>
+      {/* Decorative background - Hidden on mobile for performance */}
+      <div className="hidden sm:block absolute -bottom-10 -right-10 w-32 h-32 bg-gradient-to-br from-primary/5 to-accent/5 rounded-full blur-2xl opacity-0 group-hover:opacity-100 transition-opacity duration-300" />
+    </div>
   );
 };
 
