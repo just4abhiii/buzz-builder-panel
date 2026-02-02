@@ -111,9 +111,9 @@ const Navbar = () => {
               animate={{ opacity: 1, height: "auto" }}
               exit={{ opacity: 0, height: 0 }}
               transition={{ duration: 0.3 }}
-              className="md:hidden overflow-hidden border-t border-border/50"
+              className="md:hidden overflow-hidden absolute left-0 right-0 top-full bg-background border-b-2 border-border shadow-xl z-50"
             >
-              <div className="py-4 space-y-1">
+              <div className="container mx-auto px-4 py-4 space-y-1">
                 {navLinks.map((link, idx) => (
                   <motion.div
                     key={link.href}
@@ -126,7 +126,7 @@ const Navbar = () => {
                       className={`flex items-center justify-between px-4 py-3 rounded-xl text-base font-medium transition-colors touch-manipulation ${
                         isActive(link.href)
                           ? "bg-primary/10 text-primary"
-                          : "text-muted-foreground hover:bg-secondary active:bg-secondary"
+                          : "text-foreground hover:bg-secondary active:bg-secondary"
                       }`}
                       onClick={() => setIsOpen(false)}
                     >
@@ -137,7 +137,7 @@ const Navbar = () => {
                 ))}
                 
                 <div className="pt-4 mt-2 border-t border-border space-y-2 px-1">
-                  <Button variant="outline" className="w-full h-12 text-base justify-center" asChild>
+                  <Button variant="outline" className="w-full h-12 text-base justify-center border-2 border-border" asChild>
                     <Link to="/login">Sign In</Link>
                   </Button>
                   <Button variant="gradient" className="w-full h-12 text-base justify-center shadow-lg" asChild>
