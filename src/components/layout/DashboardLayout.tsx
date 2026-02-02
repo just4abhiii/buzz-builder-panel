@@ -65,38 +65,38 @@ const DashboardLayout = ({ children }: DashboardLayoutProps) => {
                 <Menu className="w-5 h-5" />
               </Button>
               
-              {/* Info Chips - Responsive */}
-              <div className="hidden sm:flex items-center gap-2 flex-wrap">
+              {/* Info Chips - Clean Separated Design */}
+              <div className="hidden sm:flex items-center gap-3 flex-wrap">
                 {/* Welcome Chip */}
-                <div className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-secondary text-sm font-medium text-foreground">
-                  <span className="text-muted-foreground">Welcome:</span>
-                  <span className="truncate max-w-[100px]">{userName}</span>
+                <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-lg bg-card border border-border text-sm">
+                  <span className="text-muted-foreground font-normal">Welcome:</span>
+                  <span className="font-medium text-foreground truncate max-w-[100px]">{userName}</span>
                 </div>
                 
                 {/* Total Orders Chip */}
-                <div className="hidden md:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-secondary text-sm font-medium text-foreground">
-                  <span className="text-muted-foreground">Total Orders:</span>
-                  <span>{totalOrders.toLocaleString()}</span>
+                <div className="hidden md:inline-flex items-center gap-2 px-3 py-1.5 rounded-lg bg-card border border-border text-sm">
+                  <span className="text-muted-foreground font-normal">Total Orders:</span>
+                  <span className="font-semibold text-foreground">{totalOrders.toLocaleString()}</span>
                 </div>
                 
                 {/* Balance Chip */}
                 <button
                   onClick={() => navigate("/wallet")}
-                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-secondary hover:bg-secondary/80 text-sm font-medium text-foreground transition-colors"
+                  className="inline-flex items-center gap-2 px-3 py-1.5 rounded-lg bg-card border border-border hover:border-primary/50 text-sm transition-colors"
                 >
-                  <span className="text-muted-foreground">Current Balance:</span>
-                  <span>≈ {formatCurrency(wallet?.balance || 0)}</span>
-                  <Wallet className="w-3.5 h-3.5 text-muted-foreground" />
+                  <Wallet className="w-4 h-4 text-primary" />
+                  <span className="text-muted-foreground font-normal">Balance:</span>
+                  <span className="font-semibold text-foreground">{formatCurrency(wallet?.balance || 0)}</span>
                 </button>
               </div>
 
               {/* Mobile: Only Balance */}
               <button
                 onClick={() => navigate("/wallet")}
-                className="sm:hidden inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-full bg-primary/10 text-xs font-semibold text-primary"
+                className="sm:hidden inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-card border border-border text-xs font-medium"
               >
-                <Wallet className="w-3.5 h-3.5" />
-                <span>{formatCurrency(wallet?.balance || 0)}</span>
+                <Wallet className="w-4 h-4 text-primary" />
+                <span className="text-foreground">{formatCurrency(wallet?.balance || 0)}</span>
               </button>
             </div>
 
