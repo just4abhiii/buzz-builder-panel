@@ -18,7 +18,14 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import { Edit2, Loader2, Clock, AlertCircle, Zap, RefreshCw, XCircle } from "lucide-react";
+import { Edit2, Loader2, Clock, AlertCircle, Zap, RefreshCw, XCircle, Ban, Info } from "lucide-react";
+import { Badge } from "@/components/ui/badge";
+import {
+  Tooltip,
+  TooltipContent,
+  TooltipProvider,
+  TooltipTrigger,
+} from "@/components/ui/tooltip";
 import { useUpdateOrder } from "@/hooks/useUpdateOrder";
 import { Order } from "@/hooks/useOrders";
 
@@ -150,13 +157,43 @@ const EditOrderDialog = ({ order, open, onOpenChange }: EditOrderDialogProps) =>
 
             {/* Provider Warning for active orders */}
             {order.provider_order_id && (
-              <div className="flex items-start gap-2 p-2 rounded-lg bg-amber-500/10 border border-amber-500/20 text-xs">
-                <AlertCircle className="w-4 h-4 text-amber-500 mt-0.5 shrink-0" />
-                <p className="text-amber-700 dark:text-amber-400">
-                  <strong>Note:</strong> This order is already submitted to the provider. 
-                  Editing will attempt to cancel and replace it. If the provider doesn't allow cancellation, 
-                  you may need to wait for the current order to complete.
-                </p>
+              <div className="space-y-2">
+                {/* Cancel Limitation Badge */}
+                <div className="flex items-center gap-2 flex-wrap">
+                  <Badge variant="outline" className="bg-amber-500/10 border-amber-500/30 text-amber-600 dark:text-amber-400 gap-1.5">
+                    <Ban className="w-3 h-3" />
+                    Provider Cancel Limited
+                  </Badge>
+                  <TooltipProvider>
+                    <Tooltip>
+                      <TooltipTrigger asChild>
+                        <Button variant="ghost" size="icon" className="h-5 w-5">
+                          <Info className="w-3.5 h-3.5 text-muted-foreground" />
+                        </Button>
+                      </TooltipTrigger>
+                      <TooltipContent side="top" className="max-w-xs text-xs">
+                        <p>
+                          Some providers don't allow cancellation once an order is active. 
+                          If editing fails, wait for the current order to complete before making changes.
+                        </p>
+                      </TooltipContent>
+                    </Tooltip>
+                  </TooltipProvider>
+                </div>
+
+                {/* Warning Message */}
+                <div className="flex items-start gap-2 p-2.5 rounded-lg bg-amber-500/10 border border-amber-500/20 text-xs">
+                  <AlertCircle className="w-4 h-4 text-amber-500 mt-0.5 shrink-0" />
+                  <div className="space-y-1">
+                    <p className="text-amber-700 dark:text-amber-400 font-medium">
+                      Active Order – Editing May Be Restricted
+                    </p>
+                    <p className="text-muted-foreground">
+                      This order is already submitted to the provider. Editing will attempt to cancel and replace it. 
+                      If the provider doesn't allow cancellation, you'll need to wait for the current order to complete.
+                    </p>
+                  </div>
+                </div>
               </div>
             )}
 
