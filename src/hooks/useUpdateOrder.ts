@@ -14,6 +14,30 @@ export interface UpdateOrderInput {
 export const useUpdateOrder = () => {
   const queryClient = useQueryClient();
 
+  const tryExtractFunctionsErrorMessage = async (err: unknown) => {
+    // supabase-js may throw FunctionsHttpError (non-2xx) with a Response in `context`.
+    // We try to parse `{ error: string }` from the response body to show a clean message.
+    try {
+      const anyErr = err as any;
+      const res: Response | undefined = anyErr?.context?.response;
+      if (!res) return null;
+
+      const text = await res.clone().text();
+      if (!text) return null;
+
+      try {
+        const json = JSON.parse(text);
+        if (typeof json?.error === "string" && json.error.trim()) return json.error;
+      } catch {
+        // ignore JSON parse
+      }
+
+      return text;
+    } catch {
+      return null;
+    }
+  };
+
   return useMutation({
     mutationFn: async (input: UpdateOrderInput) => {
       const { id, is_drip_feed, drip_runs, drip_interval, drip_interval_unit, drip_quantity_per_run } = input;
@@ -53,7 +77,9 @@ export const useUpdateOrder = () => {
           });
         } catch (invokeError) {
           console.error("[useUpdateOrder] Edge function invoke failed:", invokeError);
-          throw new Error("Network error while updating order. Please try again.");
+          const extracted = await tryExtractFunctionsErrorMessage(invokeError);
+          if (extracted) throw new Error(extracted);
+          throw new Error("Failed to update order. Please try again.");
         }
 
         // Extract error from response body first (edge function sends JSON with error field)
