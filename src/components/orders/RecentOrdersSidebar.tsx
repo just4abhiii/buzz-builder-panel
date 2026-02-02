@@ -24,12 +24,12 @@ const RecentOrdersSidebar = () => {
   if (isLoading) {
     return (
       <div className="rounded-xl border border-border bg-card">
-        <div className="p-4 border-b border-border">
-          <h3 className="font-semibold text-foreground">YOUR RECENT ORDERS</h3>
+        <div className="p-3 sm:p-4 border-b border-border">
+          <h3 className="font-semibold text-foreground text-sm sm:text-base">YOUR RECENT ORDERS</h3>
         </div>
-        <div className="p-4 space-y-3">
+        <div className="p-3 sm:p-4 space-y-3">
           {[1, 2, 3].map((i) => (
-            <div key={i} className="h-32 bg-muted/50 animate-pulse rounded-lg" />
+            <div key={i} className="h-24 sm:h-32 bg-muted/50 animate-pulse rounded-lg" />
           ))}
         </div>
       </div>
@@ -39,12 +39,12 @@ const RecentOrdersSidebar = () => {
   if (recentOrders.length === 0) {
     return (
       <div className="rounded-xl border border-border bg-card">
-        <div className="p-4 border-b border-border">
-          <h3 className="font-semibold text-foreground">YOUR RECENT ORDERS</h3>
+        <div className="p-3 sm:p-4 border-b border-border">
+          <h3 className="font-semibold text-foreground text-sm sm:text-base">YOUR RECENT ORDERS</h3>
         </div>
-        <div className="flex flex-col items-center justify-center py-12 text-center">
-          <Package className="w-12 h-12 text-muted-foreground/30 mb-3" />
-          <p className="text-sm text-muted-foreground">No orders yet</p>
+        <div className="flex flex-col items-center justify-center py-8 sm:py-12 text-center px-4">
+          <Package className="w-10 h-10 sm:w-12 sm:h-12 text-muted-foreground/30 mb-3" />
+          <p className="text-xs sm:text-sm text-muted-foreground">No orders yet</p>
         </div>
       </div>
     );
@@ -52,24 +52,24 @@ const RecentOrdersSidebar = () => {
 
   return (
     <div className="rounded-xl border border-border bg-card">
-      <div className="p-4 border-b border-border">
-        <h3 className="font-semibold text-foreground uppercase tracking-wide text-sm">
+      <div className="p-3 sm:p-4 border-b border-border">
+        <h3 className="font-semibold text-foreground uppercase tracking-wide text-xs sm:text-sm">
           Your Recent Orders
         </h3>
       </div>
 
-      <div className="divide-y divide-border max-h-[600px] overflow-y-auto">
+      <div className="divide-y divide-border max-h-[400px] sm:max-h-[600px] overflow-y-auto">
         {recentOrders.map((order) => (
           <OrderItem key={order.id} order={order} />
         ))}
       </div>
 
       {orders.length > 5 && (
-        <div className="p-3 border-t border-border">
+        <div className="p-2 sm:p-3 border-t border-border">
           <Button
             variant="ghost"
             size="sm"
-            className="w-full text-primary"
+            className="w-full text-primary text-xs sm:text-sm h-8 sm:h-9"
             onClick={() => navigate("/dashboard/orders")}
           >
             View All Orders
@@ -84,19 +84,18 @@ const OrderItem = ({ order }: { order: Order }) => {
   const navigate = useNavigate();
 
   return (
-    <div className="p-4 space-y-3">
+    <div className="p-3 sm:p-4 space-y-2 sm:space-y-3">
       {/* Header Row */}
-      <div className="flex items-start justify-between">
-        <div className="flex items-center gap-2">
-          <FileText className="w-5 h-5 text-muted-foreground" />
-          <span className="font-mono font-bold text-foreground">
+      <div className="flex items-start justify-between gap-2">
+        <div className="flex items-center gap-1.5 sm:gap-2 min-w-0">
+          <FileText className="w-4 h-4 sm:w-5 sm:h-5 text-muted-foreground shrink-0" />
+          <span className="font-mono font-bold text-foreground text-xs sm:text-sm truncate">
             {order.id.slice(0, 7)}
           </span>
-          <span className="text-muted-foreground">■</span>
         </div>
-        <div className="flex items-center gap-2">
-          <span className="font-bold text-foreground">₹{order.price.toFixed(2)}</span>
-          <Badge className={cn("text-xs capitalize rounded-md", statusColors[order.status || "pending"])}>
+        <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
+          <span className="font-bold text-foreground text-xs sm:text-sm">₹{order.price.toFixed(2)}</span>
+          <Badge className={cn("text-[10px] sm:text-xs capitalize rounded-md px-1.5 sm:px-2", statusColors[order.status || "pending"])}>
             {order.status}
           </Badge>
         </div>
@@ -107,18 +106,18 @@ const OrderItem = ({ order }: { order: Order }) => {
         href={order.link}
         target="_blank"
         rel="noopener noreferrer"
-        className="text-xs text-primary hover:underline flex items-center gap-1 truncate"
+        className="text-[10px] sm:text-xs text-primary hover:underline flex items-center gap-1 truncate"
       >
-        <ExternalLink className="w-3 h-3 shrink-0" />
+        <ExternalLink className="w-2.5 h-2.5 sm:w-3 sm:h-3 shrink-0" />
         <span className="truncate">{order.link}</span>
       </a>
 
       {/* Quantity + Service */}
-      <div className="flex items-center gap-2">
-        <Badge variant="outline" className="text-xs font-bold bg-primary/10 text-primary border-primary/30">
+      <div className="flex items-center gap-1.5 sm:gap-2">
+        <Badge variant="outline" className="text-[10px] sm:text-xs font-bold bg-primary/10 text-primary border-primary/30 px-1.5 sm:px-2">
           {order.quantity.toLocaleString()}
         </Badge>
-        <span className="text-sm text-muted-foreground line-clamp-1">
+        <span className="text-[10px] sm:text-sm text-muted-foreground line-clamp-1">
           {order.services?.name || "Service"}
         </span>
       </div>
@@ -127,31 +126,31 @@ const OrderItem = ({ order }: { order: Order }) => {
       <Button
         variant="outline"
         size="sm"
-        className="w-full gap-2 h-9 text-sm border-primary/30 text-primary hover:bg-primary/10"
+        className="w-full gap-1.5 sm:gap-2 h-7 sm:h-9 text-[10px] sm:text-sm border-primary/30 text-primary hover:bg-primary/10"
         onClick={() => navigate("/dashboard/support")}
       >
-        <MessageCircle className="w-4 h-4" />
+        <MessageCircle className="w-3 h-3 sm:w-4 sm:h-4" />
         Support
       </Button>
 
       {/* Date */}
-      <p className="text-xs text-muted-foreground">
-        Ordered: {format(new Date(order.created_at), "dd MMMM yyyy - hh:mm a")}
+      <p className="text-[10px] sm:text-xs text-muted-foreground">
+        Ordered: {format(new Date(order.created_at), "dd MMM yyyy - hh:mm a")}
       </p>
 
       {/* Stats */}
-      <div className="grid grid-cols-3 gap-3 pt-2 border-t border-border">
+      <div className="grid grid-cols-3 gap-2 sm:gap-3 pt-2 border-t border-border">
         <div>
-          <span className="text-xs text-muted-foreground block">Start Count:</span>
-          <span className="text-sm font-semibold text-foreground">{order.start_count || 0}</span>
+          <span className="text-[10px] sm:text-xs text-muted-foreground block">Start:</span>
+          <span className="text-[10px] sm:text-sm font-semibold text-foreground">{order.start_count || 0}</span>
         </div>
         <div>
-          <span className="text-xs text-muted-foreground block">Remains:</span>
-          <span className="text-sm font-semibold text-foreground">{order.remains || 0}</span>
+          <span className="text-[10px] sm:text-xs text-muted-foreground block">Remains:</span>
+          <span className="text-[10px] sm:text-sm font-semibold text-foreground">{order.remains || 0}</span>
         </div>
         <div>
-          <span className="text-xs text-muted-foreground block">End Count:</span>
-          <span className="text-sm font-semibold text-foreground">
+          <span className="text-[10px] sm:text-xs text-muted-foreground block">End:</span>
+          <span className="text-[10px] sm:text-sm font-semibold text-foreground">
             {(order.start_count || 0) + order.quantity - (order.remains || 0)}
           </span>
         </div>
