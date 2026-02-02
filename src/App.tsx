@@ -53,6 +53,7 @@ const App = () => (
             <Routes>
               <Route path="/" element={<Landing />} />
               <Route path="/public-services" element={<PublicServices />} />
+              <Route path="/api-docs" element={<ApiDocs />} />
               
               <Route path="/terms" element={<Terms />} />
               <Route path="/privacy" element={<Privacy />} />
