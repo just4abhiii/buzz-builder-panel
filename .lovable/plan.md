@@ -1,233 +1,146 @@
 
-# Affiliate/Referral System Implementation Plan
+# User Custom Speed Templates Plan
 
 ## Overview
-Building a complete Affiliate Program for Digital Fame, inspired by the myfame.in reference. Users will be able to earn lifetime commissions by referring new customers.
+Aap chahte ho ki users apne khud ke speed templates bana sake Settings page mein - jaise "Fast", "Natural", "Safe" wale presets currently Order page pe dikhte hain. User apne hisab se quantity, time interval customize karke template save karega jo unke account mein linked hoga. Fir order karte waqt woh apna template select karke turant order place kar sakta hai.
 
----
+## Current System Analysis
+Abhi system mein:
+1. **DripFeedSection.tsx** - 3 hardcoded presets hain (Fast, Natural, Safe)
+2. **drip_presets** table - Database mein presets store hote hain jo admin level pe manage hote hain
+3. **order_templates** table - Order configurations save hote hain service ke saath
 
-## Features to Build
-
-### 1. Share and Earn Banner
-- Gradient header section with "Share and Earn" title
-- Unique referral link per user (e.g., `https://digitalxfame.lovable.app/ref/abc123`)
-- "Copy your link" button with copy-to-clipboard functionality
-- "10% Lifetime Commission" badge prominently displayed
-
-### 2. Affiliate Stats Grid
-Six stat cards showing:
-- **Commission Rate**: 10%
-- **Minimum Payout**: $10.00 (configurable)
-- **Visits**: Click count on referral link
-- **Registrations**: Users who signed up via referral
-- **Referrals**: Active referrals who made orders
-- **Conversion Rate**: Registrations / Visits %
-- **Total Earnings**: Lifetime commission earned
-- **Available Earnings**: Balance ready for withdrawal
-
-### 3. Payout History Table
-- List of all payout requests with status
-- Columns: Date, Amount, Status, Method
-- Empty state message when no payouts yet
-
-### 4. Frequently Asked Questions (FAQ)
-Accordion-style FAQ section with:
-- "How do I earn commissions?"
-- "When will I receive payments?"
-- "What is the minimum payout?"
-- "How are commissions calculated?"
-
-### 5. Important Notes Section
-Info box with payment processing details:
-- All payments processed in USD
-- 3-5 business days for processing
-- Fraudulent activity warning
-
----
-
-## Database Schema
-
-### New Tables Required
-
-**referral_codes**
-| Column | Type | Description |
-|--------|------|-------------|
-| id | uuid | Primary key |
-| user_id | uuid | Owner of the code |
-| code | varchar(20) | Unique referral code |
-| visits | integer | Click count |
-| created_at | timestamp | Creation date |
-
-**referrals**
-| Column | Type | Description |
-|--------|------|-------------|
-| id | uuid | Primary key |
-| referrer_id | uuid | User who referred |
-| referred_user_id | uuid | New user who signed up |
-| status | varchar | pending/active/inactive |
-| created_at | timestamp | Signup date |
-
-**referral_earnings**
-| Column | Type | Description |
-|--------|------|-------------|
-| id | uuid | Primary key |
-| referrer_id | uuid | User earning commission |
-| referred_user_id | uuid | User who made order |
-| order_id | uuid | Related order |
-| amount | decimal | Commission amount |
-| status | varchar | pending/paid |
-| created_at | timestamp | Earning date |
-
-**referral_payouts**
-| Column | Type | Description |
-|--------|------|-------------|
-| id | uuid | Primary key |
-| user_id | uuid | User requesting payout |
-| amount | decimal | Payout amount |
-| status | varchar | pending/processing/completed/failed |
-| payment_method | varchar | UPI/Bank/Crypto |
-| payment_details | jsonb | Method-specific details |
-| processed_at | timestamp | When processed |
-| created_at | timestamp | Request date |
-
-**referral_settings** (Admin-configurable)
-| Column | Type | Description |
-|--------|------|-------------|
-| id | uuid | Primary key |
-| commission_rate | decimal | Default 10% |
-| minimum_payout | decimal | Default $10 |
-| is_active | boolean | Enable/disable program |
-
----
-
-## Code Changes
-
-### 1. New Files to Create
-
-```
-src/pages/Affiliates.tsx          - Main affiliate dashboard page
-src/hooks/useAffiliates.ts        - Data hooks for affiliate system
-src/components/affiliates/
-  ├── ShareBanner.tsx             - Referral link + copy button
-  ├── AffiliateStats.tsx          - Stats grid cards
-  ├── PayoutHistory.tsx           - Payout table
-  ├── AffiliateFAQ.tsx            - FAQ accordion
-  └── ImportantNotes.tsx          - Info notes section
-```
-
-### 2. Files to Modify
-
-**src/App.tsx**
-- Add route: `/dashboard/affiliates` -> `<Affiliates />`
-
-**src/components/layout/DashboardSidebar.tsx**
-- Add "Affiliates" link with Gift icon between Wallet and Account section
-
-**src/pages/Register.tsx**
-- Capture `ref` query parameter from URL
-- Store referrer code in localStorage during signup
-- Link new user to referrer after successful registration
-
-**src/contexts/AuthContext.tsx** (or new hook)
-- After successful signup, create referral relationship if ref code exists
-
----
-
-## UI Design (Matching Reference)
-
-### Color Scheme
-- Header gradient: Electric Blue (#0d6efd) to Deep Navy (#0a1628)
-- Stats cards: Dark blue background with subtle borders
-- "Lifetime Commission" badge: Cyan accent with glow
-
-### Layout Structure
-```
-┌──────────────────────────────────────────────────────────┐
-│  Share and Earn                           10% Lifetime   │
-│  ┌────────────────────────────────┐      Commission      │
-│  │ https://digitalxfame.../ref/xx │ [ Copy your link 📋 ]│
-│  └────────────────────────────────┘                      │
-└──────────────────────────────────────────────────────────┘
-
-┌─────────────┬─────────────┬─────────────┬─────────────┬─────────────┐
-│ Commission  │  Minimum    │   Visits    │Registrations│  Referrals  │
-│    Rate     │   Payout    │             │             │             │
-│    10%      │   $10.00    │      0      │      0      │      0      │
-└─────────────┴─────────────┴─────────────┴─────────────┴─────────────┘
-
-┌─────────────┬─────────────┬─────────────┐
-│ Conversion  │   Total     │  Available  │
-│    Rate     │  Earnings   │  Earnings   │
-│   0.00%     │    $0.00    │    $0.00    │
-└─────────────┴─────────────┴─────────────┘
-
-┌──────────────────────────────────────────────────────────┐
-│  Payout History                                          │
-│  ┌──────────────────────────────────────────────────────┐│
-│  │ No payout details available yet. Your payout        ││
-│  │ history will appear here once you start earning.    ││
-│  └──────────────────────────────────────────────────────┘│
-└──────────────────────────────────────────────────────────┘
-
-┌──────────────────────────────────────────────────────────┐
-│  Frequently Asked Questions                              │
-│  ├─ How do I earn commissions?                      ▼   │
-│  ├─ When will I receive payments?                   ▼   │
-│  └─ What is the minimum payout?                     ▼   │
-└──────────────────────────────────────────────────────────┘
-
-│  Important Notes                                         │
-│  • All payments are processed in USD                     │
-│  • Allow 3-5 business days for payment processing        │
-│  • Fraudulent activity will result in account suspension │
-└──────────────────────────────────────────────────────────┘
-```
-
----
-
-## Technical Implementation Details
-
-### Referral Link Flow
-1. User copies their unique link: `https://digitalxfame.lovable.app/ref/{code}`
-2. New visitor clicks link -> redirected to `/register?ref={code}`
-3. Visit count incremented in `referral_codes` table
-4. On successful signup, referral relationship created
-5. When referred user places order, commission calculated and stored
-
-### Commission Calculation
-- 10% of order value (before any discounts)
-- Applied only on first order OR all orders (configurable)
-- Commission credited after order completion
-
-### RLS Policies
-- Users can only view their own referral data
-- Earnings visible only to the referrer
-- Payout requests limited to own account
-
----
+## Solution Design
+Ek naya **"My Speed Templates"** section Settings page mein add karenge jahan users:
+- Apna template name de sakte hain (e.g., "My Fast Boost")
+- Batches (runs) set kar sakte hain
+- Interval time set kar sakte hain (minutes/hours/days)
+- Icon aur color choose kar sakte hain
+- Templates ko edit/delete kar sakte hain
 
 ## Implementation Steps
 
-1. **Database Setup**
-   - Create all 4 new tables with proper RLS policies
-   - Add trigger to auto-generate referral code on user signup
-   - Add trigger to track commission on order completion
+### Step 1: Database Changes
+`user_speed_templates` naam ka naya table banayenge:
+- `id` - Unique ID
+- `user_id` - User ka ID (linked to their account)
+- `name` - Template naam (e.g., "Ultra Fast")
+- `runs` - Number of batches
+- `interval_value` - Interval number
+- `interval_unit` - minutes/hours/days
+- `icon` - Icon type (zap, rocket, shield, etc.)
+- `color` - Template color (warning, success, primary, etc.)
+- `is_default` - Default preset hai ya nahi
+- `created_at`, `updated_at`
 
-2. **Backend Hooks**
-   - `useAffiliateStats()` - Fetch all affiliate statistics
-   - `useReferralCode()` - Get/generate user's referral code
-   - `usePayoutHistory()` - Fetch payout records
-   - `useRequestPayout()` - Submit payout request
+RLS policies user-specific access ke liye.
 
-3. **UI Components**
-   - Build each component following the dark blue premium design
-   - Ensure mobile responsiveness
-   - Add copy-to-clipboard with toast feedback
+### Step 2: New Hook - useUserSpeedTemplates
+```text
+- useUserSpeedTemplates() - User ke templates fetch karne ke liye
+- useCreateUserSpeedTemplate() - Naya template create karne ke liye  
+- useUpdateUserSpeedTemplate() - Template update karne ke liye
+- useDeleteUserSpeedTemplate() - Template delete karne ke liye
+```
 
-4. **Registration Integration**
-   - Capture ref parameter on registration page
-   - Create referral relationship after signup
+### Step 3: Settings Page mein Speed Templates Section
+Settings page mein naya card add karenge:
+- Templates ki list with edit/delete buttons
+- "Add New Template" button with dialog form
+- Form fields: Name, Batches, Interval, Unit, Icon, Color
+- Live preview dikhayega ki template kaise kaam karega
 
-5. **Sidebar Navigation**
-   - Add Affiliates link with Gift icon
-   - Position between Wallet and Account sections
+### Step 4: DripFeedSection mein User Templates Integration
+Order page ke DripFeedSection component mein:
+- Default presets (Fast, Natural, Safe) ke saath user ke custom templates bhi dikhenge
+- User templates ko special badge se identify karenge ("My Template")
+- Templates select karne pe settings auto-apply ho jayengi
+
+### Step 5: QuickDripFeed Page Integration  
+Quick Drip-Feed page mein bhi user templates show honge service-specific filtering ke saath.
+
+## User Flow
+```text
+1. User Settings > "My Speed Templates" pe jaata hai
+2. "Create Template" button click karta hai
+3. Form mein details bharta hai:
+   - Name: "Daily Boost"
+   - Batches: 10
+   - Interval: 2 hours
+   - Icon: Rocket
+   - Color: Green
+4. Save karta hai
+5. Order page pe jaake Drip-Feed section mein apna template dikhta hai
+6. Template select karta hai, link + quantity daalta hai
+7. Order place ho jaata hai!
+```
+
+## Mobile Responsive
+- Settings page mein templates grid 2 columns mobile pe
+- Template cards touch-friendly 44px+ targets ke saath
+- Dialogs full-width mobile pe
+
+---
+
+## Technical Details
+
+### Database Schema (SQL)
+```sql
+CREATE TABLE user_speed_templates (
+  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+  user_id UUID NOT NULL,
+  name TEXT NOT NULL,
+  runs INTEGER NOT NULL DEFAULT 5,
+  interval_value INTEGER NOT NULL DEFAULT 30,
+  interval_unit TEXT NOT NULL DEFAULT 'minutes',
+  icon TEXT DEFAULT 'zap',
+  color TEXT DEFAULT 'primary',
+  is_default BOOLEAN DEFAULT false,
+  sort_order INTEGER DEFAULT 0,
+  created_at TIMESTAMPTZ DEFAULT now(),
+  updated_at TIMESTAMPTZ DEFAULT now()
+);
+
+-- RLS for user-specific access
+ALTER TABLE user_speed_templates ENABLE ROW LEVEL SECURITY;
+
+CREATE POLICY "Users can view own templates"
+  ON user_speed_templates FOR SELECT
+  USING (auth.uid() = user_id);
+
+CREATE POLICY "Users can insert own templates"  
+  ON user_speed_templates FOR INSERT
+  WITH CHECK (auth.uid() = user_id);
+
+CREATE POLICY "Users can update own templates"
+  ON user_speed_templates FOR UPDATE
+  USING (auth.uid() = user_id);
+
+CREATE POLICY "Users can delete own templates"
+  ON user_speed_templates FOR DELETE
+  USING (auth.uid() = user_id);
+```
+
+### Files to Create/Modify
+1. **New:** `src/hooks/useUserSpeedTemplates.ts` - CRUD operations
+2. **New:** `src/components/settings/SpeedTemplateCard.tsx` - Template card UI
+3. **New:** `src/components/settings/CreateSpeedTemplateDialog.tsx` - Create/edit form
+4. **Modify:** `src/pages/Settings.tsx` - Add templates section
+5. **Modify:** `src/components/orders/DripFeedSection.tsx` - Show user templates
+6. **Modify:** `src/pages/QuickDripFeed.tsx` - Integrate user templates
+
+### Template Icon Options
+- Zap (Fast)
+- Rocket (Ultra Fast)
+- TrendingUp (Natural)
+- Shield (Safe)
+- Clock (Slow)
+- Timer (Custom)
+- Sparkles (Premium)
+
+### Template Color Options
+- warning (Yellow/Orange)
+- success (Green)
+- primary (Blue)
+- accent (Cyan)
+- destructive (Red)
