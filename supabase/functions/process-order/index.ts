@@ -198,17 +198,24 @@ Deno.serve(async (req) => {
     }
 
     // Build provider API payload
+    // NOTE: For drip-feed orders, we use CLIENT-SIDE scheduling because many providers
+    // (like YoYo Media) don't support drip-feed parameters via API.
+    // We send only the first run's quantity here, and the scheduler handles remaining runs.
+    
+    // For drip orders, only send first run quantity (not total)
+    const firstRunQuantity = isDripFeed ? quantityPerRun : quantityToSend
+    
     const providerPayload = new URLSearchParams({
       key: provider.api_key,
       action: 'add',
       service: service.provider_service_id,
       link: order.link,
-      quantity: quantityToSend.toString(),
+      quantity: firstRunQuantity.toString(),
     })
 
     let intervalInMinutes = 0
     
-    // Add drip feed parameters if enabled
+    // Validate drip feed parameters
     if (isDripFeed) {
       intervalInMinutes = convertIntervalToMinutes(order.drip_interval!, order.drip_interval_unit)
       
@@ -234,17 +241,16 @@ Deno.serve(async (req) => {
         )
       }
 
-      providerPayload.append('runs', order.drip_runs!.toString())
-      providerPayload.append('interval', intervalInMinutes.toString())
-      
+      // NOTE: We do NOT append runs/interval to payload anymore since most SMM APIs don't support it
+      // Instead, we use our scheduler to send individual orders at intervals
       console.log(
-        `Drip-feed order: quantity_total=${quantityToSend}, quantity_per_run=${quantityPerRun}, runs=${order.drip_runs}, interval=${intervalInMinutes} minutes (original: ${order.drip_interval} ${order.drip_interval_unit}), requested_total=${order.quantity}`
+        `Drip-feed order (client-scheduled): first_run_quantity=${firstRunQuantity}, quantity_per_run=${quantityPerRun}, total_runs=${order.drip_runs}, interval=${intervalInMinutes} minutes, requested_total=${order.quantity}`
       )
     }
 
     console.log(`Calling provider API: ${provider.api_url}`)
     console.log(
-      `Request payload (excluding API key): action=add, service=${service.provider_service_id}, link=${order.link}, quantity=${quantityToSend}${isDripFeed ? `, runs=${order.drip_runs}, interval=${intervalInMinutes}` : ''}`
+      `Request payload (excluding API key): action=add, service=${service.provider_service_id}, link=${order.link}, quantity=${firstRunQuantity}${isDripFeed ? ` (first run only, total runs: ${order.drip_runs})` : ''}`
     )
 
     const providerResponse = await fetch(provider.api_url, {
