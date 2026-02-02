@@ -213,24 +213,20 @@ Deno.serve(async (req) => {
     }
 
     // Build provider API payload
-    // NOTE: For drip-feed orders, we use CLIENT-SIDE scheduling because many providers
-    // (like YoYo Media) don't support drip-feed parameters via API.
-    // We send only the first run's quantity here, and the scheduler handles remaining runs.
-    
-    // For drip orders, only send first run quantity (not total)
-    const firstRunQuantity = isDripFeed ? quantityPerRun : quantityToSend
+    // For drip-feed orders, we send runs + interval to provider API (Provider Drip-Feed Mode)
+    // Provider will handle the scheduling and deliver in runs
     
     const providerPayload = new URLSearchParams({
       key: provider.api_key,
       action: 'add',
       service: service.provider_service_id,
       link: order.link,
-      quantity: firstRunQuantity.toString(),
+      quantity: quantityToSend.toString(), // Send TOTAL quantity for drip-feed
     })
 
     let intervalInMinutes = 0
     
-    // Validate drip feed parameters
+    // Validate and add drip feed parameters to provider payload
     if (isDripFeed) {
       intervalInMinutes = convertIntervalToMinutes(order.drip_interval!, order.drip_interval_unit)
       
@@ -256,16 +252,19 @@ Deno.serve(async (req) => {
         )
       }
 
-      // NOTE: We do NOT append runs/interval to payload anymore since most SMM APIs don't support it
-      // Instead, we use our scheduler to send individual orders at intervals
+      // PROVIDER DRIP-FEED MODE: Send runs and interval to provider API
+      // Provider will handle the scheduling internally
+      providerPayload.append('runs', order.drip_runs!.toString())
+      providerPayload.append('interval', intervalInMinutes.toString())
+
       console.log(
-        `Drip-feed order (client-scheduled): first_run_quantity=${firstRunQuantity}, quantity_per_run=${quantityPerRun}, total_runs=${order.drip_runs}, interval=${intervalInMinutes} minutes, requested_total=${order.quantity}`
+        `Drip-feed order (provider-scheduled): quantity=${quantityToSend}, runs=${order.drip_runs}, interval=${intervalInMinutes} minutes`
       )
     }
 
     console.log(`Calling provider API: ${provider.api_url}`)
     console.log(
-      `Request payload (excluding API key): action=add, service=${service.provider_service_id}, link=${order.link}, quantity=${firstRunQuantity}${isDripFeed ? ` (first run only, total runs: ${order.drip_runs})` : ''}`
+      `Request payload (excluding API key): action=add, service=${service.provider_service_id}, link=${order.link}, quantity=${quantityToSend}${isDripFeed ? `, runs=${order.drip_runs}, interval=${intervalInMinutes}` : ''}`
     )
 
     const providerResponse = await fetch(provider.api_url, {
@@ -323,27 +322,24 @@ Deno.serve(async (req) => {
         })
         .eq('id', order_id)
 
-      // Log drip run entries for tracking (if drip-feed order)
+      // Log drip run as single entry (provider handles all runs internally)
       if (isDripFeed && order.drip_runs) {
-        const runLogs = []
-        for (let i = 1; i <= order.drip_runs; i++) {
-          runLogs.push({
-            order_id: order_id,
-            run_number: i,
-            quantity_sent: quantityPerRun,
-            // First run is completed since provider already received it
-            status: i === 1 ? 'completed' : 'pending',
-            provider_response: i === 1 ? providerData : null,
-            started_at: i === 1 ? new Date().toISOString() : null,
-            completed_at: i === 1 ? new Date().toISOString() : null,
-          })
-        }
+        // In PROVIDER DRIP-FEED MODE, we just log one entry showing the full order was sent
+        // Provider will handle the scheduling internally
+        const { error: logError } = await supabase.from('drip_run_logs').insert({
+          order_id: order_id,
+          run_number: 1,
+          quantity_sent: quantityToSend,
+          status: 'completed',
+          provider_response: providerData,
+          started_at: new Date().toISOString(),
+          completed_at: new Date().toISOString(),
+        })
         
-        const { error: logError } = await supabase.from('drip_run_logs').insert(runLogs)
         if (logError) {
-          console.error('Error inserting drip run logs:', logError)
+          console.error('Error inserting drip run log:', logError)
         } else {
-          console.log(`Created ${runLogs.length} drip run log entries for order ${order_id} (first run already completed, ${order.drip_runs - 1} pending)`)
+          console.log(`Drip-feed order ${order_id} sent to provider with runs=${order.drip_runs}, interval=${intervalInMinutes}min. Provider will handle scheduling.`)
         }
       }
 
