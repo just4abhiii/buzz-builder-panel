@@ -47,9 +47,7 @@ const Landing = () => {
       <nav className="sticky top-0 z-50 bg-background/80 backdrop-blur-xl border-b border-border/50">
         <div className="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between">
           <Link to="/" className="flex items-center gap-2.5">
-            <div className="p-1 rounded-xl gradient-purple-pink">
-              <img src={logoIcon} alt={BRAND_NAME} className="w-8 h-8 rounded-lg" />
-            </div>
+            <img src={logoIcon} alt={BRAND_NAME} className="w-9 h-9 rounded-xl" />
             <span className="font-bold text-lg gradient-text">{BRAND_NAME}</span>
           </Link>
           <div className="flex items-center gap-3">
@@ -228,9 +226,7 @@ const Landing = () => {
         <div className="max-w-5xl mx-auto">
           <div className="flex flex-col sm:flex-row items-center justify-between gap-6">
             <div className="flex items-center gap-2.5">
-              <div className="p-1 rounded-lg gradient-primary">
-                <img src={logoIcon} alt={BRAND_NAME} className="w-6 h-6 rounded" />
-              </div>
+              <img src={logoIcon} alt={BRAND_NAME} className="w-8 h-8 rounded-lg" />
               <span className="font-bold text-foreground">{BRAND_NAME}</span>
             </div>
             <div className="flex items-center gap-6 text-sm">
