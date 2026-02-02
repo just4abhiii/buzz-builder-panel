@@ -5,9 +5,9 @@ import { motion } from "framer-motion";
 
 const navItems = [
   { href: "/dashboard/affiliates", label: "Affiliates", icon: Gift },
-  { href: "/dashboard/services", label: "Services", icon: Package },
-  { href: "/dashboard/new-order", label: "Order", icon: ShoppingCart, primary: true },
   { href: "/dashboard/orders", label: "Orders", icon: History },
+  { href: "/dashboard/new-order", label: "Order", icon: ShoppingCart, primary: true },
+  { href: "/dashboard/services", label: "Services", icon: Package },
   { href: "/dashboard/wallet", label: "Wallet", icon: Wallet },
 ];
 
