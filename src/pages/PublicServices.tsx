@@ -65,10 +65,13 @@ const PublicServices = () => {
       const servicePlatform = matchServiceToPlatform(service.category);
       const matchesCategory = activeCategory === "all" || servicePlatform === activeCategory;
       
-      const matchesSearch = 
-        service.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
-        service.category.toLowerCase().includes(searchQuery.toLowerCase()) ||
-        (service.description?.toLowerCase().includes(searchQuery.toLowerCase()) ?? false);
+      const q = searchQuery.trim().replace(/^#/, "").toLowerCase();
+      const matchesSearch =
+        q === "" ||
+        service.name.toLowerCase().includes(q) ||
+        service.category.toLowerCase().includes(q) ||
+        String(service.provider_service_id ?? "").toLowerCase().includes(q) ||
+        (service.description?.toLowerCase().includes(q) ?? false);
       
       const matchesDripFeed = !filterDripFeed || service.drip_feed_enabled;
       const matchesQuality = filterQuality.length === 0 || filterQuality.includes(service.quality || "standard");

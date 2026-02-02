@@ -221,9 +221,13 @@ export function ServiceList({
 
   const filteredServices = useMemo(() => {
     return services.filter((s) => {
+      const q = search.trim().replace(/^#/, "").toLowerCase();
       const matchesSearch =
-        s.name.toLowerCase().includes(search.toLowerCase()) ||
-        s.category.toLowerCase().includes(search.toLowerCase());
+        q === "" ||
+        s.name.toLowerCase().includes(q) ||
+        s.category.toLowerCase().includes(q) ||
+        String(s.provider_service_id ?? "").toLowerCase().includes(q) ||
+        String(s.provider_id ?? "").toLowerCase().includes(q);
       const matchesCategory =
         categoryFilter === "all" || s.category === categoryFilter;
       const matchesProvider =
