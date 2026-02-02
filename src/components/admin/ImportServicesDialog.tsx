@@ -62,6 +62,7 @@ export function ImportServicesDialog({
   const [confirmImportAllOpen, setConfirmImportAllOpen] = useState(false);
   const [currentPage, setCurrentPage] = useState(1);
   const [customNames, setCustomNames] = useState<Record<string, string>>({});
+  const [customServiceNumbers, setCustomServiceNumbers] = useState<Record<string, string>>({});
 
   const fetchServices = useFetchProviderServices();
   const importServices = useImportServices();
@@ -103,6 +104,7 @@ export function ImportServicesDialog({
       setSelectedProvider("");
       setCurrentPage(1);
       setCustomNames({});
+      setCustomServiceNumbers({});
     }
   }, [open]);
 
@@ -113,9 +115,20 @@ export function ImportServicesDialog({
     }));
   }, []);
 
+  const handleServiceNumberChange = useCallback((serviceId: string, newNumber: string) => {
+    setCustomServiceNumbers(prev => ({
+      ...prev,
+      [serviceId]: newNumber
+    }));
+  }, []);
+
   const getServiceName = useCallback((service: ProviderServiceItem) => {
     return customNames[service.provider_service_id] ?? service.name;
   }, [customNames]);
+
+  const getServiceNumber = useCallback((service: ProviderServiceItem) => {
+    return customServiceNumbers[service.provider_service_id] ?? service.provider_service_id;
+  }, [customServiceNumbers]);
 
   // Reset page when filters change
   useEffect(() => {
@@ -184,7 +197,7 @@ export function ImportServicesDialog({
   const handleImportAll = async () => {
     const servicesToImport = allImportableServices.map((s) => ({
       provider_id: selectedProvider,
-      provider_service_id: s.provider_service_id,
+      provider_service_id: getServiceNumber(s),
       name: getServiceName(s),
       category: s.category,
       price: s.rate,
@@ -209,7 +222,7 @@ export function ImportServicesDialog({
       .filter((s) => selectedServices.has(s.provider_service_id))
       .map((s) => ({
         provider_id: selectedProvider,
-        provider_service_id: s.provider_service_id,
+        provider_service_id: getServiceNumber(s),
         name: getServiceName(s),
         category: s.category,
         price: s.rate,
@@ -439,9 +452,25 @@ export function ImportServicesDialog({
                                 <Badge variant="secondary" className="text-xs">
                                   {service.category}
                                 </Badge>
-                                <span className="text-xs text-muted-foreground">
-                                  ID: {service.provider_service_id}
-                                </span>
+                                {isImported ? (
+                                  <span className="text-xs text-muted-foreground">
+                                    ID: {service.provider_service_id}
+                                  </span>
+                                ) : (
+                                  <div className="flex items-center gap-1" onClick={(e) => e.stopPropagation()}>
+                                    <span className="text-xs text-muted-foreground">ID:</span>
+                                    <Input
+                                      value={getServiceNumber(service)}
+                                      onChange={(e) => {
+                                        e.stopPropagation();
+                                        handleServiceNumberChange(service.provider_service_id, e.target.value);
+                                      }}
+                                      onClick={(e) => e.stopPropagation()}
+                                      className="h-5 w-20 text-xs font-mono px-1"
+                                      placeholder="Number..."
+                                    />
+                                  </div>
+                                )}
                                 {service.drip_feed_enabled && (
                                   <Badge variant="outline" className="text-xs gap-1">
                                     <Droplets className="h-3 w-3" />
