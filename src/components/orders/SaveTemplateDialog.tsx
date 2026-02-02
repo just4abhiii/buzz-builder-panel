@@ -11,24 +11,34 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import { Save, Loader2 } from "lucide-react";
-import { useCreateTemplate, CreateTemplateInput } from "@/hooks/useOrderTemplates";
+import { useCreateUserSpeedTemplate } from "@/hooks/useUserSpeedTemplates";
 
 interface SaveTemplateDialogProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
-  templateData: Omit<CreateTemplateInput, "name">;
+  templateData: {
+    service_id?: string;
+    drip_runs?: number;
+    drip_interval?: number;
+    drip_interval_unit?: "minutes" | "hours" | "days";
+  };
 }
 
 const SaveTemplateDialog = ({ open, onOpenChange, templateData }: SaveTemplateDialogProps) => {
   const [name, setName] = useState("");
-  const createTemplate = useCreateTemplate();
+  const createSpeedTemplate = useCreateUserSpeedTemplate();
 
   const handleSave = async () => {
     if (!name.trim()) return;
 
-    await createTemplate.mutateAsync({
+    await createSpeedTemplate.mutateAsync({
       name: name.trim(),
-      ...templateData,
+      runs: templateData.drip_runs || 5,
+      interval_value: templateData.drip_interval || 30,
+      interval_unit: templateData.drip_interval_unit || "minutes",
+      icon: "zap",
+      color: "primary",
+      service_id: templateData.service_id || null,
     });
 
     setName("");
@@ -63,14 +73,9 @@ const SaveTemplateDialog = ({ open, onOpenChange, templateData }: SaveTemplateDi
           <div className="p-3 rounded-lg bg-muted/50 text-sm space-y-1">
             <p className="font-medium">Configuration:</p>
             <p className="text-muted-foreground">
-              {templateData.drip_runs} batches, every {templateData.drip_interval}{" "}
-              {templateData.drip_interval_unit}
+              {templateData.drip_runs || 5} batches, every {templateData.drip_interval || 30}{" "}
+              {templateData.drip_interval_unit || "minutes"}
             </p>
-            {templateData.quantity && (
-              <p className="text-muted-foreground">
-                Quantity: {templateData.quantity.toLocaleString()}
-              </p>
-            )}
           </div>
         </div>
 
@@ -80,9 +85,9 @@ const SaveTemplateDialog = ({ open, onOpenChange, templateData }: SaveTemplateDi
           </Button>
           <Button 
             onClick={handleSave} 
-            disabled={!name.trim() || createTemplate.isPending}
+            disabled={!name.trim() || createSpeedTemplate.isPending}
           >
-            {createTemplate.isPending ? (
+            {createSpeedTemplate.isPending ? (
               <Loader2 className="w-4 h-4 animate-spin" />
             ) : (
               <>
