@@ -5,6 +5,14 @@ const corsHeaders = {
   'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type, x-supabase-client-platform, x-supabase-client-platform-version, x-supabase-client-runtime, x-supabase-client-runtime-version',
 }
 
+// Helper to return business/provider errors as 200 OK with { success: false, error }
+// This prevents the frontend from crashing on non-2xx responses
+const okError = (error: string) =>
+  new Response(
+    JSON.stringify({ success: false, error }),
+    { status: 200, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
+  )
+
 interface ProviderResponse {
   cancel?: boolean;
   error?: string;
@@ -20,10 +28,7 @@ Deno.serve(async (req) => {
     const { order_id } = await req.json()
 
     if (!order_id) {
-      return new Response(
-        JSON.stringify({ error: 'order_id is required' }),
-        { status: 400, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
-      )
+      return okError('order_id is required')
     }
 
     // Get authorization header for user verification
@@ -79,31 +84,19 @@ Deno.serve(async (req) => {
 
     if (orderError) {
       console.error('Error fetching order:', orderError)
-      return new Response(
-        JSON.stringify({ error: 'Failed to fetch order' }),
-        { status: 500, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
-      )
+      return okError('Failed to fetch order')
     }
 
     if (!order) {
-      return new Response(
-        JSON.stringify({ error: 'Order not found' }),
-        { status: 404, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
-      )
+      return okError('Order not found or you do not have permission to cancel it')
     }
 
     // Check if order is eligible for cancellation
     if (!['pending', 'processing'].includes(order.status)) {
-      return new Response(
-        JSON.stringify({
-          success: false,
-          error: `Cannot cancel order with status: ${order.status}`,
-        }),
-        { status: 200, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
-      )
+      return okError(`Cannot cancel order with status: ${order.status}. Only pending or processing orders can be cancelled.`)
     }
 
-    // If order hasn't been sent to provider yet, cancel locally
+    // If order hasn't been sent to provider yet, cancel locally with full refund
     if (!order.provider_order_id) {
       await supabaseAdmin
         .from('orders')
@@ -113,7 +106,7 @@ Deno.serve(async (req) => {
         })
         .eq('id', order_id)
 
-      // Refund to wallet
+      // Refund full amount to wallet
       const { data: wallet } = await supabaseAdmin
         .from('wallets')
         .select('*')
@@ -126,7 +119,7 @@ Deno.serve(async (req) => {
           .from('wallets')
           .update({ 
             balance: newBalance,
-            total_spent: Number(wallet.total_spent) - Number(order.price)
+            total_spent: Math.max(0, Number(wallet.total_spent) - Number(order.price))
           })
           .eq('user_id', user.id)
 
@@ -140,15 +133,17 @@ Deno.serve(async (req) => {
             balance_after: newBalance,
             status: 'completed',
             order_id: order_id,
-            description: `Refund for cancelled order #${order_id.slice(0, 8)}`
+            description: `Full refund for cancelled order #${order_id.slice(0, 8)}`
           })
       }
+
+      console.log(`Order ${order_id} cancelled locally (not yet sent to provider). Full refund: $${order.price}`)
 
       return new Response(
         JSON.stringify({ 
           success: true, 
-          message: 'Order cancelled and refunded',
-          refunded: order.price
+          message: 'Order cancelled and fully refunded',
+          refunded: Number(order.price)
         }),
         { status: 200, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
       )
@@ -156,13 +151,10 @@ Deno.serve(async (req) => {
 
     const provider = order.services?.providers
     if (!provider || !provider.is_active) {
-      return new Response(
-        JSON.stringify({ error: 'No active provider configured' }),
-        { status: 400, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
-      )
+      return okError('No active provider configured for this service')
     }
 
-    console.log(`Requesting cancellation for order ${order_id} with provider ${provider.id}`)
+    console.log(`Requesting cancellation for order ${order_id} (provider order: ${order.provider_order_id}) with provider ${provider.id}`)
 
     // Call provider API for cancellation
     const providerPayload = new URLSearchParams({
@@ -171,26 +163,27 @@ Deno.serve(async (req) => {
       order: order.provider_order_id,
     })
 
-    const providerResponse = await fetch(provider.api_url, {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/x-www-form-urlencoded',
-      },
-      body: providerPayload.toString(),
-    })
+    let providerData: ProviderResponse
+    try {
+      const providerResponse = await fetch(provider.api_url, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/x-www-form-urlencoded',
+        },
+        body: providerPayload.toString(),
+      })
 
-    const providerData: ProviderResponse = await providerResponse.json()
-    console.log('Provider cancel response:', providerData)
+      providerData = await providerResponse.json()
+      console.log('Provider cancel response:', providerData)
+    } catch (fetchError) {
+      console.error('Provider API call failed:', fetchError)
+      return okError('Failed to contact provider. Please try again later.')
+    }
 
     if (providerData.error) {
-      return new Response(
-        JSON.stringify({
-          success: false,
-          error: providerData.error,
-        }),
-        // IMPORTANT: return 200 so client receives structured error (avoids non-2xx invoke error)
-        { status: 200, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
-      )
+      // Provider returned an error - show it to user gracefully
+      // Common errors: "Cancel unavailable", "Order is already completed", etc.
+      return okError(`Provider: ${providerData.error}`)
     }
 
     if (providerData.cancel) {
@@ -203,8 +196,10 @@ Deno.serve(async (req) => {
         })
         .eq('id', order_id)
 
-      // Calculate refund based on remains
-      const remainsRatio = order.remains / order.quantity
+      // Calculate proportional refund based on remains vs quantity
+      // If order.remains is null/0, we assume nothing was delivered yet
+      const remains = order.remains ?? order.quantity
+      const remainsRatio = remains / order.quantity
       const refundAmount = Number(order.price) * remainsRatio
 
       if (refundAmount > 0) {
@@ -220,11 +215,12 @@ Deno.serve(async (req) => {
             .from('wallets')
             .update({ 
               balance: newBalance,
-              total_spent: Number(wallet.total_spent) - refundAmount
+              total_spent: Math.max(0, Number(wallet.total_spent) - refundAmount)
             })
             .eq('user_id', user.id)
 
           // Create refund transaction
+          const refundType = remainsRatio < 1 ? 'Partial refund' : 'Full refund'
           await supabaseAdmin
             .from('transactions')
             .insert({
@@ -234,37 +230,30 @@ Deno.serve(async (req) => {
               balance_after: newBalance,
               status: 'completed',
               order_id: order_id,
-              description: `Partial refund for cancelled order #${order_id.slice(0, 8)}`
+              description: `${refundType} for cancelled order #${order_id.slice(0, 8)} (${Math.round(remainsRatio * 100)}% remaining)`
             })
         }
       }
 
-      console.log(`Order ${order_id} cancelled. Refunded: $${refundAmount.toFixed(2)}`)
+      console.log(`Order ${order_id} cancelled successfully. Refunded: $${refundAmount.toFixed(2)} (${Math.round(remainsRatio * 100)}% of order)`)
 
       return new Response(
         JSON.stringify({ 
           success: true, 
-          message: 'Order cancelled successfully',
+          message: refundAmount > 0 
+            ? `Order cancelled! $${refundAmount.toFixed(2)} refunded to wallet.`
+            : 'Order cancelled successfully (no refund - order was fully delivered)',
           refunded: refundAmount
         }),
         { status: 200, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
       )
     }
 
-    return new Response(
-      JSON.stringify({
-        success: false,
-        error: 'Provider did not confirm cancellation',
-      }),
-      { status: 200, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
-    )
+    return okError('Provider did not confirm cancellation. Please try again or contact support.')
 
   } catch (error) {
     const errorMessage = error instanceof Error ? error.message : 'Unknown error'
     console.error('Error cancelling order:', error)
-    return new Response(
-      JSON.stringify({ success: false, error: errorMessage }),
-      { status: 500, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
-    )
+    return okError(errorMessage)
   }
 })

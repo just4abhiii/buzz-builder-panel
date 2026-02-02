@@ -6,6 +6,14 @@ const corsHeaders = {
     'authorization, x-client-info, apikey, content-type, x-supabase-client-platform, x-supabase-client-platform-version, x-supabase-client-runtime, x-supabase-client-runtime-version',
 }
 
+// Helper to return business/provider errors as 200 OK with { success: false, error }
+// This prevents the frontend from crashing on non-2xx responses
+const okError = (error: string) =>
+  new Response(
+    JSON.stringify({ success: false, error }),
+    { status: 200, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
+  )
+
 const uuidRegex =
   /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i
 
@@ -26,17 +34,11 @@ Deno.serve(async (req) => {
     const { order_id } = await req.json()
 
     if (!order_id) {
-      return new Response(
-        JSON.stringify({ error: 'order_id is required' }),
-        { status: 400, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
-      )
+      return okError('order_id is required')
     }
 
     if (typeof order_id !== 'string' || !uuidRegex.test(order_id)) {
-      return new Response(
-        JSON.stringify({ error: 'order_id must be a valid UUID' }),
-        { status: 400, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
-      )
+      return okError('order_id must be a valid UUID')
     }
 
     // Create Supabase client with service role for full access
@@ -55,6 +57,7 @@ Deno.serve(async (req) => {
           provider_id,
           provider_service_id,
           drip_feed_enabled,
+          min_quantity,
           providers (
             id,
             api_url,
@@ -68,25 +71,16 @@ Deno.serve(async (req) => {
 
     if (orderError) {
       console.error('Error fetching order:', orderError)
-      return new Response(
-        JSON.stringify({ error: 'Failed to fetch order' }),
-        { status: 500, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
-      )
+      return okError('Failed to fetch order')
     }
 
     if (!order) {
-      return new Response(
-        JSON.stringify({ error: 'Order not found' }),
-        { status: 404, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
-      )
+      return okError('Order not found')
     }
 
     // Check if order is already processed
     if (order.provider_order_id) {
-      return new Response(
-        JSON.stringify({ error: 'Order already processed', provider_order_id: order.provider_order_id }),
-        { status: 400, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
-      )
+      return okError(`Order already processed (Provider ID: ${order.provider_order_id})`)
     }
 
     const service = order.services
@@ -101,10 +95,7 @@ Deno.serve(async (req) => {
         })
         .eq('id', order_id)
 
-      return new Response(
-        JSON.stringify({ error: 'No active provider configured' }),
-        { status: 400, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
-      )
+      return okError('No active provider configured')
     }
 
     console.log(`Processing order ${order_id} with provider ${provider.id}`)
@@ -120,10 +111,7 @@ Deno.serve(async (req) => {
         })
         .eq('id', order_id)
 
-      return new Response(
-        JSON.stringify({ error: 'This service does not support drip-feed delivery' }),
-        { status: 400, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
-      )
+      return okError('This service does not support drip-feed delivery')
     }
 
     // Helper function to convert interval to minutes (provider APIs expect minutes)
@@ -164,10 +152,7 @@ Deno.serve(async (req) => {
           .from('orders')
           .update({ status: 'failed', error_message: 'Invalid drip-feed: quantity per run must be at least 1' })
           .eq('id', order_id)
-        return new Response(
-          JSON.stringify({ error: 'Invalid drip-feed: quantity per run must be at least 1' }),
-          { status: 400, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
-        )
+        return okError('Invalid drip-feed: quantity per run must be at least 1')
       }
 
       // CRITICAL: Validate quantity per run meets service minimum
@@ -179,10 +164,7 @@ Deno.serve(async (req) => {
           .from('orders')
           .update({ status: 'failed', error_message: errorMsg })
           .eq('id', order_id)
-        return new Response(
-          JSON.stringify({ error: errorMsg }),
-          { status: 400, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
-        )
+        return okError(errorMsg)
       }
 
       // Rounding policy: round down by using only full runs * quantityPerRun
@@ -192,10 +174,7 @@ Deno.serve(async (req) => {
           .from('orders')
           .update({ status: 'failed', error_message: 'Invalid drip-feed: effective total quantity must be at least 1' })
           .eq('id', order_id)
-        return new Response(
-          JSON.stringify({ error: 'Invalid drip-feed: effective total quantity must be at least 1' }),
-          { status: 400, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
-        )
+        return okError('Invalid drip-feed: effective total quantity must be at least 1')
       }
       quantityToSend = effectiveTotal
     }
@@ -206,10 +185,7 @@ Deno.serve(async (req) => {
         .update({ status: 'failed', error_message: 'Provider service mapping is missing for this service' })
         .eq('id', order_id)
 
-      return new Response(
-        JSON.stringify({ error: 'Provider service mapping is missing for this service' }),
-        { status: 400, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
-      )
+      return okError('Provider service mapping is missing for this service')
     }
 
     // Build provider API payload
@@ -239,10 +215,7 @@ Deno.serve(async (req) => {
           .from('orders')
           .update({ status: 'failed', error_message: 'Invalid drip-feed: runs must be at least 1' })
           .eq('id', order_id)
-        return new Response(
-          JSON.stringify({ error: 'Invalid drip-feed: runs must be at least 1' }),
-          { status: 400, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
-        )
+        return okError('Invalid drip-feed: runs must be at least 1')
       }
       
       if (intervalInMinutes < 1) {
@@ -250,10 +223,7 @@ Deno.serve(async (req) => {
           .from('orders')
           .update({ status: 'failed', error_message: 'Invalid drip-feed: interval must be at least 1 minute' })
           .eq('id', order_id)
-        return new Response(
-          JSON.stringify({ error: 'Invalid drip-feed: interval must be at least 1 minute' }),
-          { status: 400, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
-        )
+        return okError('Invalid drip-feed: interval must be at least 1 minute')
       }
 
       // PROVIDER DRIP-FEED MODE: Send runs and interval to provider API
@@ -272,16 +242,26 @@ Deno.serve(async (req) => {
       `Request payload (excluding API key): action=add, service=${service.provider_service_id}, link=${order.link}, quantity=${quantityForProvider}${isDripFeed ? `, runs=${order.drip_runs}, interval=${intervalInMinutes} (per-run mode)` : ''}`
     )
 
-    const providerResponse = await fetch(provider.api_url, {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/x-www-form-urlencoded',
-      },
-      body: providerPayload.toString(),
-    })
+    let providerData: ProviderResponse
+    try {
+      const providerResponse = await fetch(provider.api_url, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/x-www-form-urlencoded',
+        },
+        body: providerPayload.toString(),
+      })
 
-    const providerData: ProviderResponse = await providerResponse.json()
-    console.log('Provider response:', providerData)
+      providerData = await providerResponse.json()
+      console.log('Provider response:', providerData)
+    } catch (fetchError) {
+      console.error('Provider API call failed:', fetchError)
+      await supabase
+        .from('orders')
+        .update({ status: 'failed', error_message: 'Failed to contact provider. Please try again.' })
+        .eq('id', order_id)
+      return okError('Failed to contact provider. Please try again.')
+    }
 
     // Handle error responses (providers use different formats)
     const errorMessage = providerData.error || 
@@ -310,10 +290,7 @@ Deno.serve(async (req) => {
         })
       }
 
-      return new Response(
-        JSON.stringify({ error: errorMessage }),
-        { status: 400, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
-      )
+      return okError(`Provider: ${errorMessage}`)
     }
 
     if (providerData.order) {
@@ -360,17 +337,11 @@ Deno.serve(async (req) => {
       )
     }
 
-    return new Response(
-      JSON.stringify({ error: 'Unexpected provider response' }),
-      { status: 500, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
-    )
+    return okError('Unexpected provider response - no order ID returned')
 
   } catch (error) {
     const errorMessage = error instanceof Error ? error.message : 'Unknown error'
     console.error('Error processing order:', error)
-    return new Response(
-      JSON.stringify({ error: errorMessage }),
-      { status: 500, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
-    )
+    return okError(errorMessage)
   }
 })

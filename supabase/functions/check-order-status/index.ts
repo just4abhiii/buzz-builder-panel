@@ -2,8 +2,16 @@ import { createClient } from 'https://esm.sh/@supabase/supabase-js@2'
 
 const corsHeaders = {
   'Access-Control-Allow-Origin': '*',
-  'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type',
+  'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type, x-supabase-client-platform, x-supabase-client-platform-version, x-supabase-client-runtime, x-supabase-client-runtime-version',
 }
+
+// Helper to return business/provider errors as 200 OK with { success: false, error }
+// This prevents the frontend from crashing on non-2xx responses
+const okError = (error: string) =>
+  new Response(
+    JSON.stringify({ success: false, error }),
+    { status: 200, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
+  )
 
 interface ProviderStatusResponse {
   status?: string;
@@ -48,11 +56,13 @@ Deno.serve(async (req) => {
         .eq('id', order_id)
         .maybeSingle()
 
-      if (error || !order) {
-        return new Response(
-          JSON.stringify({ error: 'Order not found' }),
-          { status: 404, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
-        )
+      if (error) {
+        console.error('Error fetching order:', error)
+        return okError('Failed to fetch order')
+      }
+      
+      if (!order) {
+        return okError('Order not found')
       }
       ordersToCheck = [order]
     } else {
@@ -76,10 +86,7 @@ Deno.serve(async (req) => {
 
       if (error) {
         console.error('Error fetching orders:', error)
-        return new Response(
-          JSON.stringify({ error: 'Failed to fetch orders' }),
-          { status: 500, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
-        )
+        return okError('Failed to fetch orders')
       }
       ordersToCheck = orders || []
     }
@@ -180,9 +187,6 @@ Deno.serve(async (req) => {
   } catch (error) {
     const errorMessage = error instanceof Error ? error.message : 'Unknown error'
     console.error('Error checking order status:', error)
-    return new Response(
-      JSON.stringify({ error: errorMessage }),
-      { status: 500, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
-    )
+    return okError(errorMessage)
   }
 })
