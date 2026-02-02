@@ -170,6 +170,21 @@ Deno.serve(async (req) => {
         )
       }
 
+      // CRITICAL: Validate quantity per run meets service minimum
+      // Many providers have minimum order requirements (e.g., 200)
+      const serviceMinQuantity = service.min_quantity || 100
+      if (quantityPerRun < serviceMinQuantity) {
+        const errorMsg = `Drip-feed quantity per run (${quantityPerRun}) is less than service minimum (${serviceMinQuantity}). Please increase quantity per run.`
+        await supabase
+          .from('orders')
+          .update({ status: 'failed', error_message: errorMsg })
+          .eq('id', order_id)
+        return new Response(
+          JSON.stringify({ error: errorMsg }),
+          { status: 400, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
+        )
+      }
+
       // Rounding policy: round down by using only full runs * quantityPerRun
       const effectiveTotal = quantityPerRun * order.drip_runs
       if (effectiveTotal < 1) {
