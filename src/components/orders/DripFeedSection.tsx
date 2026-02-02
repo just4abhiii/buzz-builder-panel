@@ -1,5 +1,5 @@
-import { useState } from "react";
-import { Clock, Info, Zap, TrendingUp, Shield, Timer, Droplets, Rocket, Sparkles, User, Pencil } from "lucide-react";
+import { useState, useMemo } from "react";
+import { Clock, Info, Zap, TrendingUp, Shield, Timer, Droplets, Rocket, Sparkles, User, Pencil, ArrowRight, CheckCircle2 } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Switch } from "@/components/ui/switch";
@@ -13,6 +13,7 @@ import {
 import { useUserSpeedTemplates, UserSpeedTemplate } from "@/hooks/useUserSpeedTemplates";
 import EditSpeedTemplateDialog from "./EditSpeedTemplateDialog";
 import { cn } from "@/lib/utils";
+import { motion } from "framer-motion";
 
 interface DripFeedSectionProps {
   enabled: boolean;
@@ -134,6 +135,43 @@ const DripFeedSection = ({
       templateData: t,
     };
   });
+
+  // Calculate delivery preview with rounded time
+  const deliveryPreview = useMemo(() => {
+    if (!parsedQuantityPerInterval || parsedQuantityPerInterval <= 0 || !parsedInterval || quantity <= 0) {
+      return null;
+    }
+
+    const runs = Math.ceil(quantity / parsedQuantityPerInterval);
+    const actualQuantity = runs * parsedQuantityPerInterval;
+    
+    // Calculate total time in minutes
+    let totalMinutes = parsedInterval * (runs - 1);
+    if (intervalUnit === "hours") totalMinutes = parsedInterval * 60 * (runs - 1);
+    if (intervalUnit === "days") totalMinutes = parsedInterval * 1440 * (runs - 1);
+    
+    // Format time nicely
+    let timeString = "";
+    if (totalMinutes < 60) {
+      timeString = `~${Math.round(totalMinutes)} min`;
+    } else if (totalMinutes < 1440) {
+      const hours = Math.round(totalMinutes / 60);
+      timeString = `~${hours} ${hours === 1 ? 'hour' : 'hours'}`;
+    } else {
+      const days = Math.round(totalMinutes / 1440 * 10) / 10;
+      timeString = `~${days} ${days === 1 ? 'day' : 'days'}`;
+    }
+
+    return {
+      runs,
+      perRun: parsedQuantityPerInterval,
+      interval: parsedInterval,
+      unit: intervalUnit,
+      totalTime: timeString,
+      actualQuantity,
+      isRounded: actualQuantity !== quantity,
+    };
+  }, [quantity, parsedQuantityPerInterval, parsedInterval, intervalUnit]);
 
   const getTotalTime = () => {
     if (!calculatedRuns || !parsedInterval) return null;
@@ -351,14 +389,55 @@ const DripFeedSection = ({
                 </div>
               </div>
 
-              {/* Info message */}
-              {quantity > 0 && parsedQuantityPerInterval > 0 && (
-                <div className="flex items-center gap-2 p-2 rounded-lg bg-muted/50 text-xs text-muted-foreground">
-                  <Info className="w-3.5 h-3.5 shrink-0" />
-                  <span>
-                    {parsedQuantityPerInterval} every {interval || 0} {intervalUnit} = ~{calculatedRuns} deliveries
-                  </span>
-                </div>
+              {/* Delivery Preview Card */}
+              {deliveryPreview && quantity > 0 && (
+                <motion.div 
+                  initial={{ opacity: 0, y: 10 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  className="rounded-xl bg-gradient-to-br from-primary/10 via-accent/5 to-success/10 border-2 border-primary/20 p-3 sm:p-4 space-y-3"
+                >
+                  <div className="flex items-center gap-2">
+                    <div className="w-8 h-8 rounded-lg bg-gradient-to-br from-primary to-accent flex items-center justify-center shadow-sm">
+                      <Timer className="w-4 h-4 text-white" />
+                    </div>
+                    <div>
+                      <h4 className="text-sm font-bold text-foreground">Delivery Preview</h4>
+                      <p className="text-[10px] text-muted-foreground">Based on your settings</p>
+                    </div>
+                  </div>
+
+                  {/* Delivery Flow */}
+                  <div className="flex items-center justify-between gap-2 p-3 rounded-lg bg-card/80 border border-border">
+                    <div className="text-center flex-1">
+                      <p className="text-lg sm:text-xl font-bold text-primary">{deliveryPreview.perRun}</p>
+                      <p className="text-[10px] sm:text-xs text-muted-foreground">per delivery</p>
+                    </div>
+                    <ArrowRight className="w-4 h-4 text-muted-foreground shrink-0" />
+                    <div className="text-center flex-1">
+                      <p className="text-lg sm:text-xl font-bold text-accent">{deliveryPreview.runs}×</p>
+                      <p className="text-[10px] sm:text-xs text-muted-foreground">runs</p>
+                    </div>
+                    <ArrowRight className="w-4 h-4 text-muted-foreground shrink-0" />
+                    <div className="text-center flex-1">
+                      <p className="text-lg sm:text-xl font-bold text-success">{deliveryPreview.totalTime}</p>
+                      <p className="text-[10px] sm:text-xs text-muted-foreground">total time</p>
+                    </div>
+                  </div>
+
+                  {/* Summary */}
+                  <div className="flex items-center gap-2 text-xs">
+                    <CheckCircle2 className="w-4 h-4 text-success shrink-0" />
+                    <span className="text-muted-foreground">
+                      <span className="font-semibold text-foreground">{deliveryPreview.perRun.toLocaleString()}</span> delivered every{" "}
+                      <span className="font-semibold text-foreground">{deliveryPreview.interval} {deliveryPreview.unit}</span>
+                      {deliveryPreview.isRounded && (
+                        <span className="text-primary ml-1">
+                          (Total: {deliveryPreview.actualQuantity.toLocaleString()})
+                        </span>
+                      )}
+                    </span>
+                  </div>
+                </motion.div>
               )}
 
               {!isValidDripFeed && parsedQuantityPerInterval > quantity && quantity > 0 && (
