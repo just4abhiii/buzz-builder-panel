@@ -262,13 +262,10 @@ const NewOrder = () => {
               >
                 <SelectTrigger className="h-auto min-h-12 py-3 border-0 bg-transparent rounded-xl px-4">
                   {service ? (
-                    <span className="flex items-center gap-2 text-left text-sm">
-                      <span className="px-2 py-0.5 rounded bg-muted text-muted-foreground text-xs font-medium border">
-                        {service.provider_service_id || "—"}
-                      </span>
-                      <span className="truncate">
-                        {service.name} [Max: {(service.max_quantity / 1000000).toFixed(0)}M] - {formatCurrency(Number(service.price))}/1K
-                      </span>
+                    <span className="text-left text-sm">
+                      <span className="font-bold text-primary">{service.provider_service_id || "—"}</span>
+                      <span className="text-muted-foreground mx-1">-</span>
+                      <span className="truncate">{service.name}</span>
                     </span>
                   ) : (
                     <SelectValue placeholder={servicesLoading ? "Loading..." : "Choose a service..."} />
@@ -281,14 +278,12 @@ const NewOrder = () => {
                     </div>
                   ) : (
                     filteredServices.map((s) => (
-                      <SelectItem key={s.id} value={s.id} className="py-3 cursor-pointer">
-                        <span className="flex items-center gap-2">
-                          <span className="px-2 py-0.5 rounded bg-muted text-muted-foreground text-xs font-medium border">
-                            {s.provider_service_id || "—"}
-                          </span>
-                          <span className="text-sm">
-                            {s.name} - {formatCurrency(Number(s.price))}/1K
-                          </span>
+                      <SelectItem key={s.id} value={s.id} className="py-2.5 cursor-pointer">
+                        <span className="text-sm">
+                          <span className="font-bold text-primary">{s.provider_service_id || "—"}</span>
+                          <span className="text-muted-foreground mx-1">-</span>
+                          <span>{s.name}</span>
+                          <span className="text-muted-foreground ml-1">- {formatCurrency(Number(s.price))}/1K</span>
                         </span>
                       </SelectItem>
                     ))
