@@ -62,7 +62,7 @@ const App = () => (
               path="/dashboard"
               element={
                 <ProtectedRoute>
-                  <Dashboard />
+                  <NewOrder />
                 </ProtectedRoute>
               }
             />
