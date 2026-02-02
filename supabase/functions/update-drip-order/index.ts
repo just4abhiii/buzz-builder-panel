@@ -2,7 +2,19 @@ import { createClient } from 'https://esm.sh/@supabase/supabase-js@2'
 
 const corsHeaders = {
   'Access-Control-Allow-Origin': '*',
-  'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type',
+  'Access-Control-Allow-Headers':
+    'authorization, x-client-info, apikey, content-type, x-supabase-client-platform, x-supabase-client-platform-version, x-supabase-client-runtime, x-supabase-client-runtime-version',
+}
+
+const sleep = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms))
+
+const isActiveLinkError = (msg?: string) => {
+  if (!msg) return false
+  const m = msg.toLowerCase()
+  return (
+    m.includes('active order with this link') ||
+    m.includes('active order') && m.includes('this link')
+  )
 }
 
 interface ProviderResponse {
@@ -203,27 +215,42 @@ Deno.serve(async (req) => {
     console.log(`[update-drip-order] Submitting new order to provider...`)
     console.log(`[update-drip-order] Payload: quantity=${newQtyPerRun}, runs=${newRuns}, interval=${intervalInMinutes}`)
 
-    const providerResponse = await fetch(provider.api_url, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
-      body: providerPayload.toString(),
-    })
+    // Some providers keep the order "active" for a short time even after a successful cancel.
+    // Retry a couple times to avoid a hard failure on immediate replacement.
+    let providerData: ProviderResponse | null = null
+    let lastProviderText = ''
+    for (let attempt = 0; attempt < 3; attempt++) {
+      const providerResponse = await fetch(provider.api_url, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+        body: providerPayload.toString(),
+      })
 
-    const responseText = await providerResponse.text()
-    console.log(`[update-drip-order] Provider response: ${responseText}`)
+      lastProviderText = await providerResponse.text()
+      console.log(`[update-drip-order] Provider response: ${lastProviderText}`)
 
-    let providerData: ProviderResponse
-    try {
-      providerData = JSON.parse(responseText)
-    } catch {
-      console.error(`[update-drip-order] Failed to parse provider response`)
-      return new Response(
-        JSON.stringify({ error: 'Invalid provider response' }),
-        { status: 500, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
-      )
-    }
+      try {
+        providerData = JSON.parse(lastProviderText)
+      } catch {
+        console.error(`[update-drip-order] Failed to parse provider response`)
+        return new Response(
+          JSON.stringify({ error: 'Invalid provider response' }),
+          { status: 500, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
+        )
+      }
 
-    if (providerData.error) {
+      if (!providerData?.error) break
+
+      // If the provider still sees the link as active, wait a bit and retry.
+      if (isActiveLinkError(providerData.error) && attempt < 2) {
+        const waitMs = attempt === 0 ? 1500 : 3500
+        console.log(
+          `[update-drip-order] Provider still reports active-link; retrying in ${waitMs}ms (attempt ${attempt + 2}/3)`
+        )
+        await sleep(waitMs)
+        continue
+      }
+
       console.error(`[update-drip-order] Provider error: ${providerData.error}`)
       return new Response(
         JSON.stringify({ error: `Provider error: ${providerData.error}` }),
@@ -231,7 +258,26 @@ Deno.serve(async (req) => {
       )
     }
 
-    const newProviderOrderId = providerData.order?.toString()
+    if (providerData?.error) {
+      // Final attempt still failing with active-link (most common cause: provider cancellation is delayed)
+      if (isActiveLinkError(providerData.error)) {
+        return new Response(
+          JSON.stringify({
+            error:
+              'Provider still considers this link active right now (even after cancel). Please wait 2–5 minutes and try editing again.',
+          }),
+          { status: 409, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
+        )
+      }
+
+      console.error(`[update-drip-order] Provider error: ${providerData.error}`)
+      return new Response(
+        JSON.stringify({ error: `Provider error: ${providerData.error}` }),
+        { status: 400, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
+      )
+    }
+
+    const newProviderOrderId = providerData?.order?.toString()
     if (!newProviderOrderId) {
       return new Response(
         JSON.stringify({ error: 'Provider did not return order ID' }),
