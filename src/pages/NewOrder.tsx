@@ -283,11 +283,11 @@ const NewOrder = () => {
               />
             </div>
 
-            {/* Quantity */}
+            {/* Quantity - shows "Target Quantity" when drip-feed is enabled */}
             <div className="rounded-xl bg-card border-2 border-border p-3 sm:p-4 space-y-2 shadow-sm hover:shadow-md hover:border-primary/50 transition-all">
               <Label htmlFor="quantity" className="text-xs sm:text-sm font-semibold text-foreground flex items-center gap-2">
                 <span className="w-1.5 h-1.5 rounded-full bg-warning" />
-                Quantity
+                {dripFeedEnabled ? "Target Quantity" : "Quantity"}
               </Label>
               <Input
                 id="quantity"
