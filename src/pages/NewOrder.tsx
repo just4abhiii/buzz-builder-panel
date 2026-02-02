@@ -190,24 +190,30 @@ const NewOrder = () => {
           {/* Form */}
           <div className="lg:col-span-2 space-y-3 sm:space-y-4">
             {/* Search */}
-            <div className="relative">
-              <Search className="absolute left-3 sm:left-4 top-1/2 -translate-y-1/2 w-4 h-4 sm:w-5 sm:h-5 text-muted-foreground" />
-              <Input
-                placeholder="Search services..."
-                value={serviceSearch}
-                onChange={(e) => setServiceSearch(e.target.value)}
-                className="h-10 sm:h-12 pl-10 sm:pl-12 rounded-xl border-border bg-card text-sm sm:text-base"
-              />
+            <div className="relative group">
+              <div className="absolute inset-0 bg-gradient-to-r from-primary/20 to-accent/20 rounded-xl blur-xl opacity-0 group-focus-within:opacity-100 transition-opacity duration-300" />
+              <div className="relative">
+                <Search className="absolute left-3 sm:left-4 top-1/2 -translate-y-1/2 w-4 h-4 sm:w-5 sm:h-5 text-primary" />
+                <Input
+                  placeholder="Search services..."
+                  value={serviceSearch}
+                  onChange={(e) => setServiceSearch(e.target.value)}
+                  className="h-10 sm:h-12 pl-10 sm:pl-12 rounded-xl border-2 border-primary/20 bg-card text-sm sm:text-base focus:border-primary/50 transition-all shadow-sm"
+                />
+              </div>
             </div>
 
             {/* Category */}
-            <div className="rounded-xl bg-card border border-border p-3 sm:p-4 space-y-2">
-              <Label className="text-xs sm:text-sm font-medium text-foreground">Category</Label>
+            <div className="rounded-xl bg-gradient-to-br from-card to-card/80 border-2 border-primary/10 p-3 sm:p-4 space-y-2 shadow-sm hover:shadow-md hover:border-primary/20 transition-all">
+              <Label className="text-xs sm:text-sm font-semibold text-foreground flex items-center gap-2">
+                <span className="w-1.5 h-1.5 rounded-full bg-primary animate-pulse" />
+                Category
+              </Label>
               <Select value={selectedCategory} onValueChange={setSelectedCategory}>
-                <SelectTrigger className="h-10 sm:h-11 rounded-lg border-border bg-background text-sm">
+                <SelectTrigger className="h-10 sm:h-11 rounded-lg border-2 border-border/60 bg-background text-sm font-medium hover:border-primary/40 transition-colors">
                   <SelectValue placeholder="Select category..." />
                 </SelectTrigger>
-                <SelectContent className="max-h-[50vh] rounded-lg bg-popover border border-border z-50">
+                <SelectContent className="max-h-[50vh] rounded-lg bg-popover border-2 border-border z-50">
                   <SelectItem value="all">All Categories</SelectItem>
                   {categories.map((cat) => (
                     <SelectItem key={cat} value={cat}>{cat}</SelectItem>
@@ -217,33 +223,36 @@ const NewOrder = () => {
             </div>
 
             {/* Service */}
-            <div className="rounded-xl bg-card border border-border p-3 sm:p-4 space-y-2">
-              <Label className="text-xs sm:text-sm font-medium text-foreground">Service</Label>
+            <div className="rounded-xl bg-gradient-to-br from-card to-card/80 border-2 border-primary/10 p-3 sm:p-4 space-y-2 shadow-sm hover:shadow-md hover:border-primary/20 transition-all">
+              <Label className="text-xs sm:text-sm font-semibold text-foreground flex items-center gap-2">
+                <span className="w-1.5 h-1.5 rounded-full bg-accent" />
+                Service
+              </Label>
               <Select value={selectedService} onValueChange={setSelectedService} disabled={servicesLoading}>
-                <SelectTrigger className="h-auto min-h-10 sm:min-h-11 rounded-lg border-border bg-background py-2 text-sm">
+                <SelectTrigger className="h-auto min-h-10 sm:min-h-11 rounded-lg border-2 border-border/60 bg-background py-2 text-sm font-medium hover:border-primary/40 transition-colors">
                   <SelectValue placeholder={servicesLoading ? "Loading..." : "Choose a service..."}>
                     {service && (
                       <span className="flex items-center gap-1.5 sm:gap-2 text-left">
-                        <Badge variant="secondary" className="text-[10px] sm:text-xs font-mono shrink-0">
+                        <Badge className="text-[10px] sm:text-xs font-mono shrink-0 bg-primary/15 text-primary border border-primary/30">
                           {service.provider_service_id || "—"}
                         </Badge>
-                        <span className="text-xs sm:text-sm truncate">
+                        <span className="text-xs sm:text-sm truncate font-medium">
                           {service.name} - {formatCurrency(Number(service.price))}/1K
                         </span>
                       </span>
                     )}
                   </SelectValue>
                 </SelectTrigger>
-                <SelectContent className="max-h-[60vh] rounded-lg bg-popover border border-border z-50">
+                <SelectContent className="max-h-[60vh] rounded-lg bg-popover border-2 border-border z-50">
                   {filteredServices.length === 0 ? (
                     <div className="py-4 text-center text-muted-foreground text-xs sm:text-sm">
                       No services found
                     </div>
                   ) : (
                     filteredServices.map((s) => (
-                      <SelectItem key={s.id} value={s.id} className="py-2">
+                      <SelectItem key={s.id} value={s.id} className="py-2 hover:bg-primary/5">
                         <span className="flex items-center gap-1.5 sm:gap-2">
-                          <Badge variant="secondary" className="text-[10px] sm:text-xs font-mono shrink-0">
+                          <Badge className="text-[10px] sm:text-xs font-mono shrink-0 bg-primary/10 text-primary border border-primary/20">
                             {s.provider_service_id || "—"}
                           </Badge>
                           <span className="text-xs sm:text-sm truncate">
@@ -261,11 +270,14 @@ const NewOrder = () => {
             {service && <ServiceDetails service={service} />}
 
             {/* Link */}
-            <div className="rounded-xl bg-card border border-border p-3 sm:p-4 space-y-2">
-              <Label htmlFor="link" className="text-xs sm:text-sm font-medium text-foreground">Link</Label>
+            <div className="rounded-xl bg-gradient-to-br from-card to-card/80 border-2 border-primary/10 p-3 sm:p-4 space-y-2 shadow-sm hover:shadow-md hover:border-primary/20 transition-all">
+              <Label htmlFor="link" className="text-xs sm:text-sm font-semibold text-foreground flex items-center gap-2">
+                <span className="w-1.5 h-1.5 rounded-full bg-success" />
+                Link
+              </Label>
               <Input
                 id="link"
-                className="h-10 sm:h-11 rounded-lg border-border bg-background text-sm"
+                className="h-10 sm:h-11 rounded-lg border-2 border-primary/20 bg-background text-sm font-medium focus:border-primary/50 transition-colors"
                 placeholder="Account should be public."
                 value={link}
                 onChange={(e) => setLink(e.target.value)}
@@ -273,12 +285,15 @@ const NewOrder = () => {
             </div>
 
             {/* Quantity */}
-            <div className="rounded-xl bg-card border border-border p-3 sm:p-4 space-y-2">
-              <Label htmlFor="quantity" className="text-xs sm:text-sm font-medium text-foreground">Quantity</Label>
+            <div className="rounded-xl bg-gradient-to-br from-card to-card/80 border-2 border-primary/10 p-3 sm:p-4 space-y-2 shadow-sm hover:shadow-md hover:border-primary/20 transition-all">
+              <Label htmlFor="quantity" className="text-xs sm:text-sm font-semibold text-foreground flex items-center gap-2">
+                <span className="w-1.5 h-1.5 rounded-full bg-warning" />
+                Quantity
+              </Label>
               <Input
                 id="quantity"
                 type="number"
-                className="h-10 sm:h-11 rounded-lg border-border bg-background text-sm"
+                className="h-10 sm:h-11 rounded-lg border-2 border-primary/20 bg-background text-sm font-medium focus:border-primary/50 transition-colors"
                 placeholder={service ? `Min: ${service.min_quantity.toLocaleString()} - Max: ${service.max_quantity.toLocaleString()}` : "Enter quantity"}
                 value={quantity}
                 onChange={(e) => setQuantity(e.target.value)}
@@ -289,12 +304,12 @@ const NewOrder = () => {
 
             {/* Delivery Time */}
             {estimatedDelivery && (
-              <div className="rounded-xl bg-card border border-border p-3 sm:p-4">
+              <div className="rounded-xl bg-gradient-to-r from-primary/10 via-accent/10 to-primary/10 border-2 border-primary/20 p-3 sm:p-4">
                 <div className="flex items-center gap-2 mb-1">
-                  <Label className="text-xs sm:text-sm font-medium text-foreground">Delivery time</Label>
-                  <Clock className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-muted-foreground" />
+                  <Clock className="w-4 h-4 sm:w-5 sm:h-5 text-primary" />
+                  <Label className="text-xs sm:text-sm font-semibold text-foreground">Estimated Delivery</Label>
                 </div>
-                <p className="text-sm sm:text-base font-semibold text-foreground">{estimatedDelivery}</p>
+                <p className="text-base sm:text-lg font-bold text-primary">{estimatedDelivery}</p>
               </div>
             )}
 
@@ -339,35 +354,41 @@ const NewOrder = () => {
             )}
 
             {/* Order Button */}
-            <Button 
-              type="submit"
-              onClick={handleSubmit}
-              className="w-full h-11 sm:h-12 rounded-xl text-sm sm:text-base font-semibold"
-              style={{
-                background: "linear-gradient(135deg, #1e3a5f 0%, #2563eb 100%)"
-              }}
-              disabled={createOrder.isPending || !hasSufficientFunds || !service}
-            >
-              <div className="flex items-center justify-between w-full">
-                <span className="uppercase text-xs sm:text-sm">Total</span>
-                <div className="flex items-center gap-1.5 sm:gap-2">
-                  {createOrder.isPending ? (
-                    <Loader2 className="w-4 h-4 sm:w-5 sm:h-5 animate-spin" />
-                  ) : (
-                    <>
-                      <span className="font-bold text-sm sm:text-base">{totalPrice > 0 ? formatCurrency(totalPrice) : ""}</span>
-                      <span className="text-xs sm:text-sm">ORDER</span>
-                      <ChevronRight className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
-                    </>
-                  )}
+            <div className="relative group">
+              <div className="absolute -inset-1 bg-gradient-to-r from-primary via-accent to-primary rounded-xl blur-lg opacity-40 group-hover:opacity-60 transition-opacity duration-300" />
+              <Button 
+                type="submit"
+                onClick={handleSubmit}
+                className="relative w-full h-12 sm:h-14 rounded-xl text-sm sm:text-base font-bold shadow-lg hover:shadow-xl transition-all"
+                style={{
+                  background: "linear-gradient(135deg, hsl(230, 90%, 50%) 0%, hsl(185, 85%, 42%) 100%)"
+                }}
+                disabled={createOrder.isPending || !hasSufficientFunds || !service}
+              >
+                <div className="flex items-center justify-between w-full px-2">
+                  <span className="uppercase text-xs sm:text-sm tracking-wider opacity-90">Total</span>
+                  <div className="flex items-center gap-2 sm:gap-3">
+                    {createOrder.isPending ? (
+                      <Loader2 className="w-5 h-5 sm:w-6 sm:h-6 animate-spin" />
+                    ) : (
+                      <>
+                        <span className="font-extrabold text-base sm:text-lg">{totalPrice > 0 ? formatCurrency(totalPrice) : "—"}</span>
+                        <span className="text-xs sm:text-sm font-semibold bg-white/20 px-2 py-0.5 rounded-full">ORDER NOW</span>
+                        <ChevronRight className="w-4 h-4 sm:w-5 sm:h-5" />
+                      </>
+                    )}
+                  </div>
                 </div>
-              </div>
-            </Button>
+              </Button>
+            </div>
 
             {!hasSufficientFunds && totalPrice > 0 && (
-              <p className="text-xs sm:text-sm text-destructive text-center">
-                Insufficient balance. Current: {formatCurrency(wallet?.balance || 0)}
-              </p>
+              <div className="flex items-center justify-center gap-2 p-2 rounded-lg bg-destructive/10 border border-destructive/30">
+                <AlertCircle className="w-4 h-4 text-destructive" />
+                <p className="text-xs sm:text-sm text-destructive font-medium">
+                  Insufficient balance. Current: {formatCurrency(wallet?.balance || 0)}
+                </p>
+              </div>
             )}
           </div>
 
