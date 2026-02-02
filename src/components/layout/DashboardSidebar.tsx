@@ -87,21 +87,27 @@ const SidebarContent = ({
   const isActive = (href: string) => location.pathname === href;
 
   return (
-    <div className="flex flex-col h-full bg-sidebar">
+    <div className="flex flex-col h-full bg-sidebar relative overflow-hidden">
+      {/* Decorative gradient orbs */}
+      <div className="absolute top-0 right-0 w-32 h-32 bg-primary/5 rounded-full -translate-y-1/2 translate-x-1/2 blur-2xl" />
+      <div className="absolute bottom-20 left-0 w-24 h-24 bg-accent/5 rounded-full -translate-x-1/2 blur-2xl" />
+      
       {/* Logo */}
-      <div className="p-5 border-b border-sidebar-border">
+      <div className="p-5 border-b border-sidebar-border relative z-10">
         <Link to="/order" className="flex items-center gap-3" onClick={onNavigate}>
-          <img src={logoIcon} alt={BRAND_NAME} className="w-10 h-10 rounded-lg" />
-          <span className="text-lg font-bold text-sidebar-foreground">{BRAND_NAME}</span>
+          <div className="p-1.5 rounded-xl gradient-purple-pink">
+            <img src={logoIcon} alt={BRAND_NAME} className="w-8 h-8 rounded-lg" />
+          </div>
+          <span className="text-lg font-bold gradient-text">{BRAND_NAME}</span>
         </Link>
       </div>
 
       {/* Navigation */}
-      <nav className="flex-1 overflow-y-auto p-4 space-y-6 scrollbar-thin">
+      <nav className="flex-1 overflow-y-auto p-4 space-y-6 scrollbar-thin relative z-10">
         {sections.map((section, idx) => (
           <div key={idx}>
             {section.title && (
-              <h3 className="text-xs font-medium text-muted-foreground uppercase tracking-wider mb-3 px-3">
+              <h3 className="text-xs font-semibold text-muted-foreground uppercase tracking-wider mb-3 px-3">
                 {section.title}
               </h3>
             )}
@@ -112,9 +118,9 @@ const SidebarContent = ({
                     to={link.href}
                     onClick={onNavigate}
                     className={cn(
-                      "flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium",
+                      "flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium transition-all duration-200",
                       isActive(link.href)
-                        ? "bg-primary text-primary-foreground"
+                        ? "sidebar-link-active"
                         : "text-sidebar-foreground/70 hover:bg-sidebar-accent hover:text-sidebar-foreground"
                     )}
                   >
@@ -129,11 +135,11 @@ const SidebarContent = ({
       </nav>
 
       {/* Footer */}
-      <div className="p-4 border-t border-sidebar-border">
+      <div className="p-4 border-t border-sidebar-border relative z-10">
         <Link
           to="/"
           onClick={onNavigate}
-          className="flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium text-muted-foreground hover:bg-destructive/10 hover:text-destructive"
+          className="flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium text-muted-foreground hover:bg-destructive/10 hover:text-destructive transition-colors"
         >
           <LogOut className="w-5 h-5" />
           <span>Logout</span>

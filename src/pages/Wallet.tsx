@@ -67,61 +67,69 @@ const Wallet = () => {
         </div>
 
         <div className="grid lg:grid-cols-3 gap-4 sm:gap-6">
-          {/* Balance Card */}
+          {/* Balance Card - Vibrant Gradient */}
           <div className="lg:col-span-1">
-            <div className="rounded-xl sm:rounded-2xl bg-gradient-to-br from-primary to-accent p-4 sm:p-6 text-primary-foreground shadow-lg">
-              <div className="flex items-center justify-between mb-6 sm:mb-8">
-                <div className="p-2.5 sm:p-3 rounded-lg sm:rounded-xl bg-white/20 backdrop-blur-sm">
-                  <WalletIcon className="w-5 h-5 sm:w-6 sm:h-6" />
+            <div className="rounded-xl sm:rounded-2xl gradient-purple-pink p-4 sm:p-6 text-white shadow-lg relative overflow-hidden">
+              {/* Decorative Elements */}
+              <div className="absolute top-0 right-0 w-32 h-32 bg-white/10 rounded-full -translate-y-1/2 translate-x-1/2" />
+              <div className="absolute bottom-0 left-0 w-24 h-24 bg-white/5 rounded-full translate-y-1/2 -translate-x-1/2" />
+              
+              <div className="relative z-10">
+                <div className="flex items-center justify-between mb-6 sm:mb-8">
+                  <div className="p-2.5 sm:p-3 rounded-lg sm:rounded-xl bg-white/20 backdrop-blur-sm">
+                    <WalletIcon className="w-5 h-5 sm:w-6 sm:h-6" />
+                  </div>
+                  <span className="text-xs sm:text-sm font-medium opacity-90">Digital Fame</span>
                 </div>
-                <span className="text-xs sm:text-sm font-medium opacity-80">Digital Fame</span>
-              </div>
-              <p className="text-xs sm:text-sm opacity-80 mb-1">Available Balance</p>
-              {walletLoading ? (
-                <Loader2 className="w-6 h-6 sm:w-8 sm:h-8 animate-spin" />
-              ) : (
-                <p className="text-3xl sm:text-4xl font-display font-bold mb-4 sm:mb-6">
-                  ${wallet?.balance?.toFixed(2) || "0.00"}
-                </p>
-              )}
-              <div className="flex gap-2 sm:gap-3">
-                <WithdrawDialog 
-                  availableBalance={wallet?.balance || 0}
-                  trigger={
-                    <Button
-                      variant="secondary"
-                      size="sm"
-                      className="flex-1 bg-white/20 hover:bg-white/30 text-white border-0 h-9 text-xs sm:text-sm touch-manipulation"
-                      disabled={!wallet || wallet.balance < 10}
-                    >
-                      <ArrowDownLeft className="w-4 h-4 mr-1" />
-                      Withdraw
-                    </Button>
-                  }
-                />
-                <Button
-                  variant="secondary"
-                  size="sm"
-                  className="flex-1 bg-white text-primary hover:bg-white/90 border-0 h-9 text-xs sm:text-sm touch-manipulation"
-                  onClick={handleAddFunds}
-                >
-                  <Plus className="w-4 h-4 mr-1" />
-                  Add Funds
-                </Button>
+                <p className="text-xs sm:text-sm opacity-80 mb-1">Available Balance</p>
+                {walletLoading ? (
+                  <Loader2 className="w-6 h-6 sm:w-8 sm:h-8 animate-spin" />
+                ) : (
+                  <p className="text-3xl sm:text-4xl font-bold mb-4 sm:mb-6">
+                    ${wallet?.balance?.toFixed(2) || "0.00"}
+                  </p>
+                )}
+                <div className="flex gap-2 sm:gap-3">
+                  <WithdrawDialog 
+                    availableBalance={wallet?.balance || 0}
+                    trigger={
+                      <Button
+                        variant="secondary"
+                        size="sm"
+                        className="flex-1 bg-white/20 hover:bg-white/30 text-white border-0 h-9 text-xs sm:text-sm touch-manipulation"
+                        disabled={!wallet || wallet.balance < 10}
+                      >
+                        <ArrowDownLeft className="w-4 h-4 mr-1" />
+                        Withdraw
+                      </Button>
+                    }
+                  />
+                  <Button
+                    variant="secondary"
+                    size="sm"
+                    className="flex-1 bg-white text-purple hover:bg-white/90 border-0 h-9 text-xs sm:text-sm touch-manipulation font-semibold"
+                    onClick={handleAddFunds}
+                  >
+                    <Plus className="w-4 h-4 mr-1" />
+                    Add Funds
+                  </Button>
+                </div>
               </div>
             </div>
 
-            {/* Stats */}
+            {/* Stats - Colorful Cards */}
             <div className="grid grid-cols-2 gap-3 sm:gap-4 mt-3 sm:mt-4">
-              <div className="rounded-lg sm:rounded-xl bg-card p-3 sm:p-4 border border-border">
+              <div className="rounded-lg sm:rounded-xl bg-card p-3 sm:p-4 border border-border relative overflow-hidden">
+                <div className="absolute top-0 left-0 right-0 h-1 gradient-success" />
                 <p className="text-xs sm:text-sm text-muted-foreground">Total Deposited</p>
-                <p className="text-lg sm:text-xl font-semibold text-foreground">
+                <p className="text-lg sm:text-xl font-semibold text-success">
                   ${wallet?.total_deposited?.toFixed(2) || "0.00"}
                 </p>
               </div>
-              <div className="rounded-lg sm:rounded-xl bg-card p-3 sm:p-4 border border-border">
+              <div className="rounded-lg sm:rounded-xl bg-card p-3 sm:p-4 border border-border relative overflow-hidden">
+                <div className="absolute top-0 left-0 right-0 h-1 gradient-accent" />
                 <p className="text-xs sm:text-sm text-muted-foreground">Total Spent</p>
-                <p className="text-lg sm:text-xl font-semibold text-foreground">
+                <p className="text-lg sm:text-xl font-semibold text-accent">
                   ${wallet?.total_spent?.toFixed(2) || "0.00"}
                 </p>
               </div>

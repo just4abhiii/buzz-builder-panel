@@ -1,5 +1,4 @@
 import { ReactNode } from "react";
-import { motion } from "framer-motion";
 import { cn } from "@/lib/utils";
 
 interface StatCardProps {
@@ -9,7 +8,35 @@ interface StatCardProps {
   changeType?: "positive" | "negative" | "neutral";
   icon: ReactNode;
   className?: string;
+  variant?: "primary" | "success" | "warning" | "accent" | "purple" | "cyan";
 }
+
+const variantStyles = {
+  primary: {
+    gradient: "gradient-primary",
+    iconBg: "icon-box-primary",
+  },
+  success: {
+    gradient: "gradient-success",
+    iconBg: "icon-box-success",
+  },
+  warning: {
+    gradient: "gradient-accent",
+    iconBg: "icon-box-warning",
+  },
+  accent: {
+    gradient: "gradient-orange-pink",
+    iconBg: "icon-box-accent",
+  },
+  purple: {
+    gradient: "gradient-purple-pink",
+    iconBg: "icon-box-purple",
+  },
+  cyan: {
+    gradient: "gradient-cyan-blue",
+    iconBg: "icon-box-cyan",
+  },
+};
 
 const StatCard = ({
   title,
@@ -18,34 +45,34 @@ const StatCard = ({
   changeType = "neutral",
   icon,
   className,
+  variant = "primary",
 }: StatCardProps) => {
+  const styles = variantStyles[variant];
+  
   return (
-    <motion.div
-      initial={{ opacity: 0, y: 20 }}
-      animate={{ opacity: 1, y: 0 }}
-      whileHover={{ y: -2 }}
+    <div
       className={cn(
-        "relative overflow-hidden rounded-2xl bg-card p-3 sm:p-5 shadow-sm border border-border/60 hover:shadow-lg hover:border-primary/20 transition-all duration-300 group",
+        "relative overflow-hidden rounded-2xl bg-card p-3 sm:p-5 shadow-md border border-border/40 hover:shadow-lg transition-all duration-300 group",
         className
       )}
     >
-      {/* Top accent line */}
-      <div className="absolute top-0 left-0 right-0 h-1 bg-gradient-to-r from-primary via-primary to-accent" />
+      {/* Top accent line with gradient */}
+      <div className={cn("absolute top-0 left-0 right-0 h-1", styles.gradient)} />
       
       <div className="flex items-start justify-between gap-2 sm:gap-3">
         <div className="flex-1 min-w-0 space-y-1.5 sm:space-y-2.5">
           <p className="text-[10px] sm:text-xs font-semibold text-muted-foreground uppercase tracking-wider truncate">
             {title}
           </p>
-          <p className="text-lg sm:text-2xl lg:text-3xl font-display font-bold text-foreground tracking-tight truncate">
+          <p className="text-lg sm:text-2xl lg:text-3xl font-bold text-foreground tracking-tight truncate">
             {value}
           </p>
           {change && (
             <div
               className={cn(
-                "inline-flex items-center gap-1 text-[10px] sm:text-xs font-semibold px-1.5 sm:px-2 py-0.5 sm:py-1 rounded-md",
-                changeType === "positive" && "text-emerald-600 dark:text-emerald-400 bg-emerald-500/10",
-                changeType === "negative" && "text-red-600 dark:text-red-400 bg-red-500/10",
+                "inline-flex items-center gap-1 text-[10px] sm:text-xs font-semibold px-1.5 sm:px-2 py-0.5 sm:py-1 rounded-lg",
+                changeType === "positive" && "text-success bg-success/10",
+                changeType === "negative" && "text-destructive bg-destructive/10",
                 changeType === "neutral" && "text-muted-foreground bg-muted"
               )}
             >
@@ -63,14 +90,14 @@ const StatCard = ({
             </div>
           )}
         </div>
-        <div className="p-2 sm:p-3 rounded-xl sm:rounded-2xl bg-gradient-to-br from-primary/10 via-primary/5 to-accent/10 text-primary group-hover:scale-110 transition-transform duration-300 shrink-0">
+        <div className={cn("p-2 sm:p-3 rounded-xl sm:rounded-2xl shrink-0 transition-transform duration-300 group-hover:scale-110", styles.iconBg)}>
           {icon}
         </div>
       </div>
 
-      {/* Decorative gradient - hidden on mobile for cleaner look */}
-      <div className="hidden sm:block absolute -bottom-8 -right-8 w-24 h-24 lg:w-32 lg:h-32 bg-gradient-to-br from-primary/5 to-accent/5 rounded-full blur-2xl opacity-0 group-hover:opacity-100 transition-opacity" />
-    </motion.div>
+      {/* Decorative gradient orb */}
+      <div className={cn("hidden sm:block absolute -bottom-8 -right-8 w-24 h-24 lg:w-32 lg:h-32 rounded-full blur-2xl opacity-20 group-hover:opacity-40 transition-opacity", styles.gradient)} />
+    </div>
   );
 };
 
