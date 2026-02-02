@@ -217,8 +217,7 @@ const QuickDripFeed = () => {
       <div className="max-w-2xl mx-auto space-y-4 pb-6">
         {/* Hero Header */}
         <div 
-          className="relative overflow-hidden rounded-2xl p-5 sm:p-8 text-center"
-          style={{ background: 'linear-gradient(135deg, hsl(var(--primary)) 0%, hsl(var(--accent)) 50%, hsl(270 70% 55%) 100%)' }}
+          className="relative overflow-hidden rounded-2xl p-5 sm:p-8 text-center bg-sky-500"
         >
           <Sparkles className="absolute top-4 right-4 w-5 h-5 text-white/40 animate-pulse" />
           <div className="relative z-10 space-y-2">
