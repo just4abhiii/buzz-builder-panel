@@ -1,3 +1,4 @@
+import { useState } from "react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import {
@@ -7,6 +8,11 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
+import {
+  Collapsible,
+  CollapsibleContent,
+  CollapsibleTrigger,
+} from "@/components/ui/collapsible";
 import {
   Clock,
   CheckCircle,
@@ -22,11 +28,17 @@ import {
   Eye,
   Zap,
   Hash,
+  Bug,
+  ChevronDown,
+  ChevronUp,
+  Server,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { Order } from "@/hooks/useOrders";
 import { format } from "date-fns";
 import { motion } from "framer-motion";
+import { useIsAdmin } from "@/hooks/useUserRole";
+import { useDripRunLogs } from "@/hooks/useDripRunLogs";
 
 const statusConfig: Record<string, { label: string; icon: React.ReactNode; class: string; bgClass: string }> = {
   pending: {
@@ -93,6 +105,13 @@ const OrderCard = ({
   isCheckingStatus,
 }: OrderCardProps) => {
   const status = statusConfig[order.status] || statusConfig.pending;
+  const { isAdmin } = useIsAdmin();
+  const [debugOpen, setDebugOpen] = useState(false);
+  
+  // Only fetch drip run logs when debug is opened and user is admin
+  const { data: dripRunLogs } = useDripRunLogs(
+    isAdmin && debugOpen && order.is_drip_feed ? order.id : null
+  );
 
   const canEditOrder =
     order.status === "pending" ||
@@ -271,6 +290,138 @@ const OrderCard = ({
               </p>
             </div>
           </div>
+        )}
+
+        {/* Error Message */}
+        {order.error_message && (
+          <div className="flex items-start gap-2 px-3 py-2 rounded-lg bg-destructive/10 border border-destructive/20">
+            <AlertCircle className="w-4 h-4 text-destructive shrink-0 mt-0.5" />
+            <p className="text-xs text-destructive">{order.error_message}</p>
+          </div>
+        )}
+
+        {/* Admin Debug Details Section */}
+        {isAdmin && (
+          <Collapsible open={debugOpen} onOpenChange={setDebugOpen}>
+            <CollapsibleTrigger asChild>
+              <Button
+                variant="ghost"
+                size="sm"
+                className="w-full gap-2 text-xs text-muted-foreground hover:text-foreground border border-dashed border-muted-foreground/30 hover:border-muted-foreground/50"
+              >
+                <Bug className="w-3.5 h-3.5" />
+                Debug Details (Admin)
+                {debugOpen ? <ChevronUp className="w-3.5 h-3.5 ml-auto" /> : <ChevronDown className="w-3.5 h-3.5 ml-auto" />}
+              </Button>
+            </CollapsibleTrigger>
+            <CollapsibleContent className="mt-2 space-y-3">
+              {/* Order IDs */}
+              <div className="p-3 rounded-lg bg-muted/50 border border-muted space-y-2">
+                <h4 className="text-[10px] uppercase tracking-wider font-semibold text-muted-foreground flex items-center gap-1.5">
+                  <Server className="w-3 h-3" />
+                  Order IDs
+                </h4>
+                <div className="space-y-1">
+                  <div className="flex justify-between text-xs">
+                    <span className="text-muted-foreground">Internal ID:</span>
+                    <code className="font-mono text-[10px] bg-background px-1.5 py-0.5 rounded">
+                      {order.id.slice(0, 8)}...
+                    </code>
+                  </div>
+                  <div className="flex justify-between text-xs">
+                    <span className="text-muted-foreground">Provider Order ID:</span>
+                    <code className="font-mono text-[10px] bg-background px-1.5 py-0.5 rounded">
+                      {order.provider_order_id || "N/A"}
+                    </code>
+                  </div>
+                  {order.services?.provider_service_id && (
+                    <div className="flex justify-between text-xs">
+                      <span className="text-muted-foreground">Provider Service ID:</span>
+                      <code className="font-mono text-[10px] bg-background px-1.5 py-0.5 rounded">
+                        {order.services.provider_service_id}
+                      </code>
+                    </div>
+                  )}
+                </div>
+              </div>
+
+              {/* Drip-Feed Payload (only for drip orders) */}
+              {order.is_drip_feed && (
+                <div className="p-3 rounded-lg bg-muted/50 border border-muted space-y-2">
+                  <h4 className="text-[10px] uppercase tracking-wider font-semibold text-muted-foreground flex items-center gap-1.5">
+                    <Zap className="w-3 h-3" />
+                    Provider Payload Sent
+                  </h4>
+                  <div className="bg-background rounded p-2 overflow-x-auto">
+                    <pre className="text-[10px] font-mono text-foreground whitespace-pre-wrap">
+{`action: add
+service: ${order.services?.provider_service_id || "N/A"}
+link: ${order.link}
+quantity: ${order.quantity}
+runs: ${order.drip_runs || "N/A"}
+interval: ${order.drip_interval ? (
+  order.drip_interval_unit === "hours" ? order.drip_interval * 60 :
+  order.drip_interval_unit === "days" ? order.drip_interval * 1440 :
+  order.drip_interval
+) : "N/A"} minutes`}
+                    </pre>
+                  </div>
+                </div>
+              )}
+
+              {/* Drip Run Logs (only for drip orders) */}
+              {order.is_drip_feed && dripRunLogs && dripRunLogs.length > 0 && (
+                <div className="p-3 rounded-lg bg-muted/50 border border-muted space-y-2">
+                  <h4 className="text-[10px] uppercase tracking-wider font-semibold text-muted-foreground">
+                    Drip Run Logs ({dripRunLogs.length} runs)
+                  </h4>
+                  <div className="space-y-1.5 max-h-40 overflow-y-auto">
+                    {dripRunLogs.map((log) => (
+                      <div
+                        key={log.id}
+                        className={cn(
+                          "flex items-center justify-between text-[10px] px-2 py-1.5 rounded",
+                          log.status === "completed" && "bg-emerald-500/10",
+                          log.status === "started" && "bg-cyan-500/10",
+                          log.status === "failed" && "bg-red-500/10",
+                          log.status === "pending" && "bg-muted"
+                        )}
+                      >
+                        <span className="font-medium">Run #{log.run_number}</span>
+                        <span className="text-muted-foreground">{log.quantity_sent} qty</span>
+                        <Badge
+                          variant="outline"
+                          className={cn(
+                            "text-[9px] px-1.5 py-0",
+                            log.status === "completed" && "text-emerald-600 border-emerald-500/30",
+                            log.status === "started" && "text-cyan-600 border-cyan-500/30",
+                            log.status === "failed" && "text-red-600 border-red-500/30",
+                            log.status === "pending" && "text-muted-foreground"
+                          )}
+                        >
+                          {log.status}
+                        </Badge>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              )}
+
+              {/* Provider Response (if there's an error) */}
+              {order.error_message && (
+                <div className="p-3 rounded-lg bg-destructive/5 border border-destructive/20 space-y-2">
+                  <h4 className="text-[10px] uppercase tracking-wider font-semibold text-destructive">
+                    Provider Error Response
+                  </h4>
+                  <div className="bg-background rounded p-2">
+                    <code className="text-[10px] font-mono text-destructive break-all">
+                      {order.error_message}
+                    </code>
+                  </div>
+                </div>
+              )}
+            </CollapsibleContent>
+          </Collapsible>
         )}
 
         {/* Quick Cancel Button for Drip-Feed Orders */}
