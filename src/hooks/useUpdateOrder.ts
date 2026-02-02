@@ -8,6 +8,7 @@ export interface UpdateOrderInput {
   drip_runs?: number | null;
   drip_interval?: number | null;
   drip_interval_unit?: "minutes" | "hours" | "days" | null;
+  drip_quantity_per_run?: number | null;
 }
 
 export const useUpdateOrder = () => {
