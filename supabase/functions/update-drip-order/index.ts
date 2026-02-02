@@ -28,6 +28,12 @@ Deno.serve(async (req) => {
     return new Response('ok', { headers: corsHeaders })
   }
 
+  const okError = (error: string) =>
+    new Response(
+      JSON.stringify({ success: false, error }),
+      { status: 200, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
+    )
+
   try {
     const { 
       order_id, 
@@ -38,10 +44,7 @@ Deno.serve(async (req) => {
     } = await req.json()
 
     if (!order_id) {
-      return new Response(
-        JSON.stringify({ error: 'order_id is required' }),
-        { status: 400, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
-      )
+      return okError('order_id is required')
     }
 
     const authHeader = req.headers.get('authorization')
@@ -95,17 +98,11 @@ Deno.serve(async (req) => {
 
     if (orderError) {
       console.error('Error fetching order:', orderError)
-      return new Response(
-        JSON.stringify({ error: 'Failed to fetch order' }),
-        { status: 500, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
-      )
+      return okError('Failed to fetch order')
     }
 
     if (!order) {
-      return new Response(
-        JSON.stringify({ error: 'Order not found' }),
-        { status: 404, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
-      )
+      return okError('Order not found')
     }
 
     // Check if order can be edited
@@ -113,26 +110,17 @@ Deno.serve(async (req) => {
       (order.status === 'processing' && (order.start_count === 0 || order.start_count === null))
 
     if (!canEdit) {
-      return new Response(
-        JSON.stringify({ error: 'Order has already started and cannot be edited' }),
-        { status: 400, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
-      )
+      return okError('Order has already started and cannot be edited')
     }
 
     const provider = order.services?.providers
     if (!provider || !provider.is_active) {
-      return new Response(
-        JSON.stringify({ error: 'No active provider configured' }),
-        { status: 400, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
-      )
+      return okError('No active provider configured')
     }
 
     const service = order.services
     if (!service?.provider_service_id) {
-      return new Response(
-        JSON.stringify({ error: 'Service not properly configured' }),
-        { status: 400, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
-      )
+      return okError('Service not properly configured')
     }
 
     console.log(`[update-drip-order] Processing update for order ${order_id}`)
@@ -167,21 +155,15 @@ Deno.serve(async (req) => {
         if (!cancelSuccess && cancelData.error) {
           // Provider did NOT allow cancellation - cannot proceed
           console.error(`[update-drip-order] Cancel failed: ${cancelData.error}`)
-          return new Response(
-            JSON.stringify({ 
-              error: `Cannot edit order: Provider says "${cancelData.error}". Please wait for the current order to complete or try again later.` 
-            }),
-            { status: 400, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
+          return okError(
+            `Cannot edit order: Provider says "${cancelData.error}". Please wait for the current order to complete or try again later.`
           )
         }
         
         console.log(`[update-drip-order] Old order cancelled or already finished`)
       } catch (cancelError) {
         console.error(`[update-drip-order] Cancel network error:`, cancelError)
-        return new Response(
-          JSON.stringify({ error: 'Failed to contact provider for cancellation. Please try again.' }),
-          { status: 500, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
-        )
+        return okError('Failed to contact provider for cancellation. Please try again.')
       }
     }
 
@@ -233,10 +215,7 @@ Deno.serve(async (req) => {
         providerData = JSON.parse(lastProviderText)
       } catch {
         console.error(`[update-drip-order] Failed to parse provider response`)
-        return new Response(
-          JSON.stringify({ error: 'Invalid provider response' }),
-          { status: 500, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
-        )
+        return okError('Invalid provider response')
       }
 
       if (!providerData?.error) break
@@ -252,37 +231,24 @@ Deno.serve(async (req) => {
       }
 
       console.error(`[update-drip-order] Provider error: ${providerData.error}`)
-      return new Response(
-        JSON.stringify({ error: `Provider error: ${providerData.error}` }),
-        { status: 400, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
-      )
+      return okError(`Provider error: ${providerData.error}`)
     }
 
     if (providerData?.error) {
       // Final attempt still failing with active-link (most common cause: provider cancellation is delayed)
       if (isActiveLinkError(providerData.error)) {
-        return new Response(
-          JSON.stringify({
-            error:
-              'Provider still considers this link active right now (even after cancel). Please wait 2–5 minutes and try editing again.',
-          }),
-          { status: 409, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
+        return okError(
+          'Provider still considers this link active right now (even after cancel). Please wait 2–5 minutes and try editing again.'
         )
       }
 
       console.error(`[update-drip-order] Provider error: ${providerData.error}`)
-      return new Response(
-        JSON.stringify({ error: `Provider error: ${providerData.error}` }),
-        { status: 400, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
-      )
+      return okError(`Provider error: ${providerData.error}`)
     }
 
     const newProviderOrderId = providerData?.order?.toString()
     if (!newProviderOrderId) {
-      return new Response(
-        JSON.stringify({ error: 'Provider did not return order ID' }),
-        { status: 500, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
-      )
+      return okError('Provider did not return order ID')
     }
 
     console.log(`[update-drip-order] New provider order ID: ${newProviderOrderId}`)
@@ -309,10 +275,7 @@ Deno.serve(async (req) => {
 
     if (updateError) {
       console.error(`[update-drip-order] Failed to update order:`, updateError)
-      return new Response(
-        JSON.stringify({ error: 'Failed to update order record' }),
-        { status: 500, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
-      )
+      return okError('Failed to update order record')
     }
 
     // Step 5: Create new drip run log entry
@@ -357,9 +320,6 @@ Deno.serve(async (req) => {
   } catch (error) {
     const errorMessage = error instanceof Error ? error.message : 'Unknown error'
     console.error('[update-drip-order] Error:', error)
-    return new Response(
-      JSON.stringify({ error: errorMessage }),
-      { status: 500, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
-    )
+    return okError(errorMessage)
   }
 })
