@@ -258,6 +258,32 @@ const OrderCard = ({
           </div>
         </div>
 
+        {/* Quick Cancel Button for Drip-Feed Orders */}
+        {canCancelOrder && order.is_drip_feed && (
+          <Button
+            variant="outline"
+            size="sm"
+            onClick={() => onCancel?.(order.id)}
+            className="w-full gap-2 text-destructive border-destructive/30 hover:bg-destructive/10 hover:text-destructive"
+          >
+            <Ban className="w-4 h-4" />
+            Cancel Drip-Feed Order
+          </Button>
+        )}
+
+        {/* Quick Cancel Button for Regular Pending/Processing Orders */}
+        {canCancelOrder && !order.is_drip_feed && (
+          <Button
+            variant="ghost"
+            size="sm"
+            onClick={() => onCancel?.(order.id)}
+            className="w-full gap-2 text-muted-foreground hover:text-destructive hover:bg-destructive/10"
+          >
+            <Ban className="w-3.5 h-3.5" />
+            Cancel Order
+          </Button>
+        )}
+
         {/* Footer - Date */}
         <div className="flex items-center justify-between pt-2 border-t border-border/50">
           <span className="text-[11px] text-muted-foreground">
