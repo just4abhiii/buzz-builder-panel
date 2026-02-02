@@ -136,7 +136,7 @@ const NewOrder = () => {
 
   return (
     <DashboardLayout>
-      <div className="max-w-2xl mx-auto pb-28 px-4">
+      <div className="max-w-2xl mx-auto pb-8 px-4">
         {/* Search Bar */}
         <div className="relative mb-6">
           <Search className="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-muted-foreground" />
@@ -382,38 +382,34 @@ const NewOrder = () => {
           </div>
         </form>
 
-        {/* Fixed Bottom Order Bar - Same width as content */}
-        <div className="fixed bottom-16 sm:bottom-0 left-0 right-0 sm:left-64 z-40 px-4">
-          <div className="max-w-2xl mx-auto">
-            <div 
-              className="flex items-center justify-between h-14 px-6 rounded-t-xl"
-              style={{ background: "linear-gradient(90deg, #6366f1 0%, #38bdf8 100%)" }}
-            >
-              {/* Total Section */}
-              <div className="flex-shrink-0">
-                <p className="text-xs text-white/90 font-medium uppercase tracking-wide">Total</p>
-                <p className="text-lg font-bold text-white">{formatCurrency(totalPrice)}</p>
-              </div>
+        {/* Bottom Order Bar - Scrolls with content */}
+        <div 
+          className="flex items-center justify-between h-14 px-6 rounded-xl mt-5"
+          style={{ background: "linear-gradient(90deg, #6366f1 0%, #38bdf8 100%)" }}
+        >
+          {/* Total Section */}
+          <div className="flex-shrink-0">
+            <p className="text-xs text-white/90 font-medium uppercase tracking-wide">Total</p>
+            <p className="text-lg font-bold text-white">{formatCurrency(totalPrice)}</p>
+          </div>
 
-              {/* Order Button */}
-              <div className="flex items-center gap-3 flex-shrink-0">
-                <span className="text-white/60">—</span>
-                <Button 
-                  onClick={() => handleSubmit()}
-                  disabled={createOrder.isPending || !hasSufficientFunds || !service || !link || !quantity}
-                  className="bg-indigo-900/50 hover:bg-indigo-900/70 text-white font-semibold px-5 h-9 rounded-lg text-sm gap-1.5 disabled:opacity-50 min-w-[130px]"
-                >
-                  {createOrder.isPending ? (
-                    <Loader2 className="w-4 h-4 animate-spin" />
-                  ) : (
-                    <>
-                      ORDER NOW
-                      <ChevronRight className="w-4 h-4" />
-                    </>
-                  )}
-                </Button>
-              </div>
-            </div>
+          {/* Order Button */}
+          <div className="flex items-center gap-3 flex-shrink-0">
+            <span className="text-white/60">—</span>
+            <Button 
+              onClick={() => handleSubmit()}
+              disabled={createOrder.isPending || !hasSufficientFunds || !service || !link || !quantity}
+              className="bg-indigo-900/50 hover:bg-indigo-900/70 text-white font-semibold px-5 h-9 rounded-lg text-sm gap-1.5 disabled:opacity-50 min-w-[130px]"
+            >
+              {createOrder.isPending ? (
+                <Loader2 className="w-4 h-4 animate-spin" />
+              ) : (
+                <>
+                  ORDER NOW
+                  <ChevronRight className="w-4 h-4" />
+                </>
+              )}
+            </Button>
           </div>
         </div>
       </div>
