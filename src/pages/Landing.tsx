@@ -1,4 +1,4 @@
-import { Link } from "react-router-dom";
+import { Link, Navigate } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import { ArrowRight, Zap, Shield, TrendingUp, CheckCircle2, Instagram, Youtube, Send, Facebook, Twitter, Music2, Users, Clock, Headphones } from "lucide-react";
 import { BRAND_NAME } from "@/lib/brand";
@@ -6,7 +6,12 @@ import logoIcon from "@/assets/logo-icon.png";
 import { useAuth } from "@/contexts/AuthContext";
 
 const Landing = () => {
-  const { user } = useAuth();
+  const { user, loading } = useAuth();
+
+  // Redirect logged-in users directly to /order
+  if (!loading && user) {
+    return <Navigate to="/order" replace />;
+  }
 
   const platforms = [
     { name: "Instagram", icon: Instagram },
