@@ -11,7 +11,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import { ShoppingCart, Zap, Loader2, Clock, AlertCircle, Save, Link2, Hash, CreditCard, Search, Grid3X3 } from "lucide-react";
+import { Zap, Loader2, Clock, AlertCircle, Save, Search } from "lucide-react";
 import { useServices } from "@/hooks/useServices";
 import { useCreateOrder } from "@/hooks/useOrders";
 import { useWallet } from "@/hooks/useWallet";
@@ -22,6 +22,11 @@ import TemplateSelector from "@/components/orders/TemplateSelector";
 import SaveTemplateDialog from "@/components/orders/SaveTemplateDialog";
 import { OrderTemplate } from "@/hooks/useOrderTemplates";
 import { cn } from "@/lib/utils";
+import WelcomeHeader from "@/components/orders/WelcomeHeader";
+import CategoryChips from "@/components/orders/CategoryChips";
+import ServiceDetails from "@/components/orders/ServiceDetails";
+import RecentOrdersSidebar from "@/components/orders/RecentOrdersSidebar";
+import { useSelectedCurrency } from "@/hooks/useProfile";
 
 const NewOrder = () => {
   const [searchParams] = useSearchParams();
@@ -41,9 +46,10 @@ const NewOrder = () => {
 
   const { data: services = [], isLoading: servicesLoading } = useServices();
   const { data: wallet } = useWallet();
+  const { formatCurrency } = useSelectedCurrency();
   const createOrder = useCreateOrder();
 
-  // Extract unique categories (filter out empty strings)
+  // Extract unique categories
   const categories = useMemo(() => {
     const cats = [...new Set(services.map(s => s.category).filter(c => c && c.trim() !== ""))].sort();
     return cats;
@@ -74,6 +80,17 @@ const NewOrder = () => {
   const totalPrice = service ? (qty / 1000) * Number(service.price) : 0;
   const hasSufficientFunds = (wallet?.balance || 0) >= totalPrice;
 
+  // Estimated delivery time based on quantity and speed
+  const estimatedDelivery = useMemo(() => {
+    if (!service || qty === 0) return null;
+    const speedMultipliers = { instant: 1, fast: 2, medium: 4, slow: 8 };
+    const multiplier = speedMultipliers[service.speed as keyof typeof speedMultipliers] || 2;
+    const minutes = Math.ceil((qty / 1000) * multiplier);
+    if (minutes < 60) return `${minutes} minutes`;
+    if (minutes < 1440) return `${Math.ceil(minutes / 60)} hours`;
+    return `${Math.ceil(minutes / 1440)} days`;
+  }, [service, qty]);
+
   useEffect(() => {
     if (preselectedServiceId && services.length > 0) {
       const preService = services.find(s => s.id === preselectedServiceId);
@@ -84,7 +101,6 @@ const NewOrder = () => {
     }
   }, [preselectedServiceId, services]);
 
-  // Reset service when category changes
   useEffect(() => {
     if (selectedCategory !== "all" && service && service.category !== selectedCategory) {
       setSelectedService("");
@@ -154,30 +170,39 @@ const NewOrder = () => {
 
   return (
     <DashboardLayout>
-      <div className="max-w-4xl mx-auto space-y-6">
+      <div className="max-w-7xl mx-auto space-y-6">
+        {/* Welcome Header with Stats */}
+        <WelcomeHeader />
+
         {/* Template Selector */}
         <div className="flex justify-end">
           <TemplateSelector onSelect={handleApplyTemplate} />
         </div>
 
-        {/* Main Content Grid */}
-        <div className="grid lg:grid-cols-5 gap-6">
-          {/* Order Form - Takes 3 columns */}
-          <form onSubmit={handleSubmit} className="lg:col-span-3 space-y-5">
-            
-            {/* Search Bar */}
+        {/* Category Chips */}
+        <CategoryChips
+          categories={categories}
+          selectedCategory={selectedCategory}
+          onSelect={setSelectedCategory}
+        />
+
+        {/* Main Grid - Form + Recent Orders */}
+        <div className="grid lg:grid-cols-3 gap-6">
+          {/* Order Form */}
+          <div className="lg:col-span-2 space-y-4">
+            {/* Search */}
             <div className="relative">
               <Search className="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-muted-foreground" />
               <Input
-                placeholder="Search service..."
+                placeholder="Search services..."
                 value={serviceSearch}
                 onChange={(e) => setServiceSearch(e.target.value)}
-                className="h-11 pl-12 rounded-lg border-border bg-card"
+                className="h-12 pl-12 rounded-xl border-border bg-card text-base"
               />
             </div>
 
-            {/* Category Selector */}
-            <div className="rounded-lg bg-card border border-border p-4 space-y-3">
+            {/* Category Dropdown */}
+            <div className="rounded-xl bg-card border border-border p-4 space-y-3">
               <Label className="text-sm font-medium text-foreground">Category</Label>
               <Select value={selectedCategory} onValueChange={setSelectedCategory}>
                 <SelectTrigger className="h-11 rounded-lg border-border bg-background">
@@ -192,8 +217,8 @@ const NewOrder = () => {
               </Select>
             </div>
 
-            {/* Service Selector */}
-            <div className="rounded-lg bg-card border border-border p-4 space-y-3">
+            {/* Service Dropdown */}
+            <div className="rounded-xl bg-card border border-border p-4 space-y-3">
               <div className="flex items-center justify-between">
                 <Label className="text-sm font-medium text-foreground">Service</Label>
                 {filteredServices.length > 0 && (
@@ -212,7 +237,7 @@ const NewOrder = () => {
                           #{service.provider_service_id || "—"} - {service.name}
                         </span>
                         <span className="text-xs text-primary">
-                          ₹{Number(service.price).toFixed(4)} / 1K
+                          {formatCurrency(Number(service.price))} / 1K
                         </span>
                       </span>
                     )}
@@ -231,7 +256,7 @@ const NewOrder = () => {
                             #{s.provider_service_id || "—"} - {s.name}
                           </span>
                           <span className="text-xs text-primary">
-                            ₹{Number(s.price).toFixed(4)} / 1K
+                            {formatCurrency(Number(s.price))} / 1K
                           </span>
                         </span>
                       </SelectItem>
@@ -241,26 +266,29 @@ const NewOrder = () => {
               </Select>
             </div>
 
+            {/* Service Details */}
+            {service && <ServiceDetails service={service} />}
+
             {/* Link Input */}
-            <div className="rounded-lg bg-card border border-border p-4 space-y-3">
-              <Label htmlFor="link" className="text-sm font-medium text-foreground">Link / Username</Label>
+            <div className="rounded-xl bg-card border border-border p-4 space-y-3">
+              <Label htmlFor="link" className="text-sm font-medium text-foreground">Link</Label>
               <Input
                 id="link"
                 className="h-11 rounded-lg border-border bg-background"
-                placeholder="https://instagram.com/username"
+                placeholder="Account should be public."
                 value={link}
                 onChange={(e) => setLink(e.target.value)}
               />
             </div>
 
             {/* Quantity Input */}
-            <div className="rounded-lg bg-card border border-border p-4 space-y-3">
+            <div className="rounded-xl bg-card border border-border p-4 space-y-3">
               <Label htmlFor="quantity" className="text-sm font-medium text-foreground">Quantity</Label>
               <Input
                 id="quantity"
                 type="number"
                 className="h-11 rounded-lg border-border bg-background"
-                placeholder={service ? `${service.min_quantity} - ${service.max_quantity}` : "Enter quantity"}
+                placeholder={service ? `Min: ${service.min_quantity.toLocaleString()} - Max: ${service.max_quantity.toLocaleString()}` : "Enter quantity"}
                 value={quantity}
                 onChange={(e) => setQuantity(e.target.value)}
                 min={service?.min_quantity}
@@ -272,6 +300,17 @@ const NewOrder = () => {
                 </p>
               )}
             </div>
+
+            {/* Delivery Time */}
+            {estimatedDelivery && (
+              <div className="rounded-xl bg-card border border-border p-4">
+                <div className="flex items-center gap-2">
+                  <Clock className="w-4 h-4 text-primary" />
+                  <span className="text-sm text-muted-foreground">Delivery time</span>
+                </div>
+                <p className="text-base font-semibold text-foreground mt-1">{estimatedDelivery}</p>
+              </div>
+            )}
 
             {/* Drip-Feed Options */}
             {service?.drip_feed_enabled && (
@@ -304,7 +343,7 @@ const NewOrder = () => {
               </div>
             )}
 
-            {/* Drip-Feed Not Available Notice */}
+            {/* Drip-Feed Not Available */}
             {service && !service.drip_feed_enabled && (
               <div className="rounded-lg bg-muted/50 p-3 flex items-center gap-3">
                 <AlertCircle className="w-4 h-4 text-muted-foreground shrink-0" />
@@ -313,68 +352,49 @@ const NewOrder = () => {
                 </p>
               </div>
             )}
-          </form>
 
-          {/* Order Summary Sidebar */}
-          <div className="lg:col-span-2">
-            <div className="lg:sticky lg:top-6 rounded-lg border border-border bg-card p-4 space-y-4">
-              <h2 className="font-semibold text-foreground border-b border-border pb-3">Order Summary</h2>
-
-              {/* Summary Details */}
-              <div className="space-y-2 text-sm">
-                <div className="flex justify-between">
-                  <span className="text-muted-foreground">Service</span>
-                  <span className="text-foreground text-right max-w-[55%] truncate">
-                    {service?.provider_service_id ? `#${service.provider_service_id}` : "—"}
-                  </span>
-                </div>
-                <div className="flex justify-between">
-                  <span className="text-muted-foreground">Quantity</span>
-                  <span className="text-foreground">{qty > 0 ? qty.toLocaleString() : "—"}</span>
-                </div>
-                <div className="flex justify-between">
-                  <span className="text-muted-foreground">Rate/1K</span>
-                  <span className="text-foreground">{service ? `₹${Number(service.price).toFixed(4)}` : "—"}</span>
-                </div>
-                <div className="flex justify-between items-center">
-                  <span className="text-muted-foreground">Delivery</span>
-                  <Badge variant="secondary" className="text-xs">
-                    {dripFeedEnabled ? "Drip-Feed" : "Instant"}
-                  </Badge>
-                </div>
-              </div>
-
-              {/* Total */}
-              <div className="pt-3 border-t border-border">
-                <div className="flex justify-between items-center">
-                  <span className="text-sm text-muted-foreground">Total</span>
-                  <span className="text-xl font-bold text-primary">₹{totalPrice.toFixed(2)}</span>
-                </div>
-                <p className={cn(
-                  "text-xs text-right mt-1",
-                  hasSufficientFunds ? "text-muted-foreground" : "text-destructive"
-                )}>
-                  Balance: ₹{wallet?.balance?.toFixed(2) || "0.00"}
-                  {!hasSufficientFunds && totalPrice > 0 && " (Insufficient)"}
-                </p>
-              </div>
-
-              {/* Submit Button */}
+            {/* Order Button */}
+            <div 
+              className="rounded-xl overflow-hidden"
+              style={{
+                background: "linear-gradient(135deg, hsl(var(--primary)) 0%, hsl(var(--primary) / 0.8) 100%)"
+              }}
+            >
               <Button 
                 type="submit"
                 onClick={handleSubmit}
-                className="w-full gap-2 h-11 rounded-lg"
-                disabled={createOrder.isPending || !hasSufficientFunds}
+                className="w-full h-14 bg-transparent hover:bg-white/10 text-white text-base font-semibold rounded-none"
+                disabled={createOrder.isPending || !hasSufficientFunds || !service}
               >
-                {createOrder.isPending ? (
-                  <Loader2 className="w-4 h-4 animate-spin" />
-                ) : (
-                  <>
-                    <Zap className="w-4 h-4" />
-                    Place Order
-                  </>
-                )}
+                <div className="flex items-center justify-between w-full px-2">
+                  <span className="uppercase tracking-wide">Total</span>
+                  <div className="flex items-center gap-3">
+                    <span className="text-xl font-bold">{formatCurrency(totalPrice)}</span>
+                    {createOrder.isPending ? (
+                      <Loader2 className="w-5 h-5 animate-spin" />
+                    ) : (
+                      <div className="flex items-center gap-1">
+                        <span>ORDER</span>
+                        <Zap className="w-4 h-4" />
+                      </div>
+                    )}
+                  </div>
+                </div>
               </Button>
+            </div>
+
+            {/* Insufficient Balance Warning */}
+            {!hasSufficientFunds && totalPrice > 0 && (
+              <p className="text-sm text-destructive text-center">
+                Insufficient balance. Current: {formatCurrency(wallet?.balance || 0)}
+              </p>
+            )}
+          </div>
+
+          {/* Recent Orders Sidebar */}
+          <div className="lg:col-span-1">
+            <div className="lg:sticky lg:top-20">
+              <RecentOrdersSidebar />
             </div>
           </div>
         </div>
