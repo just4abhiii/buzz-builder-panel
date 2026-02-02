@@ -255,18 +255,18 @@ const NewOrder = () => {
                 disabled={servicesLoading}
               >
                 <SelectTrigger className="h-auto min-h-12 py-3 border-0 bg-transparent rounded-xl px-4">
-                  <SelectValue placeholder={servicesLoading ? "Loading..." : "Choose a service..."}>
-                    {service && (
-                      <span className="flex items-center gap-2 text-left text-sm">
-                        <span className="px-2 py-0.5 rounded bg-muted text-muted-foreground text-xs font-medium border">
-                          {service.provider_service_id || "—"}
-                        </span>
-                        <span className="truncate">
-                          {service.name} [Max: {(service.max_quantity / 1000000).toFixed(0)}M] - {formatCurrency(Number(service.price))}/1K
-                        </span>
+                  {service ? (
+                    <span className="flex items-center gap-2 text-left text-sm">
+                      <span className="px-2 py-0.5 rounded bg-muted text-muted-foreground text-xs font-medium border">
+                        {service.provider_service_id || "—"}
                       </span>
-                    )}
-                  </SelectValue>
+                      <span className="truncate">
+                        {service.name} [Max: {(service.max_quantity / 1000000).toFixed(0)}M] - {formatCurrency(Number(service.price))}/1K
+                      </span>
+                    </span>
+                  ) : (
+                    <SelectValue placeholder={servicesLoading ? "Loading..." : "Choose a service..."} />
+                  )}
                 </SelectTrigger>
                 <SelectContent className="max-h-[60vh]">
                   {filteredServices.length === 0 ? (
