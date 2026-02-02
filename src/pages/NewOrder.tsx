@@ -395,20 +395,23 @@ const NewOrder = () => {
             </div>
 
             {/* Order Button */}
-            <Button 
-              onClick={() => handleSubmit()}
-              disabled={createOrder.isPending || !hasSufficientFunds || !service || !link || !quantity}
-              className="bg-white/20 hover:bg-white/30 text-white font-semibold px-6 h-10 rounded-lg text-sm gap-2 border border-white/30 disabled:opacity-50"
-            >
-              {createOrder.isPending ? (
-                <Loader2 className="w-4 h-4 animate-spin" />
-              ) : (
-                <>
-                  ORDER NOW
-                  <ChevronRight className="w-4 h-4" />
-                </>
-              )}
-            </Button>
+            <div className="flex items-center gap-3">
+              <span className="text-white/60">—</span>
+              <Button 
+                onClick={() => handleSubmit()}
+                disabled={createOrder.isPending || !hasSufficientFunds || !service || !link || !quantity}
+                className="bg-indigo-900/50 hover:bg-indigo-900/70 text-white font-semibold px-5 h-9 rounded-lg text-sm gap-1.5 disabled:opacity-50"
+              >
+                {createOrder.isPending ? (
+                  <Loader2 className="w-4 h-4 animate-spin" />
+                ) : (
+                  <>
+                    ORDER NOW
+                    <ChevronRight className="w-4 h-4" />
+                  </>
+                )}
+              </Button>
+            </div>
           </div>
         </div>
       </div>
