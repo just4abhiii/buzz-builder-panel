@@ -215,13 +215,17 @@ Deno.serve(async (req) => {
     // Build provider API payload
     // For drip-feed orders, we send runs + interval to provider API (Provider Drip-Feed Mode)
     // Provider will handle the scheduling and deliver in runs
+    // IMPORTANT: Provider expects quantity = PER RUN quantity, not total!
+    // Provider calculates: quantity_per_run × runs = total delivered
+    
+    const quantityForProvider = isDripFeed ? quantityPerRun : quantityToSend
     
     const providerPayload = new URLSearchParams({
       key: provider.api_key,
       action: 'add',
       service: service.provider_service_id,
       link: order.link,
-      quantity: quantityToSend.toString(), // Send TOTAL quantity for drip-feed
+      quantity: quantityForProvider.toString(), // For drip-feed: per-run quantity, provider multiplies by runs
     })
 
     let intervalInMinutes = 0
@@ -254,17 +258,18 @@ Deno.serve(async (req) => {
 
       // PROVIDER DRIP-FEED MODE: Send runs and interval to provider API
       // Provider will handle the scheduling internally
+      // Provider receives: quantity (per run) × runs = total delivery
       providerPayload.append('runs', order.drip_runs!.toString())
       providerPayload.append('interval', intervalInMinutes.toString())
 
       console.log(
-        `Drip-feed order (provider-scheduled): quantity=${quantityToSend}, runs=${order.drip_runs}, interval=${intervalInMinutes} minutes`
+        `Drip-feed order (provider-scheduled): quantity_per_run=${quantityPerRun}, runs=${order.drip_runs}, interval=${intervalInMinutes} minutes, total_will_be=${quantityPerRun * order.drip_runs!}`
       )
     }
 
     console.log(`Calling provider API: ${provider.api_url}`)
     console.log(
-      `Request payload (excluding API key): action=add, service=${service.provider_service_id}, link=${order.link}, quantity=${quantityToSend}${isDripFeed ? `, runs=${order.drip_runs}, interval=${intervalInMinutes}` : ''}`
+      `Request payload (excluding API key): action=add, service=${service.provider_service_id}, link=${order.link}, quantity=${quantityForProvider}${isDripFeed ? `, runs=${order.drip_runs}, interval=${intervalInMinutes} (per-run mode)` : ''}`
     )
 
     const providerResponse = await fetch(provider.api_url, {
@@ -326,10 +331,11 @@ Deno.serve(async (req) => {
       if (isDripFeed && order.drip_runs) {
         // In PROVIDER DRIP-FEED MODE, we just log one entry showing the full order was sent
         // Provider will handle the scheduling internally
+        const totalQuantity = quantityPerRun * order.drip_runs
         const { error: logError } = await supabase.from('drip_run_logs').insert({
           order_id: order_id,
           run_number: 1,
-          quantity_sent: quantityToSend,
+          quantity_sent: totalQuantity,
           status: 'completed',
           provider_response: providerData,
           started_at: new Date().toISOString(),
@@ -339,7 +345,7 @@ Deno.serve(async (req) => {
         if (logError) {
           console.error('Error inserting drip run log:', logError)
         } else {
-          console.log(`Drip-feed order ${order_id} sent to provider with runs=${order.drip_runs}, interval=${intervalInMinutes}min. Provider will handle scheduling.`)
+          console.log(`Drip-feed order ${order_id} sent to provider: quantity_per_run=${quantityPerRun}, runs=${order.drip_runs}, interval=${intervalInMinutes}min. Provider will handle scheduling.`)
         }
       }
 
