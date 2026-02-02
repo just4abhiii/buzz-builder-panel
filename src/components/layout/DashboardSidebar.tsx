@@ -45,6 +45,7 @@ const userSections: SidebarSection[] = [
       { href: "/dashboard/services", label: "Services", icon: <Package className="w-5 h-5" /> },
       { href: "/dashboard/orders", label: "Orders", icon: <History className="w-5 h-5" /> },
       { href: "/dashboard/wallet", label: "Wallet", icon: <Wallet className="w-5 h-5" /> },
+      { href: "/dashboard/affiliates", label: "Affiliates", icon: <Users className="w-5 h-5" /> },
     ],
   },
   {

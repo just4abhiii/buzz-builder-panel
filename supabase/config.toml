@@ -20,3 +20,6 @@ verify_jwt = false
 
 [functions.send-ticket-reply-notification]
 verify_jwt = false
+
+[functions.track-referral-visit]
+verify_jwt = false

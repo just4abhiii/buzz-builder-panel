@@ -1,5 +1,5 @@
 import { useState, useEffect } from "react";
-import { Link, useNavigate } from "react-router-dom";
+import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -10,6 +10,7 @@ import { useAuth } from "@/contexts/AuthContext";
 import { BRAND_NAME } from "@/lib/brand";
 import logoIcon from "@/assets/logo-icon.png";
 import { z } from "zod";
+import { linkReferral } from "@/hooks/useAffiliates";
 
 const registerSchema = z.object({
   name: z.string().min(2, "Name must be at least 2 characters").max(100),
@@ -33,6 +34,15 @@ const Register = () => {
 
   const { signUp, user, loading } = useAuth();
   const navigate = useNavigate();
+  const [searchParams] = useSearchParams();
+
+  // Store referral code from URL in localStorage
+  useEffect(() => {
+    const refCode = searchParams.get("ref");
+    if (refCode) {
+      localStorage.setItem("referrer_code", refCode.toUpperCase());
+    }
+  }, [searchParams]);
 
   useEffect(() => {
     if (!loading && user) {
@@ -61,12 +71,18 @@ const Register = () => {
     }
 
     setIsLoading(true);
-    const { error } = await signUp(email, password, name);
-    setIsLoading(false);
-
-    if (!error) {
+    const { error, user: newUser } = await signUp(email, password, name);
+    
+    if (!error && newUser) {
+      // Check if there's a referrer code and link the referral
+      const referrerCode = localStorage.getItem("referrer_code");
+      if (referrerCode) {
+        await linkReferral(newUser.id, referrerCode);
+      }
       navigate("/dashboard", { replace: true });
     }
+    
+    setIsLoading(false);
   };
 
   if (loading) {

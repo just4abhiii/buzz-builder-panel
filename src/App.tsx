@@ -25,6 +25,8 @@ import AdminOrders from "./pages/AdminOrders";
 import AdminTransactions from "./pages/AdminTransactions";
 import AdminSupport from "./pages/AdminSupport";
 import QuickDripFeed from "./pages/QuickDripFeed";
+import Affiliates from "./pages/Affiliates";
+import ReferralRedirect from "./pages/ReferralRedirect";
 import Login from "./pages/Login";
 import Register from "./pages/Register";
 import ForgotPassword from "./pages/ForgotPassword";
@@ -54,6 +56,7 @@ const App = () => (
             <Route path="/privacy" element={<Privacy />} />
             <Route path="/contact" element={<Contact />} />
             <Route path="/refund" element={<Refund />} />
+            <Route path="/ref/:code" element={<ReferralRedirect />} />
             <Route path="/login" element={<Login />} />
             <Route path="/register" element={<Register />} />
             <Route path="/forgot-password" element={<ForgotPassword />} />
@@ -95,6 +98,14 @@ const App = () => (
               element={
                 <ProtectedRoute>
                   <Orders />
+                </ProtectedRoute>
+              }
+            />
+            <Route
+              path="/dashboard/affiliates"
+              element={
+                <ProtectedRoute>
+                  <Affiliates />
                 </ProtectedRoute>
               }
             />

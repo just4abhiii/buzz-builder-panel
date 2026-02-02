@@ -7,7 +7,7 @@ interface AuthContextType {
   user: User | null;
   session: Session | null;
   loading: boolean;
-  signUp: (email: string, password: string, name: string) => Promise<{ error: Error | null }>;
+  signUp: (email: string, password: string, name: string) => Promise<{ error: Error | null; user: User | null }>;
   signIn: (email: string, password: string) => Promise<{ error: Error | null }>;
   signOut: () => Promise<void>;
 }
@@ -55,7 +55,7 @@ export const AuthProvider = ({ children }: AuthProviderProps) => {
     try {
       const redirectUrl = `${window.location.origin}/`;
       
-      const { error } = await supabase.auth.signUp({
+      const { data, error } = await supabase.auth.signUp({
         email,
         password,
         options: {
@@ -72,15 +72,15 @@ export const AuthProvider = ({ children }: AuthProviderProps) => {
         } else {
           toast.error(error.message);
         }
-        return { error };
+        return { error, user: null };
       }
 
       toast.success("Account created successfully! You can now sign in.");
-      return { error: null };
+      return { error: null, user: data.user };
     } catch (error) {
       const err = error as Error;
       toast.error(err.message);
-      return { error: err };
+      return { error: err, user: null };
     }
   };
 
