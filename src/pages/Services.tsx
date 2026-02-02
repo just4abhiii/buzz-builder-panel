@@ -1,11 +1,11 @@
 import { useState, useMemo } from "react";
 import { useNavigate } from "react-router-dom";
 import DashboardLayout from "@/components/layout/DashboardLayout";
+import ServiceCard from "@/components/services/ServiceCard";
 import CategoryTabs, { matchServiceToPlatform } from "@/components/services/CategoryTabs";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
-import { Badge } from "@/components/ui/badge";
-import { Search, SlidersHorizontal, Loader2, X, Droplets } from "lucide-react";
+import { Search, SlidersHorizontal, Loader2, X } from "lucide-react";
 import { useServices } from "@/hooks/useServices";
 import {
   Sheet,
@@ -17,7 +17,6 @@ import {
 import { Label } from "@/components/ui/label";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import { Checkbox } from "@/components/ui/checkbox";
-import { cn } from "@/lib/utils";
 
 const Services = () => {
   const [activeCategory, setActiveCategory] = useState("all");
@@ -94,34 +93,31 @@ const Services = () => {
 
   return (
     <DashboardLayout>
-      <div className="space-y-4 sm:space-y-6 max-w-4xl mx-auto">
+      <div className="space-y-4 sm:space-y-6">
         {/* Header */}
-        <div className="text-center px-4">
-          <Badge variant="outline" className="mb-3 text-primary border-primary/30 bg-primary/5">
-            {services.length}+ Premium Services
-          </Badge>
-          <h1 className="text-2xl sm:text-3xl lg:text-4xl font-display font-bold text-foreground mb-2">
-            Our Services
+        <div>
+          <h1 className="text-2xl sm:text-3xl font-display font-bold text-foreground">
+            Services
           </h1>
-          <p className="text-sm sm:text-base text-muted-foreground max-w-md mx-auto">
-            Browse our complete catalog of SMM services. Best prices with instant delivery.
+          <p className="text-sm sm:text-base text-muted-foreground">
+            Browse and order from our wide range of SMM services.
           </p>
         </div>
 
-        {/* Search */}
-        <div className="flex flex-col sm:flex-row gap-3 px-2 sm:px-0">
+        {/* Search & Filters */}
+        <div className="flex flex-col sm:flex-row gap-3 sm:gap-4">
           <div className="relative flex-1">
-            <Search className="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-muted-foreground" />
+            <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
             <Input
               placeholder="Search services..."
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              className="pl-12 h-12 sm:h-11 text-base rounded-xl border-2 border-border/60 focus-visible:border-primary bg-card shadow-sm"
+              className="pl-10 h-11 sm:h-10 text-base sm:text-sm touch-manipulation"
             />
             {searchQuery && (
               <button
                 onClick={() => setSearchQuery("")}
-                className="absolute right-4 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground p-1"
+                className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground"
               >
                 <X className="w-4 h-4" />
               </button>
@@ -132,10 +128,7 @@ const Services = () => {
             <SheetTrigger asChild>
               <Button 
                 variant="outline" 
-                className={cn(
-                  "gap-2 h-12 sm:h-11 px-5 rounded-xl border-2 touch-manipulation",
-                  hasActiveFilters ? 'border-primary text-primary bg-primary/5' : 'border-border/60'
-                )}
+                className={`gap-2 h-11 sm:h-10 touch-manipulation ${hasActiveFilters ? 'border-primary text-primary' : ''}`}
               >
                 <SlidersHorizontal className="w-4 h-4" />
                 Filters
@@ -225,18 +218,16 @@ const Services = () => {
         </div>
 
         {/* Categories */}
-        <div className="px-2 sm:px-0">
-          <CategoryTabs
-            activeCategory={activeCategory}
-            onCategoryChange={setActiveCategory}
-            serviceCounts={serviceCounts}
-          />
-        </div>
+        <CategoryTabs
+          activeCategory={activeCategory}
+          onCategoryChange={setActiveCategory}
+          serviceCounts={serviceCounts}
+        />
 
         {/* Results Count */}
         {!isLoading && (
-          <p className="text-sm text-muted-foreground px-2 sm:px-0">
-            {filteredServices.length} services
+          <p className="text-sm text-muted-foreground">
+            Showing {filteredServices.length} of {services.length} services
             {activeCategory !== "all" && ` in ${activeCategory}`}
             {searchQuery && ` matching "${searchQuery}"`}
           </p>
@@ -249,69 +240,31 @@ const Services = () => {
           </div>
         )}
 
-        {/* Services Table */}
-        {!isLoading && filteredServices.length > 0 && (
-          <div className="bg-card rounded-2xl border-2 border-border/60 overflow-hidden shadow-sm">
-            {/* Table Header */}
-            <div className="grid grid-cols-[1fr_auto_auto_auto] sm:grid-cols-[1fr_100px_80px_80px] gap-2 sm:gap-4 px-3 sm:px-5 py-3 bg-muted/50 border-b-2 border-border/60">
-              <span className="text-xs sm:text-sm font-semibold text-muted-foreground">Service</span>
-              <span className="text-xs sm:text-sm font-semibold text-muted-foreground text-right">Price/1K</span>
-              <span className="text-xs sm:text-sm font-semibold text-muted-foreground text-right">Min</span>
-              <span className="text-xs sm:text-sm font-semibold text-muted-foreground text-right">Max</span>
-            </div>
-            
-            {/* Table Rows */}
-            <div className="divide-y-2 divide-border/40">
-              {filteredServices.map((service) => (
-                <div
-                  key={service.id}
-                  onClick={() => handleOrder(service.id)}
-                  className="grid grid-cols-[1fr_auto_auto_auto] sm:grid-cols-[1fr_100px_80px_80px] gap-2 sm:gap-4 px-3 sm:px-5 py-4 hover:bg-primary/5 cursor-pointer transition-colors active:bg-primary/10 touch-manipulation group"
-                >
-                  {/* Service Name & Drip Feed Badge */}
-                  <div className="min-w-0">
-                    <h3 className="text-sm sm:text-base font-semibold text-foreground group-hover:text-primary transition-colors line-clamp-2 leading-snug">
-                      {service.name}
-                    </h3>
-                    {service.drip_feed_enabled && (
-                      <Badge 
-                        variant="outline" 
-                        className="mt-1.5 text-[10px] sm:text-xs font-semibold px-2 py-0.5 bg-primary/10 text-primary border-primary/30 gap-1"
-                      >
-                        <Droplets className="w-3 h-3" />
-                        Drip-Feed
-                      </Badge>
-                    )}
-                  </div>
-                  
-                  {/* Price */}
-                  <div className="text-right self-center">
-                    <span className="text-sm sm:text-base font-bold text-primary">
-                      ${Number(service.price).toFixed(2)}
-                    </span>
-                  </div>
-                  
-                  {/* Min */}
-                  <div className="text-right self-center">
-                    <span className="text-xs sm:text-sm text-muted-foreground font-medium">
-                      {service.min_quantity.toLocaleString()}
-                    </span>
-                  </div>
-                  
-                  {/* Max */}
-                  <div className="text-right self-center">
-                    <span className="text-xs sm:text-sm text-muted-foreground font-medium">
-                      {service.max_quantity.toLocaleString()}
-                    </span>
-                  </div>
-                </div>
-              ))}
-            </div>
+        {/* Services Grid */}
+        {!isLoading && (
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 sm:gap-4">
+            {filteredServices.map((service) => (
+              <ServiceCard
+                key={service.id}
+                id={service.id}
+                serviceNumber={service.provider_service_id || undefined}
+                name={service.name}
+                category={service.category}
+                price={Number(service.price)}
+                minQty={service.min_quantity}
+                maxQty={service.max_quantity}
+                description={service.description || undefined}
+                speed={service.speed}
+                quality={service.quality}
+                dripFeed={service.drip_feed_enabled}
+                onOrder={() => handleOrder(service.id)}
+              />
+            ))}
           </div>
         )}
 
         {!isLoading && filteredServices.length === 0 && (
-          <div className="text-center py-12 bg-card rounded-2xl border-2 border-border/60">
+          <div className="text-center py-12">
             <p className="text-muted-foreground mb-4">
               No services found matching your criteria.
             </p>

@@ -4,9 +4,9 @@ import { cn } from "@/lib/utils";
 import { motion } from "framer-motion";
 
 const navItems = [
+  { href: "/order", label: "Order", icon: ShoppingCart, primary: true },
   { href: "/services", label: "Services", icon: Package },
   { href: "/affiliates", label: "Affiliates", icon: Gift },
-  { href: "/order", label: "Order", icon: ShoppingCart, primary: true },
   { href: "/orders", label: "History", icon: History },
   { href: "/wallet", label: "Wallet", icon: Wallet },
 ];
