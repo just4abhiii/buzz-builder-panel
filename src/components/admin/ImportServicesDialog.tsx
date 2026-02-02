@@ -63,6 +63,9 @@ export function ImportServicesDialog({
   const [currentPage, setCurrentPage] = useState(1);
   const [customNames, setCustomNames] = useState<Record<string, string>>({});
   const [customServiceNumbers, setCustomServiceNumbers] = useState<Record<string, string>>({});
+  const [customSpeeds, setCustomSpeeds] = useState<Record<string, "slow" | "medium" | "fast" | "instant">>({});
+  const [customQualities, setCustomQualities] = useState<Record<string, "standard" | "premium" | "ultra">>({});
+  const [customDescriptions, setCustomDescriptions] = useState<Record<string, string>>({});
 
   const fetchServices = useFetchProviderServices();
   const importServices = useImportServices();
@@ -105,6 +108,9 @@ export function ImportServicesDialog({
       setCurrentPage(1);
       setCustomNames({});
       setCustomServiceNumbers({});
+      setCustomSpeeds({});
+      setCustomQualities({});
+      setCustomDescriptions({});
     }
   }, [open]);
 
@@ -129,6 +135,30 @@ export function ImportServicesDialog({
   const getServiceNumber = useCallback((service: ProviderServiceItem) => {
     return customServiceNumbers[service.provider_service_id] ?? service.provider_service_id;
   }, [customServiceNumbers]);
+
+  const handleSpeedChange = useCallback((serviceId: string, speed: "slow" | "medium" | "fast" | "instant") => {
+    setCustomSpeeds(prev => ({ ...prev, [serviceId]: speed }));
+  }, []);
+
+  const handleQualityChange = useCallback((serviceId: string, quality: "standard" | "premium" | "ultra") => {
+    setCustomQualities(prev => ({ ...prev, [serviceId]: quality }));
+  }, []);
+
+  const handleDescriptionChange = useCallback((serviceId: string, description: string) => {
+    setCustomDescriptions(prev => ({ ...prev, [serviceId]: description }));
+  }, []);
+
+  const getSpeed = useCallback((service: ProviderServiceItem) => {
+    return customSpeeds[service.provider_service_id] ?? "medium";
+  }, [customSpeeds]);
+
+  const getQuality = useCallback((service: ProviderServiceItem) => {
+    return customQualities[service.provider_service_id] ?? "standard";
+  }, [customQualities]);
+
+  const getDescription = useCallback((service: ProviderServiceItem) => {
+    return customDescriptions[service.provider_service_id] ?? "";
+  }, [customDescriptions]);
 
   // Reset page when filters change
   useEffect(() => {
@@ -205,6 +235,9 @@ export function ImportServicesDialog({
       max_quantity: s.max_quantity,
       drip_feed_enabled: s.drip_feed_enabled,
       markup_percent: parseFloat(markupPercent) || 20,
+      speed: getSpeed(s),
+      quality: getQuality(s),
+      description: getDescription(s) || undefined,
     }));
 
     try {
@@ -230,6 +263,9 @@ export function ImportServicesDialog({
         max_quantity: s.max_quantity,
         drip_feed_enabled: s.drip_feed_enabled,
         markup_percent: parseFloat(markupPercent) || 20,
+        speed: getSpeed(s),
+        quality: getQuality(s),
+        description: getDescription(s) || undefined,
       }));
 
     try {
@@ -486,6 +522,55 @@ export function ImportServicesDialog({
                                   </Badge>
                                 )}
                               </div>
+                              
+                              {/* Description Fields - Speed, Quality, Description */}
+                              {!isImported && (
+                                <div className="flex flex-wrap items-center gap-2 mt-2 pt-2 border-t border-border/50" onClick={(e) => e.stopPropagation()}>
+                                  <div className="flex items-center gap-1.5">
+                                    <span className="text-xs text-muted-foreground font-medium">Speed:</span>
+                                    <Select 
+                                      value={getSpeed(service)} 
+                                      onValueChange={(val) => handleSpeedChange(service.provider_service_id, val as "slow" | "medium" | "fast" | "instant")}
+                                    >
+                                      <SelectTrigger className="h-7 w-24 text-xs">
+                                        <SelectValue />
+                                      </SelectTrigger>
+                                      <SelectContent>
+                                        <SelectItem value="instant">Instant</SelectItem>
+                                        <SelectItem value="fast">Fast</SelectItem>
+                                        <SelectItem value="medium">Medium</SelectItem>
+                                        <SelectItem value="slow">Slow</SelectItem>
+                                      </SelectContent>
+                                    </Select>
+                                  </div>
+                                  <div className="flex items-center gap-1.5">
+                                    <span className="text-xs text-muted-foreground font-medium">Quality:</span>
+                                    <Select 
+                                      value={getQuality(service)} 
+                                      onValueChange={(val) => handleQualityChange(service.provider_service_id, val as "standard" | "premium" | "ultra")}
+                                    >
+                                      <SelectTrigger className="h-7 w-24 text-xs">
+                                        <SelectValue />
+                                      </SelectTrigger>
+                                      <SelectContent>
+                                        <SelectItem value="standard">Standard</SelectItem>
+                                        <SelectItem value="premium">Premium</SelectItem>
+                                        <SelectItem value="ultra">Ultra</SelectItem>
+                                      </SelectContent>
+                                    </Select>
+                                  </div>
+                                  <div className="flex items-center gap-1.5 flex-1 min-w-[200px]">
+                                    <span className="text-xs text-muted-foreground font-medium shrink-0">Desc:</span>
+                                    <Input
+                                      value={getDescription(service)}
+                                      onChange={(e) => handleDescriptionChange(service.provider_service_id, e.target.value)}
+                                      onClick={(e) => e.stopPropagation()}
+                                      className="h-7 text-xs flex-1"
+                                      placeholder="Service description..."
+                                    />
+                                  </div>
+                                </div>
+                              )}
                             </div>
                             <div className="text-right flex-shrink-0">
                               <p className="text-sm font-semibold text-primary">
