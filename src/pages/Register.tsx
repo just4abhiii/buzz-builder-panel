@@ -94,89 +94,95 @@ const Register = () => {
   }
 
   return (
-    <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-background via-background to-muted/30 px-4 py-8">
+    <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-background via-background to-secondary/40 px-4 py-8 relative overflow-hidden">
+      {/* Premium Background Effects */}
+      <div className="absolute inset-0 pointer-events-none">
+        <div className="absolute top-0 left-0 w-[500px] h-[500px] bg-accent/5 rounded-full blur-[120px]" />
+        <div className="absolute bottom-0 right-0 w-[400px] h-[400px] bg-primary/5 rounded-full blur-[100px]" />
+      </div>
+
       <motion.div
         initial={{ opacity: 0, y: 20 }}
         animate={{ opacity: 1, y: 0 }}
-        className="w-full max-w-sm"
+        className="w-full max-w-md relative z-10"
       >
-        {/* Card Container */}
-        <div className="bg-card border border-border rounded-2xl shadow-xl p-6 sm:p-8">
+        {/* Card Container - Premium */}
+        <div className="bg-card/95 backdrop-blur-xl border-2 border-border/60 rounded-3xl shadow-2xl p-7 sm:p-9">
           {/* Logo */}
-          <Link to="/" className="flex items-center justify-center gap-2 mb-6">
-            <div className="w-12 h-12 rounded-xl overflow-hidden shadow-lg">
+          <Link to="/" className="flex items-center justify-center gap-3 mb-8">
+            <div className="w-14 h-14 rounded-2xl overflow-hidden shadow-xl ring-2 ring-primary/20">
               <img src={logoIcon} alt={BRAND_NAME} className="w-full h-full object-cover" />
             </div>
           </Link>
 
-          <div className="text-center mb-6">
-            <h1 className="text-2xl font-display font-bold text-foreground mb-1">
+          <div className="text-center mb-8">
+            <h1 className="text-3xl font-display font-bold text-foreground mb-2">
               Create Account
             </h1>
-            <p className="text-sm text-muted-foreground">
+            <p className="text-base text-muted-foreground">
               Get started with your free account
             </p>
           </div>
 
-          <form onSubmit={handleSubmit} className="space-y-4">
+          <form onSubmit={handleSubmit} className="space-y-5">
             <div className="space-y-2">
-              <Label htmlFor="name" className="text-sm">Full Name</Label>
+              <Label htmlFor="name" className="text-sm font-semibold">Full Name</Label>
               <div className="relative">
-                <User className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
+                <User className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
                 <Input
                   id="name"
                   type="text"
                   placeholder="Enter your name"
                   value={name}
                   onChange={(e) => setName(e.target.value)}
-                  className="pl-10 h-11"
+                  className="pl-11 h-12 rounded-xl border-2 text-base"
                   disabled={isLoading}
                   autoComplete="name"
                 />
               </div>
               {errors.name && (
-                <p className="text-xs text-destructive">{errors.name}</p>
+                <p className="text-xs text-destructive font-medium">{errors.name}</p>
               )}
             </div>
 
             <div className="space-y-2">
-              <Label htmlFor="email" className="text-sm">Email</Label>
+              <Label htmlFor="email" className="text-sm font-semibold">Email</Label>
               <div className="relative">
-                <Mail className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
+                <Mail className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
                 <Input
                   id="email"
                   type="email"
                   placeholder="Enter your email"
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
-                  className="pl-10 h-11"
+                  className="pl-11 h-12 rounded-xl border-2 text-base"
                   disabled={isLoading}
                   autoComplete="email"
                 />
               </div>
               {errors.email && (
-                <p className="text-xs text-destructive">{errors.email}</p>
+                <p className="text-xs text-destructive font-medium">{errors.email}</p>
               )}
             </div>
 
             <div className="space-y-2">
-              <Label htmlFor="password" className="text-sm">Password</Label>
+              <Label htmlFor="password" className="text-sm font-semibold">Password</Label>
               <div className="relative">
-                <Lock className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
+                <Lock className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
                 <Input
                   id="password"
                   type={showPassword ? "text" : "password"}
                   placeholder="Create a password"
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
-                  className="pl-10 pr-10 h-11"
+                  className="pl-11 pr-11 h-12 rounded-xl border-2 text-base"
                   disabled={isLoading}
                   autoComplete="new-password"
                 />
                 <button
                   type="button"
                   onClick={() => setShowPassword(!showPassword)}
-                  className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground"
+                  className="absolute right-4 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground p-1"
                 >
                   {showPassword ? (
                     <EyeOff className="w-4 h-4" />
@@ -186,44 +192,44 @@ const Register = () => {
                 </button>
               </div>
               {errors.password && (
-                <p className="text-xs text-destructive">{errors.password}</p>
+                <p className="text-xs text-destructive font-medium">{errors.password}</p>
               )}
             </div>
 
             <div className="space-y-2">
-              <Label htmlFor="confirmPassword" className="text-sm">Confirm Password</Label>
+              <Label htmlFor="confirmPassword" className="text-sm font-semibold">Confirm Password</Label>
               <div className="relative">
-                <Lock className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
+                <Lock className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
                 <Input
                   id="confirmPassword"
                   type={showPassword ? "text" : "password"}
                   placeholder="Confirm your password"
                   value={confirmPassword}
                   onChange={(e) => setConfirmPassword(e.target.value)}
-                  className="pl-10 h-11"
+                  className="pl-11 h-12 rounded-xl border-2 text-base"
                   disabled={isLoading}
                   autoComplete="new-password"
                 />
               </div>
               {errors.confirmPassword && (
-                <p className="text-xs text-destructive">{errors.confirmPassword}</p>
+                <p className="text-xs text-destructive font-medium">{errors.confirmPassword}</p>
               )}
             </div>
 
-            <div className="flex items-start gap-2">
+            <div className="flex items-start gap-3 p-3 rounded-xl bg-secondary/50">
               <Checkbox
                 id="terms"
                 checked={agreeToTerms}
                 onCheckedChange={(checked) => setAgreeToTerms(checked as boolean)}
                 className="mt-0.5"
               />
-              <Label htmlFor="terms" className="text-xs text-muted-foreground leading-relaxed">
+              <Label htmlFor="terms" className="text-xs text-muted-foreground leading-relaxed cursor-pointer">
                 I agree to the{" "}
-                <Link to="/terms" className="text-primary hover:underline">
+                <Link to="/terms" className="text-primary font-semibold hover:underline">
                   Terms
                 </Link>{" "}
                 and{" "}
-                <Link to="/privacy" className="text-primary hover:underline">
+                <Link to="/privacy" className="text-primary font-semibold hover:underline">
                   Privacy Policy
                 </Link>
               </Label>
@@ -231,20 +237,21 @@ const Register = () => {
 
             <Button 
               type="submit" 
-              className="w-full h-11 font-semibold"
+              variant="hero"
+              className="w-full h-13 text-base font-bold rounded-xl"
               disabled={isLoading}
             >
               {isLoading ? (
-                <Loader2 className="w-4 h-4 animate-spin" />
+                <Loader2 className="w-5 h-5 animate-spin" />
               ) : (
                 "Create Account"
               )}
             </Button>
           </form>
 
-          <p className="text-center text-sm text-muted-foreground mt-6">
+          <p className="text-center text-sm text-muted-foreground mt-8">
             Already have an account?{" "}
-            <Link to="/login" className="text-primary font-medium hover:underline">
+            <Link to="/login" className="text-primary font-bold hover:underline">
               Sign In
             </Link>
           </p>
