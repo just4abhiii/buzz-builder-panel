@@ -63,8 +63,14 @@ const Landing = () => {
           </Link>
           
           <div className="hidden md:flex items-center gap-8">
+            <Link to="/" className="text-sm font-medium text-primary transition-colors">
+              Home
+            </Link>
             <Link to="/public-services" className="text-sm font-medium text-muted-foreground hover:text-foreground transition-colors">
               Services
+            </Link>
+            <Link to="/api-docs" className="text-sm font-medium text-muted-foreground hover:text-foreground transition-colors">
+              API
             </Link>
             <Link to="/contact" className="text-sm font-medium text-muted-foreground hover:text-foreground transition-colors">
               Contact
