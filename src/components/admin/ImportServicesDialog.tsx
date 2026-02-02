@@ -457,8 +457,8 @@ export function ImportServicesDialog({
                                     ID: {service.provider_service_id}
                                   </span>
                                 ) : (
-                                  <div className="flex items-center gap-1" onClick={(e) => e.stopPropagation()}>
-                                    <span className="text-xs text-muted-foreground">ID:</span>
+                                  <div className="flex items-center gap-1.5" onClick={(e) => e.stopPropagation()}>
+                                    <span className="text-xs text-muted-foreground font-medium">ID:</span>
                                     <Input
                                       value={getServiceNumber(service)}
                                       onChange={(e) => {
@@ -466,8 +466,8 @@ export function ImportServicesDialog({
                                         handleServiceNumberChange(service.provider_service_id, e.target.value);
                                       }}
                                       onClick={(e) => e.stopPropagation()}
-                                      className="h-5 w-20 text-xs font-mono px-1"
-                                      placeholder="Number..."
+                                      className="h-7 w-28 text-sm font-mono px-2 bg-background border-primary/30 focus:border-primary"
+                                      placeholder="Service ID..."
                                     />
                                   </div>
                                 )}
