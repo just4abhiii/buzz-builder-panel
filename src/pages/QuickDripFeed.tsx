@@ -71,7 +71,7 @@ const QuickDripFeed = () => {
       user_id: t.user_id,
       name: t.name,
       service_type: serviceType,
-      quantity: t.runs, // User templates use 'runs' for batch count
+      quantity: t.quantity_per_interval || 100, // Use quantity_per_interval
       interval_value: t.interval_value,
       interval_unit: t.interval_unit,
       icon: t.icon || 'zap',
