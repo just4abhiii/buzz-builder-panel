@@ -32,36 +32,15 @@ Deno.serve(async (req) => {
     // We look for runs where:
     // 1. status is 'pending'
     // 2. The scheduled time has passed (based on order creation + interval * run_number)
+    // NOTE: We intentionally fetch runs first, then fetch the related order/provider per run.
+    // PostgREST join filters can return rows with null embedded objects, which previously caused
+    // "No order found" / queue starvation issues.
     const { data: pendingRuns, error: fetchError } = await supabase
       .from('drip_run_logs')
-      .select(`
-        *,
-        orders (
-          id,
-          link,
-          user_id,
-          quantity,
-          drip_runs,
-          drip_interval,
-          drip_interval_unit,
-          drip_quantity_per_run,
-          status,
-          created_at,
-          services (
-            provider_service_id,
-            drip_feed_enabled,
-            providers (
-              id,
-              api_url,
-              api_key,
-              is_active
-            )
-          )
-        )
-      `)
+      .select('*')
       .eq('status', 'pending')
       .order('created_at', { ascending: true })
-      .limit(10)
+      .limit(50)
 
     if (fetchError) {
       console.error('Error fetching pending drip runs:', fetchError)
@@ -85,9 +64,40 @@ Deno.serve(async (req) => {
     let errors = 0
 
     for (const run of pendingRuns) {
-      const order = run.orders
-      if (!order) {
-        console.error(`No order found for drip run ${run.id}`)
+      // Fetch latest order + provider details for this run
+      const { data: order, error: orderFetchError } = await supabase
+        .from('orders')
+        .select(`
+          id,
+          link,
+          user_id,
+          quantity,
+          drip_runs,
+          drip_interval,
+          drip_interval_unit,
+          drip_quantity_per_run,
+          status,
+          created_at,
+          services (
+            provider_service_id,
+            drip_feed_enabled,
+            providers (
+              id,
+              api_url,
+              api_key,
+              is_active
+            )
+          )
+        `)
+        .eq('id', run.order_id)
+        .maybeSingle()
+
+      if (orderFetchError || !order) {
+        console.error(`No order found for drip run ${run.id} (order_id=${run.order_id})`, orderFetchError)
+        await supabase
+          .from('drip_run_logs')
+          .update({ status: 'failed', error_message: 'Order not found', completed_at: new Date().toISOString() })
+          .eq('id', run.id)
         errors++
         continue
       }
@@ -102,8 +112,13 @@ Deno.serve(async (req) => {
         continue
       }
 
-      const service = order.services
-      const provider = service?.providers
+      // PostgREST can return nested relations as objects or arrays depending on relationship shape.
+      // Normalize to a single service/provider for safe access.
+      const serviceRaw: any = (order as any).services
+      const service = Array.isArray(serviceRaw) ? serviceRaw[0] : serviceRaw
+
+      const providerRaw: any = service?.providers
+      const provider = Array.isArray(providerRaw) ? providerRaw[0] : providerRaw
 
       if (!provider || !provider.is_active) {
         console.error(`No active provider for order ${order.id}`)
@@ -147,7 +162,7 @@ Deno.serve(async (req) => {
       const providerPayload = new URLSearchParams({
         key: provider.api_key,
         action: 'add',
-        service: service.provider_service_id,
+        service: service?.provider_service_id,
         link: order.link,
         quantity: quantityPerRun.toString(),
       })
