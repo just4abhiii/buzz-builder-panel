@@ -2,9 +2,9 @@ import { ReactNode, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import DashboardSidebar from "./DashboardSidebar";
 import MobileBottomNav from "./MobileBottomNav";
+import GlobalSearch from "./GlobalSearch";
 import { Bell, Search, User, Menu, LogOut, Wallet, Settings, Send } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
 import { useAuth } from "@/contexts/AuthContext";
 import { useWallet } from "@/hooks/useWallet";
 import { useOrders } from "@/hooks/useOrders";
@@ -102,13 +102,9 @@ const DashboardLayout = ({ children }: DashboardLayoutProps) => {
 
             {/* Right: Search + Actions */}
             <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
-              {/* Search */}
-              <div className="relative hidden lg:block">
-                <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
-                <Input
-                  placeholder="Search..."
-                  className="w-48 xl:w-64 pl-9 h-9 bg-secondary/50 border-border rounded-full text-sm"
-                />
+              {/* Global Search */}
+              <div className="hidden lg:block">
+                <GlobalSearch />
               </div>
 
               {/* Mobile Search Icon */}
