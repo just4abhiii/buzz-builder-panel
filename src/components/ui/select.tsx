@@ -105,14 +105,20 @@ const SelectItem = React.forwardRef<
   <SelectPrimitive.Item
     ref={ref}
     className={cn(
-      "relative flex w-full min-w-0 cursor-default select-none items-center overflow-hidden rounded-sm py-1.5 pl-8 pr-2 text-sm outline-none focus:bg-accent focus:text-accent-foreground data-[disabled]:pointer-events-none data-[disabled]:opacity-50 [&_[data-radix-select-item-text]]:block [&_[data-radix-select-item-text]]:min-w-0 [&_[data-radix-select-item-text]]:truncate",
+      "relative flex w-full min-w-0 cursor-pointer select-none items-center overflow-hidden rounded-md py-2.5 pl-10 pr-3 text-sm outline-none transition-colors",
+      "border-l-4 border-transparent",
+      "hover:bg-primary/10 hover:border-l-primary",
+      "focus:bg-primary/10 focus:border-l-primary focus:text-foreground",
+      "data-[state=checked]:bg-primary/15 data-[state=checked]:border-l-primary data-[state=checked]:text-foreground data-[state=checked]:font-medium",
+      "data-[disabled]:pointer-events-none data-[disabled]:opacity-50",
+      "[&_[data-radix-select-item-text]]:block [&_[data-radix-select-item-text]]:min-w-0 [&_[data-radix-select-item-text]]:truncate",
       className,
     )}
     {...props}
   >
-    <span className="absolute left-2 flex h-3.5 w-3.5 items-center justify-center">
+    <span className="absolute left-2.5 flex h-5 w-5 items-center justify-center">
       <SelectPrimitive.ItemIndicator>
-        <Check className="h-4 w-4" />
+        <Check className="h-4 w-4 text-primary" />
       </SelectPrimitive.ItemIndicator>
     </span>
 
