@@ -248,6 +248,12 @@ const NewOrder = () => {
                 value={selectedService}
                 onValueChange={(val) => {
                   setSelectedService(val);
+                  // Auto category switch when selecting a service
+                  const selectedSvc = services.find(s => s.id === val);
+                  if (selectedSvc?.category) {
+                    setSelectedCategory(selectedSvc.category);
+                  }
+                  setSearchQuery(""); // Clear search after selection
                   setServiceSelectOpen(false);
                 }}
                 open={serviceSelectOpen}
@@ -275,15 +281,15 @@ const NewOrder = () => {
                     </div>
                   ) : (
                     filteredServices.map((s) => (
-                      <SelectItem key={s.id} value={s.id} className="py-3">
-                        <div className="flex items-center gap-2">
+                      <SelectItem key={s.id} value={s.id} className="py-3 cursor-pointer">
+                        <span className="flex items-center gap-2">
                           <span className="px-2 py-0.5 rounded bg-muted text-muted-foreground text-xs font-medium border">
                             {s.provider_service_id || "—"}
                           </span>
                           <span className="text-sm">
                             {s.name} - {formatCurrency(Number(s.price))}/1K
                           </span>
-                        </div>
+                        </span>
                       </SelectItem>
                     ))
                   )}
