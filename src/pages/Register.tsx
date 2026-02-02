@@ -10,7 +10,7 @@ import { useAuth } from "@/contexts/AuthContext";
 import { BRAND_NAME } from "@/lib/brand";
 import logoIcon from "@/assets/logo-icon.png";
 import { z } from "zod";
-import { linkReferral } from "@/hooks/useAffiliates";
+// Referral linking is now handled by database trigger when user is created
 
 const registerSchema = z.object({
   name: z.string().min(2, "Name must be at least 2 characters").max(100),
@@ -71,14 +71,16 @@ const Register = () => {
     }
 
     setIsLoading(true);
-    const { error, user: newUser } = await signUp(email, password, name);
+    
+    // Get referrer code from localStorage (set by URL param or ReferralRedirect page)
+    const referrerCode = localStorage.getItem("referrer_code");
+    
+    // Pass referrer code to signUp - the database trigger will handle linking
+    const { error, user: newUser } = await signUp(email, password, name, referrerCode || undefined);
     
     if (!error && newUser) {
-      // Check if there's a referrer code and link the referral
-      const referrerCode = localStorage.getItem("referrer_code");
-      if (referrerCode) {
-        await linkReferral(newUser.id, referrerCode);
-      }
+      // Clear the referrer code after successful signup
+      localStorage.removeItem("referrer_code");
       navigate("/order", { replace: true });
     }
     
