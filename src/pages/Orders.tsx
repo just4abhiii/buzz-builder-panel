@@ -322,55 +322,51 @@ const Orders = () => {
 
         {/* Desktop Table View - Only on larger screens */}
         {!isLoading && (
-          <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            className="rounded-xl bg-card border border-border shadow-md overflow-hidden hidden md:block"
-          >
+          <div className="rounded-xl bg-card border border-border shadow-sm overflow-hidden hidden md:block">
             <div className="overflow-x-auto">
               <table className="w-full">
                 <thead>
-                  <tr className="border-b border-border bg-secondary/30">
-                    <th className="text-left p-4 text-sm font-semibold text-foreground">
+                  <tr className="border-b border-border bg-muted/30">
+                    <th className="text-left px-4 py-3 text-xs font-semibold text-muted-foreground uppercase tracking-wider">
                       Order ID
                     </th>
-                    <th className="text-left p-4 text-sm font-semibold text-foreground">
+                    <th className="text-left px-4 py-3 text-xs font-semibold text-muted-foreground uppercase tracking-wider">
                       Service
                     </th>
-                    <th className="text-left p-4 text-sm font-semibold text-foreground">
+                    <th className="text-left px-4 py-3 text-xs font-semibold text-muted-foreground uppercase tracking-wider">
                       Link
                     </th>
-                    <th className="text-center p-4 text-sm font-semibold text-foreground">
+                    <th className="text-center px-4 py-3 text-xs font-semibold text-muted-foreground uppercase tracking-wider">
                       Quantity
                     </th>
-                    <th className="text-center p-4 text-sm font-semibold text-foreground">
+                    <th className="text-center px-4 py-3 text-xs font-semibold text-muted-foreground uppercase tracking-wider">
                       <div className="flex items-center justify-center gap-1">
-                        <Repeat className="w-3.5 h-3.5" />
+                        <Repeat className="w-3 h-3" />
                         Runs
                       </div>
                     </th>
-                    <th className="text-center p-4 text-sm font-semibold text-foreground">
+                    <th className="text-center px-4 py-3 text-xs font-semibold text-muted-foreground uppercase tracking-wider">
                       <div className="flex items-center justify-center gap-1">
-                        <Timer className="w-3.5 h-3.5" />
+                        <Timer className="w-3 h-3" />
                         Interval
                       </div>
                     </th>
-                    <th className="text-center p-4 text-sm font-semibold text-foreground">
-                      Total Qty
+                    <th className="text-center px-4 py-3 text-xs font-semibold text-muted-foreground uppercase tracking-wider">
+                      Total<br/>Qty
                     </th>
-                    <th className="text-center p-4 text-sm font-semibold text-foreground">
+                    <th className="text-center px-4 py-3 text-xs font-semibold text-muted-foreground uppercase tracking-wider">
                       Status
                     </th>
-                    <th className="text-right p-4 text-sm font-semibold text-foreground">
+                    <th className="text-right px-4 py-3 text-xs font-semibold text-muted-foreground uppercase tracking-wider">
                       Price
                     </th>
-                    <th className="text-right p-4 text-sm font-semibold text-foreground">
+                    <th className="text-center px-4 py-3 text-xs font-semibold text-muted-foreground uppercase tracking-wider">
                       Actions
                     </th>
                   </tr>
                 </thead>
-                <tbody>
-                  {filteredOrders.map((order, index) => {
+                <tbody className="divide-y divide-border">
+                  {filteredOrders.map((order) => {
                     const status = statusConfig[order.status];
                     const orderNumber = orders.length - orders.findIndex(o => o.id === order.id);
                     
@@ -383,9 +379,7 @@ const Orders = () => {
                       ? perRunQty * order.drip_runs!
                       : order.quantity;
                     
-                    // Calculate completed runs based on delivery progress
-                    // If remains is 0 or less = all runs completed
-                    // Otherwise calculate based on delivered quantity
+                    // Calculate completed runs
                     const delivered = order.quantity - (order.remains || 0);
                     const completedRuns = isDrip 
                       ? Math.min(Math.ceil(delivered / perRunQty), order.drip_runs!)
@@ -394,102 +388,120 @@ const Orders = () => {
                     return (
                       <tr
                         key={order.id}
-                        className="border-b border-border last:border-0 hover:bg-secondary/20 transition-colors"
+                        className="hover:bg-muted/20 transition-colors"
                       >
-                        <td className="p-4">
-                          <div className="flex items-center gap-2">
-                            <span className="font-mono text-sm font-semibold text-primary">
-                              #{orderNumber}
+                        {/* Order ID Column */}
+                        <td className="px-4 py-4">
+                          <div className="flex flex-col gap-1">
+                            <div className="flex items-center gap-2">
+                              <span className="font-semibold text-primary text-sm">
+                                #{orderNumber}
+                              </span>
+                              {order.is_drip_feed && (
+                                <Badge className="text-[10px] px-1.5 py-0.5 h-5 bg-accent/10 text-accent border-accent/30 gap-0.5">
+                                  <Zap className="w-2.5 h-2.5" />
+                                  Drip
+                                </Badge>
+                              )}
+                            </div>
+                            <span className="text-[11px] text-muted-foreground">
+                              {format(new Date(order.created_at), "MMM dd, yyyy")}
                             </span>
-                            {order.is_drip_feed && (
-                              <Badge
-                                variant="outline"
-                                className="text-xs bg-accent/10 text-accent border-accent/20 gap-1"
-                              >
-                                <Zap className="w-3 h-3" />
-                                Drip
-                              </Badge>
-                            )}
+                            <span className="text-[11px] text-muted-foreground">
+                              {format(new Date(order.created_at), "HH:mm")}
+                            </span>
                           </div>
-                          <p className="text-xs text-muted-foreground mt-1">
-                            {format(new Date(order.created_at), "MMM dd, yyyy HH:mm")}
-                          </p>
                         </td>
-                        <td className="p-4">
-                          <div className="max-w-[200px]">
+
+                        {/* Service Column */}
+                        <td className="px-4 py-4">
+                          <div className="flex flex-col gap-1 max-w-[180px]">
                             {order.services?.provider_service_id && (
-                              <Badge variant="secondary" className="text-[10px] font-mono mb-1 px-1.5 py-0">
+                              <Badge 
+                                variant="secondary" 
+                                className="text-[10px] font-mono w-fit px-1.5 py-0 h-4 bg-secondary/80"
+                              >
                                 ID {order.services.provider_service_id}
                               </Badge>
                             )}
-                            <p className="text-sm font-medium text-foreground line-clamp-2">
+                            <p className="text-sm font-medium text-foreground line-clamp-2 leading-tight">
                               {order.services?.name || "Unknown Service"}
                             </p>
                           </div>
                         </td>
-                        <td className="p-4">
+
+                        {/* Link Column */}
+                        <td className="px-4 py-4">
                           <a
                             href={order.link.startsWith("http") ? order.link : `https://${order.link}`}
                             target="_blank"
                             rel="noopener noreferrer"
-                            className="flex items-center gap-1 text-sm text-primary hover:underline"
+                            className="inline-flex items-center gap-1.5 text-sm text-primary hover:text-primary/80 hover:underline transition-colors group"
                           >
-                            <span className="truncate max-w-[180px]">
-                              {order.link}
+                            <span className="truncate max-w-[120px] font-medium">
+                              {order.link.replace(/^https?:\/\/(www\.)?/, '').split('/')[0].slice(0, 15)}
                             </span>
-                            <ExternalLink className="w-3 h-3 flex-shrink-0" />
+                            <ExternalLink className="w-3.5 h-3.5 flex-shrink-0 opacity-60 group-hover:opacity-100" />
                           </a>
                         </td>
-                        <td className="p-4 text-center">
+
+                        {/* Quantity Column */}
+                        <td className="px-4 py-4 text-center">
                           <div className="flex flex-col items-center">
-                            <span className="text-sm font-semibold text-foreground">
+                            <span className="text-sm font-bold text-foreground">
                               {perRunQty.toLocaleString()}
                             </span>
                             {isDrip && (
-                              <span className="text-[10px] text-muted-foreground">per run</span>
+                              <span className="text-[10px] text-primary/70 font-medium">per run</span>
                             )}
                           </div>
                         </td>
-                        <td className="p-4 text-center">
+
+                        {/* Runs Column */}
+                        <td className="px-4 py-4 text-center">
                           {isDrip ? (
-                            <div className="flex flex-col items-center">
-                              <Badge 
-                                variant="outline" 
-                                className={cn(
-                                  "font-mono text-xs px-2",
-                                  order.status === 'completed' 
-                                    ? "bg-emerald-500/10 text-emerald-600 border-emerald-500/30"
-                                    : order.status === 'processing'
-                                    ? "bg-cyan-500/10 text-cyan-600 border-cyan-500/30"
-                                    : "bg-muted text-muted-foreground"
-                                )}
-                              >
-                                {completedRuns}/{order.drip_runs}
-                              </Badge>
-                            </div>
+                            <Badge 
+                              variant="outline" 
+                              className={cn(
+                                "font-mono text-xs px-2.5 py-0.5",
+                                order.status === 'completed' 
+                                  ? "bg-success/10 text-success border-success/30"
+                                  : order.status === 'processing'
+                                  ? "bg-primary/10 text-primary border-primary/30"
+                                  : "bg-muted/50 text-muted-foreground border-muted"
+                              )}
+                            >
+                              {completedRuns}/{order.drip_runs}
+                            </Badge>
                           ) : (
-                            <span className="text-sm text-muted-foreground">-</span>
+                            <span className="text-muted-foreground">—</span>
                           )}
                         </td>
-                        <td className="p-4 text-center">
+
+                        {/* Interval Column */}
+                        <td className="px-4 py-4 text-center">
                           {isDrip ? (
-                            <span className="text-sm text-foreground">
+                            <span className="text-sm text-foreground font-medium">
                               {order.drip_interval} {order.drip_interval_unit?.slice(0, 3) || 'min'}
                             </span>
                           ) : (
-                            <span className="text-sm text-muted-foreground">-</span>
+                            <span className="text-muted-foreground">—</span>
                           )}
                         </td>
-                        <td className="p-4 text-center">
+
+                        {/* Total Qty Column */}
+                        <td className="px-4 py-4 text-center">
                           <span className="text-sm font-semibold text-foreground">
                             {totalQuantity.toLocaleString()}
                           </span>
                         </td>
-                        <td className="p-4 text-center">
+
+                        {/* Status Column */}
+                        <td className="px-4 py-4 text-center">
                           <Badge
                             variant="outline"
                             className={cn(
-                              "gap-1 capitalize",
+                              "gap-1.5 capitalize font-medium px-2.5 py-1",
                               status.class
                             )}
                           >
@@ -497,21 +509,30 @@ const Orders = () => {
                             {status.label}
                           </Badge>
                         </td>
-                        <td className="p-4 text-right">
-                          <span className="text-sm font-medium text-foreground">
+
+                        {/* Price Column */}
+                        <td className="px-4 py-4 text-right">
+                          <span className="text-sm font-semibold text-foreground">
                             ${Number(order.price).toFixed(4)}
                           </span>
                         </td>
-                        <td className="p-4 text-right">
+
+                        {/* Actions Column */}
+                        <td className="px-4 py-4 text-center">
                           <DropdownMenu>
                             <DropdownMenuTrigger asChild>
-                              <Button variant="ghost" size="icon">
+                              <Button 
+                                variant="ghost" 
+                                size="sm"
+                                className="h-8 w-8 p-0 hover:bg-muted"
+                              >
                                 <MoreHorizontal className="w-4 h-4" />
                               </Button>
                             </DropdownMenuTrigger>
-                            <DropdownMenuContent align="end">
+                            <DropdownMenuContent align="end" className="w-48">
                               <DropdownMenuItem 
                                 onClick={() => window.open(order.link.startsWith("http") ? order.link : `https://${order.link}`, "_blank")}
+                                className="cursor-pointer"
                               >
                                 <Eye className="w-4 h-4 mr-2" />
                                 View Link
@@ -520,6 +541,7 @@ const Orders = () => {
                               <DropdownMenuItem 
                                 onClick={() => handleCheckStatus(order.id)}
                                 disabled={checkStatus.isPending}
+                                className="cursor-pointer"
                               >
                                 <RefreshCcw className="w-4 h-4 mr-2" />
                                 Check Status
@@ -528,7 +550,10 @@ const Orders = () => {
                               <DropdownMenuSeparator />
                               
                               {canEditOrder(order) && (
-                                <DropdownMenuItem onClick={() => setEditingOrder(order)}>
+                                <DropdownMenuItem 
+                                  onClick={() => setEditingOrder(order)}
+                                  className="cursor-pointer"
+                                >
                                   <Edit2 className="w-4 h-4 mr-2" />
                                   Edit Drip-Feed
                                 </DropdownMenuItem>
@@ -537,7 +562,7 @@ const Orders = () => {
                               {canRefillOrder(order) && (
                                 <DropdownMenuItem 
                                   onClick={() => setRefillOrderId(order.id)}
-                                  className="text-success focus:text-success"
+                                  className="text-success focus:text-success cursor-pointer"
                                 >
                                   <RotateCcw className="w-4 h-4 mr-2" />
                                   Request Refill
@@ -549,7 +574,7 @@ const Orders = () => {
                                   <DropdownMenuSeparator />
                                   <DropdownMenuItem 
                                     onClick={() => setCancelOrderId(order.id)}
-                                    className="text-destructive focus:text-destructive"
+                                    className="text-destructive focus:text-destructive cursor-pointer"
                                   >
                                     <Ban className="w-4 h-4 mr-2" />
                                     Cancel Order
@@ -567,11 +592,11 @@ const Orders = () => {
             </div>
 
             {filteredOrders.length === 0 && (
-              <div className="text-center py-12">
+              <div className="text-center py-16">
                 <p className="text-muted-foreground">No orders found.</p>
               </div>
             )}
-          </motion.div>
+          </div>
         )}
 
         {/* Edit Order Dialog */}
