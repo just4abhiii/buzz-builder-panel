@@ -1,5 +1,5 @@
 import { useState, useMemo } from "react";
-import { Link2, Zap, Clock, DollarSign, ArrowRight, Sparkles, TrendingUp, Timer, Rocket, Target, CheckCircle2, User, Save } from "lucide-react";
+import { Link2, Zap, Clock, DollarSign, ArrowRight, Sparkles, TrendingUp, Timer, Rocket, Target, CheckCircle2, User, Save, Plus } from "lucide-react";
 import DashboardLayout from "@/components/layout/DashboardLayout";
 import { Card, CardContent } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
@@ -15,12 +15,13 @@ import {
 } from "@/components/ui/select";
 import { useServices } from "@/hooks/useServices";
 import { useDripPresets, detectServiceType, DripPreset } from "@/hooks/useDripPresets";
-import { useUserSpeedTemplates } from "@/hooks/useUserSpeedTemplates";
+import { useUserSpeedTemplates, useCreateUserSpeedTemplate } from "@/hooks/useUserSpeedTemplates";
 import { useCreateOrder } from "@/hooks/useOrders";
 import { useWallet } from "@/hooks/useWallet";
 import { useSelectedCurrency } from "@/hooks/useProfile";
 import { PresetCard } from "@/components/orders/PresetCard";
 import SaveTemplateDialog from "@/components/orders/SaveTemplateDialog";
+import CreateSpeedTemplateDialog from "@/components/settings/CreateSpeedTemplateDialog";
 import { motion } from "framer-motion";
 
 const QuickDripFeed = () => {
@@ -29,11 +30,13 @@ const QuickDripFeed = () => {
   const [selectedPresetId, setSelectedPresetId] = useState<string>("");
   const [quantity, setQuantity] = useState<number>(1000);
   const [saveTemplateOpen, setSaveTemplateOpen] = useState(false);
+  const [createTemplateOpen, setCreateTemplateOpen] = useState(false);
 
   const { data: services = [], isLoading: servicesLoading } = useServices();
   const { data: wallet } = useWallet();
   const { formatCurrency } = useSelectedCurrency();
   const createOrder = useCreateOrder();
+  const createSpeedTemplate = useCreateUserSpeedTemplate();
   // Get the selected service
   const selectedService = useMemo(() => 
     services.find(s => s.id === selectedServiceId),
@@ -360,32 +363,42 @@ const QuickDripFeed = () => {
                       )}
                       
                       {/* User Templates Section */}
-                      {userTemplates.length > 0 && (
-                        <>
-                          <div className="flex items-center gap-2 pt-2">
-                            <User className="w-3.5 h-3.5 text-muted-foreground" />
-                            <span className="text-xs text-muted-foreground font-medium">My Templates</span>
+                      <div className="flex items-center justify-between pt-2">
+                        <div className="flex items-center gap-2">
+                          <User className="w-3.5 h-3.5 text-muted-foreground" />
+                          <span className="text-xs text-muted-foreground font-medium">My Templates</span>
+                        </div>
+                        <Button
+                          variant="ghost"
+                          size="sm"
+                          className="h-7 text-xs gap-1 text-primary hover:text-primary"
+                          onClick={() => setCreateTemplateOpen(true)}
+                        >
+                          <Plus className="w-3.5 h-3.5" />
+                          Create New
+                        </Button>
+                      </div>
+                      <div className="grid grid-cols-2 sm:grid-cols-3 md:flex md:flex-wrap gap-2 sm:gap-3">
+                        {allPresets.filter(p => p.isUserTemplate).map((preset) => (
+                          <div key={preset.id} className="relative">
+                            <PresetCard
+                              preset={preset}
+                              isSelected={selectedPresetId === preset.id}
+                              onClick={() => setSelectedPresetId(preset.id)}
+                              pricePerUnit={pricePerUnit}
+                            />
+                            <Badge 
+                              variant="secondary" 
+                              className="absolute -top-1.5 -right-1.5 text-[9px] px-1.5 py-0 bg-accent text-accent-foreground"
+                            >
+                              <User className="w-2.5 h-2.5" />
+                            </Badge>
                           </div>
-                          <div className="grid grid-cols-2 sm:grid-cols-3 md:flex md:flex-wrap gap-2 sm:gap-3">
-                            {allPresets.filter(p => p.isUserTemplate).map((preset) => (
-                              <div key={preset.id} className="relative">
-                                <PresetCard
-                                  preset={preset}
-                                  isSelected={selectedPresetId === preset.id}
-                                  onClick={() => setSelectedPresetId(preset.id)}
-                                  pricePerUnit={pricePerUnit}
-                                />
-                                <Badge 
-                                  variant="secondary" 
-                                  className="absolute -top-1.5 -right-1.5 text-[9px] px-1.5 py-0 bg-accent text-accent-foreground"
-                                >
-                                  <User className="w-2.5 h-2.5" />
-                                </Badge>
-                              </div>
-                            ))}
-                          </div>
-                        </>
-                      )}
+                        ))}
+                        {userTemplates.length === 0 && (
+                          <p className="text-xs text-muted-foreground col-span-full">No custom templates yet</p>
+                        )}
+                      </div>
                     </div>
                   )}
                 </motion.div>
@@ -554,6 +567,18 @@ const QuickDripFeed = () => {
             drip_interval: selectedPreset?.interval_value || undefined,
             drip_interval_unit: selectedPreset?.interval_unit as "minutes" | "hours" | "days" | undefined,
           }}
+        />
+
+        {/* Create Speed Template Dialog */}
+        <CreateSpeedTemplateDialog
+          open={createTemplateOpen}
+          onOpenChange={setCreateTemplateOpen}
+          onSubmit={(data) => {
+            createSpeedTemplate.mutate(data, {
+              onSuccess: () => setCreateTemplateOpen(false)
+            });
+          }}
+          isLoading={createSpeedTemplate.isPending}
         />
       </div>
     </DashboardLayout>
