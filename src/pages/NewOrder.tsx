@@ -31,6 +31,7 @@ const NewOrder = () => {
   const [link, setLink] = useState("");
   const [quantity, setQuantity] = useState("");
   const [searchQuery, setSearchQuery] = useState("");
+  const [serviceSelectOpen, setServiceSelectOpen] = useState(false);
 
   const { data: services = [], isLoading: servicesLoading } = useServices();
   const { data: wallet } = useWallet();
@@ -42,20 +43,56 @@ const NewOrder = () => {
     return cats;
   }, [services]);
 
+  const normalizedQuery = useMemo(() => searchQuery.trim().replace(/^#/, ""), [searchQuery]);
+
   const filteredServices = useMemo(() => {
     let filtered = services;
+
+    // When searching, search across ALL categories (easier to find by ID/name)
+    const q = normalizedQuery.toLowerCase();
+    if (q) {
+      filtered = filtered.filter((s) => {
+        const id = String(s.provider_service_id ?? "");
+        const name = String(s.name ?? "");
+        const cat = String(s.category ?? "");
+        return (
+          name.toLowerCase().includes(q) ||
+          id.toLowerCase().includes(q) ||
+          cat.toLowerCase().includes(q)
+        );
+      });
+      return filtered;
+    }
+
+    // No search -> apply category filter
     if (selectedCategory && selectedCategory !== "all") {
-      filtered = filtered.filter(s => s.category === selectedCategory);
+      filtered = filtered.filter((s) => s.category === selectedCategory);
     }
-    if (searchQuery) {
-      const q = searchQuery.toLowerCase();
-      filtered = filtered.filter(s => 
-        s.name.toLowerCase().includes(q) || 
-        s.provider_service_id?.toLowerCase().includes(q)
-      );
-    }
+
     return filtered;
-  }, [services, selectedCategory, searchQuery]);
+  }, [services, selectedCategory, normalizedQuery]);
+
+  // Typing in the search bar should open the Service dropdown so users can pick quickly.
+  useEffect(() => {
+    if (normalizedQuery.length > 0) {
+      setServiceSelectOpen(true);
+    }
+  }, [normalizedQuery]);
+
+  // If user types an exact service number (e.g. 513), auto-select it when unique.
+  useEffect(() => {
+    const q = normalizedQuery;
+    if (!q || q.length < 2) return;
+    if (!/^\d+$/.test(q)) return;
+
+    const matches = services.filter((s) => String(s.provider_service_id ?? "") === q);
+    if (matches.length === 1) {
+      const match = matches[0];
+      setSelectedService(match.id);
+      setSelectedCategory(match.category || "all");
+      setServiceSelectOpen(false);
+    }
+  }, [normalizedQuery, services]);
 
   const service = services.find((s) => s.id === selectedService);
   const qty = parseInt(quantity) || 0;
@@ -144,6 +181,7 @@ const NewOrder = () => {
             placeholder="Search services..."
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
+            onFocus={() => setServiceSelectOpen(true)}
             className="pl-12 h-12 bg-card border-border rounded-full text-base shadow-sm"
           />
         </div>
@@ -177,7 +215,16 @@ const NewOrder = () => {
               Service
             </Label>
             <div className="bg-card rounded-xl border border-border shadow-sm">
-              <Select value={selectedService} onValueChange={setSelectedService} disabled={servicesLoading}>
+              <Select
+                value={selectedService}
+                onValueChange={(val) => {
+                  setSelectedService(val);
+                  setServiceSelectOpen(false);
+                }}
+                open={serviceSelectOpen}
+                onOpenChange={setServiceSelectOpen}
+                disabled={servicesLoading}
+              >
                 <SelectTrigger className="h-auto min-h-12 py-3 border-0 bg-transparent rounded-xl px-4">
                   <SelectValue placeholder={servicesLoading ? "Loading..." : "Choose a service..."}>
                     {service && (
