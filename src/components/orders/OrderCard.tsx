@@ -258,6 +258,21 @@ const OrderCard = ({
           </div>
         </div>
 
+        {/* Drip-Feed Details */}
+        {order.is_drip_feed && order.drip_runs && order.drip_interval && (
+          <div className="flex items-center gap-2 px-3 py-2 rounded-lg bg-accent/10 border border-accent/20">
+            <Zap className="w-4 h-4 text-accent shrink-0" />
+            <div className="flex-1 min-w-0">
+              <p className="text-xs font-medium text-accent">
+                Drip-Feed Delivery
+              </p>
+              <p className="text-[11px] text-muted-foreground">
+                {order.drip_runs} runs × every {order.drip_interval} {order.drip_interval_unit || 'minutes'}
+              </p>
+            </div>
+          </div>
+        )}
+
         {/* Quick Cancel Button for Drip-Feed Orders */}
         {canCancelOrder && order.is_drip_feed && (
           <Button

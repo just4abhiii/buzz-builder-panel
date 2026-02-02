@@ -153,9 +153,47 @@ const NewOrder = () => {
       return;
     }
 
-    // Calculate runs from quantity and quantityPerInterval
+    // Validate drip-feed parameters
     const parsedQtyPerInterval = parseInt(quantityPerInterval) || 0;
+    const parsedInterval = parseInt(dripInterval) || 0;
+    
+    if (dripFeedEnabled) {
+      // Check if service supports drip-feed
+      if (!service.drip_feed_enabled) {
+        toast.error("This service does not support drip-feed delivery");
+        return;
+      }
+      
+      // Validate quantity per interval
+      if (parsedQtyPerInterval < 1) {
+        toast.error("Please enter a valid quantity per interval (at least 1)");
+        return;
+      }
+      
+      if (parsedQtyPerInterval > qty) {
+        toast.error("Quantity per interval cannot exceed total quantity");
+        return;
+      }
+      
+      // Validate interval
+      if (parsedInterval < 1) {
+        toast.error("Please enter a valid interval (at least 1)");
+        return;
+      }
+    }
+
+    // Calculate runs from quantity and quantityPerInterval
     const calculatedRuns = parsedQtyPerInterval > 0 ? Math.ceil(qty / parsedQtyPerInterval) : undefined;
+
+    // Log the order details for debugging
+    console.log("Submitting order:", {
+      service_id: selectedService,
+      quantity: qty,
+      is_drip_feed: dripFeedEnabled,
+      drip_runs: dripFeedEnabled ? calculatedRuns : undefined,
+      drip_interval: dripFeedEnabled ? parsedInterval : undefined,
+      drip_interval_unit: dripFeedEnabled ? intervalUnit : undefined,
+    });
 
     await createOrder.mutateAsync({
       service_id: selectedService,
@@ -164,7 +202,7 @@ const NewOrder = () => {
       price: totalPrice,
       is_drip_feed: dripFeedEnabled,
       drip_runs: dripFeedEnabled ? calculatedRuns : undefined,
-      drip_interval: dripFeedEnabled ? parseInt(dripInterval) : undefined,
+      drip_interval: dripFeedEnabled ? parsedInterval : undefined,
       drip_interval_unit: dripFeedEnabled ? intervalUnit : undefined,
     });
 
