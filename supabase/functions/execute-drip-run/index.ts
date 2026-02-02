@@ -135,6 +135,8 @@ Deno.serve(async (req) => {
 
       const quantityPerRun = run.quantity_sent || order.drip_quantity_per_run || Math.floor(order.quantity / order.drip_runs)
 
+      console.log(`Drip run ${run.run_number}: Using provider ${provider.id} (${provider.api_url})`)
+
       // Update run to started
       await supabase
         .from('drip_run_logs')

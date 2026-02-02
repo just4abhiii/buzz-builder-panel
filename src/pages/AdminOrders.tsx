@@ -23,6 +23,7 @@ import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { History, Search, Loader2, ExternalLink } from "lucide-react";
 import { format } from "date-fns";
+import { DripRunExecutor } from "@/components/admin/DripRunExecutor";
 
 interface Order {
   id: string;
@@ -125,6 +126,9 @@ export default function AdminOrders() {
             </Badge>
           </div>
         </div>
+
+        {/* Drip-Feed Scheduler */}
+        <DripRunExecutor />
 
         <Card>
           <CardHeader className="px-4 sm:px-6">
