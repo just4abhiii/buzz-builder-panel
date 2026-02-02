@@ -278,7 +278,7 @@ const NewOrder = () => {
               <Input
                 id="link"
                 className="h-10 sm:h-11 rounded-lg border-2 border-primary/20 bg-background text-sm font-medium focus:border-primary/50 transition-colors"
-                placeholder="Account should be public."
+                placeholder="🔗 Paste your link here (Account must be public)"
                 value={link}
                 onChange={(e) => setLink(e.target.value)}
               />
