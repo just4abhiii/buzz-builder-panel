@@ -55,55 +55,59 @@ const CategoryChips = ({ categories, selectedCategory, onSelect }: CategoryChips
     <div className="relative -mx-3 sm:mx-0">
       {/* Gradient fade on edges for mobile */}
       <div className="absolute left-0 top-0 bottom-0 w-4 z-10 pointer-events-none sm:hidden" 
-           style={{ background: "linear-gradient(to right, #0f2744, transparent)" }} />
+           style={{ background: "linear-gradient(to right, hsl(var(--background)), transparent)" }} />
       <div className="absolute right-0 top-0 bottom-0 w-4 z-10 pointer-events-none sm:hidden" 
-           style={{ background: "linear-gradient(to left, #0f2744, transparent)" }} />
+           style={{ background: "linear-gradient(to left, hsl(var(--background)), transparent)" }} />
       
       <div 
-        className="rounded-xl sm:rounded-full p-1 sm:p-1.5 overflow-x-auto scrollbar-hide mx-3 sm:mx-0"
+        className="rounded-full p-1.5 overflow-x-auto scrollbar-hide mx-3 sm:mx-0"
         style={{
-          background: "linear-gradient(135deg, #0f2744 0%, #1a3a5c 100%)"
+          background: "linear-gradient(135deg, #1e3a5c 0%, #0f2744 100%)"
         }}
       >
-        <div className="flex gap-1 min-w-max px-1 sm:px-0">
+        <div className="flex gap-1.5 min-w-max">
           {/* All Chip */}
           <button
             type="button"
             onClick={() => onSelect("all")}
             className={cn(
-              "flex items-center gap-1.5 sm:gap-2 px-3 sm:px-4 py-1.5 sm:py-2 rounded-lg sm:rounded-full text-xs sm:text-sm font-medium transition-all whitespace-nowrap touch-manipulation",
+              "flex items-center gap-2 px-4 py-2 rounded-full text-sm font-medium transition-all whitespace-nowrap",
               selectedCategory === "all"
-                ? "bg-blue-500 text-white"
-                : "text-white/70 hover:text-white hover:bg-white/10"
+                ? "bg-[#3B82F6] text-white shadow-lg"
+                : "text-white/80 hover:text-white hover:bg-white/10"
             )}
           >
-            {selectedCategory === "all" && <CheckCircle className="w-3 h-3 sm:w-4 sm:h-4" />}
+            {selectedCategory === "all" && <CheckCircle className="w-4 h-4" />}
             All
           </button>
           
-          {categories.slice(0, 8).map((cat) => (
-            <button
-              key={cat}
-              type="button"
-              onClick={() => onSelect(cat)}
-              className={cn(
-                "flex items-center gap-1.5 sm:gap-2 px-2.5 sm:px-4 py-1.5 sm:py-2 rounded-lg sm:rounded-full text-xs sm:text-sm font-medium transition-all whitespace-nowrap touch-manipulation",
-                selectedCategory === cat
-                  ? "bg-blue-500 text-white"
-                  : "text-white/70 hover:text-white hover:bg-white/10"
-              )}
-            >
-              <span className={cn(
-                "w-5 h-5 sm:w-6 sm:h-6 rounded-full flex items-center justify-center text-white shrink-0",
-                getCategoryColor(cat)
-              )}>
-                {getCategoryIcon(cat)}
-              </span>
-              <span className="truncate max-w-[80px] sm:max-w-none">
-                {cat.length > 15 ? cat.slice(0, 12) + "..." : cat}
-              </span>
-            </button>
-          ))}
+          {categories.slice(0, 10).map((cat) => {
+            const isSelected = selectedCategory === cat;
+            return (
+              <button
+                key={cat}
+                type="button"
+                onClick={() => onSelect(cat)}
+                className={cn(
+                  "flex items-center gap-2 px-4 py-2 rounded-full text-sm font-medium transition-all whitespace-nowrap",
+                  isSelected
+                    ? cn(getCategoryColor(cat), "text-white shadow-lg")
+                    : "text-white/80 hover:text-white hover:bg-white/10"
+                )}
+              >
+                <span className={cn(
+                  "w-6 h-6 rounded-full flex items-center justify-center shrink-0",
+                  isSelected ? "bg-white/20" : getCategoryColor(cat),
+                  "text-white"
+                )}>
+                  {getCategoryIcon(cat)}
+                </span>
+                <span className="truncate max-w-[100px]">
+                  {cat.length > 15 ? cat.slice(0, 12) + "..." : cat}
+                </span>
+              </button>
+            );
+          })}
         </div>
       </div>
     </div>
