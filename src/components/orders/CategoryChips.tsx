@@ -5,7 +5,12 @@ import {
   Facebook, 
   MessageCircle,
   Globe,
-  CheckCircle
+  CheckCircle,
+  Music2,
+  Twitter,
+  Linkedin,
+  Twitch,
+  Send
 } from "lucide-react";
 
 interface CategoryChipsProps {
@@ -16,19 +21,31 @@ interface CategoryChipsProps {
 
 const getCategoryIcon = (category: string) => {
   const lower = category.toLowerCase();
-  if (lower.includes("instagram")) return <Instagram className="w-3 h-3 sm:w-4 sm:h-4" />;
-  if (lower.includes("youtube")) return <Youtube className="w-3 h-3 sm:w-4 sm:h-4" />;
-  if (lower.includes("facebook")) return <Facebook className="w-3 h-3 sm:w-4 sm:h-4" />;
-  if (lower.includes("telegram")) return <MessageCircle className="w-3 h-3 sm:w-4 sm:h-4" />;
-  return <Globe className="w-3 h-3 sm:w-4 sm:h-4" />;
+  if (lower.includes("instagram")) return <Instagram className="w-3.5 h-3.5 sm:w-4 sm:h-4" />;
+  if (lower.includes("youtube")) return <Youtube className="w-3.5 h-3.5 sm:w-4 sm:h-4" />;
+  if (lower.includes("facebook")) return <Facebook className="w-3.5 h-3.5 sm:w-4 sm:h-4" />;
+  if (lower.includes("telegram")) return <Send className="w-3.5 h-3.5 sm:w-4 sm:h-4" />;
+  if (lower.includes("tiktok")) return <Music2 className="w-3.5 h-3.5 sm:w-4 sm:h-4" />;
+  if (lower.includes("twitter") || lower.includes("x ")) return <Twitter className="w-3.5 h-3.5 sm:w-4 sm:h-4" />;
+  if (lower.includes("linkedin")) return <Linkedin className="w-3.5 h-3.5 sm:w-4 sm:h-4" />;
+  if (lower.includes("twitch")) return <Twitch className="w-3.5 h-3.5 sm:w-4 sm:h-4" />;
+  if (lower.includes("discord")) return <MessageCircle className="w-3.5 h-3.5 sm:w-4 sm:h-4" />;
+  if (lower.includes("spotify")) return <Music2 className="w-3.5 h-3.5 sm:w-4 sm:h-4" />;
+  return <Globe className="w-3.5 h-3.5 sm:w-4 sm:h-4" />;
 };
 
 const getCategoryColor = (category: string) => {
   const lower = category.toLowerCase();
-  if (lower.includes("instagram")) return "bg-gradient-to-r from-pink-500 to-purple-500";
-  if (lower.includes("youtube")) return "bg-red-500";
-  if (lower.includes("facebook")) return "bg-blue-600";
-  if (lower.includes("telegram")) return "bg-sky-500";
+  if (lower.includes("instagram")) return "bg-gradient-to-br from-[#f09433] via-[#e6683c] to-[#bc1888]";
+  if (lower.includes("youtube")) return "bg-[#FF0000]";
+  if (lower.includes("facebook")) return "bg-[#1877F2]";
+  if (lower.includes("telegram")) return "bg-[#0088cc]";
+  if (lower.includes("tiktok")) return "bg-gradient-to-br from-[#00f2ea] to-[#ff0050]";
+  if (lower.includes("twitter") || lower.includes("x ")) return "bg-black";
+  if (lower.includes("linkedin")) return "bg-[#0A66C2]";
+  if (lower.includes("twitch")) return "bg-[#9146FF]";
+  if (lower.includes("discord")) return "bg-[#5865F2]";
+  if (lower.includes("spotify")) return "bg-[#1DB954]";
   return "bg-primary";
 };
 
