@@ -1,5 +1,5 @@
 import { Badge } from "@/components/ui/badge";
-import { ShoppingCart, Zap, Clock, ArrowRight } from "lucide-react";
+import { ShoppingCart, Zap, Clock, ArrowRight, Sparkles } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 interface ServiceCardProps {
@@ -17,11 +17,29 @@ interface ServiceCardProps {
   onOrder?: () => void;
 }
 
-const speedColors = {
-  slow: "bg-warning/15 text-warning border-warning/30",
-  medium: "bg-primary/15 text-primary border-primary/30",
-  fast: "bg-success/15 text-success border-success/30",
-  instant: "bg-accent/15 text-accent border-accent/30",
+const speedConfig = {
+  slow: { 
+    class: "bg-warning/15 text-warning border-warning/40", 
+    label: "Slow" 
+  },
+  medium: { 
+    class: "bg-primary/15 text-primary border-primary/40", 
+    label: "Medium" 
+  },
+  fast: { 
+    class: "bg-success/15 text-success border-success/40", 
+    label: "Fast" 
+  },
+  instant: { 
+    class: "bg-accent/15 text-accent border-accent/40", 
+    label: "Instant" 
+  },
+};
+
+const qualityConfig = {
+  standard: null,
+  premium: { class: "bg-gradient-to-r from-amber-500/15 to-orange-500/15 text-amber-600 border-amber-500/40", icon: "⭐" },
+  ultra: { class: "bg-gradient-to-r from-violet-500/15 to-purple-500/15 text-violet-600 border-violet-500/40", icon: "💎" },
 };
 
 const ServiceCard = ({
@@ -51,44 +69,73 @@ const ServiceCard = ({
     }
   };
 
+  const speedInfo = speedConfig[speed];
+  const qualityInfo = qualityConfig[quality];
+
   return (
     <div
       onClick={handleCardClick}
-      className="group relative bg-card rounded-xl border-2 border-border/60 hover:border-primary/50 p-3 sm:p-4 cursor-pointer transition-all duration-200 active:scale-[0.98] touch-manipulation overflow-hidden"
+      className={cn(
+        "group relative bg-card rounded-2xl border-2 border-border/50 p-4 sm:p-5 cursor-pointer transition-all duration-300 touch-manipulation overflow-hidden",
+        "hover:border-primary/50 hover:shadow-xl hover:-translate-y-1",
+        "bg-gradient-to-b from-card to-secondary/20",
+        quality === "premium" && "border-amber-500/30 hover:border-amber-500/50",
+        quality === "ultra" && "border-violet-500/30 hover:border-violet-500/50"
+      )}
     >
+      {/* Premium/Ultra Glow Effect */}
+      {quality !== "standard" && (
+        <div className={cn(
+          "absolute inset-0 opacity-0 group-hover:opacity-100 transition-opacity duration-500 pointer-events-none",
+          quality === "premium" && "bg-gradient-to-br from-amber-500/10 to-transparent",
+          quality === "ultra" && "bg-gradient-to-br from-violet-500/10 to-transparent"
+        )} />
+      )}
+
       {/* Category Label */}
-      <p className="text-[9px] sm:text-xs font-bold text-primary uppercase tracking-wider mb-1 truncate">
-        {category}
-      </p>
+      <div className="flex items-center gap-2 mb-2">
+        <p className="text-[10px] sm:text-xs font-bold text-primary uppercase tracking-wider truncate">
+          {category}
+        </p>
+        {qualityInfo && (
+          <span className="text-xs">{qualityInfo.icon}</span>
+        )}
+      </div>
 
       {/* Service Name & ID Row */}
-      <div className="flex items-start justify-between gap-2 mb-2">
-        <h3 className="text-xs sm:text-sm font-display font-bold text-foreground leading-snug line-clamp-2 group-hover:text-primary transition-colors flex-1 min-w-0">
+      <div className="flex items-start justify-between gap-2 mb-3">
+        <h3 className="text-sm sm:text-base font-display font-bold text-foreground leading-snug line-clamp-2 group-hover:text-primary transition-colors flex-1 min-w-0">
           {name}
         </h3>
         {serviceNumber && (
-          <Badge variant="outline" className="text-[8px] sm:text-[10px] font-mono font-bold bg-muted/80 border-border px-1.5 py-0.5 shrink-0">
+          <Badge variant="outline" className="text-[9px] sm:text-[10px] font-mono font-bold bg-muted/80 border-border px-1.5 py-0.5 shrink-0">
             #{serviceNumber}
           </Badge>
         )}
       </div>
 
       {/* Speed & Drip Badges */}
-      <div className="flex items-center gap-1 mb-2 flex-wrap">
-        <Badge variant="outline" className={cn("text-[8px] sm:text-[10px] font-bold px-1.5 sm:px-2 py-0.5", speedColors[speed])}>
-          <Zap className="w-2.5 h-2.5 sm:w-3 sm:h-3 mr-0.5" />
-          {speed}
+      <div className="flex items-center gap-1.5 mb-3 flex-wrap">
+        <Badge variant="outline" className={cn("text-[9px] sm:text-[10px] font-bold px-2 py-0.5", speedInfo.class)}>
+          <Zap className="w-3 h-3 mr-0.5" />
+          {speedInfo.label}
         </Badge>
         {dripFeed && (
-          <Badge variant="outline" className="text-[8px] sm:text-[10px] font-bold px-1.5 sm:px-2 py-0.5 bg-accent/15 text-accent border-accent/30">
-            <Clock className="w-2.5 h-2.5 sm:w-3 sm:h-3 mr-0.5" />
+          <Badge variant="outline" className="text-[9px] sm:text-[10px] font-bold px-2 py-0.5 bg-accent/15 text-accent border-accent/40">
+            <Clock className="w-3 h-3 mr-0.5" />
             Drip
+          </Badge>
+        )}
+        {qualityInfo && (
+          <Badge variant="outline" className={cn("text-[9px] sm:text-[10px] font-bold px-2 py-0.5", qualityInfo.class)}>
+            <Sparkles className="w-3 h-3 mr-0.5" />
+            {quality}
           </Badge>
         )}
       </div>
 
       {/* Quantity Range */}
-      <p className="text-[10px] sm:text-xs text-muted-foreground mb-2 sm:mb-3">
+      <p className="text-[10px] sm:text-xs text-muted-foreground mb-3 sm:mb-4">
         <span className="font-medium">Qty:</span>{" "}
         <span className="font-semibold text-foreground">
           {minQty.toLocaleString()} - {maxQty.toLocaleString()}
@@ -98,17 +145,22 @@ const ServiceCard = ({
       {/* Price & Order Button */}
       <div className="flex items-end justify-between gap-2">
         <div className="min-w-0">
-          <p className="text-lg sm:text-xl font-display font-extrabold text-primary leading-none">
+          <p className="text-xl sm:text-2xl font-display font-extrabold text-primary leading-none">
             ${price.toFixed(4)}
           </p>
           <p className="text-[9px] sm:text-[10px] text-muted-foreground font-medium mt-0.5">per 1000</p>
         </div>
         <button
           onClick={handleButtonClick}
-          className="flex items-center gap-1 bg-primary hover:bg-primary/90 text-primary-foreground font-bold text-[10px] sm:text-xs px-2.5 sm:px-3 py-1.5 sm:py-2 rounded-lg shadow-lg shadow-primary/25 transition-all duration-200 touch-manipulation min-h-[32px] sm:min-h-[36px]"
+          className={cn(
+            "flex items-center gap-1.5 font-bold text-[11px] sm:text-xs px-3 sm:px-4 py-2 sm:py-2.5 rounded-xl shadow-lg transition-all duration-300 touch-manipulation min-h-[36px] sm:min-h-[40px]",
+            "bg-gradient-to-r from-primary to-primary/90 text-primary-foreground",
+            "hover:shadow-xl hover:scale-105 hover:-translate-y-0.5",
+            "shadow-primary/30"
+          )}
         >
-          <ShoppingCart className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
-          <ArrowRight className="w-3 h-3 sm:w-3.5 sm:h-3.5" />
+          <ShoppingCart className="w-4 h-4" />
+          <ArrowRight className="w-3.5 h-3.5" />
         </button>
       </div>
     </div>

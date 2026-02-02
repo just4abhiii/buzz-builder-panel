@@ -83,58 +83,60 @@ const Landing = () => {
     <div className="min-h-screen bg-background overflow-x-hidden w-full max-w-full">
       <Navbar />
 
-      {/* Hero Section - Clean & Bold */}
-      <section className="relative pt-20 sm:pt-24 md:pt-28 pb-10 sm:pb-16 md:pb-20 px-4">
-        {/* Subtle Background */}
+      {/* Hero Section - Premium & Bold */}
+      <section className="relative pt-24 sm:pt-28 md:pt-32 pb-12 sm:pb-20 md:pb-24 px-4">
+        {/* Mesh Background */}
         <div className="absolute inset-0 overflow-hidden pointer-events-none">
-          <div className="absolute top-20 right-0 w-[300px] sm:w-[400px] lg:w-[600px] h-[300px] sm:h-[400px] lg:h-[600px] bg-primary/5 rounded-full blur-[80px] sm:blur-[120px]" />
-          <div className="absolute bottom-0 left-0 w-[250px] sm:w-[350px] lg:w-[500px] h-[250px] sm:h-[350px] lg:h-[500px] bg-accent/5 rounded-full blur-[60px] sm:blur-[100px]" />
+          <div className="absolute top-0 right-0 w-[400px] sm:w-[600px] lg:w-[900px] h-[400px] sm:h-[600px] lg:h-[900px] bg-gradient-to-bl from-primary/8 via-accent/5 to-transparent rounded-full blur-[100px] sm:blur-[150px]" />
+          <div className="absolute bottom-0 left-0 w-[300px] sm:w-[500px] lg:w-[700px] h-[300px] sm:h-[500px] lg:h-[700px] bg-gradient-to-tr from-accent/8 via-primary/5 to-transparent rounded-full blur-[80px] sm:blur-[120px]" />
+          <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[600px] h-[600px] bg-gradient-radial from-primary/5 to-transparent rounded-full blur-[100px] opacity-50" />
         </div>
 
         <div className="container relative mx-auto px-0 sm:px-6 lg:px-8 max-w-6xl">
           {/* Main Content */}
-          <div className="text-center max-w-4xl mx-auto mb-8 sm:mb-12 lg:mb-16">
-            {/* Badge */}
-            <div className="inline-flex items-center gap-2 px-3 sm:px-4 py-1.5 sm:py-2 rounded-full bg-primary/10 border border-primary/20 text-primary text-xs sm:text-sm font-semibold mb-4 sm:mb-6">
-              <div className="w-1.5 h-1.5 sm:w-2 sm:h-2 rounded-full bg-success animate-pulse" />
+          <div className="text-center max-w-4xl mx-auto mb-10 sm:mb-16 lg:mb-20">
+            {/* Premium Badge */}
+            <div className="inline-flex items-center gap-2 px-4 sm:px-5 py-2 sm:py-2.5 rounded-full bg-gradient-to-r from-primary/15 to-accent/15 border border-primary/30 text-primary text-xs sm:text-sm font-bold mb-6 sm:mb-8 shadow-lg shadow-primary/10">
+              <div className="w-2 h-2 rounded-full bg-success animate-pulse shadow-lg shadow-success/50" />
               #1 Trusted SMM Panel in India
+              <Zap className="w-3.5 h-3.5" />
             </div>
 
-            {/* Headline */}
-            <h1 className="text-3xl sm:text-4xl md:text-5xl lg:text-6xl xl:text-7xl font-display font-bold text-foreground leading-[1.1] mb-4 sm:mb-6 tracking-tight px-2">
+            {/* Headline - Enhanced */}
+            <h1 className="text-4xl sm:text-5xl md:text-6xl lg:text-7xl xl:text-8xl font-display font-bold text-foreground leading-[1.05] mb-6 sm:mb-8 tracking-tight px-2">
               Grow Your
-              <span className="block gradient-text">Social Media</span>
+              <span className="block gradient-text drop-shadow-sm">Social Media</span>
               <span className="block text-foreground">Like Never Before</span>
             </h1>
 
             {/* Subtitle */}
-            <p className="text-base sm:text-lg md:text-xl text-muted-foreground max-w-xl sm:max-w-2xl mx-auto mb-6 sm:mb-8 leading-relaxed px-4">
+            <p className="text-lg sm:text-xl md:text-2xl text-muted-foreground max-w-xl sm:max-w-2xl mx-auto mb-8 sm:mb-10 leading-relaxed px-4">
               Cheapest prices. Fastest delivery. Real results.
-              <span className="block mt-1 text-foreground font-medium">
+              <span className="block mt-2 text-foreground font-semibold">
                 Join 100,000+ customers growing with us.
               </span>
             </p>
 
-            {/* CTA */}
-            <div className="flex flex-col sm:flex-row items-center justify-center gap-3 sm:gap-4 mb-8 sm:mb-10 px-4">
-              <Button variant="hero" size="lg" asChild className="w-full sm:w-auto text-sm sm:text-base h-12 sm:h-14 touch-manipulation">
-                <Link to="/register" className="gap-2">
+            {/* CTA - Enhanced */}
+            <div className="flex flex-col sm:flex-row items-center justify-center gap-4 sm:gap-5 mb-10 sm:mb-12 px-4">
+              <Button variant="hero" size="xl" asChild className="w-full sm:w-auto text-base sm:text-lg h-14 sm:h-16 touch-manipulation">
+                <Link to="/register" className="gap-3">
                   Start Growing Now
-                  <ArrowRight className="w-4 h-4 sm:w-5 sm:h-5" />
+                  <ArrowRight className="w-5 h-5 sm:w-6 sm:h-6" />
                 </Link>
               </Button>
-              <Button variant="outline" size="lg" asChild className="w-full sm:w-auto gap-2 h-12 sm:h-14 touch-manipulation">
+              <Button variant="outline" size="xl" asChild className="w-full sm:w-auto gap-2 h-14 sm:h-16 touch-manipulation border-2 hover:border-primary/50">
                 <Link to="/services">
                   View All Services
                 </Link>
               </Button>
             </div>
 
-            {/* Trust Points */}
-            <div className="flex flex-wrap items-center justify-center gap-x-4 sm:gap-x-6 gap-y-2 text-xs sm:text-sm text-muted-foreground px-2">
+            {/* Trust Points - Enhanced */}
+            <div className="flex flex-wrap items-center justify-center gap-x-6 sm:gap-x-8 gap-y-3 text-sm sm:text-base text-muted-foreground px-2">
               {["No Password Needed", "Instant Start", "Money Back", "Secure"].map((item) => (
-                <span key={item} className="flex items-center gap-1 sm:gap-1.5">
-                  <CheckCircle2 className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-success shrink-0" />
+                <span key={item} className="flex items-center gap-2 font-medium">
+                  <CheckCircle2 className="w-4 h-4 sm:w-5 sm:h-5 text-success shrink-0" />
                   {item}
                 </span>
               ))}
@@ -181,51 +183,51 @@ const Landing = () => {
             </div>
           </div>
 
-          {/* Stats Grid */}
-          <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4 max-w-4xl mx-auto px-2">
-            {stats.map((stat) => (
+          {/* Stats Grid - Enhanced */}
+          <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-5 max-w-5xl mx-auto px-2">
+            {stats.map((stat, idx) => (
               <div
                 key={stat.label}
-                className="text-center p-4 sm:p-6 rounded-xl sm:rounded-2xl bg-card border border-border/60 shadow-md sm:shadow-lg hover:shadow-xl hover:border-primary/30 transition-all group"
+                className="text-center p-5 sm:p-7 rounded-2xl bg-card border-2 border-border/50 shadow-lg hover:shadow-xl hover:border-primary/40 hover:-translate-y-1 transition-all duration-300 group bg-gradient-to-b from-card to-secondary/30"
               >
-                <div className="w-10 h-10 sm:w-12 sm:h-12 mx-auto mb-2 sm:mb-3 rounded-lg sm:rounded-xl bg-primary/10 flex items-center justify-center text-primary group-hover:scale-110 transition-transform">
+                <div className="w-12 h-12 sm:w-14 sm:h-14 mx-auto mb-3 sm:mb-4 rounded-xl bg-gradient-to-br from-primary to-accent flex items-center justify-center text-white shadow-lg shadow-primary/30 group-hover:scale-110 transition-transform duration-300">
                   {stat.icon}
                 </div>
-                <p className="text-2xl sm:text-3xl lg:text-4xl font-display font-bold gradient-text mb-0.5 sm:mb-1">
+                <p className="text-3xl sm:text-4xl lg:text-5xl font-display font-bold gradient-text mb-1 sm:mb-2">
                   {stat.value}
                 </p>
-                <p className="text-xs sm:text-sm text-muted-foreground">{stat.label}</p>
+                <p className="text-sm sm:text-base text-muted-foreground font-medium">{stat.label}</p>
               </div>
             ))}
           </div>
         </div>
       </section>
 
-      {/* Features Section - Simple Grid */}
-      <section className="py-16 sm:py-24 bg-secondary/30">
+      {/* Features Section - Premium Grid */}
+      <section className="py-20 sm:py-28 bg-gradient-to-b from-secondary/40 to-background">
         <div className="container mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="text-center mb-12">
-            <h2 className="text-3xl sm:text-4xl md:text-5xl font-display font-bold text-foreground mb-4">
+          <div className="text-center mb-14 sm:mb-16">
+            <h2 className="text-3xl sm:text-4xl md:text-5xl lg:text-6xl font-display font-bold text-foreground mb-5">
               Why Choose <span className="gradient-text">{BRAND_NAME}</span>?
             </h2>
-            <p className="text-lg text-muted-foreground max-w-xl mx-auto">
+            <p className="text-lg sm:text-xl text-muted-foreground max-w-2xl mx-auto">
               We make social media growth simple, fast, and affordable.
             </p>
           </div>
 
-          <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-6 max-w-5xl mx-auto">
-            {features.map((feature) => (
+          <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-6 sm:gap-8 max-w-6xl mx-auto">
+            {features.map((feature, idx) => (
               <div
                 key={feature.title}
-                className="p-6 rounded-2xl bg-card border border-border/60 hover:border-primary/40 shadow-sm hover:shadow-lg transition-all text-center group"
+                className="p-7 sm:p-8 rounded-2xl bg-card border-2 border-border/50 hover:border-primary/40 shadow-lg hover:shadow-xl hover:-translate-y-2 transition-all duration-300 text-center group bg-gradient-to-b from-card to-secondary/20"
               >
-                <div className={`w-16 h-16 mx-auto mb-4 rounded-2xl ${feature.bg} flex items-center justify-center ${feature.color} group-hover:scale-110 transition-transform`}>
+                <div className={`w-16 h-16 sm:w-20 sm:h-20 mx-auto mb-5 sm:mb-6 rounded-2xl ${feature.bg} flex items-center justify-center ${feature.color} group-hover:scale-110 transition-transform duration-300 shadow-lg`}>
                   {feature.icon}
                 </div>
-                <h3 className="text-lg font-display font-bold text-foreground mb-2">
+                <h3 className="text-lg sm:text-xl font-display font-bold text-foreground mb-3">
                   {feature.title}
                 </h3>
-                <p className="text-sm text-muted-foreground">
+                <p className="text-sm sm:text-base text-muted-foreground">
                   {feature.description}
                 </p>
               </div>

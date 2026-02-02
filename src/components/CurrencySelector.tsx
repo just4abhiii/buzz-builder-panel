@@ -34,26 +34,26 @@ export const CurrencySelector = () => {
   return (
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
-        <Button variant="ghost" size="sm" className="gap-2 px-3">
-          <span className="text-base">{selectedCurrency?.symbol || "$"}</span>
+        <Button variant="ghost" size="icon" className="gap-2 px-3 w-auto h-10 rounded-xl hover:bg-secondary/80">
+          <span className="text-base font-semibold">{selectedCurrency?.symbol || "$"}</span>
           <span className="hidden sm:inline text-sm font-medium">{selectedCode}</span>
           <ChevronDown className="w-3 h-3 opacity-50" />
         </Button>
       </DropdownMenuTrigger>
-      <DropdownMenuContent align="end" className="w-56 max-h-80 overflow-auto">
+      <DropdownMenuContent align="end" className="w-60 max-h-80 overflow-auto p-2 rounded-xl shadow-xl border-2 border-border/50">
         {currencies.map((currency) => (
           <DropdownMenuItem
             key={currency.code}
             onClick={() => handleSelect(currency.code)}
             className={cn(
-              "flex items-center justify-between cursor-pointer",
-              currency.code === selectedCode && "bg-primary/10"
+              "flex items-center justify-between cursor-pointer rounded-lg py-2.5 px-3",
+              currency.code === selectedCode && "bg-primary/10 border-l-2 border-primary"
             )}
           >
             <div className="flex items-center gap-3">
-              <span className="text-lg w-6">{currency.symbol}</span>
+              <span className="text-lg w-7 text-center">{currency.symbol}</span>
               <div>
-                <p className="font-medium">{currency.code}</p>
+                <p className="font-semibold">{currency.code}</p>
                 <p className="text-xs text-muted-foreground">{currency.name}</p>
               </div>
             </div>

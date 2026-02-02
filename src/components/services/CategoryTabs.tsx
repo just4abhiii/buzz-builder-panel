@@ -127,34 +127,44 @@ const CategoryTabs = ({ activeCategory, onCategoryChange, serviceCounts }: Categ
             key={category.id}
             onClick={() => onCategoryChange(category.id)}
             className={cn(
-              "relative flex items-center gap-1.5 sm:gap-2 px-3 sm:px-4 py-2 sm:py-2.5 rounded-full text-xs sm:text-sm font-medium transition-all duration-200 shrink-0 touch-manipulation border-2",
+              "relative flex items-center gap-1.5 sm:gap-2 px-3 sm:px-4 py-2.5 sm:py-3 rounded-xl text-xs sm:text-sm font-semibold transition-all duration-300 shrink-0 touch-manipulation",
               isActive
-                ? "text-white border-transparent"
-                : "text-muted-foreground hover:bg-secondary hover:text-foreground active:scale-[0.98] border-border/50 bg-card/50"
+                ? "text-white border-transparent shadow-lg"
+                : "text-muted-foreground hover:bg-secondary/80 hover:text-foreground active:scale-[0.97] border-2 border-border/40 bg-card/80 backdrop-blur-sm"
             )}
           >
             {isActive && (
               <motion.div
                 layoutId="activeCategory"
-                className={cn("absolute inset-0 bg-gradient-to-r rounded-full", category.color)}
-                transition={{ type: "spring", bounce: 0.2, duration: 0.6 }}
+                className={cn(
+                  "absolute inset-0 bg-gradient-to-r rounded-xl shadow-lg",
+                  category.color
+                )}
+                style={{
+                  boxShadow: `0 8px 24px hsl(var(--primary) / 0.3)`,
+                }}
+                transition={{ type: "spring", bounce: 0.2, duration: 0.5 }}
               />
             )}
             <span className="relative z-10 flex items-center gap-1.5 sm:gap-2">
               {!isActive && (
                 <span className={cn(
-                  "w-6 h-6 rounded-full flex items-center justify-center bg-gradient-to-r",
+                  "w-7 h-7 rounded-lg flex items-center justify-center bg-gradient-to-r shadow-md",
                   category.color
                 )}>
                   <span className="text-white">{category.icon}</span>
                 </span>
               )}
-              {isActive && category.icon}
+              {isActive && (
+                <span className="w-5 h-5 flex items-center justify-center">
+                  {category.icon}
+                </span>
+              )}
               <span>{category.name}</span>
               {serviceCounts && category.id !== "all" && count > 0 && (
                 <span className={cn(
-                  "text-[10px] px-1.5 py-0.5 rounded-full",
-                  isActive ? "bg-white/20" : "bg-muted"
+                  "text-[10px] px-2 py-0.5 rounded-full font-bold",
+                  isActive ? "bg-white/25" : "bg-muted/80"
                 )}>
                   {count}
                 </span>
