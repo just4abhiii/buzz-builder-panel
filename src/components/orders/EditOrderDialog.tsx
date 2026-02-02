@@ -18,7 +18,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import { Edit2, Loader2, Clock, AlertCircle, Zap, RefreshCw } from "lucide-react";
+import { Edit2, Loader2, Clock, AlertCircle, Zap, RefreshCw, XCircle } from "lucide-react";
 import { useUpdateOrder } from "@/hooks/useUpdateOrder";
 import { Order } from "@/hooks/useOrders";
 
@@ -34,6 +34,7 @@ const EditOrderDialog = ({ order, open, onOpenChange }: EditOrderDialogProps) =>
   const [dripInterval, setDripInterval] = useState("");
   const [intervalUnit, setIntervalUnit] = useState<"minutes" | "hours" | "days">("minutes");
   const [quantityPerRun, setQuantityPerRun] = useState("");
+  const [errorMessage, setErrorMessage] = useState<string | null>(null);
   
   const updateOrder = useUpdateOrder();
 
@@ -51,6 +52,13 @@ const EditOrderDialog = ({ order, open, onOpenChange }: EditOrderDialogProps) =>
     }
   }, [order]);
 
+  // Clear error when dialog opens/closes
+  useEffect(() => {
+    if (open) {
+      setErrorMessage(null);
+    }
+  }, [open]);
+
   if (!order) return null;
 
   const canEdit = order.status === "pending" || 
@@ -59,6 +67,9 @@ const EditOrderDialog = ({ order, open, onOpenChange }: EditOrderDialogProps) =>
   const handleSave = async () => {
     const runs = parseInt(dripRuns) || 0;
     const qtyPerRun = parseInt(quantityPerRun) || 0;
+
+    // Clear previous error
+    setErrorMessage(null);
 
     try {
       await updateOrder.mutateAsync({
@@ -70,9 +81,11 @@ const EditOrderDialog = ({ order, open, onOpenChange }: EditOrderDialogProps) =>
         drip_quantity_per_run: dripEnabled ? qtyPerRun : null,
       });
       onOpenChange(false);
-    } catch {
-      // Error toast is handled by the mutation's onError.
-      // Catch to avoid an unhandled promise rejection that can trigger the app error overlay.
+    } catch (err) {
+      // Show error in dialog instead of just toast
+      const message = err instanceof Error ? err.message : "Failed to update order";
+      setErrorMessage(message);
+      // Toast is also shown by the mutation's onError
     }
   };
 
@@ -92,6 +105,25 @@ const EditOrderDialog = ({ order, open, onOpenChange }: EditOrderDialogProps) =>
             Modify drip-feed settings for order #{order.id.slice(0, 8)}
           </DialogDescription>
         </DialogHeader>
+
+        {/* Error Banner */}
+        {errorMessage && (
+          <div className="flex items-start gap-3 p-3 rounded-lg bg-destructive/10 border border-destructive/20">
+            <XCircle className="w-5 h-5 text-destructive mt-0.5 shrink-0" />
+            <div className="flex-1">
+              <p className="text-sm text-destructive font-medium">Update Failed</p>
+              <p className="text-xs text-muted-foreground mt-1">{errorMessage}</p>
+            </div>
+            <Button
+              variant="ghost"
+              size="sm"
+              className="h-6 px-2 text-xs"
+              onClick={() => setErrorMessage(null)}
+            >
+              Dismiss
+            </Button>
+          </div>
+        )}
 
         {!canEdit ? (
           <div className="py-6">
@@ -115,6 +147,18 @@ const EditOrderDialog = ({ order, open, onOpenChange }: EditOrderDialogProps) =>
                 Original: {order.quantity.toLocaleString()} items • ${Number(order.price).toFixed(2)}
               </p>
             </div>
+
+            {/* Provider Warning for active orders */}
+            {order.provider_order_id && (
+              <div className="flex items-start gap-2 p-2 rounded-lg bg-amber-500/10 border border-amber-500/20 text-xs">
+                <AlertCircle className="w-4 h-4 text-amber-500 mt-0.5 shrink-0" />
+                <p className="text-amber-700 dark:text-amber-400">
+                  <strong>Note:</strong> This order is already submitted to the provider. 
+                  Editing will attempt to cancel and replace it. If the provider doesn't allow cancellation, 
+                  you may need to wait for the current order to complete.
+                </p>
+              </div>
+            )}
 
             {/* Drip Feed Toggle */}
             <div className="flex items-center justify-between">
