@@ -59,8 +59,8 @@ const RecentOrdersSidebar = () => {
       </div>
 
       <div className="divide-y divide-border max-h-[400px] sm:max-h-[600px] overflow-y-auto">
-        {recentOrders.map((order) => (
-          <OrderItem key={order.id} order={order} />
+        {recentOrders.map((order, index) => (
+          <OrderItem key={order.id} order={order} orderNumber={orders.length - index} />
         ))}
       </div>
 
@@ -80,7 +80,7 @@ const RecentOrdersSidebar = () => {
   );
 };
 
-const OrderItem = ({ order }: { order: Order }) => {
+const OrderItem = ({ order, orderNumber }: { order: Order; orderNumber: number }) => {
   const navigate = useNavigate();
 
   return (
@@ -88,10 +88,12 @@ const OrderItem = ({ order }: { order: Order }) => {
       {/* Header Row */}
       <div className="flex items-start justify-between gap-2">
         <div className="flex items-center gap-1.5 sm:gap-2 min-w-0">
-          <FileText className="w-4 h-4 sm:w-5 sm:h-5 text-muted-foreground shrink-0" />
-          <span className="font-mono font-bold text-foreground text-xs sm:text-sm truncate">
-            {order.id.slice(0, 7)}
-          </span>
+          <div className="flex items-center gap-1 px-2 py-0.5 rounded bg-primary/10 border border-primary/20">
+            <FileText className="w-3 h-3 text-primary" />
+            <span className="font-mono font-bold text-primary text-[10px] sm:text-xs">
+              #{orderNumber}
+            </span>
+          </div>
         </div>
         <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
           <span className="font-bold text-foreground text-xs sm:text-sm">₹{order.price.toFixed(2)}</span>
@@ -112,11 +114,16 @@ const OrderItem = ({ order }: { order: Order }) => {
         <span className="truncate">{order.link}</span>
       </a>
 
-      {/* Quantity + Service */}
-      <div className="flex items-center gap-1.5 sm:gap-2">
+      {/* Quantity + Service with ID */}
+      <div className="flex items-center gap-1.5 sm:gap-2 flex-wrap">
         <Badge variant="outline" className="text-[10px] sm:text-xs font-bold bg-primary/10 text-primary border-primary/30 px-1.5 sm:px-2">
           {order.quantity.toLocaleString()}
         </Badge>
+        {order.services?.provider_service_id && (
+          <Badge variant="secondary" className="text-[9px] sm:text-[10px] font-mono px-1 py-0 bg-muted">
+            #{order.services.provider_service_id}
+          </Badge>
+        )}
         <span className="text-[10px] sm:text-sm text-muted-foreground line-clamp-1">
           {order.services?.name || "Service"}
         </span>

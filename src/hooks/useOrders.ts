@@ -24,6 +24,7 @@ export interface Order {
   services?: {
     name: string;
     category: string;
+    provider_service_id: string | null;
   };
 }
 
@@ -52,7 +53,8 @@ export const useOrders = () => {
           *,
           services (
             name,
-            category
+            category,
+            provider_service_id
           )
         `)
         .eq("user_id", user.id)
