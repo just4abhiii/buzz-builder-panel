@@ -1,121 +1,183 @@
 
-# Plan: Unified Template System
+
+# Plan: Change Drip-Feed from "Batches" to "Quantity per Interval"
 
 ## Overview
-Currently there are two separate template systems that are not connected:
-1. **Save as Template** button saves to `order_templates` table
-2. **Quick Presets** in drip-feed section uses `user_speed_templates` table
 
-This plan will unify them so:
-- New templates created via "Save as Template" appear in Quick Presets
-- Editing templates from Order page updates them in Settings page too
-- Single source of truth for all user templates
+Currently the drip-feed system asks users to set number of **batches**. The user wants to change this to a simpler model where users set **quantity per interval** - how much to deliver in each time period.
 
----
+**Current flow:**
+- Total quantity: 1000
+- Batches: 10
+- Interval: 30 min
+- Result: 100 per batch, delivered every 30 min
 
-## Implementation Steps
-
-### Step 1: Update SaveTemplateDialog
-Modify the "Save as Template" dialog to save to `user_speed_templates` table instead of `order_templates`.
-
-**Changes:**
-- Import `useCreateUserSpeedTemplate` from `useUserSpeedTemplates.ts`
-- Change the save logic to create a user speed template
-- Add icon and color selection options (optional, can default to "zap" and "primary")
-
-### Step 2: Add Query Cache Invalidation
-Ensure when a template is created, edited, or deleted, the Quick Presets grid updates immediately.
-
-**Changes:**
-- The hooks already invalidate `["user-speed-templates"]` query key
-- Both Settings page and Order page use the same hook, so changes will sync automatically
-
-### Step 3: Verify Edit Flow
-The `EditSpeedTemplateDialog` already uses `useUpdateUserSpeedTemplate` and `useDeleteUserSpeedTemplate` hooks that:
-- Update/delete from `user_speed_templates` table
-- Invalidate the cache so both pages stay in sync
+**New flow:**
+- Total quantity: 1000  
+- Quantity per interval: 100
+- Interval: 30 min
+- Result: 10 runs (auto-calculated), 100 delivered every 30 min
 
 ---
 
-## Technical Details
-
-### Files to Modify
+## Files to Modify
 
 | File | Changes |
 |------|---------|
-| `src/components/orders/SaveTemplateDialog.tsx` | Switch from `order_templates` to `user_speed_templates` |
+| `src/components/orders/DripFeedSection.tsx` | Replace "Batches" with "Quantity" input, remove Delivery Preview |
+| `src/hooks/useUserSpeedTemplates.ts` | Change `runs` to `quantity_per_interval` in interface |
+| `src/components/settings/CreateSpeedTemplateDialog.tsx` | Replace "Batches" with "Quantity" field |
+| `src/components/orders/EditSpeedTemplateDialog.tsx` | Replace "Batches" with "Quantity" field |
+| `src/components/settings/SpeedTemplateCard.tsx` | Update display from "Batches" to "Quantity" |
+| Database migration | Rename/add column `quantity_per_interval` |
 
-### Code Changes
+---
 
-**SaveTemplateDialog.tsx:**
+## Technical Changes
+
+### 1. DripFeedSection.tsx
+
+**Remove:**
+- "Batches" input field
+- "Delivery Preview" section (entire block with Per batch, Batches, Every, Total grid)
+
+**Add:**
+- "Quantity" input - how much to deliver per interval
+- Auto-calculate runs internally: `runs = Math.ceil(totalQuantity / quantityPerInterval)`
+
+**Props change:**
 ```tsx
-// Change import
-- import { useCreateTemplate, CreateTemplateInput } from "@/hooks/useOrderTemplates";
-+ import { useCreateUserSpeedTemplate } from "@/hooks/useUserSpeedTemplates";
+// Before
+runs: string;
+onRunsChange: (runs: string) => void;
 
-// Update the hook usage
-- const createTemplate = useCreateTemplate();
-+ const createSpeedTemplate = useCreateUserSpeedTemplate();
-
-// Update save handler to create speed template
-const handleSave = async () => {
-  if (!name.trim()) return;
-
-  await createSpeedTemplate.mutateAsync({
-    name: name.trim(),
-    runs: templateData.drip_runs || 5,
-    interval_value: templateData.drip_interval || 30,
-    interval_unit: templateData.drip_interval_unit || "minutes",
-    icon: "zap",          // Default icon
-    color: "primary",     // Default color
-    service_id: templateData.service_id || null,
-  });
-
-  setName("");
-  onOpenChange(false);
-};
+// After  
+quantityPerInterval: string;
+onQuantityPerIntervalChange: (qty: string) => void;
 ```
 
-### Interface Update
-Update the props interface to match the new data structure:
+### 2. Template System
+
+**Change template structure from:**
 ```tsx
-interface SaveTemplateDialogProps {
-  open: boolean;
-  onOpenChange: (open: boolean) => void;
-  templateData: {
-    service_id?: string;
-    drip_runs?: number;
-    drip_interval?: number;
-    drip_interval_unit?: "minutes" | "hours" | "days";
-  };
+{
+  runs: number;           // e.g., 10 batches
+  interval_value: number; // e.g., 30
+  interval_unit: "minutes" | "hours" | "days";
 }
 ```
 
+**To:**
+```tsx
+{
+  quantity_per_interval: number;  // e.g., 100 views per interval
+  interval_value: number;         // e.g., 30
+  interval_unit: "minutes" | "hours" | "days";
+}
+```
+
+### 3. Quick Presets
+
+**Update default presets:**
+```tsx
+// Before
+{ name: "Fast", runs: 5, interval: 30, unit: "minutes" }
+
+// After
+{ name: "Fast", quantityPerInterval: 100, interval: 30, unit: "minutes" }
+```
+
+### 4. Order Submission
+
+When placing order, calculate runs from quantity:
+```tsx
+const runsToSend = Math.ceil(totalQuantity / quantityPerInterval);
+
+await createOrder.mutateAsync({
+  drip_runs: runsToSend,
+  drip_interval: interval,
+  drip_interval_unit: intervalUnit,
+});
+```
+
 ---
 
-## User Flow After Implementation
+## UI Changes
 
-1. **Create Template from Order Page:**
-   - User configures drip-feed settings (88 batches, 30 min interval)
-   - Clicks "Save as Template" button
-   - Enters name → Saves
-   - New template instantly appears in Quick Presets grid
+### DripFeedSection New Layout
 
-2. **Edit Template from Order Page:**
-   - User hovers over their template in Quick Presets
-   - Clicks edit (pencil) button
-   - Makes changes → Saves
-   - Template updates in both Order page AND Settings page
+```text
+┌─────────────────────────────────────────┐
+│ 🌊 Drip-Feed Delivery           [ON/OFF]│
+│    ✨ Natural delivery enabled           │
+├─────────────────────────────────────────┤
+│ ⚡ Quick Presets                          │
+│ ┌─────┐ ┌─────────┐ ┌───────┐            │
+│ │Fast │ │ Natural │ │ Safe  │            │
+│ │100  │ │  50/2hr │ │25/day │            │
+│ └─────┘ └─────────┘ └───────┘            │
+│                                          │
+│ ⏱️ Custom Settings                        │
+│ ┌──────────────┐ ┌──────────────────────┐│
+│ │ Quantity     │ │ Interval             ││
+│ │ [100     ]   │ │ [30] [Minutes ▼]     ││
+│ └──────────────┘ └──────────────────────┘│
+└─────────────────────────────────────────┘
+```
 
-3. **Delete Template:**
-   - User can delete from either Order page or Settings page
-   - Template removed from both locations
+**Removed:** Delivery Preview box
+
+### Template Dialog New Layout
+
+```text
+┌───────────────────────────────────┐
+│ Create Speed Template              │
+├───────────────────────────────────┤
+│ Template Name                      │
+│ [Ultra Fast Boost              ]   │
+│                                    │
+│ Quantity per Interval  │ Interval  │
+│ [100              ]    │ [30][Min] │
+│                                    │
+│ Icon: [⚡][🚀][📈][🛡️]...           │
+│ Color: [●][●][●][●][●]             │
+│                                    │
+│ Preview:                           │
+│ ⚡ Ultra Fast Boost                 │
+│    100/interval × 30 min           │
+│                                    │
+│ [Cancel]          [Create Template]│
+└───────────────────────────────────┘
+```
 
 ---
 
-## Benefits
+## Database Migration
 
-- Single source of truth for templates
-- Real-time sync between Order page and Settings page
-- No duplicate data in database
-- Cleaner, more maintainable code
+Add new column and migrate data:
+
+```sql
+-- Add new column for quantity per interval
+ALTER TABLE user_speed_templates 
+ADD COLUMN quantity_per_interval integer DEFAULT 100;
+
+-- Optionally keep runs for backward compatibility
+-- or rename runs to be used differently
+```
+
+---
+
+## User Experience
+
+**Before:**
+1. User enters 1000 quantity
+2. User thinks "How many batches?" (confusing)
+3. Enters 10 batches
+4. Has to check preview to see 100 per batch
+
+**After:**
+1. User enters 1000 quantity  
+2. User thinks "100 per interval sounds good"
+3. Enters 100 quantity, 30 min interval
+4. Done! System figures out 10 runs automatically
+
