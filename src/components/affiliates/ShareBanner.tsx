@@ -1,6 +1,7 @@
 import { Copy, Gift, Sparkles } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { toast } from "sonner";
+import { BRAND_URL } from "@/lib/brand";
 
 interface ShareBannerProps {
   referralCode: string;
@@ -8,7 +9,7 @@ interface ShareBannerProps {
 }
 
 const ShareBanner = ({ referralCode, commissionRate }: ShareBannerProps) => {
-  const referralLink = `${window.location.origin}/ref/${referralCode}`;
+  const referralLink = `${BRAND_URL}/ref/${referralCode}`;
 
   const copyToClipboard = () => {
     navigator.clipboard.writeText(referralLink);
