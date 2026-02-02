@@ -103,27 +103,27 @@ const CategoryChips = ({ categories, selectedCategory, onSelect }: CategoryChips
   return (
     <div className="relative -mx-3 sm:mx-0">
       {/* Gradient fade on edges for mobile */}
-      <div className="absolute left-0 top-0 bottom-0 w-4 z-10 pointer-events-none sm:hidden" 
+      <div className="absolute left-0 top-0 bottom-0 w-6 z-10 pointer-events-none sm:hidden" 
            style={{ background: "linear-gradient(to right, hsl(var(--background)), transparent)" }} />
-      <div className="absolute right-0 top-0 bottom-0 w-4 z-10 pointer-events-none sm:hidden" 
+      <div className="absolute right-0 top-0 bottom-0 w-6 z-10 pointer-events-none sm:hidden" 
            style={{ background: "linear-gradient(to left, hsl(var(--background)), transparent)" }} />
       
       <div 
-        className="rounded-full p-1.5 overflow-x-auto scrollbar-hide mx-3 sm:mx-0"
+        className="rounded-2xl p-1.5 sm:p-2 overflow-x-auto scrollbar-hide mx-3 sm:mx-0 shadow-lg"
         style={{
-          background: "linear-gradient(135deg, #1e3a5c 0%, #0f2744 100%)"
+          background: "linear-gradient(135deg, hsl(225, 55%, 12%) 0%, hsl(230, 60%, 8%) 100%)"
         }}
       >
-        <div className="flex gap-1.5 min-w-max">
+        <div className="flex gap-1.5 sm:gap-2 min-w-max">
           {/* All Chip */}
           <button
             type="button"
             onClick={() => handlePlatformSelect("all")}
             className={cn(
-              "flex items-center gap-2 px-4 py-2.5 rounded-full text-sm font-medium transition-all whitespace-nowrap",
+              "flex items-center gap-2 px-4 sm:px-5 py-2.5 sm:py-3 rounded-xl text-sm font-bold transition-all whitespace-nowrap",
               isSelected("all")
-                ? "bg-[#3B82F6] text-white shadow-lg"
-                : "text-white/80 hover:text-white hover:bg-white/10"
+                ? "bg-gradient-to-r from-primary to-accent text-white shadow-lg shadow-primary/30"
+                : "text-white/70 hover:text-white hover:bg-white/10"
             )}
           >
             {isSelected("all") && <CheckCircle className="w-4 h-4" />}
@@ -141,20 +141,21 @@ const CategoryChips = ({ categories, selectedCategory, onSelect }: CategoryChips
                 type="button"
                 onClick={() => handlePlatformSelect(platform.id)}
                 className={cn(
-                  "flex items-center gap-2 px-4 py-2.5 rounded-full text-sm font-medium transition-all whitespace-nowrap",
+                  "flex items-center gap-2 px-4 sm:px-5 py-2.5 sm:py-3 rounded-xl text-sm font-bold transition-all whitespace-nowrap",
                   selected
                     ? cn(platform.color, "text-white shadow-lg")
-                    : "text-white/80 hover:text-white hover:bg-white/10"
+                    : "text-white/70 hover:text-white hover:bg-white/10"
                 )}
               >
                 <span className={cn(
-                  "w-7 h-7 rounded-full flex items-center justify-center shrink-0",
-                  selected ? "bg-white/20" : platform.iconBg,
+                  "w-8 h-8 rounded-lg flex items-center justify-center shrink-0 transition-all",
+                  selected ? "bg-white/25 shadow-inner" : platform.iconBg,
                   "text-white"
                 )}>
                   <Icon className="w-4 h-4" />
                 </span>
-                <span>{platform.name}</span>
+                <span className="hidden sm:inline">{platform.name}</span>
+                <span className="sm:hidden">{platform.name.split(' ')[0]}</span>
               </button>
             );
           })}
