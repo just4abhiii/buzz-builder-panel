@@ -708,6 +708,51 @@ export type Database = {
         }
         Relationships: []
       }
+      user_speed_templates: {
+        Row: {
+          color: string | null
+          created_at: string | null
+          icon: string | null
+          id: string
+          interval_unit: string
+          interval_value: number
+          is_default: boolean | null
+          name: string
+          runs: number
+          sort_order: number | null
+          updated_at: string | null
+          user_id: string
+        }
+        Insert: {
+          color?: string | null
+          created_at?: string | null
+          icon?: string | null
+          id?: string
+          interval_unit?: string
+          interval_value?: number
+          is_default?: boolean | null
+          name: string
+          runs?: number
+          sort_order?: number | null
+          updated_at?: string | null
+          user_id: string
+        }
+        Update: {
+          color?: string | null
+          created_at?: string | null
+          icon?: string | null
+          id?: string
+          interval_unit?: string
+          interval_value?: number
+          is_default?: boolean | null
+          name?: string
+          runs?: number
+          sort_order?: number | null
+          updated_at?: string | null
+          user_id?: string
+        }
+        Relationships: []
+      }
       wallets: {
         Row: {
           balance: number

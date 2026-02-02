@@ -1,4 +1,4 @@
-import { Clock, Info, Zap, TrendingUp, Shield, Timer, Droplets } from "lucide-react";
+import { Clock, Info, Zap, TrendingUp, Shield, Timer, Droplets, Rocket, Sparkles, User } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Switch } from "@/components/ui/switch";
@@ -9,6 +9,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
+import { useUserSpeedTemplates, UserSpeedTemplate } from "@/hooks/useUserSpeedTemplates";
 
 interface DripFeedSectionProps {
   enabled: boolean;
@@ -23,7 +24,25 @@ interface DripFeedSectionProps {
   minQuantity: number;
 }
 
-const presets = [
+const iconMap: Record<string, React.ComponentType<{ className?: string }>> = {
+  zap: Zap,
+  rocket: Rocket,
+  trending: TrendingUp,
+  shield: Shield,
+  clock: Clock,
+  timer: Timer,
+  sparkles: Sparkles,
+};
+
+const colorMap: Record<string, { bgColor: string; borderColor: string; textColor: string; iconBg: string }> = {
+  warning: { bgColor: "bg-warning/10", borderColor: "border-warning/30", textColor: "text-warning", iconBg: "bg-warning/20" },
+  success: { bgColor: "bg-success/10", borderColor: "border-success/30", textColor: "text-success", iconBg: "bg-success/20" },
+  primary: { bgColor: "bg-primary/10", borderColor: "border-primary/30", textColor: "text-primary", iconBg: "bg-primary/20" },
+  accent: { bgColor: "bg-accent/10", borderColor: "border-accent/30", textColor: "text-accent", iconBg: "bg-accent/20" },
+  destructive: { bgColor: "bg-destructive/10", borderColor: "border-destructive/30", textColor: "text-destructive", iconBg: "bg-destructive/20" },
+};
+
+const defaultPresets = [
   { 
     name: "Fast", 
     icon: Zap, 
@@ -34,7 +53,8 @@ const presets = [
     bgColor: "bg-warning/10",
     borderColor: "border-warning/30",
     textColor: "text-warning",
-    iconBg: "bg-warning/20"
+    iconBg: "bg-warning/20",
+    isUserTemplate: false,
   },
   { 
     name: "Natural", 
@@ -46,7 +66,8 @@ const presets = [
     bgColor: "bg-success/10",
     borderColor: "border-success/30",
     textColor: "text-success",
-    iconBg: "bg-success/20"
+    iconBg: "bg-success/20",
+    isUserTemplate: false,
   },
   { 
     name: "Safe", 
@@ -58,9 +79,25 @@ const presets = [
     bgColor: "bg-primary/10",
     borderColor: "border-primary/30",
     textColor: "text-primary",
-    iconBg: "bg-primary/20"
+    iconBg: "bg-primary/20",
+    isUserTemplate: false,
   },
 ];
+
+const getTimeDesc = (runs: number, intervalValue: number, intervalUnit: string) => {
+  const totalMinutes = intervalValue * (runs - 1);
+  if (intervalUnit === "minutes") {
+    if (totalMinutes >= 1440) return `~${(totalMinutes / 1440).toFixed(1)} days`;
+    if (totalMinutes >= 60) return `~${(totalMinutes / 60).toFixed(1)} hrs`;
+    return `~${totalMinutes} min`;
+  } else if (intervalUnit === "hours") {
+    const hours = intervalValue * (runs - 1);
+    if (hours >= 24) return `~${(hours / 24).toFixed(1)} days`;
+    return `~${hours} hrs`;
+  } else {
+    return `~${intervalValue * (runs - 1)} days`;
+  }
+};
 
 const DripFeedSection = ({
   enabled,
@@ -74,9 +111,29 @@ const DripFeedSection = ({
   quantity,
   minQuantity,
 }: DripFeedSectionProps) => {
+  const { data: userTemplates = [] } = useUserSpeedTemplates();
+  
   const parsedRuns = parseInt(runs) || 0;
   const parsedInterval = parseInt(interval) || 0;
   const perBatch = parsedRuns > 0 ? Math.floor(quantity / parsedRuns) : 0;
+
+  // Convert user templates to preset format
+  const userPresets = userTemplates.map((t: UserSpeedTemplate) => {
+    const colors = colorMap[t.color] || colorMap.primary;
+    return {
+      name: t.name,
+      icon: iconMap[t.icon] || Zap,
+      runs: t.runs,
+      interval: t.interval_value,
+      unit: t.interval_unit as "minutes" | "hours" | "days",
+      desc: getTimeDesc(t.runs, t.interval_value, t.interval_unit),
+      ...colors,
+      isUserTemplate: true,
+    };
+  });
+
+  // Combine default + user presets
+  const allPresets = [...defaultPresets, ...userPresets];
 
   const getTotalTime = () => {
     if (!parsedRuns || !parsedInterval) return null;
@@ -114,7 +171,7 @@ const DripFeedSection = ({
     return `${displayValue} ${displayUnit}`;
   };
 
-  const applyPreset = (preset: typeof presets[0]) => {
+  const applyPreset = (preset: typeof allPresets[0]) => {
     onRunsChange(preset.runs.toString());
     onIntervalChange(preset.interval.toString());
     onIntervalUnitChange(preset.unit);
@@ -174,17 +231,22 @@ const DripFeedSection = ({
               Quick Presets
             </Label>
             <div className="grid grid-cols-3 gap-2">
-              {presets.map((preset) => (
+              {allPresets.map((preset, idx) => (
                 <button
-                  key={preset.name}
+                  key={`${preset.name}-${idx}`}
                   type="button"
-                  className={`flex flex-col items-center justify-center p-2.5 sm:p-3 rounded-xl border-2 transition-all hover:scale-[1.02] active:scale-[0.98] ${preset.bgColor} ${preset.borderColor} hover:shadow-md`}
+                  className={`relative flex flex-col items-center justify-center p-2.5 sm:p-3 rounded-xl border-2 transition-all hover:scale-[1.02] active:scale-[0.98] ${preset.bgColor} ${preset.borderColor} hover:shadow-md`}
                   onClick={() => applyPreset(preset)}
                 >
+                  {preset.isUserTemplate && (
+                    <div className="absolute -top-1.5 -right-1.5 w-5 h-5 rounded-full bg-accent flex items-center justify-center shadow-sm">
+                      <User className="w-3 h-3 text-accent-foreground" />
+                    </div>
+                  )}
                   <div className={`w-7 h-7 sm:w-8 sm:h-8 rounded-lg ${preset.iconBg} flex items-center justify-center mb-1.5`}>
                     <preset.icon className={`w-3.5 h-3.5 sm:w-4 sm:h-4 ${preset.textColor}`} />
                   </div>
-                  <span className={`font-bold text-xs sm:text-sm ${preset.textColor}`}>{preset.name}</span>
+                  <span className={`font-bold text-xs sm:text-sm ${preset.textColor} truncate max-w-full px-1`}>{preset.name}</span>
                   <span className={`text-[9px] sm:text-[10px] ${preset.textColor} opacity-70 font-medium`}>{preset.desc}</span>
                 </button>
               ))}
