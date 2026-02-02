@@ -328,6 +328,38 @@ export function ServiceList({
             </SelectContent>
           </Select>
         </div>
+
+        {/* Quick Delete Actions */}
+        <div className="flex gap-2">
+          {providerFilter !== "all" && providerFilter !== "none" && filteredServices.length > 0 && (
+            <Button
+              variant="outline"
+              size="sm"
+              className="text-destructive border-destructive/50 hover:bg-destructive/10 touch-manipulation"
+              onClick={() => {
+                setSelectedIds(new Set(filteredServices.map(s => s.id)));
+                setBulkDeleteOpen(true);
+              }}
+            >
+              <Trash2 className="mr-2 h-4 w-4" />
+              Delete All from "{providerFilter}" ({filteredServices.length})
+            </Button>
+          )}
+          {categoryFilter !== "all" && filteredServices.length > 0 && (
+            <Button
+              variant="outline"
+              size="sm"
+              className="text-destructive border-destructive/50 hover:bg-destructive/10 touch-manipulation"
+              onClick={() => {
+                setSelectedIds(new Set(filteredServices.map(s => s.id)));
+                setBulkDeleteOpen(true);
+              }}
+            >
+              <Trash2 className="mr-2 h-4 w-4" />
+              Delete All "{categoryFilter}" ({filteredServices.length})
+            </Button>
+          )}
+        </div>
       </div>
 
       {/* Bulk actions */}
@@ -348,7 +380,7 @@ export function ServiceList({
             ) : (
               <Trash2 className="mr-2 h-4 w-4" />
             )}
-            Delete
+            Delete Selected
           </Button>
           <Button 
             variant="ghost" 
