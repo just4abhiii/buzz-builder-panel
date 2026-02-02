@@ -18,7 +18,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import { Edit2, Loader2, Clock, AlertCircle } from "lucide-react";
+import { Edit2, Loader2, Clock, AlertCircle, Zap, RefreshCw } from "lucide-react";
 import { useUpdateOrder } from "@/hooks/useUpdateOrder";
 import { Order } from "@/hooks/useOrders";
 
@@ -33,6 +33,7 @@ const EditOrderDialog = ({ order, open, onOpenChange }: EditOrderDialogProps) =>
   const [dripRuns, setDripRuns] = useState("");
   const [dripInterval, setDripInterval] = useState("");
   const [intervalUnit, setIntervalUnit] = useState<"minutes" | "hours" | "days">("minutes");
+  const [quantityPerRun, setQuantityPerRun] = useState("");
   
   const updateOrder = useUpdateOrder();
 
@@ -42,6 +43,11 @@ const EditOrderDialog = ({ order, open, onOpenChange }: EditOrderDialogProps) =>
       setDripRuns(order.drip_runs?.toString() || "");
       setDripInterval(order.drip_interval?.toString() || "");
       setIntervalUnit(order.drip_interval_unit || "minutes");
+      
+      // Calculate quantity per run from existing data
+      const currentQtyPerRun = order.drip_quantity_per_run || 
+        (order.drip_runs && order.drip_runs > 0 ? Math.floor(order.quantity / order.drip_runs) : order.quantity);
+      setQuantityPerRun(currentQtyPerRun.toString());
     }
   }, [order]);
 
@@ -51,19 +57,23 @@ const EditOrderDialog = ({ order, open, onOpenChange }: EditOrderDialogProps) =>
     (order.status === "processing" && (order.start_count === 0 || order.start_count === null));
 
   const handleSave = async () => {
+    const runs = parseInt(dripRuns) || 0;
+    const qtyPerRun = parseInt(quantityPerRun) || 0;
+    
     await updateOrder.mutateAsync({
       id: order.id,
       is_drip_feed: dripEnabled,
-      drip_runs: dripEnabled ? parseInt(dripRuns) || null : null,
+      drip_runs: dripEnabled ? runs : null,
       drip_interval: dripEnabled ? parseInt(dripInterval) || null : null,
       drip_interval_unit: dripEnabled ? intervalUnit : null,
+      drip_quantity_per_run: dripEnabled ? qtyPerRun : null,
     });
     onOpenChange(false);
   };
 
-  const perBatch = dripEnabled && parseInt(dripRuns) > 0 
-    ? Math.floor(order.quantity / parseInt(dripRuns)) 
-    : order.quantity;
+  const runs = parseInt(dripRuns) || 0;
+  const qtyPerRun = parseInt(quantityPerRun) || 0;
+  const newTotal = runs * qtyPerRun;
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
@@ -97,7 +107,7 @@ const EditOrderDialog = ({ order, open, onOpenChange }: EditOrderDialogProps) =>
             <div className="p-3 rounded-lg bg-muted/50 text-sm">
               <p className="font-medium">{order.services?.name}</p>
               <p className="text-muted-foreground">
-                {order.quantity.toLocaleString()} items • ${Number(order.price).toFixed(2)}
+                Original: {order.quantity.toLocaleString()} items • ${Number(order.price).toFixed(2)}
               </p>
             </div>
 
@@ -116,9 +126,32 @@ const EditOrderDialog = ({ order, open, onOpenChange }: EditOrderDialogProps) =>
 
             {dripEnabled && (
               <div className="space-y-4 pt-2 border-t border-border">
+                {/* Quantity Per Run */}
+                <div className="space-y-2">
+                  <Label htmlFor="edit-qty-per-run" className="flex items-center gap-2">
+                    <Zap className="w-4 h-4 text-primary" />
+                    Quantity Per Run
+                  </Label>
+                  <Input
+                    id="edit-qty-per-run"
+                    type="number"
+                    value={quantityPerRun}
+                    onChange={(e) => setQuantityPerRun(e.target.value)}
+                    min={1}
+                    placeholder="e.g., 200"
+                  />
+                  <p className="text-xs text-muted-foreground">
+                    How many views/likes per batch
+                  </p>
+                </div>
+
                 <div className="grid grid-cols-2 gap-4">
+                  {/* Number of Runs */}
                   <div className="space-y-2">
-                    <Label htmlFor="edit-runs">Number of Batches</Label>
+                    <Label htmlFor="edit-runs" className="flex items-center gap-2">
+                      <RefreshCw className="w-4 h-4 text-primary" />
+                      Total Runs
+                    </Label>
                     <Input
                       id="edit-runs"
                       type="number"
@@ -128,6 +161,8 @@ const EditOrderDialog = ({ order, open, onOpenChange }: EditOrderDialogProps) =>
                       max={100}
                     />
                   </div>
+                  
+                  {/* Interval */}
                   <div className="space-y-2">
                     <Label htmlFor="edit-interval">Interval</Label>
                     <div className="flex gap-2">
@@ -140,7 +175,7 @@ const EditOrderDialog = ({ order, open, onOpenChange }: EditOrderDialogProps) =>
                         className="flex-1"
                       />
                       <Select value={intervalUnit} onValueChange={(v) => setIntervalUnit(v as typeof intervalUnit)}>
-                        <SelectTrigger className="w-24">
+                        <SelectTrigger className="w-20">
                           <SelectValue />
                         </SelectTrigger>
                         <SelectContent>
@@ -153,12 +188,25 @@ const EditOrderDialog = ({ order, open, onOpenChange }: EditOrderDialogProps) =>
                   </div>
                 </div>
 
-                {parseInt(dripRuns) > 0 && (
-                  <div className="p-3 rounded-lg bg-primary/5 border border-primary/20 text-sm">
-                    <p className="text-muted-foreground">
-                      <span className="font-medium text-foreground">~{perBatch.toLocaleString()}</span> items 
-                      per batch × <span className="font-medium text-foreground">{dripRuns}</span> batches
-                    </p>
+                {/* New Total Preview */}
+                {runs > 0 && qtyPerRun > 0 && (
+                  <div className="p-3 rounded-lg bg-primary/5 border border-primary/20 text-sm space-y-1">
+                    <div className="flex justify-between">
+                      <span className="text-muted-foreground">Per Run:</span>
+                      <span className="font-medium">{qtyPerRun.toLocaleString()} items</span>
+                    </div>
+                    <div className="flex justify-between">
+                      <span className="text-muted-foreground">Total Runs:</span>
+                      <span className="font-medium">{runs}</span>
+                    </div>
+                    <div className="flex justify-between">
+                      <span className="text-muted-foreground">Interval:</span>
+                      <span className="font-medium">{dripInterval} {intervalUnit}</span>
+                    </div>
+                    <div className="border-t border-primary/20 pt-1 mt-1 flex justify-between">
+                      <span className="text-muted-foreground">New Total:</span>
+                      <span className="font-semibold text-primary">{newTotal.toLocaleString()} items</span>
+                    </div>
                   </div>
                 )}
               </div>
