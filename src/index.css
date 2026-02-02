@@ -134,6 +134,30 @@
   }
 }
 
+/* ========================================
+   GLOBAL ANIMATION DISABLE
+   All animations, transitions, and transforms disabled site-wide
+   ======================================== */
+*,
+*::before,
+*::after {
+  animation: none !important;
+  animation-duration: 0s !important;
+  animation-delay: 0s !important;
+  transition: none !important;
+  transition-duration: 0s !important;
+  transition-delay: 0s !important;
+}
+
+/* Keep essential transforms for layout (flex, grid positioning) but disable animated transforms */
+.card-hover:hover,
+.premium-card:hover,
+.floating-card:hover,
+.glow-effect:hover::after,
+.btn-shimmer:hover::before {
+  transform: none !important;
+}
+
 @layer base {
   * {
     @apply border-border;
@@ -283,17 +307,17 @@
     opacity: 0.8;
   }
 
-  /* Premium Card Hover */
+  /* Premium Card Hover - Animations disabled */
   .card-hover {
-    @apply transition-all duration-300 ease-out;
+    /* transition disabled globally */
   }
   
   .card-hover:hover {
     @apply shadow-xl;
-    transform: translateY(-2px);
+    /* transform disabled globally */
   }
 
-  /* Enhanced Glow Effect */
+  /* Enhanced Glow Effect - Animations disabled */
   .glow-effect {
     position: relative;
     isolation: isolate;
@@ -307,7 +331,7 @@
     background: var(--gradient-primary);
     filter: blur(16px);
     opacity: 0;
-    transition: opacity 0.4s ease;
+    /* transition disabled globally */
     z-index: -1;
   }
   
@@ -315,7 +339,7 @@
     opacity: 0.5;
   }
 
-  /* Premium Card - New */
+  /* Premium Card - Animations disabled */
   .premium-card {
     @apply bg-card border-2 border-border/50 rounded-2xl shadow-md;
     background: linear-gradient(
@@ -323,12 +347,12 @@
       hsl(var(--card)) 0%,
       hsl(var(--secondary) / 0.3) 100%
     );
-    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    /* transition disabled globally */
   }
 
   .premium-card:hover {
     @apply border-primary/40 shadow-xl;
-    transform: translateY(-3px);
+    /* transform disabled globally */
     box-shadow: 
       0 12px 40px hsl(var(--primary) / 0.15),
       0 4px 12px hsl(var(--foreground) / 0.08);
@@ -355,9 +379,9 @@
     @apply bg-accent/15 text-accent border border-accent/40 font-semibold;
   }
 
-  /* Premium Input Focus */
+  /* Premium Input Focus - Animations disabled */
   .input-premium {
-    @apply transition-all duration-200;
+    /* transition disabled globally */
   }
   
   .input-premium:focus {
@@ -370,7 +394,7 @@
     box-shadow: 0 4px 16px hsl(225, 95%, 50%, 0.35);
   }
 
-  /* Premium Button Shimmer - Enhanced */
+  /* Premium Button Shimmer - Animations disabled */
   .btn-shimmer {
     position: relative;
     overflow: hidden;
@@ -390,11 +414,11 @@
       rgba(255, 255, 255, 0.25) 50%,
       transparent 100%
     );
-    transition: left 0.6s ease;
+    /* transition disabled globally */
   }
   
   .btn-shimmer:hover::before {
-    left: 100%;
+    /* hover animation disabled */
   }
 
   /* Stat Card Accent Line - Enhanced */
@@ -420,16 +444,16 @@
     background: var(--gradient-mesh);
   }
 
-  /* New: Floating Card */
+  /* New: Floating Card - Animations disabled */
   .floating-card {
     @apply bg-card border border-border/60 rounded-2xl shadow-lg;
     backdrop-filter: blur(20px);
-    transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+    /* transition disabled globally */
   }
 
   .floating-card:hover {
     @apply shadow-2xl;
-    transform: translateY(-4px) scale(1.01);
+    /* transform disabled globally */
   }
 
   /* New: Icon Container */
@@ -449,19 +473,11 @@
 }
 
 @layer utilities {
-  /* Removed excessive animations - keeping minimal for performance */
+  /* All animations disabled - keyframes kept for reference only */
   
-  @keyframes pulse-glow {
-    0%, 100% { 
-      box-shadow: 0 0 15px hsl(230, 85%, 60%, 0.2);
-    }
-    50% { 
-      box-shadow: 0 0 25px hsl(230, 85%, 60%, 0.3);
-    }
-  }
-
+  /* pulse-glow animation disabled */
   .animate-pulse-glow {
-    animation: pulse-glow 3s ease-in-out infinite;
+    /* animation disabled globally */
   }
 
   /* Safe area for mobile bottom nav */
@@ -492,9 +508,9 @@
     display: none;
   }
 
-  /* Smooth transitions for better UX */
+  /* Transitions disabled globally */
   .transition-smooth {
-    @apply transition-all duration-200 ease-out;
+    /* transition disabled globally */
   }
 
   /* Mobile optimized touch targets */
