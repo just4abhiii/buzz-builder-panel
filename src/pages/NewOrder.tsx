@@ -189,8 +189,8 @@ const NewOrder = () => {
         <form onSubmit={handleSubmit} className="space-y-5">
           {/* Category */}
           <div className="space-y-2">
-            <Label className="text-sm font-medium text-primary flex items-center gap-2">
-              <span className="w-2 h-2 rounded-full bg-primary"></span>
+            <Label className="text-base font-bold text-primary flex items-center gap-2 tracking-tight">
+              <span className="w-2.5 h-2.5 rounded-full bg-primary"></span>
               Category
             </Label>
             <div className="bg-card rounded-xl border border-border shadow-sm">
@@ -210,8 +210,8 @@ const NewOrder = () => {
 
           {/* Service */}
           <div className="space-y-2">
-            <Label className="text-sm font-medium text-primary flex items-center gap-2">
-              <span className="w-2 h-2 rounded-full bg-primary"></span>
+            <Label className="text-base font-bold text-primary flex items-center gap-2 tracking-tight">
+              <span className="w-2.5 h-2.5 rounded-full bg-primary"></span>
               Service
             </Label>
             <div className="bg-card rounded-xl border border-border shadow-sm">
@@ -266,8 +266,8 @@ const NewOrder = () => {
           {/* Description Section */}
           {service && (
             <div className="space-y-3">
-              <Label className="text-sm font-medium text-primary flex items-center gap-2">
-                <span className="w-2 h-2 rounded-full bg-primary"></span>
+              <Label className="text-base font-bold text-primary flex items-center gap-2 tracking-tight">
+                <span className="w-2.5 h-2.5 rounded-full bg-primary"></span>
                 Description
               </Label>
               
@@ -279,8 +279,8 @@ const NewOrder = () => {
                     <div className="w-10 h-10 rounded-full bg-sky-100 flex items-center justify-center mb-2">
                       <Clock className="w-5 h-5 text-sky-500" />
                     </div>
-                    <span className="text-[10px] text-muted-foreground uppercase">Start Time</span>
-                    <span className="text-xs font-bold text-foreground">
+                    <span className="text-[10px] text-muted-foreground uppercase font-semibold tracking-wide">Start Time</span>
+                    <span className="text-sm font-extrabold text-foreground tracking-tight">
                       {service.speed === "instant" ? "INSTANT" : "0-1 HR"}
                     </span>
                   </div>
@@ -290,8 +290,8 @@ const NewOrder = () => {
                     <div className="w-10 h-10 rounded-full bg-amber-100 flex items-center justify-center mb-2">
                       <Zap className="w-5 h-5 text-amber-500" />
                     </div>
-                    <span className="text-[10px] text-muted-foreground uppercase">Speed</span>
-                    <span className="text-xs font-bold text-foreground">{getSpeedText()}</span>
+                    <span className="text-[10px] text-muted-foreground uppercase font-semibold tracking-wide">Speed</span>
+                    <span className="text-sm font-extrabold text-foreground tracking-tight">{getSpeedText()}</span>
                   </div>
                   
                   {/* Refill */}
@@ -299,8 +299,8 @@ const NewOrder = () => {
                     <div className="w-10 h-10 rounded-full bg-sky-100 flex items-center justify-center mb-2">
                       <RefreshCw className="w-5 h-5 text-sky-500" />
                     </div>
-                    <span className="text-[10px] text-muted-foreground uppercase">Refill</span>
-                    <span className="text-xs font-bold text-foreground">LIFETIME</span>
+                    <span className="text-[10px] text-muted-foreground uppercase font-semibold tracking-wide">Refill</span>
+                    <span className="text-sm font-extrabold text-foreground tracking-tight">LIFETIME</span>
                   </div>
                 </div>
 
@@ -310,8 +310,8 @@ const NewOrder = () => {
                     <div className="w-10 h-10 rounded-full bg-sky-100 flex items-center justify-center mb-2">
                       <XCircle className="w-5 h-5 text-sky-500" />
                     </div>
-                    <span className="text-[10px] text-muted-foreground uppercase">Cancel</span>
-                    <span className="text-xs font-bold text-foreground">YES</span>
+                    <span className="text-[10px] text-muted-foreground uppercase font-semibold tracking-wide">Cancel</span>
+                    <span className="text-sm font-extrabold text-foreground tracking-tight">YES</span>
                   </div>
                   
                   {/* Drop */}
@@ -319,8 +319,8 @@ const NewOrder = () => {
                     <div className="w-10 h-10 rounded-full bg-sky-100 flex items-center justify-center mb-2">
                       <TrendingDown className="w-5 h-5 text-sky-500" />
                     </div>
-                    <span className="text-[10px] text-muted-foreground uppercase">Drop</span>
-                    <span className="text-xs font-bold text-foreground">NON-DROP</span>
+                    <span className="text-[10px] text-muted-foreground uppercase font-semibold tracking-wide">Drop</span>
+                    <span className="text-sm font-extrabold text-foreground tracking-tight">NON-DROP</span>
                   </div>
                   
                   {/* Quality */}
@@ -328,16 +328,16 @@ const NewOrder = () => {
                     <div className="w-10 h-10 rounded-full bg-amber-100 flex items-center justify-center mb-2">
                       <Star className="w-5 h-5 text-amber-500" />
                     </div>
-                    <span className="text-[10px] text-muted-foreground uppercase">Quality</span>
-                    <span className="text-xs font-bold text-foreground">{getQualityText()}</span>
+                    <span className="text-[10px] text-muted-foreground uppercase font-semibold tracking-wide">Quality</span>
+                    <span className="text-sm font-extrabold text-foreground tracking-tight">{getQualityText()}</span>
                   </div>
                 </div>
 
                 {/* Read Before Order */}
                 <div className="pt-2 border-t border-border">
                   <div className="flex items-center gap-2 mb-2">
-                    <AlertCircle className="w-4 h-4 text-muted-foreground" />
-                    <span className="text-sm font-medium text-foreground">Read before you order:</span>
+                    <AlertCircle className="w-4 h-4 text-warning" />
+                    <span className="text-sm font-bold text-foreground tracking-tight">Read before you order:</span>
                   </div>
                   <ul className="space-y-1 text-sm text-muted-foreground">
                     <li className="flex items-start gap-2">
@@ -364,8 +364,8 @@ const NewOrder = () => {
 
           {/* Link */}
           <div className="space-y-2">
-            <Label className="text-sm font-medium text-primary flex items-center gap-2">
-              <span className="w-2 h-2 rounded-full bg-amber-500"></span>
+            <Label className="text-base font-bold text-primary flex items-center gap-2 tracking-tight">
+              <span className="w-2.5 h-2.5 rounded-full bg-warning"></span>
               Link
             </Label>
             <div className="bg-card rounded-xl border-2 border-primary/30 shadow-sm">
@@ -383,8 +383,8 @@ const NewOrder = () => {
 
           {/* Quantity */}
           <div className="space-y-2">
-            <Label className="text-sm font-medium text-primary flex items-center gap-2">
-              <span className="w-2 h-2 rounded-full bg-amber-500"></span>
+            <Label className="text-base font-bold text-primary flex items-center gap-2 tracking-tight">
+              <span className="w-2.5 h-2.5 rounded-full bg-warning"></span>
               Quantity
             </Label>
             <div className="bg-card rounded-xl border border-border shadow-sm">
