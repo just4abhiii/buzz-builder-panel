@@ -146,25 +146,35 @@
     -webkit-overflow-scrolling: touch;
   }
 
+  /* Professional Typography - Optimized for all devices */
   h1, h2, h3, h4, h5, h6 {
-    font-family: 'Space Grotesk', 'Inter', system-ui, sans-serif;
-    @apply tracking-tight font-bold;
+    font-family: 'Inter', system-ui, sans-serif;
+    @apply tracking-tight font-semibold;
   }
 
   h1 {
-    @apply text-4xl sm:text-5xl font-extrabold;
+    @apply text-xl sm:text-2xl lg:text-3xl font-bold;
   }
 
   h2 {
-    @apply text-2xl sm:text-3xl font-bold;
+    @apply text-lg sm:text-xl lg:text-2xl font-semibold;
   }
 
   h3 {
-    @apply text-xl sm:text-2xl font-bold;
+    @apply text-base sm:text-lg font-semibold;
+  }
+
+  h4 {
+    @apply text-sm sm:text-base font-semibold;
   }
 
   p {
-    @apply font-medium;
+    @apply text-sm sm:text-base font-normal leading-relaxed;
+  }
+
+  /* Base body text - professional size */
+  body {
+    @apply text-sm sm:text-base;
   }
 
   /* Prevent double-tap zoom on buttons and links */
@@ -223,14 +233,13 @@
     pointer-events: none;
   }
 
-  /* Premium Card Hover */
+  /* Subtle Card Hover - reduced animation */
   .card-hover {
-    @apply transition-all duration-300 ease-out;
+    @apply transition-shadow duration-200 ease-out;
   }
   
   .card-hover:hover {
-    @apply shadow-xl -translate-y-1;
-    box-shadow: var(--shadow-xl), var(--shadow-glow);
+    @apply shadow-lg;
   }
 
   /* Glow Effect */
@@ -334,37 +343,19 @@
 }
 
 @layer utilities {
-  .animate-float {
-    animation: float 6s ease-in-out infinite;
+  /* Removed excessive animations - keeping minimal for performance */
+  
+  @keyframes pulse-glow {
+    0%, 100% { 
+      box-shadow: 0 0 15px hsl(230, 85%, 60%, 0.2);
+    }
+    50% { 
+      box-shadow: 0 0 25px hsl(230, 85%, 60%, 0.3);
+    }
   }
 
   .animate-pulse-glow {
-    animation: pulse-glow 2s ease-in-out infinite;
-  }
-
-  .animate-shimmer {
-    animation: shimmer 2s linear infinite;
-  }
-
-  @keyframes float {
-    0%, 100% { transform: translateY(0px); }
-    50% { transform: translateY(-16px); }
-  }
-
-  @keyframes pulse-glow {
-    0%, 100% { 
-      box-shadow: 0 0 20px hsl(230, 85%, 60%, 0.3);
-      transform: scale(1);
-    }
-    50% { 
-      box-shadow: 0 0 40px hsl(230, 85%, 60%, 0.5);
-      transform: scale(1.02);
-    }
-  }
-
-  @keyframes shimmer {
-    0% { background-position: -200% 0; }
-    100% { background-position: 200% 0; }
+    animation: pulse-glow 3s ease-in-out infinite;
   }
 
   /* Safe area for mobile bottom nav */
