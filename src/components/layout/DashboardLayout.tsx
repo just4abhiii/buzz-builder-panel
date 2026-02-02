@@ -7,7 +7,7 @@ import { Bell, Search, User, Menu, LogOut, Wallet, Settings, Send } from "lucide
 import { Button } from "@/components/ui/button";
 import { useAuth } from "@/contexts/AuthContext";
 import { useWallet } from "@/hooks/useWallet";
-import { useOrders } from "@/hooks/useOrders";
+import { useOrdersCount } from "@/hooks/useOrdersCount";
 import { useIsAdmin } from "@/hooks/useUserRole";
 import { useProfile, useSelectedCurrency } from "@/hooks/useProfile";
 import { ThemeToggle } from "@/components/ThemeToggle";
@@ -28,14 +28,13 @@ const DashboardLayout = ({ children }: DashboardLayoutProps) => {
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const { user, signOut } = useAuth();
   const { data: wallet } = useWallet();
-  const { data: orders = [] } = useOrders();
+  const { data: ordersCount = 0 } = useOrdersCount();
   const { data: profile } = useProfile();
   const { formatCurrency } = useSelectedCurrency();
   const { isAdmin } = useIsAdmin();
   const navigate = useNavigate();
 
   const userName = profile?.full_name || user?.user_metadata?.full_name || "User";
-  const totalOrders = orders.length;
 
   const handleSignOut = async () => {
     await signOut();
@@ -76,7 +75,7 @@ const DashboardLayout = ({ children }: DashboardLayoutProps) => {
                 {/* Total Orders Chip */}
                 <div className="hidden md:inline-flex items-center gap-2 px-3 py-1.5 rounded-lg bg-card border border-border text-sm">
                   <span className="text-muted-foreground font-normal">Total Orders:</span>
-                  <span className="font-semibold text-foreground">{totalOrders.toLocaleString()}</span>
+                  <span className="font-semibold text-foreground">{ordersCount.toLocaleString()}</span>
                 </div>
                 
                 {/* Balance Chip */}

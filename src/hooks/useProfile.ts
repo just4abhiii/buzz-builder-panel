@@ -42,6 +42,7 @@ export const useProfile = () => {
       return data as UserProfile | null;
     },
     enabled: !!user,
+    staleTime: 60_000, // 1 minute - profile rarely changes
   });
 };
 
@@ -86,6 +87,7 @@ export const useCurrencies = () => {
       if (error) throw error;
       return data as Currency[];
     },
+    staleTime: 300_000, // 5 minutes - currencies very rarely change
   });
 };
 

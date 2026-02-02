@@ -52,6 +52,7 @@ export const useAdminServices = () => {
       if (error) throw error;
       return data as AdminService[];
     },
+    staleTime: 30_000, // 30 seconds caching
   });
 };
 
