@@ -53,6 +53,9 @@ export interface ImportServiceInput {
   max_quantity: number;
   drip_feed_enabled: boolean;
   markup_percent?: number;
+  speed?: "slow" | "medium" | "fast" | "instant";
+  quality?: "standard" | "premium" | "ultra";
+  description?: string;
 }
 
 export const useImportServices = () => {
@@ -77,8 +80,9 @@ export const useImportServices = () => {
           provider_id: service.provider_id,
           provider_service_id: service.provider_service_id,
           is_active: true,
-          quality: "standard",
-          speed: "medium",
+          quality: service.quality || "standard",
+          speed: service.speed || "medium",
+          description: service.description || null,
         };
       });
 
