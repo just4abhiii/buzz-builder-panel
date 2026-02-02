@@ -15,7 +15,7 @@ import { Badge } from "@/components/ui/badge";
 import { 
   Loader2, AlertCircle, Clock, Zap, RefreshCw, XCircle, TrendingDown, Star, 
   ChevronRight, AlertTriangle, Search, Wallet, ShoppingCart, Play, 
-  ExternalLink, Headphones, Copy, Check, Instagram, Youtube, Send, Facebook
+  ExternalLink, Headphones, Copy, Check, Instagram, Youtube, Send, Facebook, ArrowRight
 } from "lucide-react";
 import { useServices } from "@/hooks/useServices";
 import { useCreateOrder, useOrders } from "@/hooks/useOrders";
@@ -454,28 +454,38 @@ const NewOrder = () => {
           </form>
 
           {/* Fixed Bottom Order Bar */}
-          <div className="fixed bottom-16 sm:bottom-0 left-0 right-0 sm:left-64 bg-primary p-4 z-40">
-            <div className="max-w-2xl mx-auto flex items-center justify-between">
-              <div className="flex flex-col">
-                <span className="text-xs text-white/70 uppercase tracking-wider font-medium">Total</span>
-                <span className="text-xl font-bold text-white">
-                  {totalPrice > 0 ? formatCurrency(totalPrice) : "—"}
-                </span>
+          <div className="fixed bottom-16 sm:bottom-0 left-0 right-0 sm:left-64 bg-gradient-to-r from-primary via-primary to-primary/90 border-t-2 border-primary/30 shadow-2xl z-40">
+            <div className="max-w-3xl mx-auto px-4 py-3 sm:px-6 sm:py-4">
+              <div className="flex items-center justify-between gap-4">
+                {/* Price Section */}
+                <div className="flex items-center gap-3 sm:gap-4">
+                  <div className="w-10 h-10 sm:w-12 sm:h-12 rounded-xl bg-white/20 backdrop-blur-sm flex items-center justify-center border border-white/30">
+                    <ShoppingCart className="w-5 h-5 sm:w-6 sm:h-6 text-white" />
+                  </div>
+                  <div className="flex flex-col">
+                    <span className="text-[10px] sm:text-xs text-white/80 uppercase tracking-widest font-semibold">Total Amount</span>
+                    <span className="text-lg sm:text-2xl font-black text-white tracking-tight">
+                      {totalPrice > 0 ? formatCurrency(totalPrice) : "₹0.00"}
+                    </span>
+                  </div>
+                </div>
+
+                {/* Order Button */}
+                <Button 
+                  onClick={handleSubmit}
+                  disabled={createOrder.isPending || !hasSufficientFunds || !service || !link || !quantity}
+                  className="bg-white hover:bg-white/95 text-primary font-extrabold px-5 sm:px-8 h-11 sm:h-12 text-sm sm:text-base rounded-xl shadow-lg hover:shadow-xl transition-all duration-200 disabled:opacity-60 disabled:cursor-not-allowed gap-2"
+                >
+                  {createOrder.isPending ? (
+                    <Loader2 className="w-5 h-5 animate-spin" />
+                  ) : (
+                    <>
+                      <span className="hidden xs:inline">Place</span> Order
+                      <ArrowRight className="w-4 h-4 sm:w-5 sm:h-5" />
+                    </>
+                  )}
+                </Button>
               </div>
-              <Button 
-                onClick={handleSubmit}
-                disabled={createOrder.isPending || !hasSufficientFunds || !service || !link || !quantity}
-                className="bg-white hover:bg-white/90 text-primary font-bold px-6 h-11 text-base rounded-lg"
-              >
-                {createOrder.isPending ? (
-                  <Loader2 className="w-5 h-5 animate-spin" />
-                ) : (
-                  <>
-                    ORDER
-                    <ChevronRight className="w-5 h-5 ml-1" />
-                  </>
-                )}
-              </Button>
             </div>
           </div>
         </div>
