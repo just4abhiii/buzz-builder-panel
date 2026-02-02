@@ -59,16 +59,21 @@ const EditOrderDialog = ({ order, open, onOpenChange }: EditOrderDialogProps) =>
   const handleSave = async () => {
     const runs = parseInt(dripRuns) || 0;
     const qtyPerRun = parseInt(quantityPerRun) || 0;
-    
-    await updateOrder.mutateAsync({
-      id: order.id,
-      is_drip_feed: dripEnabled,
-      drip_runs: dripEnabled ? runs : null,
-      drip_interval: dripEnabled ? parseInt(dripInterval) || null : null,
-      drip_interval_unit: dripEnabled ? intervalUnit : null,
-      drip_quantity_per_run: dripEnabled ? qtyPerRun : null,
-    });
-    onOpenChange(false);
+
+    try {
+      await updateOrder.mutateAsync({
+        id: order.id,
+        is_drip_feed: dripEnabled,
+        drip_runs: dripEnabled ? runs : null,
+        drip_interval: dripEnabled ? parseInt(dripInterval) || null : null,
+        drip_interval_unit: dripEnabled ? intervalUnit : null,
+        drip_quantity_per_run: dripEnabled ? qtyPerRun : null,
+      });
+      onOpenChange(false);
+    } catch {
+      // Error toast is handled by the mutation's onError.
+      // Catch to avoid an unhandled promise rejection that can trigger the app error overlay.
+    }
   };
 
   const runs = parseInt(dripRuns) || 0;
