@@ -26,3 +26,6 @@ verify_jwt = false
 
 [functions.execute-drip-run]
 verify_jwt = false
+
+[functions.update-drip-order]
+verify_jwt = false
