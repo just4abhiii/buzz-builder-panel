@@ -46,33 +46,6 @@ const Dashboard = () => {
   return (
     <DashboardLayout>
       <div className="space-y-4 sm:space-y-6 lg:space-y-8">
-        {/* Header with User Greeting */}
-        <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 sm:gap-4">
-          <div>
-            <div className="flex items-center gap-2 mb-1">
-              <h1 className="text-2xl sm:text-3xl font-display font-bold text-foreground">
-                {getGreeting()}, <span className="gradient-text">{firstName}</span>!
-              </h1>
-              <Sparkles className="w-5 h-5 sm:w-6 sm:h-6 text-primary" />
-            </div>
-            <p className="text-sm sm:text-base text-muted-foreground">
-              Here's your activity overview for today.
-            </p>
-          </div>
-          <div className="flex gap-2 sm:gap-3">
-            <Button variant="outline" size="sm" className="gap-2 text-xs sm:text-sm">
-              <RefreshCw className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
-              <span className="hidden sm:inline">Refresh</span>
-            </Button>
-            <Button variant="gradient" size="sm" asChild className="gap-2 text-xs sm:text-sm">
-              <Link to="/dashboard/new-order">
-                <Plus className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
-                New Order
-              </Link>
-            </Button>
-          </div>
-        </div>
-
         {/* Stats Grid */}
         <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
           <StatCard
