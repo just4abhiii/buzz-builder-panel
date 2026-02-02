@@ -266,12 +266,12 @@ const NewOrder = () => {
                 onOpenChange={setServiceSelectOpen}
                 disabled={servicesLoading}
               >
-                <SelectTrigger className="h-auto min-h-12 py-3 border-0 bg-transparent rounded-xl px-4">
+                <SelectTrigger className="h-auto min-h-12 py-3 border-0 bg-transparent rounded-xl px-4 whitespace-normal text-left">
                   {service ? (
-                    <span className="text-left text-sm">
+                    <span className="text-sm leading-snug">
                       <span className="font-bold text-primary">{service.provider_service_id || "—"}</span>
                       <span className="text-muted-foreground mx-1">-</span>
-                      <span className="truncate">{service.name}</span>
+                      <span className="break-words">{service.name}</span>
                     </span>
                   ) : (
                     <SelectValue placeholder={servicesLoading ? "Loading..." : "Choose a service..."} />
