@@ -18,6 +18,7 @@ export interface Order {
   drip_runs: number | null;
   drip_interval: number | null;
   drip_interval_unit: "minutes" | "hours" | "days" | null;
+  drip_quantity_per_run: number | null;
   error_message: string | null;
   created_at: string;
   updated_at: string;
@@ -37,6 +38,7 @@ export interface CreateOrderInput {
   drip_runs?: number;
   drip_interval?: number;
   drip_interval_unit?: "minutes" | "hours" | "days";
+  drip_quantity_per_run?: number;
 }
 
 export const useOrders = () => {
@@ -145,6 +147,7 @@ export const useCreateOrder = () => {
           drip_runs: input.drip_runs,
           drip_interval: input.drip_interval,
           drip_interval_unit: input.drip_interval_unit,
+          drip_quantity_per_run: input.drip_quantity_per_run,
         })
         .select()
         .single();

@@ -129,21 +129,43 @@ Deno.serve(async (req) => {
       }
     }
 
+    // Determine if this is a drip-feed order with valid parameters
+    const isDripFeed = order.is_drip_feed && order.drip_runs && order.drip_runs >= 1 && order.drip_interval && order.drip_interval >= 1
+
+    // For drip-feed orders, provider expects: quantity = per-run amount, runs = number of runs
+    // We use drip_quantity_per_run if set, otherwise calculate from total quantity / runs
+    let quantityToSend = order.quantity
+    if (isDripFeed) {
+      // Use stored per-run quantity if available, otherwise derive from total / runs
+      quantityToSend = order.drip_quantity_per_run || Math.floor(order.quantity / order.drip_runs)
+      
+      if (quantityToSend < 1) {
+        await supabase
+          .from('orders')
+          .update({ status: 'failed', error_message: 'Invalid drip-feed: quantity per run must be at least 1' })
+          .eq('id', order_id)
+        return new Response(
+          JSON.stringify({ error: 'Invalid drip-feed: quantity per run must be at least 1' }),
+          { status: 400, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
+        )
+      }
+    }
+
     // Call provider API (standard SMM panel API format)
     const providerPayload = new URLSearchParams({
       key: provider.api_key,
       action: 'add',
       service: service.provider_service_id || '',
       link: order.link,
-      quantity: order.quantity.toString(),
+      quantity: quantityToSend.toString(),
     })
 
     // Add drip feed parameters if enabled - CRITICAL: convert interval to minutes!
-    if (order.is_drip_feed && order.drip_runs && order.drip_interval) {
-      const intervalInMinutes = convertIntervalToMinutes(order.drip_interval, order.drip_interval_unit)
+    if (isDripFeed) {
+      const intervalInMinutes = convertIntervalToMinutes(order.drip_interval!, order.drip_interval_unit)
       
       // Validate drip-feed parameters
-      if (order.drip_runs < 1) {
+      if (order.drip_runs! < 1) {
         await supabase
           .from('orders')
           .update({ status: 'failed', error_message: 'Invalid drip-feed: runs must be at least 1' })
@@ -165,14 +187,14 @@ Deno.serve(async (req) => {
         )
       }
 
-      providerPayload.append('runs', order.drip_runs.toString())
+      providerPayload.append('runs', order.drip_runs!.toString())
       providerPayload.append('interval', intervalInMinutes.toString())
       
-      console.log(`Drip-feed order: runs=${order.drip_runs}, interval=${intervalInMinutes} minutes (original: ${order.drip_interval} ${order.drip_interval_unit})`)
+      console.log(`Drip-feed order: quantity_per_run=${quantityToSend}, runs=${order.drip_runs}, interval=${intervalInMinutes} minutes (original: ${order.drip_interval} ${order.drip_interval_unit}), total_quantity=${order.quantity}`)
     }
 
     console.log(`Calling provider API: ${provider.api_url}`)
-    console.log(`Request payload (excluding API key): action=add, service=${service.provider_service_id}, link=${order.link}, quantity=${order.quantity}${order.is_drip_feed ? `, runs=${order.drip_runs}, interval=${convertIntervalToMinutes(order.drip_interval || 0, order.drip_interval_unit)}` : ''}`)
+    console.log(`Request payload (excluding API key): action=add, service=${service.provider_service_id}, link=${order.link}, quantity=${quantityToSend}${isDripFeed ? `, runs=${order.drip_runs}, interval=${convertIntervalToMinutes(order.drip_interval || 0, order.drip_interval_unit)}` : ''}`)
 
     const providerResponse = await fetch(provider.api_url, {
       method: 'POST',

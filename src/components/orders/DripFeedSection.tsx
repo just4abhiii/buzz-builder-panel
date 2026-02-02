@@ -110,8 +110,8 @@ const DripFeedSection = ({
   const parsedQuantityPerInterval = parseInt(quantityPerInterval) || 0;
   const parsedInterval = parseInt(interval) || 0;
 
-  // Calculate runs from total quantity and quantity per interval
-  const calculatedRuns = parsedQuantityPerInterval > 0 ? Math.ceil(quantity / parsedQuantityPerInterval) : 0;
+  // Calculate runs from total quantity and quantity per interval (round DOWN)
+  const calculatedRuns = parsedQuantityPerInterval > 0 ? Math.floor(quantity / parsedQuantityPerInterval) : 0;
 
   // Filter user templates that match this service or are global
   const filteredUserTemplates = userTemplates.filter((t: UserSpeedTemplate) => 
@@ -135,13 +135,16 @@ const DripFeedSection = ({
     };
   });
 
-  // Calculate delivery preview with rounded time
+  // Calculate delivery preview with rounded time (round DOWN for runs)
   const deliveryPreview = useMemo(() => {
     if (!parsedQuantityPerInterval || parsedQuantityPerInterval <= 0 || !parsedInterval || quantity <= 0) {
       return null;
     }
 
-    const runs = Math.ceil(quantity / parsedQuantityPerInterval);
+    // Round DOWN to avoid overdelivery
+    const runs = Math.floor(quantity / parsedQuantityPerInterval);
+    if (runs < 1) return null;
+    
     const actualQuantity = runs * parsedQuantityPerInterval;
     
     // Calculate total time in minutes
@@ -169,6 +172,7 @@ const DripFeedSection = ({
       totalTime: timeString,
       actualQuantity,
       isRounded: actualQuantity !== quantity,
+      skippedQuantity: quantity - actualQuantity,
     };
   }, [quantity, parsedQuantityPerInterval, parsedInterval, intervalUnit]);
 
@@ -425,8 +429,8 @@ const DripFeedSection = ({
                       <span className="font-semibold text-foreground">{deliveryPreview.perRun.toLocaleString()}</span> every{" "}
                       <span className="font-semibold text-foreground">{deliveryPreview.interval} {deliveryPreview.unit.slice(0, 3)}</span>
                       {deliveryPreview.isRounded && (
-                        <span className="text-primary ml-1">
-                          (Total: {deliveryPreview.actualQuantity.toLocaleString()})
+                        <span className="text-warning ml-1">
+                          (Actual: {deliveryPreview.actualQuantity.toLocaleString()}, {deliveryPreview.skippedQuantity} skipped)
                         </span>
                       )}
                     </span>
