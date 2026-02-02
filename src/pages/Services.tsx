@@ -80,6 +80,23 @@ const Services = () => {
     return result;
   }, [services, activeCategory, searchQuery, sortBy, filterDripFeed, filterQuality]);
 
+  // Group services by category
+  const groupedServices = useMemo(() => {
+    const groups: Record<string, typeof filteredServices> = {};
+    
+    filteredServices.forEach((service) => {
+      const category = service.category || "Other";
+      if (!groups[category]) {
+        groups[category] = [];
+      }
+      groups[category].push(service);
+    });
+    
+    // Sort categories alphabetically
+    const sortedGroups = Object.entries(groups).sort(([a], [b]) => a.localeCompare(b));
+    return sortedGroups;
+  }, [filteredServices]);
+
   const handleOrder = (serviceId: string) => {
     navigate(`/order?service=${serviceId}`);
   };
@@ -249,69 +266,86 @@ const Services = () => {
           </div>
         )}
 
-        {/* Services Table */}
-        {!isLoading && filteredServices.length > 0 && (
-          <div className="bg-card rounded-2xl border-2 border-border/60 overflow-hidden shadow-sm">
-            {/* Table Header */}
-            <div className="grid grid-cols-[1fr_auto_auto_auto] sm:grid-cols-[1fr_100px_80px_80px] gap-2 sm:gap-4 px-3 sm:px-5 py-3 bg-muted/50 border-b-2 border-border/60">
-              <span className="text-xs sm:text-sm font-semibold text-muted-foreground">Service</span>
-              <span className="text-xs sm:text-sm font-semibold text-muted-foreground text-right">Price/1K</span>
-              <span className="text-xs sm:text-sm font-semibold text-muted-foreground text-right">Min</span>
-              <span className="text-xs sm:text-sm font-semibold text-muted-foreground text-right">Max</span>
-            </div>
-            
-            {/* Table Rows */}
-            <div className="divide-y-2 divide-border/40">
-              {filteredServices.map((service) => (
-                <div
-                  key={service.id}
-                  onClick={() => handleOrder(service.id)}
-                  className="grid grid-cols-[1fr_auto_auto_auto] sm:grid-cols-[1fr_100px_80px_80px] gap-2 sm:gap-4 px-3 sm:px-5 py-4 hover:bg-primary/5 cursor-pointer transition-colors active:bg-primary/10 touch-manipulation group"
-                >
-                  {/* Service Name & Drip Feed Badge */}
-                  <div className="min-w-0">
-                    <h3 className="text-sm sm:text-base font-semibold text-foreground group-hover:text-primary transition-colors line-clamp-2 leading-snug">
-                      {service.name}
-                    </h3>
-                    {service.drip_feed_enabled && (
-                      <Badge 
-                        variant="outline" 
-                        className="mt-1.5 text-[10px] sm:text-xs font-semibold px-2 py-0.5 bg-primary/10 text-primary border-primary/30 gap-1"
+        {/* Services Grouped by Category */}
+        {!isLoading && groupedServices.length > 0 && (
+          <div className="space-y-6 px-2 sm:px-0">
+            {groupedServices.map(([category, categoryServices]) => (
+              <div key={category} className="space-y-3">
+                {/* Category Header */}
+                <div className="flex items-center gap-3">
+                  <h2 className="text-lg sm:text-xl font-display font-bold text-foreground">
+                    {category}
+                  </h2>
+                  <Badge variant="outline" className="text-xs font-medium bg-muted/50">
+                    {categoryServices.length} services
+                  </Badge>
+                </div>
+                
+                {/* Category Table Card */}
+                <div className="bg-card rounded-2xl border-2 border-border/60 overflow-hidden shadow-sm">
+                  {/* Table Header */}
+                  <div className="grid grid-cols-[1fr_auto_auto_auto] sm:grid-cols-[1fr_100px_80px_80px] gap-2 sm:gap-4 px-3 sm:px-5 py-3 bg-muted/50 border-b-2 border-border/60">
+                    <span className="text-xs sm:text-sm font-semibold text-muted-foreground">Service</span>
+                    <span className="text-xs sm:text-sm font-semibold text-muted-foreground text-right">Price/1K</span>
+                    <span className="text-xs sm:text-sm font-semibold text-muted-foreground text-right">Min</span>
+                    <span className="text-xs sm:text-sm font-semibold text-muted-foreground text-right">Max</span>
+                  </div>
+                  
+                  {/* Table Rows */}
+                  <div className="divide-y-2 divide-border/40">
+                    {categoryServices.map((service) => (
+                      <div
+                        key={service.id}
+                        onClick={() => handleOrder(service.id)}
+                        className="grid grid-cols-[1fr_auto_auto_auto] sm:grid-cols-[1fr_100px_80px_80px] gap-2 sm:gap-4 px-3 sm:px-5 py-4 hover:bg-primary/5 cursor-pointer transition-colors active:bg-primary/10 touch-manipulation group"
                       >
-                        <Droplets className="w-3 h-3" />
-                        Drip-Feed
-                      </Badge>
-                    )}
-                  </div>
-                  
-                  {/* Price */}
-                  <div className="text-right self-center">
-                    <span className="text-sm sm:text-base font-bold text-primary">
-                      ${Number(service.price).toFixed(2)}
-                    </span>
-                  </div>
-                  
-                  {/* Min */}
-                  <div className="text-right self-center">
-                    <span className="text-xs sm:text-sm text-muted-foreground font-medium">
-                      {service.min_quantity.toLocaleString()}
-                    </span>
-                  </div>
-                  
-                  {/* Max */}
-                  <div className="text-right self-center">
-                    <span className="text-xs sm:text-sm text-muted-foreground font-medium">
-                      {service.max_quantity.toLocaleString()}
-                    </span>
+                        {/* Service Name & Drip Feed Badge */}
+                        <div className="min-w-0">
+                          <h3 className="text-sm sm:text-base font-semibold text-foreground group-hover:text-primary transition-colors line-clamp-2 leading-snug">
+                            {service.name}
+                          </h3>
+                          {service.drip_feed_enabled && (
+                            <Badge 
+                              variant="outline" 
+                              className="mt-1.5 text-[10px] sm:text-xs font-semibold px-2 py-0.5 bg-primary/10 text-primary border-primary/30 gap-1"
+                            >
+                              <Droplets className="w-3 h-3" />
+                              Drip-Feed
+                            </Badge>
+                          )}
+                        </div>
+                        
+                        {/* Price */}
+                        <div className="text-right self-center">
+                          <span className="text-sm sm:text-base font-bold text-primary">
+                            ${Number(service.price).toFixed(2)}
+                          </span>
+                        </div>
+                        
+                        {/* Min */}
+                        <div className="text-right self-center">
+                          <span className="text-xs sm:text-sm text-muted-foreground font-medium">
+                            {service.min_quantity.toLocaleString()}
+                          </span>
+                        </div>
+                        
+                        {/* Max */}
+                        <div className="text-right self-center">
+                          <span className="text-xs sm:text-sm text-muted-foreground font-medium">
+                            {service.max_quantity.toLocaleString()}
+                          </span>
+                        </div>
+                      </div>
+                    ))}
                   </div>
                 </div>
-              ))}
-            </div>
+              </div>
+            ))}
           </div>
         )}
 
         {!isLoading && filteredServices.length === 0 && (
-          <div className="text-center py-12 bg-card rounded-2xl border-2 border-border/60">
+          <div className="text-center py-12 bg-card rounded-2xl border-2 border-border/60 mx-2 sm:mx-0">
             <p className="text-muted-foreground mb-4">
               No services found matching your criteria.
             </p>
