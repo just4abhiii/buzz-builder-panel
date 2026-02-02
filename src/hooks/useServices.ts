@@ -39,6 +39,7 @@ export const useServices = (category?: string) => {
       if (error) throw error;
       return data as Service[];
     },
+    staleTime: 60_000, // 1 minute - services don't change often
   });
 };
 
