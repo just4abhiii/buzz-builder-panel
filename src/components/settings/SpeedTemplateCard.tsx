@@ -1,4 +1,5 @@
-import { Zap, Rocket, TrendingUp, Shield, Clock, Timer, Sparkles, Trash2, Edit2 } from "lucide-react";
+import { Zap, Rocket, TrendingUp, Shield, Clock, Timer, Sparkles, Trash2, Edit2, Target } from "lucide-react";
+import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { UserSpeedTemplate } from "@/hooks/useUserSpeedTemplates";
 
@@ -89,6 +90,18 @@ const SpeedTemplateCard = ({ template, onEdit, onDelete }: SpeedTemplateCardProp
         <div className="flex-1 min-w-0">
           <h4 className={`font-bold text-sm sm:text-base ${colors.text} truncate`}>{template.name}</h4>
           <p className="text-[10px] sm:text-xs text-muted-foreground">{getTimeDescription()}</p>
+          {template.services ? (
+            <Badge variant="outline" className="mt-1 text-[9px] px-1.5 py-0 gap-1 bg-muted/50">
+              <Target className="w-2.5 h-2.5" />
+              {template.services.name.length > 25 
+                ? template.services.name.slice(0, 25) + "..." 
+                : template.services.name}
+            </Badge>
+          ) : (
+            <Badge variant="secondary" className="mt-1 text-[9px] px-1.5 py-0">
+              All Services
+            </Badge>
+          )}
         </div>
       </div>
 

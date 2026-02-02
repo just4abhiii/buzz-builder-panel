@@ -18,6 +18,7 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { UserSpeedTemplate, CreateTemplateInput } from "@/hooks/useUserSpeedTemplates";
+import { useServices } from "@/hooks/useServices";
 
 const icons = [
   { value: "zap", label: "Zap", Icon: Zap },
@@ -58,6 +59,12 @@ const CreateSpeedTemplateDialog = ({
   const [intervalUnit, setIntervalUnit] = useState<"minutes" | "hours" | "days">("minutes");
   const [icon, setIcon] = useState("zap");
   const [color, setColor] = useState("primary");
+  const [serviceId, setServiceId] = useState<string>("all");
+
+  const { data: services = [], isLoading: servicesLoading } = useServices();
+
+  // Filter drip-feed enabled services
+  const dripFeedServices = services.filter(s => s.drip_feed_enabled && s.is_active);
 
   useEffect(() => {
     if (editingTemplate) {
@@ -67,6 +74,7 @@ const CreateSpeedTemplateDialog = ({
       setIntervalUnit(editingTemplate.interval_unit);
       setIcon(editingTemplate.icon);
       setColor(editingTemplate.color);
+      setServiceId(editingTemplate.service_id || "all");
     } else {
       setName("");
       setRuns("5");
@@ -74,6 +82,7 @@ const CreateSpeedTemplateDialog = ({
       setIntervalUnit("minutes");
       setIcon("zap");
       setColor("primary");
+      setServiceId("all");
     }
   }, [editingTemplate, open]);
 
@@ -117,8 +126,11 @@ const CreateSpeedTemplateDialog = ({
       interval_unit: intervalUnit,
       icon,
       color,
+      service_id: serviceId === "all" ? null : serviceId,
     });
   };
+
+  const selectedService = dripFeedServices.find(s => s.id === serviceId);
 
   const SelectedIcon = icons.find((i) => i.value === icon)?.Icon || Zap;
   const selectedColor = colors.find((c) => c.value === color)?.class || "bg-primary";
@@ -140,6 +152,33 @@ const CreateSpeedTemplateDialog = ({
         </DialogHeader>
 
         <form onSubmit={handleSubmit} className="space-y-4 mt-2">
+          {/* Service Selection */}
+          <div className="space-y-2">
+            <Label htmlFor="service">Service (Optional)</Label>
+            <Select value={serviceId} onValueChange={setServiceId}>
+              <SelectTrigger className="h-11">
+                <SelectValue placeholder="Select a service..." />
+              </SelectTrigger>
+              <SelectContent className="max-h-[200px]">
+                <SelectItem value="all">All Services (Global)</SelectItem>
+                {servicesLoading ? (
+                  <SelectItem value="loading" disabled>Loading...</SelectItem>
+                ) : (
+                  dripFeedServices.map((service) => (
+                    <SelectItem key={service.id} value={service.id}>
+                      <span className="truncate">{service.name}</span>
+                    </SelectItem>
+                  ))
+                )}
+              </SelectContent>
+            </Select>
+            <p className="text-[10px] text-muted-foreground">
+              {serviceId === "all" 
+                ? "Template will appear for all drip-feed services" 
+                : `Template only for: ${selectedService?.name || "Selected service"}`}
+            </p>
+          </div>
+
           {/* Template Name */}
           <div className="space-y-2">
             <Label htmlFor="name">Template Name</Label>

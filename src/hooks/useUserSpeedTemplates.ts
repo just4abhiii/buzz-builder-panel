@@ -14,8 +14,14 @@ export interface UserSpeedTemplate {
   color: string;
   is_default: boolean;
   sort_order: number;
+  service_id: string | null;
   created_at: string;
   updated_at: string;
+  services?: {
+    id: string;
+    name: string;
+    category: string;
+  } | null;
 }
 
 export interface CreateTemplateInput {
@@ -26,25 +32,40 @@ export interface CreateTemplateInput {
   icon?: string;
   color?: string;
   is_default?: boolean;
+  service_id?: string | null;
 }
 
 export interface UpdateTemplateInput extends Partial<CreateTemplateInput> {
   id: string;
 }
 
-export const useUserSpeedTemplates = () => {
+export const useUserSpeedTemplates = (serviceId?: string) => {
   const { user } = useAuth();
 
   return useQuery({
-    queryKey: ["user-speed-templates", user?.id],
+    queryKey: ["user-speed-templates", user?.id, serviceId],
     queryFn: async () => {
       if (!user) return [];
 
-      const { data, error } = await supabase
+      let query = supabase
         .from("user_speed_templates")
-        .select("*")
+        .select(`
+          *,
+          services:service_id (
+            id,
+            name,
+            category
+          )
+        `)
         .eq("user_id", user.id)
         .order("sort_order", { ascending: true });
+
+      // If serviceId is provided, filter by it (or templates with no service)
+      if (serviceId) {
+        query = query.or(`service_id.eq.${serviceId},service_id.is.null`);
+      }
+
+      const { data, error } = await query;
 
       if (error) throw error;
       return data as UserSpeedTemplate[];
@@ -72,6 +93,7 @@ export const useCreateUserSpeedTemplate = () => {
           icon: input.icon || "zap",
           color: input.color || "primary",
           is_default: input.is_default || false,
+          service_id: input.service_id || null,
         })
         .select()
         .single();

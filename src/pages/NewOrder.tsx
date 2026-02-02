@@ -327,6 +327,7 @@ const NewOrder = () => {
                   onIntervalUnitChange={setIntervalUnit}
                   quantity={qty}
                   minQuantity={service.min_quantity}
+                  serviceId={selectedService}
                 />
                 
                 {dripFeedEnabled && dripRuns && dripInterval && (

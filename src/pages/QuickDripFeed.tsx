@@ -32,8 +32,6 @@ const QuickDripFeed = () => {
   const { data: wallet } = useWallet();
   const { formatCurrency } = useSelectedCurrency();
   const createOrder = useCreateOrder();
-  const { data: userTemplates = [] } = useUserSpeedTemplates();
-
   // Get the selected service
   const selectedService = useMemo(() => 
     services.find(s => s.id === selectedServiceId),
@@ -47,10 +45,18 @@ const QuickDripFeed = () => {
   }, [selectedService]);
 
   const { data: systemPresets = [], isLoading: presetsLoading } = useDripPresets(serviceType);
+  
+  // Fetch user templates - filtered by selected service
+  const { data: userTemplates = [] } = useUserSpeedTemplates(selectedServiceId || undefined);
 
   // Convert user templates to DripPreset format and merge with system presets
   const allPresets: (DripPreset & { isUserTemplate?: boolean })[] = useMemo(() => {
-    const userPresetsConverted = userTemplates.map(t => ({
+    // Filter user templates that match this service or are global (no service_id)
+    const filteredUserTemplates = userTemplates.filter(t => 
+      !t.service_id || t.service_id === selectedServiceId
+    );
+    
+    const userPresetsConverted = filteredUserTemplates.map(t => ({
       id: t.id,
       user_id: t.user_id,
       name: t.name,
@@ -67,7 +73,7 @@ const QuickDripFeed = () => {
     }));
     
     return [...systemPresets, ...userPresetsConverted];
-  }, [systemPresets, userTemplates, serviceType]);
+  }, [systemPresets, userTemplates, serviceType, selectedServiceId]);
 
   // Get selected preset from merged list
   const selectedPreset = useMemo(() =>
