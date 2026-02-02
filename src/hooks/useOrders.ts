@@ -66,6 +66,10 @@ export const useOrders = () => {
       return data as Order[];
     },
     enabled: !!user,
+    staleTime: 60_000, // 1 minute
+    gcTime: 300_000, // 5 minutes cache
+    refetchOnWindowFocus: false,
+    refetchOnMount: false,
   });
 };
 

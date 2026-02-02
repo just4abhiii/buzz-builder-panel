@@ -39,7 +39,10 @@ export const useServices = (category?: string) => {
       if (error) throw error;
       return data as Service[];
     },
-    staleTime: 60_000, // 1 minute - services don't change often
+    staleTime: 300_000, // 5 minutes - services rarely change
+    gcTime: 600_000, // 10 minutes cache
+    refetchOnWindowFocus: false,
+    refetchOnMount: false,
   });
 };
 

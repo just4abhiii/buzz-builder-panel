@@ -19,6 +19,9 @@ export const useOrdersCount = () => {
       return count ?? 0;
     },
     enabled: !!user,
-    staleTime: 30_000, // 30 seconds - don't refetch constantly
+    staleTime: 120_000, // 2 minutes
+    gcTime: 300_000, // 5 minutes cache
+    refetchOnWindowFocus: false,
+    refetchOnMount: false,
   });
 };
