@@ -43,6 +43,9 @@ import {
   RotateCcw,
   Ban,
   RefreshCcw,
+  Zap,
+  Timer,
+  Repeat,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { useOrders, Order } from "@/hooks/useOrders";
@@ -341,7 +344,19 @@ const Orders = () => {
                       Quantity
                     </th>
                     <th className="text-center p-4 text-sm font-semibold text-foreground">
-                      Remains
+                      <div className="flex items-center justify-center gap-1">
+                        <Repeat className="w-3.5 h-3.5" />
+                        Runs
+                      </div>
+                    </th>
+                    <th className="text-center p-4 text-sm font-semibold text-foreground">
+                      <div className="flex items-center justify-center gap-1">
+                        <Timer className="w-3.5 h-3.5" />
+                        Interval
+                      </div>
+                    </th>
+                    <th className="text-center p-4 text-sm font-semibold text-foreground">
+                      Total Qty
                     </th>
                     <th className="text-center p-4 text-sm font-semibold text-foreground">
                       Status
@@ -358,6 +373,24 @@ const Orders = () => {
                   {filteredOrders.map((order, index) => {
                     const status = statusConfig[order.status];
                     const orderNumber = orders.length - orders.findIndex(o => o.id === order.id);
+                    
+                    // Calculate drip-feed info
+                    const isDrip = order.is_drip_feed && order.drip_runs && order.drip_interval;
+                    const perRunQty = isDrip 
+                      ? (order.drip_quantity_per_run || Math.floor(order.quantity / order.drip_runs!))
+                      : order.quantity;
+                    const totalQuantity = isDrip 
+                      ? perRunQty * order.drip_runs!
+                      : order.quantity;
+                    
+                    // Calculate completed runs based on delivery progress
+                    // If remains is 0 or less = all runs completed
+                    // Otherwise calculate based on delivered quantity
+                    const delivered = order.quantity - (order.remains || 0);
+                    const completedRuns = isDrip 
+                      ? Math.min(Math.ceil(delivered / perRunQty), order.drip_runs!)
+                      : null;
+                    
                     return (
                       <tr
                         key={order.id}
@@ -371,8 +404,9 @@ const Orders = () => {
                             {order.is_drip_feed && (
                               <Badge
                                 variant="outline"
-                                className="text-xs bg-accent/10 text-accent border-accent/20"
+                                className="text-xs bg-accent/10 text-accent border-accent/20 gap-1"
                               >
+                                <Zap className="w-3 h-3" />
                                 Drip
                               </Badge>
                             )}
@@ -382,9 +416,16 @@ const Orders = () => {
                           </p>
                         </td>
                         <td className="p-4">
-                          <p className="text-sm font-medium text-foreground line-clamp-1">
-                            {order.services?.name || "Unknown Service"}
-                          </p>
+                          <div className="max-w-[200px]">
+                            {order.services?.provider_service_id && (
+                              <Badge variant="secondary" className="text-[10px] font-mono mb-1 px-1.5 py-0">
+                                ID {order.services.provider_service_id}
+                              </Badge>
+                            )}
+                            <p className="text-sm font-medium text-foreground line-clamp-2">
+                              {order.services?.name || "Unknown Service"}
+                            </p>
+                          </div>
                         </td>
                         <td className="p-4">
                           <a
@@ -393,20 +434,55 @@ const Orders = () => {
                             rel="noopener noreferrer"
                             className="flex items-center gap-1 text-sm text-primary hover:underline"
                           >
-                            <span className="truncate max-w-[150px]">
+                            <span className="truncate max-w-[180px]">
                               {order.link}
                             </span>
                             <ExternalLink className="w-3 h-3 flex-shrink-0" />
                           </a>
                         </td>
                         <td className="p-4 text-center">
-                          <span className="text-sm text-foreground">
-                            {order.quantity.toLocaleString()}
-                          </span>
+                          <div className="flex flex-col items-center">
+                            <span className="text-sm font-semibold text-foreground">
+                              {perRunQty.toLocaleString()}
+                            </span>
+                            {isDrip && (
+                              <span className="text-[10px] text-muted-foreground">per run</span>
+                            )}
+                          </div>
                         </td>
                         <td className="p-4 text-center">
-                          <span className="text-sm text-muted-foreground">
-                            {order.remains.toLocaleString()}
+                          {isDrip ? (
+                            <div className="flex flex-col items-center">
+                              <Badge 
+                                variant="outline" 
+                                className={cn(
+                                  "font-mono text-xs px-2",
+                                  order.status === 'completed' 
+                                    ? "bg-emerald-500/10 text-emerald-600 border-emerald-500/30"
+                                    : order.status === 'processing'
+                                    ? "bg-cyan-500/10 text-cyan-600 border-cyan-500/30"
+                                    : "bg-muted text-muted-foreground"
+                                )}
+                              >
+                                {completedRuns}/{order.drip_runs}
+                              </Badge>
+                            </div>
+                          ) : (
+                            <span className="text-sm text-muted-foreground">-</span>
+                          )}
+                        </td>
+                        <td className="p-4 text-center">
+                          {isDrip ? (
+                            <span className="text-sm text-foreground">
+                              {order.drip_interval} {order.drip_interval_unit?.slice(0, 3) || 'min'}
+                            </span>
+                          ) : (
+                            <span className="text-sm text-muted-foreground">-</span>
+                          )}
+                        </td>
+                        <td className="p-4 text-center">
+                          <span className="text-sm font-semibold text-foreground">
+                            {totalQuantity.toLocaleString()}
                           </span>
                         </td>
                         <td className="p-4 text-center">
@@ -423,7 +499,7 @@ const Orders = () => {
                         </td>
                         <td className="p-4 text-right">
                           <span className="text-sm font-medium text-foreground">
-                            ${Number(order.price).toFixed(2)}
+                            ${Number(order.price).toFixed(4)}
                           </span>
                         </td>
                         <td className="p-4 text-right">
