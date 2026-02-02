@@ -242,7 +242,8 @@ const NewOrder = () => {
                     )}
                   </SelectValue>
                 </SelectTrigger>
-                <SelectContent className="max-h-[60vh] w-[calc(100vw-2rem)] sm:w-auto min-w-[280px] rounded-lg bg-popover border-2 border-border z-50">
+                {/* Avoid 100vw-based widths (can cause horizontal scroll on mobile); let Radix size to trigger width with max-width clamp */}
+                <SelectContent className="max-h-[60vh] rounded-lg bg-popover border-2 border-border z-50">
                   {filteredServices.length === 0 ? (
                     <div className="py-4 text-center text-muted-foreground text-xs sm:text-sm">
                       No services found
@@ -365,9 +366,7 @@ const NewOrder = () => {
                 type="submit"
                 onClick={handleSubmit}
                 className="relative w-full h-12 sm:h-14 rounded-xl text-sm sm:text-base font-bold shadow-lg hover:shadow-xl transition-all"
-                style={{
-                  background: "linear-gradient(135deg, hsl(230, 90%, 50%) 0%, hsl(185, 85%, 42%) 100%)"
-                }}
+                style={{ backgroundImage: "var(--gradient-primary)" }}
                 disabled={createOrder.isPending || !hasSufficientFunds || !service}
               >
                 <div className="flex items-center justify-between w-full px-2">

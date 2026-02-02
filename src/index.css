@@ -134,6 +134,8 @@
     height: 100%;
     overflow-y: auto;
     overflow-x: hidden;
+    /* Stronger horizontal overflow prevention on mobile (keeps vertical scroll natural) */
+    overflow-x: clip;
     scroll-behavior: smooth;
     -webkit-text-size-adjust: 100%;
   }
@@ -145,6 +147,7 @@
     min-height: 100%;
     overflow-y: auto;
     overflow-x: hidden;
+    overflow-x: clip;
     -webkit-overflow-scrolling: touch;
     width: 100%;
     max-width: 100vw;
