@@ -13,7 +13,7 @@ const Navbar = () => {
 
   const navLinks = [
     { href: "/", label: "Home" },
-    { href: "/services", label: "Services" },
+    { href: "/public-services", label: "Services" },
     { href: "/api-docs", label: "API" },
     { href: "/contact", label: "Contact" },
   ];
