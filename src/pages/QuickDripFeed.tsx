@@ -1,10 +1,11 @@
 import { useState, useMemo } from "react";
-import { Link2, Zap, Clock, DollarSign, ArrowRight, Sparkles, TrendingUp, Timer, Rocket, Target, CheckCircle2 } from "lucide-react";
+import { Link2, Zap, Clock, DollarSign, ArrowRight, Sparkles, TrendingUp, Timer, Rocket, Target, CheckCircle2, User } from "lucide-react";
 import DashboardLayout from "@/components/layout/DashboardLayout";
 import { Card, CardContent } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
+import { Badge } from "@/components/ui/badge";
 import {
   Select,
   SelectContent,
@@ -13,7 +14,8 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { useServices } from "@/hooks/useServices";
-import { useDripPresets, detectServiceType } from "@/hooks/useDripPresets";
+import { useDripPresets, detectServiceType, DripPreset } from "@/hooks/useDripPresets";
+import { useUserSpeedTemplates } from "@/hooks/useUserSpeedTemplates";
 import { useCreateOrder } from "@/hooks/useOrders";
 import { useWallet } from "@/hooks/useWallet";
 import { useSelectedCurrency } from "@/hooks/useProfile";
@@ -30,6 +32,7 @@ const QuickDripFeed = () => {
   const { data: wallet } = useWallet();
   const { formatCurrency } = useSelectedCurrency();
   const createOrder = useCreateOrder();
+  const { data: userTemplates = [] } = useUserSpeedTemplates();
 
   // Get the selected service
   const selectedService = useMemo(() => 
@@ -43,12 +46,33 @@ const QuickDripFeed = () => {
     return detectServiceType(selectedService.name, selectedService.category);
   }, [selectedService]);
 
-  const { data: presets = [], isLoading: presetsLoading } = useDripPresets(serviceType);
+  const { data: systemPresets = [], isLoading: presetsLoading } = useDripPresets(serviceType);
 
-  // Get selected preset
+  // Convert user templates to DripPreset format and merge with system presets
+  const allPresets: (DripPreset & { isUserTemplate?: boolean })[] = useMemo(() => {
+    const userPresetsConverted = userTemplates.map(t => ({
+      id: t.id,
+      user_id: t.user_id,
+      name: t.name,
+      service_type: serviceType,
+      quantity: t.runs, // User templates use 'runs' for batch count
+      interval_value: t.interval_value,
+      interval_unit: t.interval_unit,
+      icon: t.icon || 'zap',
+      color: t.color || 'blue',
+      sort_order: (t.sort_order || 0) + 1000, // Put user templates after system presets
+      is_active: true,
+      created_at: t.created_at || '',
+      isUserTemplate: true,
+    }));
+    
+    return [...systemPresets, ...userPresetsConverted];
+  }, [systemPresets, userTemplates, serviceType]);
+
+  // Get selected preset from merged list
   const selectedPreset = useMemo(() =>
-    presets.find(p => p.id === selectedPresetId),
-    [presets, selectedPresetId]
+    allPresets.find(p => p.id === selectedPresetId),
+    [allPresets, selectedPresetId]
   );
 
   // Calculate price and delivery time
@@ -308,19 +332,52 @@ const QuickDripFeed = () => {
                   
                   {presetsLoading ? (
                     <div className="text-center text-muted-foreground py-4 text-sm">Loading presets...</div>
-                  ) : presets.length === 0 ? (
+                  ) : allPresets.length === 0 ? (
                     <div className="text-center text-muted-foreground py-4 text-sm">No presets available</div>
                   ) : (
-                    <div className="grid grid-cols-2 sm:grid-cols-3 md:flex md:flex-wrap gap-2 sm:gap-3">
-                      {presets.map((preset) => (
-                        <PresetCard
-                          key={preset.id}
-                          preset={preset}
-                          isSelected={selectedPresetId === preset.id}
-                          onClick={() => setSelectedPresetId(preset.id)}
-                          pricePerUnit={pricePerUnit}
-                        />
-                      ))}
+                    <div className="space-y-3">
+                      {/* System Presets */}
+                      {systemPresets.length > 0 && (
+                        <div className="grid grid-cols-2 sm:grid-cols-3 md:flex md:flex-wrap gap-2 sm:gap-3">
+                          {systemPresets.map((preset) => (
+                            <PresetCard
+                              key={preset.id}
+                              preset={preset}
+                              isSelected={selectedPresetId === preset.id}
+                              onClick={() => setSelectedPresetId(preset.id)}
+                              pricePerUnit={pricePerUnit}
+                            />
+                          ))}
+                        </div>
+                      )}
+                      
+                      {/* User Templates Section */}
+                      {userTemplates.length > 0 && (
+                        <>
+                          <div className="flex items-center gap-2 pt-2">
+                            <User className="w-3.5 h-3.5 text-muted-foreground" />
+                            <span className="text-xs text-muted-foreground font-medium">My Templates</span>
+                          </div>
+                          <div className="grid grid-cols-2 sm:grid-cols-3 md:flex md:flex-wrap gap-2 sm:gap-3">
+                            {allPresets.filter(p => p.isUserTemplate).map((preset) => (
+                              <div key={preset.id} className="relative">
+                                <PresetCard
+                                  preset={preset}
+                                  isSelected={selectedPresetId === preset.id}
+                                  onClick={() => setSelectedPresetId(preset.id)}
+                                  pricePerUnit={pricePerUnit}
+                                />
+                                <Badge 
+                                  variant="secondary" 
+                                  className="absolute -top-1.5 -right-1.5 text-[9px] px-1.5 py-0 bg-accent text-accent-foreground"
+                                >
+                                  <User className="w-2.5 h-2.5" />
+                                </Badge>
+                              </div>
+                            ))}
+                          </div>
+                        </>
+                      )}
                     </div>
                   )}
                 </motion.div>
