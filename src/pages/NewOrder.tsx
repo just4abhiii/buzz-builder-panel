@@ -476,18 +476,18 @@ const NewOrder = () => {
 
         {/* Fixed Bottom Order Bar - MyFame Style */}
         <div className="fixed bottom-16 sm:bottom-0 left-0 right-0 sm:left-64 bg-primary z-40">
-          <div className="max-w-2xl mx-auto px-4 sm:px-6">
-            <div className="flex items-center justify-between h-16 sm:h-[72px]">
+          <div className="flex items-center justify-center h-14 sm:h-16 px-4">
+            <div className="flex items-center justify-between w-full max-w-xl">
               {/* Total Section */}
               <div className="flex items-center gap-3">
-                <div className="w-10 h-10 rounded-xl bg-white/20 flex items-center justify-center">
-                  <ShoppingCart className="w-5 h-5 text-white" />
+                <div className="w-9 h-9 rounded-lg bg-white/20 flex items-center justify-center">
+                  <ShoppingCart className="w-4 h-4 text-white" />
                 </div>
                 <div>
-                  <p className="text-[10px] sm:text-xs text-white/70 uppercase tracking-wider font-semibold">
+                  <p className="text-[10px] text-white/80 uppercase tracking-wide font-medium">
                     Total Amount
                   </p>
-                  <p className="text-lg sm:text-xl font-bold text-white">
+                  <p className="text-base font-bold text-white">
                     {formatCurrency(totalPrice)}
                   </p>
                 </div>
@@ -497,10 +497,10 @@ const NewOrder = () => {
               <Button 
                 onClick={handleSubmit}
                 disabled={createOrder.isPending || !hasSufficientFunds || !service || !link || !quantity}
-                className="bg-white/20 hover:bg-white/30 text-white font-bold px-6 sm:px-8 h-10 sm:h-11 rounded-xl text-sm sm:text-base gap-2 border border-white/30 disabled:opacity-50"
+                className="bg-primary-foreground/20 hover:bg-primary-foreground/30 text-white font-semibold px-6 h-10 rounded-lg text-sm gap-2 disabled:opacity-50"
               >
                 {createOrder.isPending ? (
-                  <Loader2 className="w-5 h-5 animate-spin" />
+                  <Loader2 className="w-4 h-4 animate-spin" />
                 ) : (
                   <>
                     Place Order
