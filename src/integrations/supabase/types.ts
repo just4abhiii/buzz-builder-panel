@@ -392,6 +392,7 @@ export type Database = {
           referred_user_id: string
           referrer_id: string
           status: string
+          transaction_id: string | null
         }
         Insert: {
           amount: number
@@ -401,6 +402,7 @@ export type Database = {
           referred_user_id: string
           referrer_id: string
           status?: string
+          transaction_id?: string | null
         }
         Update: {
           amount?: number
@@ -410,6 +412,7 @@ export type Database = {
           referred_user_id?: string
           referrer_id?: string
           status?: string
+          transaction_id?: string | null
         }
         Relationships: [
           {
