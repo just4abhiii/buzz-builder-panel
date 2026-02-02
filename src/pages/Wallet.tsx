@@ -3,7 +3,6 @@ import DashboardLayout from "@/components/layout/DashboardLayout";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { motion } from "framer-motion";
 import {
   Wallet as WalletIcon,
   CreditCard,
@@ -22,6 +21,7 @@ import { useWallet } from "@/hooks/useWallet";
 import { useTransactions } from "@/hooks/useTransactions";
 import { format } from "date-fns";
 import { toast } from "sonner";
+import WithdrawDialog from "@/components/wallet/WithdrawDialog";
 
 const paymentMethods = [
   { id: "stripe", name: "Credit Card", icon: <CreditCard className="w-5 h-5" />, fee: "2.9%" },
@@ -68,11 +68,7 @@ const Wallet = () => {
 
         <div className="grid lg:grid-cols-3 gap-4 sm:gap-6">
           {/* Balance Card */}
-          <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            className="lg:col-span-1"
-          >
+          <div className="lg:col-span-1">
             <div className="rounded-xl sm:rounded-2xl bg-gradient-to-br from-primary to-accent p-4 sm:p-6 text-primary-foreground shadow-lg">
               <div className="flex items-center justify-between mb-6 sm:mb-8">
                 <div className="p-2.5 sm:p-3 rounded-lg sm:rounded-xl bg-white/20 backdrop-blur-sm">
@@ -89,14 +85,20 @@ const Wallet = () => {
                 </p>
               )}
               <div className="flex gap-2 sm:gap-3">
-                <Button
-                  variant="secondary"
-                  size="sm"
-                  className="flex-1 bg-white/20 hover:bg-white/30 text-white border-0 h-9 text-xs sm:text-sm touch-manipulation"
-                >
-                  <ArrowDownLeft className="w-4 h-4 mr-1" />
-                  Withdraw
-                </Button>
+                <WithdrawDialog 
+                  availableBalance={wallet?.balance || 0}
+                  trigger={
+                    <Button
+                      variant="secondary"
+                      size="sm"
+                      className="flex-1 bg-white/20 hover:bg-white/30 text-white border-0 h-9 text-xs sm:text-sm touch-manipulation"
+                      disabled={!wallet || wallet.balance < 10}
+                    >
+                      <ArrowDownLeft className="w-4 h-4 mr-1" />
+                      Withdraw
+                    </Button>
+                  }
+                />
                 <Button
                   variant="secondary"
                   size="sm"
@@ -124,15 +126,10 @@ const Wallet = () => {
                 </p>
               </div>
             </div>
-          </motion.div>
+          </div>
 
           {/* Add Funds Form */}
-          <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ delay: 0.1 }}
-            className="lg:col-span-2 rounded-lg sm:rounded-xl bg-card p-4 sm:p-6 border border-border shadow-sm"
-          >
+          <div className="lg:col-span-2 rounded-lg sm:rounded-xl bg-card p-4 sm:p-6 border border-border shadow-sm">
             <h2 className="text-base sm:text-lg font-semibold text-foreground mb-4 sm:mb-6">
               Add Funds
             </h2>
@@ -205,16 +202,11 @@ const Wallet = () => {
                 Add ${amount || "0.00"} to Wallet
               </Button>
             </div>
-          </motion.div>
+          </div>
         </div>
 
         {/* Transaction History */}
-        <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ delay: 0.2 }}
-          className="rounded-lg sm:rounded-xl bg-card p-4 sm:p-6 border border-border shadow-sm"
-        >
+        <div className="rounded-lg sm:rounded-xl bg-card p-4 sm:p-6 border border-border shadow-sm">
           <div className="flex items-center justify-between mb-4 sm:mb-6">
             <h2 className="text-base sm:text-lg font-semibold text-foreground">
               Transaction History
@@ -284,7 +276,7 @@ const Wallet = () => {
               ))}
             </div>
           )}
-        </motion.div>
+        </div>
       </div>
     </DashboardLayout>
   );
