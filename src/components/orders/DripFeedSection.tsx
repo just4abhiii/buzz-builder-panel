@@ -13,7 +13,6 @@ import {
 import { useUserSpeedTemplates, UserSpeedTemplate } from "@/hooks/useUserSpeedTemplates";
 import EditSpeedTemplateDialog from "./EditSpeedTemplateDialog";
 import { cn } from "@/lib/utils";
-import { motion } from "framer-motion";
 
 interface DripFeedSectionProps {
   enabled: boolean;
@@ -276,23 +275,23 @@ const DripFeedSection = ({
                 <Zap className="w-3 h-3 sm:w-3.5 sm:h-3.5" />
                 Quick Presets
               </Label>
-              <div className="grid grid-cols-3 gap-2">
+              <div className="grid grid-cols-2 sm:grid-cols-3 gap-1.5 sm:gap-2">
                 {/* Default Presets */}
                 {defaultPresets.map((preset) => (
                   <button
                     key={preset.id}
                     type="button"
                     className={cn(
-                      "relative flex flex-col items-center justify-center p-2.5 sm:p-3 rounded-xl border-2 transition-all hover:scale-[1.02] active:scale-[0.98]",
+                      "relative flex flex-col items-center justify-center p-2 sm:p-3 rounded-lg sm:rounded-xl border-2 transition-shadow",
                       preset.bgColor, preset.borderColor, "hover:shadow-md"
                     )}
                     onClick={() => applyPreset(preset)}
                   >
-                    <div className={cn("w-7 h-7 sm:w-8 sm:h-8 rounded-lg flex items-center justify-center mb-1.5", preset.iconBg)}>
-                      <preset.icon className={cn("w-3.5 h-3.5 sm:w-4 sm:h-4", preset.textColor)} />
+                    <div className={cn("w-6 h-6 sm:w-8 sm:h-8 rounded-md sm:rounded-lg flex items-center justify-center mb-1", preset.iconBg)}>
+                      <preset.icon className={cn("w-3 h-3 sm:w-4 sm:h-4", preset.textColor)} />
                     </div>
-                    <span className={cn("font-bold text-xs sm:text-sm truncate max-w-full px-1", preset.textColor)}>{preset.name}</span>
-                    <span className={cn("text-[9px] sm:text-[10px] opacity-70 font-medium", preset.textColor)}>
+                    <span className={cn("font-semibold text-[10px] sm:text-sm truncate max-w-full", preset.textColor)}>{preset.name}</span>
+                    <span className={cn("text-[8px] sm:text-[10px] opacity-70 font-medium", preset.textColor)}>
                       {preset.quantityPerInterval}/{preset.interval}{preset.unit.slice(0, 1)}
                     </span>
                   </button>
@@ -304,7 +303,7 @@ const DripFeedSection = ({
                     key={preset.id}
                     type="button"
                     className={cn(
-                      "group relative flex flex-col items-center justify-center p-2.5 sm:p-3 rounded-xl border-2 transition-all hover:scale-[1.02] active:scale-[0.98]",
+                      "group relative flex flex-col items-center justify-center p-2 sm:p-3 rounded-lg sm:rounded-xl border-2 transition-shadow",
                       preset.bgColor, preset.borderColor, "hover:shadow-md"
                     )}
                     onClick={() => applyPreset(preset)}
@@ -313,21 +312,21 @@ const DripFeedSection = ({
                     <button
                       type="button"
                       onClick={(e) => handleEditTemplate(preset, e)}
-                      className="absolute -top-1.5 -right-1.5 w-5 h-5 rounded-full bg-accent hover:bg-accent/80 flex items-center justify-center shadow-sm opacity-0 group-hover:opacity-100 transition-opacity"
+                      className="absolute -top-1 -right-1 w-4 h-4 sm:w-5 sm:h-5 rounded-full bg-accent hover:bg-accent/80 flex items-center justify-center shadow-sm opacity-0 group-hover:opacity-100 transition-opacity"
                     >
-                      <Pencil className="w-2.5 h-2.5 text-accent-foreground" />
+                      <Pencil className="w-2 h-2 sm:w-2.5 sm:h-2.5 text-accent-foreground" />
                     </button>
                     
                     {/* User badge */}
-                    <div className="absolute -top-1 -left-1 w-4 h-4 rounded-full bg-accent/20 flex items-center justify-center">
-                      <User className="w-2.5 h-2.5 text-accent" />
+                    <div className="absolute -top-0.5 -left-0.5 w-3 h-3 sm:w-4 sm:h-4 rounded-full bg-accent/20 flex items-center justify-center">
+                      <User className="w-2 h-2 sm:w-2.5 sm:h-2.5 text-accent" />
                     </div>
                     
-                    <div className={cn("w-7 h-7 sm:w-8 sm:h-8 rounded-lg flex items-center justify-center mb-1.5", preset.iconBg)}>
-                      <preset.icon className={cn("w-3.5 h-3.5 sm:w-4 sm:h-4", preset.textColor)} />
+                    <div className={cn("w-6 h-6 sm:w-8 sm:h-8 rounded-md sm:rounded-lg flex items-center justify-center mb-1", preset.iconBg)}>
+                      <preset.icon className={cn("w-3 h-3 sm:w-4 sm:h-4", preset.textColor)} />
                     </div>
-                    <span className={cn("font-bold text-xs sm:text-sm truncate max-w-full px-1", preset.textColor)}>{preset.name}</span>
-                    <span className={cn("text-[9px] sm:text-[10px] opacity-70 font-medium", preset.textColor)}>
+                    <span className={cn("font-semibold text-[10px] sm:text-sm truncate max-w-full", preset.textColor)}>{preset.name}</span>
+                    <span className={cn("text-[8px] sm:text-[10px] opacity-70 font-medium", preset.textColor)}>
                       {preset.quantityPerInterval}/{preset.interval}{preset.unit.slice(0, 1)}
                     </span>
                   </button>
@@ -391,45 +390,41 @@ const DripFeedSection = ({
 
               {/* Delivery Preview Card */}
               {deliveryPreview && quantity > 0 && (
-                <motion.div 
-                  initial={{ opacity: 0, y: 10 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  className="rounded-xl bg-gradient-to-br from-primary/10 via-accent/5 to-success/10 border-2 border-primary/20 p-3 sm:p-4 space-y-3"
-                >
+                <div className="rounded-lg sm:rounded-xl bg-gradient-to-br from-primary/10 via-accent/5 to-success/10 border border-primary/20 p-2.5 sm:p-4 space-y-2 sm:space-y-3">
                   <div className="flex items-center gap-2">
-                    <div className="w-8 h-8 rounded-lg bg-gradient-to-br from-primary to-accent flex items-center justify-center shadow-sm">
-                      <Timer className="w-4 h-4 text-white" />
+                    <div className="w-6 h-6 sm:w-8 sm:h-8 rounded-md sm:rounded-lg bg-gradient-to-br from-primary to-accent flex items-center justify-center shadow-sm">
+                      <Timer className="w-3 h-3 sm:w-4 sm:h-4 text-white" />
                     </div>
                     <div>
-                      <h4 className="text-sm font-bold text-foreground">Delivery Preview</h4>
-                      <p className="text-[10px] text-muted-foreground">Based on your settings</p>
+                      <h4 className="text-xs sm:text-sm font-semibold text-foreground">Delivery Preview</h4>
+                      <p className="text-[9px] sm:text-[10px] text-muted-foreground">Based on your settings</p>
                     </div>
                   </div>
 
-                  {/* Delivery Flow */}
-                  <div className="flex items-center justify-between gap-2 p-3 rounded-lg bg-card/80 border border-border">
-                    <div className="text-center flex-1">
-                      <p className="text-lg sm:text-xl font-bold text-primary">{deliveryPreview.perRun}</p>
-                      <p className="text-[10px] sm:text-xs text-muted-foreground">per delivery</p>
+                  {/* Delivery Flow - Compact on mobile */}
+                  <div className="flex items-center justify-between gap-1 sm:gap-2 p-2 sm:p-3 rounded-md sm:rounded-lg bg-card/80 border border-border">
+                    <div className="text-center flex-1 min-w-0">
+                      <p className="text-sm sm:text-xl font-bold text-primary">{deliveryPreview.perRun}</p>
+                      <p className="text-[8px] sm:text-xs text-muted-foreground truncate">per delivery</p>
                     </div>
-                    <ArrowRight className="w-4 h-4 text-muted-foreground shrink-0" />
-                    <div className="text-center flex-1">
-                      <p className="text-lg sm:text-xl font-bold text-accent">{deliveryPreview.runs}×</p>
-                      <p className="text-[10px] sm:text-xs text-muted-foreground">runs</p>
+                    <ArrowRight className="w-3 h-3 sm:w-4 sm:h-4 text-muted-foreground shrink-0" />
+                    <div className="text-center flex-1 min-w-0">
+                      <p className="text-sm sm:text-xl font-bold text-accent">{deliveryPreview.runs}×</p>
+                      <p className="text-[8px] sm:text-xs text-muted-foreground truncate">runs</p>
                     </div>
-                    <ArrowRight className="w-4 h-4 text-muted-foreground shrink-0" />
-                    <div className="text-center flex-1">
-                      <p className="text-lg sm:text-xl font-bold text-success">{deliveryPreview.totalTime}</p>
-                      <p className="text-[10px] sm:text-xs text-muted-foreground">total time</p>
+                    <ArrowRight className="w-3 h-3 sm:w-4 sm:h-4 text-muted-foreground shrink-0" />
+                    <div className="text-center flex-1 min-w-0">
+                      <p className="text-sm sm:text-xl font-bold text-success">{deliveryPreview.totalTime}</p>
+                      <p className="text-[8px] sm:text-xs text-muted-foreground truncate">total</p>
                     </div>
                   </div>
 
                   {/* Summary */}
-                  <div className="flex items-center gap-2 text-xs">
-                    <CheckCircle2 className="w-4 h-4 text-success shrink-0" />
-                    <span className="text-muted-foreground">
-                      <span className="font-semibold text-foreground">{deliveryPreview.perRun.toLocaleString()}</span> delivered every{" "}
-                      <span className="font-semibold text-foreground">{deliveryPreview.interval} {deliveryPreview.unit}</span>
+                  <div className="flex items-start gap-1.5 sm:gap-2 text-[10px] sm:text-xs">
+                    <CheckCircle2 className="w-3 h-3 sm:w-4 sm:h-4 text-success shrink-0 mt-0.5" />
+                    <span className="text-muted-foreground leading-relaxed">
+                      <span className="font-semibold text-foreground">{deliveryPreview.perRun.toLocaleString()}</span> every{" "}
+                      <span className="font-semibold text-foreground">{deliveryPreview.interval} {deliveryPreview.unit.slice(0, 3)}</span>
                       {deliveryPreview.isRounded && (
                         <span className="text-primary ml-1">
                           (Total: {deliveryPreview.actualQuantity.toLocaleString()})
@@ -437,7 +432,7 @@ const DripFeedSection = ({
                       )}
                     </span>
                   </div>
-                </motion.div>
+                </div>
               )}
 
               {!isValidDripFeed && parsedQuantityPerInterval > quantity && quantity > 0 && (
