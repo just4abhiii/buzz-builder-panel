@@ -40,9 +40,8 @@ interface SidebarSection {
 const userSections: SidebarSection[] = [
   {
     links: [
-      { href: "/dashboard", label: "Dashboard", icon: <LayoutDashboard className="w-5 h-5" /> },
-      { href: "/dashboard/quick-drip", label: "Quick Drip", icon: <Zap className="w-5 h-5" />, badge: "New" },
       { href: "/dashboard/new-order", label: "New Order", icon: <ShoppingCart className="w-5 h-5" /> },
+      { href: "/dashboard/quick-drip", label: "Quick Drip", icon: <Zap className="w-5 h-5" />, badge: "New" },
       { href: "/dashboard/services", label: "Services", icon: <Package className="w-5 h-5" /> },
       { href: "/dashboard/orders", label: "Orders", icon: <History className="w-5 h-5" /> },
       { href: "/dashboard/wallet", label: "Wallet", icon: <Wallet className="w-5 h-5" /> },
