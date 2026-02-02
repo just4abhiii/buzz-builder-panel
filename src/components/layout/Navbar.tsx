@@ -43,45 +43,45 @@ const Navbar = () => {
       }`}
     >
       <div className="container mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="flex items-center justify-between h-18 sm:h-20">
-          {/* Logo */}
-          <Link to="/" className="flex items-center gap-3 group">
-            <div className="w-10 h-10 sm:w-11 sm:h-11 rounded-xl overflow-hidden shadow-lg group-hover:shadow-xl transition-all duration-300 group-hover:scale-105 ring-2 ring-primary/20">
+        <div className="flex items-center h-16 sm:h-18">
+          {/* Logo - Fixed width */}
+          <Link to="/" className="flex items-center gap-2.5 group shrink-0">
+            <div className="w-9 h-9 sm:w-10 sm:h-10 rounded-xl overflow-hidden shadow-lg group-hover:shadow-xl transition-all duration-300 group-hover:scale-105 ring-2 ring-primary/20">
               <img src={logoIcon} alt={BRAND_NAME} className="w-full h-full object-cover" />
             </div>
-            <span className="text-xl sm:text-2xl font-display font-bold gradient-text">{BRAND_NAME}</span>
+            <span className="text-lg sm:text-xl font-display font-bold gradient-text">{BRAND_NAME}</span>
           </Link>
 
-          {/* Desktop Navigation */}
-          <div className="hidden md:flex items-center gap-2">
+          {/* Desktop Navigation - Centered */}
+          <div className="hidden md:flex items-center justify-center flex-1 gap-8">
             {navLinks.map((link) => (
               <Link
                 key={link.href}
                 to={link.href}
-                className={`relative px-6 py-3 text-base font-semibold rounded-xl transition-all duration-300 ${
+                className={`relative py-2 text-sm font-medium transition-all duration-300 ${
                   isActive(link.href) 
-                    ? "text-primary bg-primary/10" 
-                    : "text-muted-foreground hover:text-foreground hover:bg-secondary/80"
+                    ? "text-foreground" 
+                    : "text-muted-foreground hover:text-foreground"
                 }`}
               >
                 {link.label}
                 {isActive(link.href) && (
                   <motion.div
                     layoutId="navbar-indicator"
-                    className="absolute bottom-1 left-1/2 -translate-x-1/2 w-1.5 h-1.5 rounded-full bg-primary shadow-lg shadow-primary/50"
+                    className="absolute -bottom-0.5 left-0 right-0 h-0.5 rounded-full bg-primary"
                   />
                 )}
               </Link>
             ))}
           </div>
 
-          {/* Desktop Actions - Enhanced */}
-          <div className="hidden md:flex items-center gap-3">
-            <Button variant="ghost" size="default" asChild className="font-semibold">
+          {/* Desktop Actions */}
+          <div className="hidden md:flex items-center gap-4 shrink-0">
+            <Button variant="ghost" size="sm" asChild className="font-medium">
               <Link to="/login">Sign In</Link>
             </Button>
-            <Button variant="gradient" size="default" asChild className="shadow-xl">
-              <Link to="/register" className="gap-2">
+            <Button size="sm" asChild className="shadow-lg">
+              <Link to="/register" className="gap-1.5">
                 Get Started
                 <ChevronRight className="w-4 h-4" />
               </Link>
