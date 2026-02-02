@@ -186,25 +186,25 @@ const NewOrder = () => {
         />
 
         {/* Main Grid */}
-        <div className="grid lg:grid-cols-3 gap-6">
+        <div className="grid lg:grid-cols-3 gap-4 sm:gap-6">
           {/* Form */}
-          <div className="lg:col-span-2 space-y-4">
+          <div className="lg:col-span-2 space-y-3 sm:space-y-4">
             {/* Search */}
             <div className="relative">
-              <Search className="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-muted-foreground" />
+              <Search className="absolute left-3 sm:left-4 top-1/2 -translate-y-1/2 w-4 h-4 sm:w-5 sm:h-5 text-muted-foreground" />
               <Input
-                placeholder="Search"
+                placeholder="Search services..."
                 value={serviceSearch}
                 onChange={(e) => setServiceSearch(e.target.value)}
-                className="h-12 pl-12 rounded-xl border-border bg-card"
+                className="h-10 sm:h-12 pl-10 sm:pl-12 rounded-xl border-border bg-card text-sm sm:text-base"
               />
             </div>
 
             {/* Category */}
-            <div className="rounded-xl bg-card border border-border p-4 space-y-2">
-              <Label className="text-sm font-medium text-foreground">Category</Label>
+            <div className="rounded-xl bg-card border border-border p-3 sm:p-4 space-y-2">
+              <Label className="text-xs sm:text-sm font-medium text-foreground">Category</Label>
               <Select value={selectedCategory} onValueChange={setSelectedCategory}>
-                <SelectTrigger className="h-11 rounded-lg border-border bg-background">
+                <SelectTrigger className="h-10 sm:h-11 rounded-lg border-border bg-background text-sm">
                   <SelectValue placeholder="Select category..." />
                 </SelectTrigger>
                 <SelectContent className="max-h-[50vh] rounded-lg bg-popover border border-border z-50">
@@ -217,18 +217,18 @@ const NewOrder = () => {
             </div>
 
             {/* Service */}
-            <div className="rounded-xl bg-card border border-border p-4 space-y-2">
-              <Label className="text-sm font-medium text-foreground">Service</Label>
+            <div className="rounded-xl bg-card border border-border p-3 sm:p-4 space-y-2">
+              <Label className="text-xs sm:text-sm font-medium text-foreground">Service</Label>
               <Select value={selectedService} onValueChange={setSelectedService} disabled={servicesLoading}>
-                <SelectTrigger className="h-auto min-h-11 rounded-lg border-border bg-background py-2">
+                <SelectTrigger className="h-auto min-h-10 sm:min-h-11 rounded-lg border-border bg-background py-2 text-sm">
                   <SelectValue placeholder={servicesLoading ? "Loading..." : "Choose a service..."}>
                     {service && (
-                      <span className="flex items-center gap-2 text-left">
-                        <Badge variant="secondary" className="text-xs font-mono">
+                      <span className="flex items-center gap-1.5 sm:gap-2 text-left">
+                        <Badge variant="secondary" className="text-[10px] sm:text-xs font-mono shrink-0">
                           {service.provider_service_id || "—"}
                         </Badge>
-                        <span className="text-sm truncate">
-                          - {service.name} - {formatCurrency(Number(service.price))} per 1000
+                        <span className="text-xs sm:text-sm truncate">
+                          {service.name} - {formatCurrency(Number(service.price))}/1K
                         </span>
                       </span>
                     )}
@@ -236,18 +236,18 @@ const NewOrder = () => {
                 </SelectTrigger>
                 <SelectContent className="max-h-[60vh] rounded-lg bg-popover border border-border z-50">
                   {filteredServices.length === 0 ? (
-                    <div className="py-4 text-center text-muted-foreground text-sm">
+                    <div className="py-4 text-center text-muted-foreground text-xs sm:text-sm">
                       No services found
                     </div>
                   ) : (
                     filteredServices.map((s) => (
                       <SelectItem key={s.id} value={s.id} className="py-2">
-                        <span className="flex items-center gap-2">
-                          <Badge variant="secondary" className="text-xs font-mono">
+                        <span className="flex items-center gap-1.5 sm:gap-2">
+                          <Badge variant="secondary" className="text-[10px] sm:text-xs font-mono shrink-0">
                             {s.provider_service_id || "—"}
                           </Badge>
-                          <span className="text-sm">
-                            - {s.name} - {formatCurrency(Number(s.price))} per 1000
+                          <span className="text-xs sm:text-sm truncate">
+                            {s.name} - {formatCurrency(Number(s.price))}/1K
                           </span>
                         </span>
                       </SelectItem>
@@ -261,11 +261,11 @@ const NewOrder = () => {
             {service && <ServiceDetails service={service} />}
 
             {/* Link */}
-            <div className="rounded-xl bg-card border border-border p-4 space-y-2">
-              <Label htmlFor="link" className="text-sm font-medium text-foreground">Link</Label>
+            <div className="rounded-xl bg-card border border-border p-3 sm:p-4 space-y-2">
+              <Label htmlFor="link" className="text-xs sm:text-sm font-medium text-foreground">Link</Label>
               <Input
                 id="link"
-                className="h-11 rounded-lg border-border bg-background"
+                className="h-10 sm:h-11 rounded-lg border-border bg-background text-sm"
                 placeholder="Account should be public."
                 value={link}
                 onChange={(e) => setLink(e.target.value)}
@@ -273,12 +273,12 @@ const NewOrder = () => {
             </div>
 
             {/* Quantity */}
-            <div className="rounded-xl bg-card border border-border p-4 space-y-2">
-              <Label htmlFor="quantity" className="text-sm font-medium text-foreground">Quantity</Label>
+            <div className="rounded-xl bg-card border border-border p-3 sm:p-4 space-y-2">
+              <Label htmlFor="quantity" className="text-xs sm:text-sm font-medium text-foreground">Quantity</Label>
               <Input
                 id="quantity"
                 type="number"
-                className="h-11 rounded-lg border-border bg-background"
+                className="h-10 sm:h-11 rounded-lg border-border bg-background text-sm"
                 placeholder={service ? `Min: ${service.min_quantity.toLocaleString()} - Max: ${service.max_quantity.toLocaleString()}` : "Enter quantity"}
                 value={quantity}
                 onChange={(e) => setQuantity(e.target.value)}
@@ -289,12 +289,12 @@ const NewOrder = () => {
 
             {/* Delivery Time */}
             {estimatedDelivery && (
-              <div className="rounded-xl bg-card border border-border p-4">
+              <div className="rounded-xl bg-card border border-border p-3 sm:p-4">
                 <div className="flex items-center gap-2 mb-1">
-                  <Label className="text-sm font-medium text-foreground">Delivery time</Label>
-                  <Clock className="w-4 h-4 text-muted-foreground" />
+                  <Label className="text-xs sm:text-sm font-medium text-foreground">Delivery time</Label>
+                  <Clock className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-muted-foreground" />
                 </div>
-                <p className="text-base font-semibold text-foreground">{estimatedDelivery}</p>
+                <p className="text-sm sm:text-base font-semibold text-foreground">{estimatedDelivery}</p>
               </div>
             )}
 
@@ -330,9 +330,9 @@ const NewOrder = () => {
             )}
 
             {service && !service.drip_feed_enabled && (
-              <div className="rounded-lg bg-muted/50 p-3 flex items-center gap-3">
-                <AlertCircle className="w-4 h-4 text-muted-foreground shrink-0" />
-                <p className="text-sm text-muted-foreground">
+              <div className="rounded-lg bg-muted/50 p-2.5 sm:p-3 flex items-center gap-2 sm:gap-3">
+                <AlertCircle className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-muted-foreground shrink-0" />
+                <p className="text-xs sm:text-sm text-muted-foreground">
                   Drip-feed not available for this service
                 </p>
               </div>
@@ -342,22 +342,22 @@ const NewOrder = () => {
             <Button 
               type="submit"
               onClick={handleSubmit}
-              className="w-full h-12 rounded-xl text-base font-semibold"
+              className="w-full h-11 sm:h-12 rounded-xl text-sm sm:text-base font-semibold"
               style={{
                 background: "linear-gradient(135deg, #1e3a5f 0%, #2563eb 100%)"
               }}
               disabled={createOrder.isPending || !hasSufficientFunds || !service}
             >
               <div className="flex items-center justify-between w-full">
-                <span className="uppercase">Total</span>
-                <div className="flex items-center gap-2">
+                <span className="uppercase text-xs sm:text-sm">Total</span>
+                <div className="flex items-center gap-1.5 sm:gap-2">
                   {createOrder.isPending ? (
-                    <Loader2 className="w-5 h-5 animate-spin" />
+                    <Loader2 className="w-4 h-4 sm:w-5 sm:h-5 animate-spin" />
                   ) : (
                     <>
-                      <span className="font-bold">{totalPrice > 0 ? formatCurrency(totalPrice) : ""}</span>
-                      <span>ORDER</span>
-                      <ChevronRight className="w-4 h-4" />
+                      <span className="font-bold text-sm sm:text-base">{totalPrice > 0 ? formatCurrency(totalPrice) : ""}</span>
+                      <span className="text-xs sm:text-sm">ORDER</span>
+                      <ChevronRight className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
                     </>
                   )}
                 </div>
@@ -365,14 +365,14 @@ const NewOrder = () => {
             </Button>
 
             {!hasSufficientFunds && totalPrice > 0 && (
-              <p className="text-sm text-destructive text-center">
+              <p className="text-xs sm:text-sm text-destructive text-center">
                 Insufficient balance. Current: {formatCurrency(wallet?.balance || 0)}
               </p>
             )}
           </div>
 
-          {/* Recent Orders */}
-          <div className="lg:col-span-1">
+          {/* Recent Orders - Hidden on mobile */}
+          <div className="hidden lg:block lg:col-span-1">
             <div className="lg:sticky lg:top-20">
               <RecentOrdersSidebar />
             </div>
