@@ -61,11 +61,17 @@ const QuickDripFeed = () => {
   const [customInterval, setCustomInterval] = useState<string>("30");
   const [customIntervalUnit, setCustomIntervalUnit] = useState<"minutes" | "hours" | "days">("minutes");
 
-  const { data: services = [], isLoading: servicesLoading } = useServices();
+  const { data: services = [], isLoading: servicesLoading, error: servicesError } = useServices();
   const { data: wallet } = useWallet();
   const { formatCurrency } = useSelectedCurrency();
   const createOrder = useCreateOrder();
   const createSpeedTemplate = useCreateUserSpeedTemplate();
+  
+  // Filter drip-enabled services
+  const dripServices = useMemo(() => 
+    services.filter(s => s.drip_feed_enabled && s.is_active),
+    [services]
+  );
 
   const selectedService = useMemo(() => 
     services.find(s => s.id === selectedServiceId),
@@ -198,7 +204,7 @@ const QuickDripFeed = () => {
     }
   };
 
-  const dripServices = services.filter(s => s.drip_feed_enabled && s.is_active);
+  // dripServices is now computed at line 71 via useMemo
 
   const getIntervalLabel = (unit: string) => {
     if (unit === "minutes") return "m";
@@ -458,8 +464,14 @@ const QuickDripFeed = () => {
                   <SelectValue placeholder={servicesLoading ? "Loading..." : "Choose a service..."} />
                 </SelectTrigger>
                 <SelectContent className="max-h-[300px]">
-                  {dripServices.length === 0 ? (
-                    <SelectItem value="none" disabled>No drip-feed services available</SelectItem>
+                  {servicesLoading ? (
+                    <SelectItem value="loading" disabled>Loading services...</SelectItem>
+                  ) : servicesError ? (
+                    <SelectItem value="error" disabled>Error loading services</SelectItem>
+                  ) : dripServices.length === 0 ? (
+                    <SelectItem value="none" disabled>
+                      {services.length === 0 ? "No services available" : "No drip-feed enabled services"}
+                    </SelectItem>
                   ) : (
                     dripServices.map((s) => (
                       <SelectItem key={s.id} value={s.id}>
