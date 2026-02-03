@@ -53,41 +53,38 @@ const DashboardLayout = ({ children }: DashboardLayoutProps) => {
       <div className="lg:pl-64 w-full">
         {/* Top Header - Updated Design */}
         <header className="sticky top-0 z-30 bg-background/95 backdrop-blur-sm border-b border-border">
-          <div className="flex items-center justify-between h-14 sm:h-16 px-3 sm:px-6 gap-2 sm:gap-4">
-            {/* Left: Mobile Menu - Only visible on mobile */}
-            <div className="flex items-center gap-2 sm:gap-3 min-w-0">
+          <div className="flex items-center justify-between h-14 sm:h-16 px-2 sm:px-6 gap-2 sm:gap-4">
+            {/* Left: Mobile Menu + Chips */}
+            <div className="flex items-center gap-1.5 sm:gap-3 min-w-0 flex-1">
               <button
-                className="lg:hidden shrink-0 p-3 rounded-xl bg-gradient-to-br from-primary/15 to-purple/10 hover:from-primary/20 hover:to-purple/15 border border-primary/25 transition-all duration-300 touch-manipulation min-w-[48px] min-h-[48px] flex items-center justify-center shadow-lg shadow-primary/10"
+                className="lg:hidden shrink-0 p-2.5 sm:p-3 rounded-xl bg-gradient-to-br from-primary/15 to-purple/10 hover:from-primary/20 hover:to-purple/15 border border-primary/25 transition-all duration-300 touch-manipulation min-w-[44px] min-h-[44px] flex items-center justify-center shadow-lg shadow-primary/10"
                 onClick={() => setSidebarOpen(true)}
               >
-                <Menu className="w-6 h-6 text-primary" />
+                <Menu className="w-5 h-5 sm:w-6 sm:h-6 text-primary" />
               </button>
               
-              {/* Info Chips - All devices */}
-              <div className="flex items-center gap-2 sm:gap-3 flex-wrap">
-                {/* Welcome Chip - Stylish Gradient */}
-                <div className="group inline-flex items-center gap-1.5 sm:gap-2.5 px-2.5 sm:px-4 py-1.5 sm:py-2 rounded-xl bg-gradient-to-r from-primary/10 via-purple-500/10 to-pink-500/10 border border-primary/20 hover:border-primary/40 shadow-sm hover:shadow-md hover:shadow-primary/10 transition-all duration-300 text-xs sm:text-sm">
-                  <div className="w-6 h-6 sm:w-7 sm:h-7 rounded-lg bg-gradient-to-br from-primary to-purple-500 flex items-center justify-center shadow-sm">
-                    <Sparkles className="w-3 h-3 sm:w-3.5 sm:h-3.5 text-white" />
+              {/* Info Chips - All devices, single row */}
+              <div className="flex items-center gap-1.5 sm:gap-3 overflow-hidden">
+                {/* Welcome Chip - Compact on mobile */}
+                <div className="group inline-flex items-center gap-1 sm:gap-2.5 px-2 sm:px-4 py-1 sm:py-2 rounded-lg sm:rounded-xl bg-gradient-to-r from-primary/10 via-purple-500/10 to-pink-500/10 border border-primary/20 hover:border-primary/40 shadow-sm transition-all duration-300">
+                  <div className="w-5 h-5 sm:w-7 sm:h-7 shrink-0 rounded-md sm:rounded-lg bg-gradient-to-br from-primary to-purple-500 flex items-center justify-center shadow-sm">
+                    <Sparkles className="w-2.5 h-2.5 sm:w-3.5 sm:h-3.5 text-white" />
                   </div>
-                  <div className="flex flex-col">
-                    <span className="text-[8px] sm:text-[10px] uppercase tracking-wider text-muted-foreground/70 font-medium">Welcome back</span>
-                    <span className="font-semibold text-foreground truncate max-w-[80px] sm:max-w-[120px] -mt-0.5 text-xs sm:text-sm">{userName}</span>
+                  <div className="flex flex-col min-w-0">
+                    <span className="hidden sm:block text-[10px] uppercase tracking-wider text-muted-foreground/70 font-medium">Welcome back</span>
+                    <span className="font-semibold text-foreground truncate max-w-[60px] sm:max-w-[120px] text-[11px] sm:text-sm leading-tight">{userName}</span>
                   </div>
                 </div>
                 
-                {/* Balance Chip - Mobile (replaces Total Orders) */}
+                {/* Balance Chip - Mobile only */}
                 <button 
                   onClick={() => navigate("/wallet")}
-                  className="sm:hidden group inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-gradient-to-r from-emerald-500/10 via-teal-500/10 to-cyan-500/10 border border-emerald-500/20 hover:border-emerald-500/40 shadow-sm hover:shadow-md hover:shadow-emerald-500/10 transition-all duration-300 text-xs"
+                  className="sm:hidden group inline-flex items-center gap-1 px-2 py-1 rounded-lg bg-gradient-to-r from-emerald-500/10 via-teal-500/10 to-cyan-500/10 border border-emerald-500/20 shadow-sm transition-all duration-300"
                 >
-                  <div className="w-6 h-6 rounded-lg bg-gradient-to-br from-emerald-500 to-teal-500 flex items-center justify-center shadow-sm">
-                    <Wallet className="w-3 h-3 text-white" />
+                  <div className="w-5 h-5 shrink-0 rounded-md bg-gradient-to-br from-emerald-500 to-teal-500 flex items-center justify-center shadow-sm">
+                    <Wallet className="w-2.5 h-2.5 text-white" />
                   </div>
-                  <div className="flex flex-col items-start">
-                    <span className="text-[8px] uppercase tracking-wider text-muted-foreground/70 font-medium">Balance</span>
-                    <span className="font-bold text-foreground -mt-0.5 text-xs">{formatCurrency(wallet?.balance || 0)}</span>
-                  </div>
+                  <span className="font-bold text-foreground text-[11px] leading-tight whitespace-nowrap">{formatCurrency(wallet?.balance || 0)}</span>
                 </button>
 
                 {/* Total Orders Chip - Desktop only */}
