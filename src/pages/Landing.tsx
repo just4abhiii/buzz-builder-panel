@@ -48,6 +48,7 @@ const Landing = () => {
       {/* Navbar */}
       <nav className="sticky top-0 z-50 bg-card/95 backdrop-blur-xl border-b border-border">
         <div className="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between">
+          {/* Logo - Left */}
           <Link to="/" className="flex items-center gap-3 group">
             <div className="relative">
               <div className="absolute inset-0 gradient-indigo-purple rounded-xl blur-sm opacity-60 group-hover:opacity-80 transition-opacity" />
@@ -56,11 +57,12 @@ const Landing = () => {
             <span className="font-bold text-xl text-foreground tracking-tight group-hover:text-primary transition-colors">{BRAND_NAME}</span>
           </Link>
           
-          <div className="hidden md:flex items-center gap-6">
-            <Link to="/" className="text-sm font-medium text-primary">Home</Link>
-            <Link to="/public-services" className="text-sm font-medium text-foreground/70 hover:text-primary transition-colors">Services</Link>
-            <Link to="/api-docs" className="text-sm font-medium text-foreground/70 hover:text-primary transition-colors">API</Link>
-            <Link to="/contact" className="text-sm font-medium text-foreground/70 hover:text-primary transition-colors">Contact</Link>
+          {/* Nav Links - Center */}
+          <div className="hidden md:flex items-center gap-10 absolute left-1/2 -translate-x-1/2">
+            <Link to="/" className="text-base font-semibold text-primary">Home</Link>
+            <Link to="/public-services" className="text-base font-semibold text-foreground/70 hover:text-primary transition-colors">Services</Link>
+            <Link to="/api-docs" className="text-base font-semibold text-foreground/70 hover:text-primary transition-colors">API</Link>
+            <Link to="/contact" className="text-base font-semibold text-foreground/70 hover:text-primary transition-colors">Contact</Link>
           </div>
 
           <div className="flex items-center gap-3">
