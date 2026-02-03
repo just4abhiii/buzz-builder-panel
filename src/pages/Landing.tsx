@@ -46,31 +46,31 @@ const Landing = () => {
       </div>
 
       {/* Navbar */}
-      <nav className="sticky top-0 z-50 bg-background/80 backdrop-blur-xl border-b border-border/50">
+      <nav className="sticky top-0 z-50 bg-card/95 backdrop-blur-xl border-b border-border">
         <div className="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between">
           <Link to="/" className="flex items-center gap-2.5">
-            <img src={logoIcon} alt={BRAND_NAME} className="w-9 h-9 rounded-lg" />
-            <span className="font-bold text-lg text-foreground">{BRAND_NAME}</span>
+            <img src={logoIcon} alt={BRAND_NAME} className="w-8 h-8" />
+            <span className="font-bold text-lg text-foreground tracking-tight">{BRAND_NAME}</span>
           </Link>
           
           <div className="hidden md:flex items-center gap-8">
             <Link to="/" className="text-sm font-medium text-foreground">Home</Link>
-            <Link to="/public-services" className="text-sm font-medium text-muted-foreground hover:text-foreground">Services</Link>
-            <Link to="/api-docs" className="text-sm font-medium text-muted-foreground hover:text-foreground">API</Link>
-            <Link to="/contact" className="text-sm font-medium text-muted-foreground hover:text-foreground">Contact</Link>
+            <Link to="/public-services" className="text-sm font-medium text-muted-foreground hover:text-foreground transition-colors">Services</Link>
+            <Link to="/api-docs" className="text-sm font-medium text-muted-foreground hover:text-foreground transition-colors">API</Link>
+            <Link to="/contact" className="text-sm font-medium text-muted-foreground hover:text-foreground transition-colors">Contact</Link>
           </div>
 
           <div className="flex items-center gap-3">
             {user ? (
-              <Button asChild size="sm" className="rounded-lg">
+              <Button asChild size="sm" className="rounded-lg h-9 px-4 font-medium">
                 <Link to="/order">Dashboard</Link>
               </Button>
             ) : (
               <>
-                <Link to="/login" className="text-sm font-medium text-muted-foreground hover:text-foreground hidden sm:block">
+                <Link to="/login" className="text-sm font-medium text-muted-foreground hover:text-foreground hidden sm:block transition-colors">
                   Sign In
                 </Link>
-                <Button asChild size="sm" className="rounded-full bg-primary hover:bg-primary/90 shadow-md shadow-primary/20">
+                <Button asChild size="sm" className="rounded-lg h-9 px-5 font-semibold gradient-indigo-purple text-white shadow-sm hover:shadow-md transition-all">
                   <Link to="/register">Get Started</Link>
                 </Button>
               </>
