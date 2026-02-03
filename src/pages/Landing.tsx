@@ -50,7 +50,7 @@ const Landing = () => {
       <Navbar />
 
       {/* Hero Section */}
-      <section className="relative pt-24 pb-12 px-5 sm:pt-32 sm:pb-20 lg:pt-40 lg:pb-28">
+      <section className="relative pt-24 pb-6 px-5 sm:pt-28 sm:pb-8 lg:pt-32 lg:pb-10">
         {/* Background Gradient Blobs */}
         <div className="hidden sm:block absolute inset-0 overflow-hidden pointer-events-none">
           <div className="absolute top-20 left-1/4 w-[500px] h-[500px] bg-gradient-to-br from-[#5B4BFF]/15 to-[#7B6CFF]/10 rounded-full blur-[100px]" />
@@ -115,7 +115,7 @@ const Landing = () => {
       </section>
 
       {/* Natural Drip-Feed Feature */}
-      <section className="py-12 sm:py-20 px-5">
+      <section className="pt-6 pb-12 sm:pt-8 sm:pb-16 px-5">
         <div className="max-w-5xl mx-auto">
           <div className="text-center mb-8 sm:mb-12">
             <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-green-500/10 text-green-600 text-xs sm:text-sm font-semibold mb-4 border border-green-500/20">
