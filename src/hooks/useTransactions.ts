@@ -40,5 +40,11 @@ export const useTransactions = (limit?: number) => {
       return data as Transaction[];
     },
     enabled: !!user,
+    staleTime: 60_000, // 1 minute
+    gcTime: 300_000, // 5 minutes
+    refetchOnWindowFocus: false,
+    refetchOnMount: false,
+    refetchOnReconnect: false,
+    retry: 1,
   });
 };
