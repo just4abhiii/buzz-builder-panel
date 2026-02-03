@@ -46,6 +46,7 @@ import { toast } from "sonner";
 import { useSelectedCurrency } from "@/hooks/useProfile";
 import { useDebounce } from "@/hooks/useDebounce";
 import ServiceSearchAutocomplete from "@/components/orders/ServiceSearchAutocomplete";
+import OrderSuccessCard, { OrderSuccessData } from "@/components/orders/OrderSuccessCard";
 
 const NewOrder = () => {
   const [searchParams] = useSearchParams();
@@ -59,7 +60,7 @@ const NewOrder = () => {
   const [searchQuery, setSearchQuery] = useState("");
   const [serviceSelectOpen, setServiceSelectOpen] = useState(false);
   const serviceSectionRef = useRef<HTMLDivElement | null>(null);
-
+  const [orderSuccess, setOrderSuccess] = useState<OrderSuccessData | null>(null);
   // Debounce search for performance
   const debouncedSearchQuery = useDebounce(searchQuery, 150);
 
@@ -153,7 +154,7 @@ const NewOrder = () => {
     }
   }, [selectedCategory, service]);
 
-  const handleSubmit = (e?: React.FormEvent) => {
+  const handleSubmit = async (e?: React.FormEvent) => {
     e?.preventDefault();
     
     if (!selectedService || !link || !quantity) {
@@ -176,19 +177,32 @@ const NewOrder = () => {
       return;
     }
 
-    // Instant navigation - fire and forget the order
-    navigate("/orders");
+    try {
+      const result = await createOrder.mutateAsync({
+        service_id: selectedService,
+        link,
+        quantity: qty,
+        price: totalPrice,
+        is_drip_feed: false,
+      });
 
-    // Order submission happens in background
-    createOrder.mutateAsync({
-      service_id: selectedService,
-      link,
-      quantity: qty,
-      price: totalPrice,
-      is_drip_feed: false,
-    }).catch(() => {
+      // Show inline success card instead of redirect
+      setOrderSuccess({
+        orderId: result.id,
+        orderNumber: result.order_number,
+        serviceName: service.name,
+        link,
+        quantity: qty,
+        charge: totalPrice,
+        balanceAfter: (wallet?.balance || 0) - totalPrice,
+      });
+
+      // Clear link + quantity for next order (keep service selected!)
+      setLink("");
+      setQuantity("");
+    } catch {
       // Error already handled in mutation onError
-    });
+    }
   };
 
   // Get speed text
@@ -216,6 +230,17 @@ const NewOrder = () => {
   return (
     <DashboardLayout>
       <div className="max-w-4xl mx-auto pb-8 px-4">
+        {/* Order Success Card - Inline */}
+        {orderSuccess && (
+          <div className="mb-6">
+            <OrderSuccessCard
+              data={orderSuccess}
+              onDismiss={() => setOrderSuccess(null)}
+              formatCurrency={formatCurrency}
+            />
+          </div>
+        )}
+
         {/* Search Bar - Soft lavender */}
         <div className="relative mb-6">
           <Search className="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-muted-foreground" />
