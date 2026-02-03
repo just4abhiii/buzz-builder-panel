@@ -40,10 +40,11 @@ const getCategoryIcon = (category: string) => {
   return null;
 };
 import { useServices } from "@/hooks/useServices";
-import { useCreateOrder, useOrders } from "@/hooks/useOrders";
+import { useCreateOrder } from "@/hooks/useOrders";
 import { useWallet } from "@/hooks/useWallet";
 import { toast } from "sonner";
 import { useSelectedCurrency } from "@/hooks/useProfile";
+import { useDebounce } from "@/hooks/useDebounce";
 import ServiceSearchAutocomplete from "@/components/orders/ServiceSearchAutocomplete";
 
 const NewOrder = () => {
@@ -59,6 +60,9 @@ const NewOrder = () => {
   const [serviceSelectOpen, setServiceSelectOpen] = useState(false);
   const serviceSectionRef = useRef<HTMLDivElement | null>(null);
 
+  // Debounce search for performance
+  const debouncedSearchQuery = useDebounce(searchQuery, 150);
+
   const { data: services = [], isLoading: servicesLoading } = useServices();
   const { data: wallet } = useWallet();
   const { formatCurrency } = useSelectedCurrency();
@@ -69,7 +73,9 @@ const NewOrder = () => {
     return cats;
   }, [services]);
 
-  const normalizedQuery = useMemo(() => searchQuery.trim().replace(/^#/, ""), [searchQuery]);
+  const normalizedQuery = useMemo(() => debouncedSearchQuery.trim().replace(/^#/, ""), [debouncedSearchQuery]);
+  // For immediate UI feedback on search input
+  const immediateNormalizedQuery = useMemo(() => searchQuery.trim().replace(/^#/, ""), [searchQuery]);
 
   const filteredServices = useMemo(() => {
     let filtered = services;
@@ -87,7 +93,8 @@ const NewOrder = () => {
           cat.toLowerCase().includes(q)
         );
       });
-      return filtered;
+      // PERFORMANCE: Limit to 50 results in dropdown
+      return filtered.slice(0, 50);
     }
 
     // No search -> apply category filter
@@ -95,7 +102,8 @@ const NewOrder = () => {
       filtered = filtered.filter((s) => s.category === selectedCategory);
     }
 
-    return filtered;
+    // PERFORMANCE: Limit dropdown to 50 items max
+    return filtered.slice(0, 50);
   }, [services, selectedCategory, normalizedQuery]);
 
   const searchResults = useMemo(() => {
@@ -215,7 +223,7 @@ const NewOrder = () => {
           />
 
           <ServiceSearchAutocomplete
-            open={normalizedQuery.length > 0}
+            open={immediateNormalizedQuery.length > 0}
             loading={servicesLoading}
             results={searchResults}
             onPick={(picked) => {
