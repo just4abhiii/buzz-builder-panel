@@ -551,30 +551,31 @@ const QuickDripFeed = () => {
               </div>
             )}
 
-            {/* Order Button - Always visible */}
+            {/* Order Button - Always visible with vibrant gradient */}
             <div className="sticky bottom-0 pt-4 pb-2 bg-card -mx-4 sm:-mx-6 px-4 sm:px-6 -mb-4 sm:-mb-6 mt-4 border-t border-border">
               <Button
                 size="lg"
                 className={cn(
-                  "w-full h-14 text-lg font-bold relative overflow-hidden group",
+                  "w-full h-14 text-lg font-bold relative overflow-hidden group transition-all duration-300",
                   canOrder 
-                    ? "bg-gradient-to-r from-primary to-accent text-white shadow-lg" 
-                    : "bg-muted text-muted-foreground"
+                    ? "bg-gradient-to-r from-violet-600 via-purple-600 to-fuchsia-500 text-white shadow-xl shadow-purple-500/30 hover:shadow-purple-500/50 hover:scale-[1.02]" 
+                    : "bg-gradient-to-r from-slate-200 to-slate-300 text-slate-500 dark:from-slate-700 dark:to-slate-600 dark:text-slate-400"
                 )}
                 disabled={!canOrder || createOrder.isPending}
                 onClick={handlePlaceOrder}
               >
+                <div className="absolute inset-0 bg-gradient-to-r from-transparent via-white/20 to-transparent -translate-x-full group-hover:translate-x-full transition-transform duration-700" />
                 {createOrder.isPending ? (
-                  <span className="flex items-center gap-2">
+                  <span className="flex items-center gap-2 relative z-10">
                     <div className="w-5 h-5 border-2 border-white/30 border-t-white rounded-full animate-spin" />
                     Processing...
                   </span>
                 ) : (
-                  <span className="flex items-center gap-2">
+                  <span className="flex items-center gap-2 relative z-10">
                     <Rocket className="w-5 h-5" />
-                    <span>Place Order</span>
-                    <span className="mx-2">•</span>
-                    <span className="font-extrabold">{formatCurrency(totalPrice)}</span>
+                    <span className="font-semibold">Place Order</span>
+                    <span className="mx-1 opacity-60">•</span>
+                    <span className="font-extrabold text-xl">{formatCurrency(totalPrice)}</span>
                   </span>
                 )}
               </Button>
