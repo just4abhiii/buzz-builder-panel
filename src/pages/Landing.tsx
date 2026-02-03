@@ -232,7 +232,7 @@ const Landing = () => {
             <div className="bg-white/10 backdrop-blur-md rounded-3xl p-10 md:p-14 border border-white/20 shadow-2xl">
               <div className="flex flex-col md:flex-row items-center justify-between gap-8">
                 <div className="text-center md:text-left">
-                  <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/20 text-white text-sm font-medium mb-4">
+                  <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-cyan text-white text-sm font-semibold mb-4">
                     <Zap className="w-4 h-4" />
                     Limited Time Offer
                   </div>
