@@ -142,27 +142,27 @@ const Navbar = () => {
             )}
           </div>
 
-          {/* Mobile Menu Button - Premium Hamburger */}
+          {/* Mobile Menu Button - Premium Hamburger - High Visibility */}
           <button
-            className="md:hidden ml-auto group relative p-4 rounded-2xl bg-gradient-to-br from-primary/5 via-purple/5 to-pink/5 hover:from-primary/15 hover:via-purple/10 hover:to-pink/10 border-2 border-primary/30 hover:border-primary/50 transition-all duration-300 touch-manipulation min-w-[60px] min-h-[60px] flex items-center justify-center shadow-lg hover:shadow-xl hover:shadow-primary/20 active:scale-95"
+            className="md:hidden ml-auto group relative p-4 rounded-2xl bg-primary/20 hover:bg-primary/30 border-[3px] border-primary shadow-xl shadow-primary/30 hover:shadow-2xl hover:shadow-primary/40 transition-all duration-300 touch-manipulation min-w-[64px] min-h-[64px] flex items-center justify-center active:scale-95"
             onClick={() => setIsOpen(!isOpen)}
             aria-label="Toggle menu"
           >
             {/* Custom Hamburger Icon with 3 Bold Lines */}
             <motion.div
-              className="flex flex-col items-center justify-center gap-[6px] w-7 h-7"
+              className="flex flex-col items-center justify-center gap-[7px] w-8 h-8"
               animate={isOpen ? "open" : "closed"}
             >
               <motion.span
-                className="block w-7 h-[3px] bg-gradient-to-r from-primary via-purple to-pink rounded-full origin-center"
+                className="block w-8 h-[4px] bg-primary rounded-full origin-center shadow-sm"
                 variants={{
                   closed: { rotate: 0, y: 0 },
-                  open: { rotate: 45, y: 9 }
+                  open: { rotate: 45, y: 11 }
                 }}
                 transition={{ duration: 0.3, ease: "easeInOut" }}
               />
               <motion.span
-                className="block w-5 h-[3px] bg-gradient-to-r from-primary via-purple to-pink rounded-full group-hover:w-7 transition-all duration-300"
+                className="block w-6 h-[4px] bg-primary rounded-full group-hover:w-8 transition-all duration-300 shadow-sm"
                 variants={{
                   closed: { opacity: 1, x: 0 },
                   open: { opacity: 0, x: 20 }
@@ -170,17 +170,14 @@ const Navbar = () => {
                 transition={{ duration: 0.2 }}
               />
               <motion.span
-                className="block w-7 h-[3px] bg-gradient-to-r from-primary via-purple to-pink rounded-full origin-center"
+                className="block w-8 h-[4px] bg-primary rounded-full origin-center shadow-sm"
                 variants={{
                   closed: { rotate: 0, y: 0 },
-                  open: { rotate: -45, y: -9 }
+                  open: { rotate: -45, y: -11 }
                 }}
                 transition={{ duration: 0.3, ease: "easeInOut" }}
               />
             </motion.div>
-            
-            {/* Glow effect on hover */}
-            <div className="absolute inset-0 rounded-2xl bg-gradient-to-r from-primary/0 via-purple/0 to-pink/0 group-hover:from-primary/10 group-hover:via-purple/10 group-hover:to-pink/10 blur-xl transition-all duration-500 -z-10" />
           </button>
         </div>
 
