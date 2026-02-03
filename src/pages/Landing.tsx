@@ -303,19 +303,19 @@ const Landing = () => {
 
       {/* CTA Section */}
       {!user && (
-        <section className="py-16 sm:py-24 px-5 bg-[#F0F1FF]">
-          <div className="max-w-3xl mx-auto">
-            <div className="bg-gradient-to-br from-[#5B4BFF] via-[#6B5CFF] to-[#8B7CFF] rounded-3xl p-10 sm:p-16 text-center shadow-2xl shadow-[#5B4BFF]/30">
-              <h2 className="text-2xl sm:text-3xl lg:text-4xl font-bold text-white mb-4">
+        <section className="py-12 sm:py-20 px-5 bg-[#EDEEFF]">
+          <div className="max-w-2xl mx-auto">
+            <div className="bg-gradient-to-br from-[#6B5CFF] via-[#5B4BFF] to-[#7B6CFF] rounded-[2rem] p-10 sm:p-14 text-center shadow-xl">
+              <h2 className="text-2xl sm:text-3xl lg:text-4xl font-bold text-white mb-3">
                 Ready to Grow?
               </h2>
-              <p className="text-white/80 text-base sm:text-lg mb-8 max-w-md mx-auto">
+              <p className="text-white/75 text-base sm:text-lg mb-8">
                 Join 100,000+ creators using {BRAND_NAME}
               </p>
               <Button 
                 asChild 
                 size="lg" 
-                className="h-12 sm:h-14 px-10 sm:px-14 text-base font-semibold rounded-full bg-white text-[#5B4BFF] hover:bg-white/95 shadow-xl hover:shadow-2xl transition-all duration-300"
+                className="h-12 sm:h-14 px-10 sm:px-12 text-base font-semibold rounded-full bg-white text-[#5B4BFF] hover:bg-white/95 shadow-lg"
               >
                 <Link to="/register" className="gap-2">
                   Get Started Free
@@ -328,21 +328,21 @@ const Landing = () => {
       )}
 
       {/* Footer */}
-      <footer className="py-10 sm:py-14 px-5 bg-[#F7F8FF] border-t border-gray-200/60">
-        <div className="max-w-5xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-6 sm:gap-8">
-          <div className="flex items-center gap-3">
+      <footer className="py-8 sm:py-10 px-5 bg-[#F7F8FF] border-t border-[#E5E7F0]">
+        <div className="max-w-5xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-5">
+          <div className="flex items-center gap-2.5">
             <img 
               src="/favicon.png" 
               alt={`${BRAND_NAME} logo`} 
-              width={40}
-              height={40}
-              className="w-9 h-9 sm:w-10 sm:h-10" 
+              width={36}
+              height={36}
+              className="w-8 h-8 sm:w-9 sm:h-9" 
               loading="lazy"
             />
-            <span className="font-bold text-lg sm:text-xl" style={{ color: '#0F1225' }}>{BRAND_NAME}</span>
+            <span className="font-bold text-base sm:text-lg" style={{ color: '#0F1225' }}>{BRAND_NAME}</span>
           </div>
           
-          <nav className="flex items-center gap-6 sm:gap-10 text-sm font-medium" style={{ color: '#6B6F8D' }}>
+          <nav className="flex items-center gap-5 sm:gap-8 text-sm font-medium" style={{ color: '#6B6F8D' }}>
             <Link to="/terms" className="hover:text-[#5B4BFF] transition-colors">Terms</Link>
             <Link to="/privacy" className="hover:text-[#5B4BFF] transition-colors">Privacy</Link>
             <Link to="/refund" className="hover:text-[#5B4BFF] transition-colors">Refund</Link>
