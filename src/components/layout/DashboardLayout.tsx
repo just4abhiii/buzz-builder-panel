@@ -76,16 +76,21 @@ const DashboardLayout = ({ children }: DashboardLayoutProps) => {
                   </div>
                 </div>
                 
-                {/* Balance Chip - Mobile only */}
-                <button 
-                  onClick={() => navigate("/wallet")}
-                  className="sm:hidden group inline-flex items-center gap-1 px-2 py-1 rounded-lg bg-gradient-to-r from-emerald-500/10 via-teal-500/10 to-cyan-500/10 border border-emerald-500/20 shadow-sm transition-all duration-300"
-                >
-                  <div className="w-5 h-5 shrink-0 rounded-md bg-gradient-to-br from-emerald-500 to-teal-500 flex items-center justify-center shadow-sm">
-                    <Wallet className="w-2.5 h-2.5 text-white" />
+                {/* Balance Chip with Currency - Mobile only */}
+                <div className="sm:hidden inline-flex items-center gap-0 rounded-lg bg-gradient-to-r from-emerald-500/10 via-teal-500/10 to-cyan-500/10 border border-emerald-500/20 shadow-sm overflow-hidden">
+                  <button 
+                    onClick={() => navigate("/wallet")}
+                    className="inline-flex items-center gap-1 px-2 py-1 transition-all duration-300"
+                  >
+                    <div className="w-5 h-5 shrink-0 rounded-md bg-gradient-to-br from-emerald-500 to-teal-500 flex items-center justify-center shadow-sm">
+                      <Wallet className="w-2.5 h-2.5 text-white" />
+                    </div>
+                    <span className="font-bold text-foreground text-[11px] leading-tight whitespace-nowrap">{formatCurrency(wallet?.balance || 0)}</span>
+                  </button>
+                  <div className="border-l border-emerald-500/20">
+                    <CurrencySelector />
                   </div>
-                  <span className="font-bold text-foreground text-[11px] leading-tight whitespace-nowrap">{formatCurrency(wallet?.balance || 0)}</span>
-                </button>
+                </div>
 
                 {/* Total Orders Chip - Desktop only */}
                 <div className="hidden sm:inline-flex group items-center gap-2.5 px-4 py-2 rounded-xl bg-gradient-to-r from-emerald-500/10 via-teal-500/10 to-cyan-500/10 border border-emerald-500/20 hover:border-emerald-500/40 shadow-sm hover:shadow-md hover:shadow-emerald-500/10 transition-all duration-300 text-sm">
