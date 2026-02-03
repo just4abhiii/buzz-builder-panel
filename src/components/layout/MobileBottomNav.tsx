@@ -38,8 +38,8 @@ const MobileBottomNav = () => {
                 <div className={cn(
                   "flex items-center justify-center w-14 h-14 rounded-2xl -mt-8 shadow-lg transition-transform",
                   active 
-                    ? "gradient-purple-pink scale-110" 
-                    : "gradient-primary"
+                    ? "gradient-indigo-purple scale-110" 
+                    : "gradient-indigo-purple"
                 )}>
                   <Icon className="w-6 h-6 text-white" />
                 </div>
