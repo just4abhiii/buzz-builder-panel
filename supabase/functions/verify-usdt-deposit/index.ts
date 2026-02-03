@@ -193,9 +193,9 @@ Deno.serve(async (req) => {
       );
     }
 
-    if (depositAmount < 5) {
+    if (depositAmount < 1) {
       return new Response(
-        JSON.stringify({ success: false, error: `Minimum deposit is $5. You sent $${depositAmount.toFixed(2)}` }),
+        JSON.stringify({ success: false, error: `Minimum deposit is $1. You sent $${depositAmount.toFixed(2)}` }),
         { status: 200, headers: { ...corsHeaders, "Content-Type": "application/json" } }
       );
     }
