@@ -1,4 +1,4 @@
-import { Link, useLocation } from "react-router-dom";
+import { Link, useLocation, useNavigate } from "react-router-dom";
 import {
   ShoppingCart,
   Package,
@@ -21,6 +21,7 @@ import { cn } from "@/lib/utils";
 import { BRAND_NAME } from "@/lib/brand";
 import { Sheet, SheetContent } from "@/components/ui/sheet";
 import logoIcon from "@/assets/logo-icon.png";
+import { useAuth } from "@/contexts/AuthContext";
 
 interface SidebarLink {
   href: string;
@@ -87,8 +88,16 @@ const SidebarContent = ({
   onNavigate?: () => void;
 }) => {
   const location = useLocation();
+  const navigate = useNavigate();
+  const { signOut } = useAuth();
   const sections = isAdmin ? [...userSections, ...adminSections] : userSections;
   const isActive = (href: string) => location.pathname === href;
+
+  const handleLogout = async () => {
+    await signOut();
+    onNavigate?.();
+    navigate("/");
+  };
 
   return (
     <div className="flex flex-col h-full bg-sidebar relative overflow-hidden">
@@ -138,14 +147,13 @@ const SidebarContent = ({
 
       {/* Footer */}
       <div className="p-4 border-t border-sidebar-border relative z-10">
-        <Link
-          to="/"
-          onClick={onNavigate}
-          className="flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium text-muted-foreground hover:bg-destructive/10 hover:text-destructive transition-colors"
+        <button
+          onClick={handleLogout}
+          className="w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium text-muted-foreground hover:bg-destructive/10 hover:text-destructive transition-colors"
         >
           <LogOut className="w-5 h-5" />
           <span>Logout</span>
-        </Link>
+        </button>
       </div>
     </div>
   );
