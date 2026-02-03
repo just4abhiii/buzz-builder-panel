@@ -1,5 +1,5 @@
 import { useState, useEffect, useMemo, useRef } from "react";
-import { useSearchParams, useNavigate } from "react-router-dom";
+import { useSearchParams, Link } from "react-router-dom";
 import DashboardLayout from "@/components/layout/DashboardLayout";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -51,7 +51,7 @@ import OrderErrorCard, { OrderErrorData } from "@/components/orders/OrderErrorCa
 
 const NewOrder = () => {
   const [searchParams] = useSearchParams();
-  const navigate = useNavigate();
+  
   const preselectedServiceId = searchParams.get("service");
 
   const [selectedCategory, setSelectedCategory] = useState<string>("all");
@@ -548,9 +548,9 @@ const NewOrder = () => {
           )}
 
           {/* Want Natural Delivery Banner */}
-          <div 
+          <Link 
+            to="/quick-drip"
             className="rounded-2xl p-4 flex items-center justify-between cursor-pointer bg-primary shadow-lg shadow-primary/25"
-            onClick={() => navigate("/quick-drip")}
           >
             <div className="flex items-center gap-3">
               <div className="w-10 h-10 rounded-full bg-white/20 flex items-center justify-center">
@@ -562,7 +562,7 @@ const NewOrder = () => {
               </div>
             </div>
             <ChevronRight className="w-5 h-5 text-white/80" />
-          </div>
+          </Link>
         </form>
 
         {/* Bottom Order Bar */}
