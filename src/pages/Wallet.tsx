@@ -26,7 +26,7 @@ import BinanceDepositDialog from "@/components/wallet/BinanceDepositDialog";
 import { useQueryClient } from "@tanstack/react-query";
 
 const paymentMethods = [
-  { id: "binance_tid", name: "Binance Pay (T-ID)", icon: <QrCode className="w-5 h-5" />, fee: "0%", available: true, description: "Scan QR & verify with Order ID" },
+  { id: "usdt_bep20", name: "USDT (BEP20)", icon: <Bitcoin className="w-5 h-5" />, fee: "0%", available: true, description: "Send USDT via BNB Smart Chain" },
 ];
 
 const quickAmounts = [1, 5, 10, 25, 50, 100, 250, 500];
@@ -39,7 +39,7 @@ const statusIcons = {
 
 const Wallet = () => {
   const [amount, setAmount] = useState("");
-  const [selectedMethod, setSelectedMethod] = useState("binance_tid");
+  const [selectedMethod, setSelectedMethod] = useState("usdt_bep20");
   const [searchParams] = useSearchParams();
   const queryClient = useQueryClient();
   
@@ -228,10 +228,10 @@ const Wallet = () => {
                     variant="gradient" 
                     size="lg" 
                     className="w-full h-11 sm:h-12 touch-manipulation" 
-                    disabled={!amount || parseFloat(amount) < 5}
+                    disabled={!amount || parseFloat(amount) < 1}
                   >
                     <Plus className="w-5 h-5 mr-2" />
-                    Deposit ${amount || "0.00"} via Binance Pay
+                    Deposit ${amount || "0.00"} via USDT
                   </Button>
                 }
                 prefilledAmount={amount}
