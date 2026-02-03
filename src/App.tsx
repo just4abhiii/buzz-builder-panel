@@ -27,6 +27,7 @@ import AdminSupport from "./pages/AdminSupport";
 import AdminAffiliates from "./pages/AdminAffiliates";
 import AdminWithdrawals from "./pages/AdminWithdrawals";
 import AdminPendingDeposits from "./pages/AdminPendingDeposits";
+import AdminContent from "./pages/AdminContent";
 import QuickDripFeed from "./pages/QuickDripFeed";
 import Affiliates from "./pages/Affiliates";
 import ReferralRedirect from "./pages/ReferralRedirect";
@@ -234,6 +235,16 @@ const App = () => (
                   <ProtectedRoute>
                     <AdminRoute>
                       <AdminPendingDeposits />
+                    </AdminRoute>
+                  </ProtectedRoute>
+                }
+              />
+              <Route
+                path="/admin/content"
+                element={
+                  <ProtectedRoute>
+                    <AdminRoute>
+                      <AdminContent />
                     </AdminRoute>
                   </ProtectedRoute>
                 }
