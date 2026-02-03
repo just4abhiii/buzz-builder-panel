@@ -115,7 +115,7 @@ const Landing = () => {
       </section>
 
       {/* Natural Drip-Feed Feature */}
-      <section className="pt-6 pb-12 sm:pt-8 sm:pb-16 px-5">
+      <section className="pt-2 pb-12 sm:pt-4 sm:pb-16 px-5">
         <div className="max-w-5xl mx-auto">
           <div className="text-center mb-8 sm:mb-12">
             <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-green-500/10 text-green-600 text-xs sm:text-sm font-semibold mb-4 border border-green-500/20">
