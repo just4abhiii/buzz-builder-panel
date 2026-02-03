@@ -46,11 +46,11 @@ const Landing = () => {
   ];
 
   return (
-    <div className="min-h-screen bg-[#F7F8FF] overflow-x-hidden">
+    <main className="min-h-screen bg-[#F7F8FF] overflow-x-hidden">
       <Navbar />
 
       {/* Hero Section */}
-      <section className="relative pt-24 pb-12 px-5 sm:pt-32 sm:pb-20 lg:pt-40 lg:pb-28">
+      <section className="relative pt-24 pb-12 px-5 sm:pt-32 sm:pb-20 lg:pt-40 lg:pb-28" aria-labelledby="hero-heading">
         {/* Background Gradient Blobs - Hidden on mobile for performance */}
         <div className="hidden sm:block absolute inset-0 overflow-hidden pointer-events-none">
           <div className="absolute top-20 left-1/4 w-[500px] h-[500px] bg-gradient-to-br from-[#5B4BFF]/15 to-[#7B6CFF]/10 rounded-full blur-[100px]" />
@@ -59,13 +59,13 @@ const Landing = () => {
 
         <div className="relative max-w-4xl mx-auto text-center">
           {/* Trust Badge */}
-          <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-white border border-[#5B4BFF]/15 text-[#5B4BFF] text-xs sm:text-sm font-medium mb-6 sm:mb-8 shadow-sm">
-            <Sparkles className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
+          <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-white border border-[#5B4BFF]/15 text-[#5B4BFF] text-xs sm:text-sm font-medium mb-6 sm:mb-8 shadow-sm" role="banner" aria-label="Trust indicator">
+            <Sparkles className="w-3.5 h-3.5 sm:w-4 sm:h-4" aria-hidden="true" />
             <span>Trusted by 100K+ creators</span>
           </div>
 
           {/* Headline - Clean on all screens */}
-          <h1 className="text-[2rem] sm:text-5xl lg:text-6xl font-bold tracking-tight leading-[1.15] mb-5 sm:mb-6" style={{ color: '#0F1225' }}>
+          <h1 id="hero-heading" className="text-[2rem] sm:text-5xl lg:text-6xl font-bold tracking-tight leading-[1.15] mb-5 sm:mb-6" style={{ color: '#0F1225' }}>
             Grow Your{" "}
             <span className="bg-gradient-to-r from-[#5B4BFF] to-[#7B6CFF] bg-clip-text text-transparent">
               Social Media
@@ -79,15 +79,15 @@ const Landing = () => {
           </p>
 
           {/* CTAs */}
-          <div className="flex flex-col sm:flex-row gap-3 sm:gap-4 justify-center items-center mb-10 sm:mb-14 px-4">
+          <div className="flex flex-col sm:flex-row gap-3 sm:gap-4 justify-center items-center mb-10 sm:mb-14 px-4" role="group" aria-label="Call to action buttons">
             <Button 
               asChild 
               size="lg" 
               className="w-full sm:w-auto h-12 sm:h-14 px-8 sm:px-10 text-base font-semibold rounded-xl bg-gradient-to-r from-[#5B4BFF] to-[#7B6CFF] hover:opacity-95 shadow-lg shadow-[#5B4BFF]/25"
             >
-              <Link to="/register" className="gap-2">
+              <Link to="/register" className="gap-2" aria-label="Get started with Digital Fame for free">
                 Get Started Free
-                <ArrowRight className="w-4 h-4 sm:w-5 sm:h-5" />
+                <ArrowRight className="w-4 h-4 sm:w-5 sm:h-5" aria-hidden="true" />
               </Link>
             </Button>
             <Button 
@@ -96,54 +96,56 @@ const Landing = () => {
               size="lg" 
               className="h-11 sm:h-12 px-6 text-base font-medium text-[#6B6F8D] hover:text-[#5B4BFF] hover:bg-transparent"
             >
-              <Link to="/public-services">View Services</Link>
+              <Link to="/public-services" aria-label="View all available services">View Services</Link>
             </Button>
           </div>
 
           {/* Stats - Horizontal on all screens */}
-          <div className="flex justify-center items-center gap-6 sm:gap-12 lg:gap-16">
+          <ul className="flex justify-center items-center gap-6 sm:gap-12 lg:gap-16" role="list" aria-label="Key statistics">
             {stats.map((stat) => (
-              <div key={stat.label} className="text-center">
-                <p className="text-2xl sm:text-3xl lg:text-4xl font-bold bg-gradient-to-r from-[#5B4BFF] to-[#7B6CFF] bg-clip-text text-transparent">
+              <li key={stat.label} className="text-center">
+                <p className="text-2xl sm:text-3xl lg:text-4xl font-bold bg-gradient-to-r from-[#5B4BFF] to-[#7B6CFF] bg-clip-text text-transparent" aria-label={`${stat.value} ${stat.label}`}>
                   {stat.value}
                 </p>
                 <p className="text-xs sm:text-sm font-medium mt-0.5" style={{ color: '#6B6F8D' }}>{stat.label}</p>
-              </div>
+              </li>
             ))}
-          </div>
+          </ul>
         </div>
       </section>
 
       {/* Platform Icons - Reduced top spacing */}
-      <section className="pt-2 pb-10 sm:pt-4 sm:pb-14 px-5">
+      <section className="pt-2 pb-10 sm:pt-4 sm:pb-14 px-5" aria-labelledby="platforms-heading">
         <div className="max-w-5xl mx-auto">
-          <p className="text-center text-xs font-semibold uppercase tracking-wider mb-5 sm:mb-6" style={{ color: '#6B6F8D' }}>
+          <h2 id="platforms-heading" className="text-center text-xs font-semibold uppercase tracking-wider mb-5 sm:mb-6" style={{ color: '#6B6F8D' }}>
             All Platforms Supported
-          </p>
-          <div className="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-4 gap-2 sm:gap-2.5">
+          </h2>
+          <ul className="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-4 gap-2 sm:gap-2.5" role="list" aria-label="Supported social media platforms">
             {platforms.map((p) => (
-              <div 
+              <li 
                 key={p.name}
                 className="flex items-center gap-2.5 px-3 py-2.5 rounded-lg bg-white border border-gray-100 shadow-sm hover:shadow-md hover:border-gray-200 transition-all"
               >
                 <div 
                   className="w-7 h-7 rounded-full flex items-center justify-center text-white shrink-0"
                   style={{ backgroundColor: p.color }}
+                  role="img"
+                  aria-label={`${p.name} icon`}
                 >
-                  <PlatformIcon name={p.name} className="w-3.5 h-3.5" />
+                  <PlatformIcon name={p.name} className="w-3.5 h-3.5" aria-hidden="true" />
                 </div>
                 <span className="text-xs sm:text-sm font-medium truncate" style={{ color: '#0F1225' }}>{p.name}</span>
-              </div>
+              </li>
             ))}
-          </div>
+          </ul>
         </div>
       </section>
 
       {/* Features */}
-      <section className="py-12 sm:py-20 px-5">
+      <section className="py-12 sm:py-20 px-5" aria-labelledby="features-heading">
         <div className="max-w-5xl mx-auto">
           <div className="text-center mb-8 sm:mb-12">
-            <h2 className="text-2xl sm:text-3xl lg:text-4xl font-bold mb-3" style={{ color: '#0F1225' }}>
+            <h2 id="features-heading" className="text-2xl sm:text-3xl lg:text-4xl font-bold mb-3" style={{ color: '#0F1225' }}>
               Why Choose{" "}
               <span className="bg-gradient-to-r from-[#5B4BFF] to-[#7B6CFF] bg-clip-text text-transparent">
                 {BRAND_NAME}
@@ -154,27 +156,27 @@ const Landing = () => {
               Everything you need to grow your social presence
             </p>
           </div>
-          <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
+          <ul className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4" role="list" aria-label="Key features">
             {features.map((feature, i) => (
-              <div 
+              <li 
                 key={i} 
                 className="flex flex-col items-center text-center gap-3 p-4 sm:p-6 rounded-2xl bg-white border border-gray-100 shadow-sm"
               >
-                <div className="w-10 h-10 sm:w-12 sm:h-12 rounded-xl bg-gradient-to-br from-[#5B4BFF] to-[#7B6CFF] flex items-center justify-center shadow-md shadow-[#5B4BFF]/20">
-                  <Check className="w-4 h-4 sm:w-5 sm:h-5 text-white" />
+                <div className="w-10 h-10 sm:w-12 sm:h-12 rounded-xl bg-gradient-to-br from-[#5B4BFF] to-[#7B6CFF] flex items-center justify-center shadow-md shadow-[#5B4BFF]/20" aria-hidden="true">
+                  <Check className="w-4 h-4 sm:w-5 sm:h-5 text-white" aria-hidden="true" />
                 </div>
                 <p className="text-xs sm:text-sm font-medium leading-snug" style={{ color: '#0F1225' }}>{feature}</p>
-              </div>
+              </li>
             ))}
-          </div>
+          </ul>
         </div>
       </section>
 
       {/* How It Works */}
-      <section className="py-12 sm:py-20 px-5">
+      <section className="py-12 sm:py-20 px-5" aria-labelledby="how-it-works-heading">
         <div className="max-w-4xl mx-auto">
           <div className="text-center mb-8 sm:mb-12">
-            <h2 className="text-2xl sm:text-3xl lg:text-4xl font-bold mb-3" style={{ color: '#0F1225' }}>
+            <h2 id="how-it-works-heading" className="text-2xl sm:text-3xl lg:text-4xl font-bold mb-3" style={{ color: '#0F1225' }}>
               How It{" "}
               <span className="bg-gradient-to-r from-[#5B4BFF] to-[#7B6CFF] bg-clip-text text-transparent">
                 Works
@@ -184,33 +186,33 @@ const Landing = () => {
               Start growing in 3 simple steps
             </p>
           </div>
-          <div className="grid grid-cols-3 gap-2.5 sm:gap-6">
+          <ol className="grid grid-cols-3 gap-2.5 sm:gap-6" role="list" aria-label="Steps to get started">
             {[
               { step: "1", title: "Sign Up", desc: "Create free account" },
               { step: "2", title: "Add Funds", desc: "Choose payment" },
               { step: "3", title: "Order", desc: "Watch growth" },
             ].map((item) => (
-              <div 
+              <li 
                 key={item.step} 
                 className="bg-white rounded-2xl p-4 sm:p-8 border border-gray-100 shadow-sm text-center"
               >
-                <div className="w-10 h-10 sm:w-14 sm:h-14 rounded-xl bg-gradient-to-br from-[#5B4BFF] to-[#7B6CFF] flex items-center justify-center text-white font-bold text-base sm:text-xl mx-auto mb-3 sm:mb-5 shadow-md shadow-[#5B4BFF]/20">
+                <div className="w-10 h-10 sm:w-14 sm:h-14 rounded-xl bg-gradient-to-br from-[#5B4BFF] to-[#7B6CFF] flex items-center justify-center text-white font-bold text-base sm:text-xl mx-auto mb-3 sm:mb-5 shadow-md shadow-[#5B4BFF]/20" aria-hidden="true">
                   {item.step}
                 </div>
                 <h3 className="font-bold text-sm sm:text-lg mb-1 sm:mb-2" style={{ color: '#0F1225' }}>{item.title}</h3>
                 <p className="text-[10px] sm:text-sm" style={{ color: '#6B6F8D' }}>{item.desc}</p>
-              </div>
+              </li>
             ))}
-          </div>
+          </ol>
         </div>
       </section>
 
       {/* CTA Section */}
       {!user && (
-        <section className="py-10 sm:py-20 px-5">
+        <section className="py-10 sm:py-20 px-5" aria-labelledby="cta-heading">
           <div className="max-w-4xl mx-auto">
             <div className="bg-gradient-to-br from-[#5B4BFF] to-[#7B6CFF] rounded-2xl sm:rounded-3xl p-8 sm:p-14 text-center shadow-xl shadow-[#5B4BFF]/20">
-              <h2 className="text-2xl sm:text-3xl lg:text-4xl font-bold text-white mb-3 sm:mb-4">
+              <h2 id="cta-heading" className="text-2xl sm:text-3xl lg:text-4xl font-bold text-white mb-3 sm:mb-4">
                 Ready to Grow?
               </h2>
               <p className="text-white/80 text-sm sm:text-lg mb-6 sm:mb-8 max-w-md mx-auto">
@@ -221,9 +223,9 @@ const Landing = () => {
                 size="lg" 
                 className="h-12 sm:h-14 px-8 sm:px-12 text-sm sm:text-base font-bold rounded-xl bg-white text-[#5B4BFF] hover:bg-white/95 shadow-lg"
               >
-                <Link to="/register" className="gap-2">
+                <Link to="/register" className="gap-2" aria-label="Get started with Digital Fame for free">
                   Get Started Free
-                  <ArrowRight className="w-4 h-4 sm:w-5 sm:h-5" />
+                  <ArrowRight className="w-4 h-4 sm:w-5 sm:h-5" aria-hidden="true" />
                 </Link>
               </Button>
             </div>
@@ -232,24 +234,31 @@ const Landing = () => {
       )}
 
       {/* Footer */}
-      <footer className="py-8 sm:py-12 px-5 border-t border-gray-200/50">
+      <footer className="py-8 sm:py-12 px-5 border-t border-gray-200/50" role="contentinfo">
         <div className="max-w-5xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-5 sm:gap-6">
           <div className="flex items-center gap-2.5">
-            <img src="/favicon.png" alt={BRAND_NAME} className="w-8 h-8 sm:w-9 sm:h-9" />
+            <img 
+              src="/favicon.png" 
+              alt={`${BRAND_NAME} logo`} 
+              width={36}
+              height={36}
+              className="w-8 h-8 sm:w-9 sm:h-9" 
+              loading="lazy"
+            />
             <span className="font-bold text-lg" style={{ color: '#0F1225' }}>{BRAND_NAME}</span>
           </div>
           
-          <div className="flex items-center gap-5 sm:gap-8 text-xs sm:text-sm font-medium" style={{ color: '#6B6F8D' }}>
+          <nav className="flex items-center gap-5 sm:gap-8 text-xs sm:text-sm font-medium" style={{ color: '#6B6F8D' }} aria-label="Footer navigation">
             <Link to="/terms" className="hover:text-[#5B4BFF]">Terms</Link>
             <Link to="/privacy" className="hover:text-[#5B4BFF]">Privacy</Link>
             <Link to="/refund" className="hover:text-[#5B4BFF]">Refund</Link>
             <Link to="/contact" className="hover:text-[#5B4BFF]">Contact</Link>
-          </div>
+          </nav>
           
           <p className="text-xs sm:text-sm" style={{ color: '#6B6F8D' }}>© 2025 {BRAND_NAME}</p>
         </div>
       </footer>
-    </div>
+    </main>
   );
 };
 
