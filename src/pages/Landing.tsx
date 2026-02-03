@@ -56,21 +56,21 @@ const Landing = () => {
             <span className="font-bold text-xl text-foreground tracking-tight group-hover:text-primary transition-colors">{BRAND_NAME}</span>
           </Link>
           
-          <div className="hidden md:flex items-center gap-8">
-            <Link to="/" className="text-sm font-medium text-foreground">Home</Link>
-            <Link to="/public-services" className="text-sm font-medium text-muted-foreground hover:text-foreground transition-colors">Services</Link>
-            <Link to="/api-docs" className="text-sm font-medium text-muted-foreground hover:text-foreground transition-colors">API</Link>
-            <Link to="/contact" className="text-sm font-medium text-muted-foreground hover:text-foreground transition-colors">Contact</Link>
+          <div className="hidden md:flex items-center gap-1">
+            <Link to="/" className="px-4 py-2 rounded-lg text-sm font-medium text-primary bg-primary/10">Home</Link>
+            <Link to="/public-services" className="px-4 py-2 rounded-lg text-sm font-medium text-muted-foreground hover:text-success hover:bg-success/10 transition-all">Services</Link>
+            <Link to="/api-docs" className="px-4 py-2 rounded-lg text-sm font-medium text-muted-foreground hover:text-warning hover:bg-warning/10 transition-all">API</Link>
+            <Link to="/contact" className="px-4 py-2 rounded-lg text-sm font-medium text-muted-foreground hover:text-cyan hover:bg-cyan/10 transition-all">Contact</Link>
           </div>
 
           <div className="flex items-center gap-3">
             {user ? (
-              <Button asChild size="sm" className="rounded-lg h-9 px-4 font-medium">
+              <Button asChild size="sm" className="rounded-lg h-9 px-4 font-medium gradient-indigo-purple text-white">
                 <Link to="/order">Dashboard</Link>
               </Button>
             ) : (
               <>
-                <Link to="/login" className="text-sm font-medium text-muted-foreground hover:text-foreground hidden sm:block transition-colors">
+                <Link to="/login" className="text-sm font-medium text-muted-foreground hover:text-primary hidden sm:block transition-colors">
                   Sign In
                 </Link>
                 <Button asChild size="sm" className="rounded-lg h-9 px-5 font-semibold gradient-indigo-purple text-white shadow-sm hover:shadow-md transition-all">
