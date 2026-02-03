@@ -2,8 +2,9 @@ import { Link, Navigate } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import { ArrowRight, Zap, Shield, TrendingUp, CheckCircle2, Instagram, Youtube, Send, Facebook, Twitter, Music2, Users, Clock, Headphones } from "lucide-react";
 import { BRAND_NAME } from "@/lib/brand";
-import logoIcon from "@/assets/logo-icon.png";
 import { useAuth } from "@/contexts/AuthContext";
+import Navbar from "@/components/layout/Navbar";
+import logoIcon from "@/assets/logo-icon.png";
 
 const Landing = () => {
   const { user, loading } = useAuth();
@@ -46,43 +47,7 @@ const Landing = () => {
       </div>
 
       {/* Navbar */}
-      <nav className="sticky top-0 z-50 bg-card/95 backdrop-blur-xl border-b border-border">
-        <div className="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between">
-          {/* Logo - Left */}
-          <Link to="/" className="flex items-center gap-3 group">
-            <div className="relative">
-              <div className="absolute inset-0 gradient-indigo-purple rounded-xl blur-sm opacity-60 group-hover:opacity-80 transition-opacity" />
-              <img src={logoIcon} alt={BRAND_NAME} className="w-9 h-9 relative rounded-xl shadow-sm" />
-            </div>
-            <span className="font-bold text-xl text-foreground tracking-tight group-hover:text-primary transition-colors">{BRAND_NAME}</span>
-          </Link>
-          
-          {/* Nav Links - Center */}
-          <div className="hidden md:flex items-center gap-12 absolute left-1/2 -translate-x-1/2">
-            <Link to="/" className="text-lg font-semibold text-primary">Home</Link>
-            <Link to="/public-services" className="text-lg font-semibold text-foreground/70 hover:text-primary transition-colors">Services</Link>
-            <Link to="/api-docs" className="text-lg font-semibold text-foreground/70 hover:text-primary transition-colors">API</Link>
-            <Link to="/contact" className="text-lg font-semibold text-foreground/70 hover:text-primary transition-colors">Contact</Link>
-          </div>
-
-          <div className="flex items-center gap-3">
-            {user ? (
-              <Button asChild size="sm" className="rounded-lg h-9 px-4 font-medium gradient-indigo-purple text-white">
-                <Link to="/order">Dashboard</Link>
-              </Button>
-            ) : (
-              <>
-                <Link to="/login" className="text-sm font-medium text-muted-foreground hover:text-primary hidden sm:block transition-colors">
-                  Sign In
-                </Link>
-                <Button asChild size="sm" className="rounded-lg h-9 px-5 font-semibold gradient-indigo-purple text-white shadow-sm hover:shadow-md transition-all">
-                  <Link to="/register">Get Started</Link>
-                </Button>
-              </>
-            )}
-          </div>
-        </div>
-      </nav>
+      <Navbar />
 
       {/* Hero */}
       <section className="py-20 sm:py-28 px-4 relative">
