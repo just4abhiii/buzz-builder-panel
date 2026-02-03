@@ -1,6 +1,6 @@
 import { Link, Navigate } from "react-router-dom";
 import { Button } from "@/components/ui/button";
-import { ArrowRight, Check, Instagram, Youtube, Send, Facebook, Twitter, Music2, Sparkles } from "lucide-react";
+import { ArrowRight, Check, Sparkles, Globe, Layers } from "lucide-react";
 import { BRAND_NAME } from "@/lib/brand";
 import { useAuth } from "@/contexts/AuthContext";
 import Navbar from "@/components/layout/Navbar";
@@ -13,12 +13,22 @@ const Landing = () => {
   }
 
   const platforms = [
-    { name: "Instagram", icon: Instagram, color: "text-pink-500" },
-    { name: "YouTube", icon: Youtube, color: "text-red-500" },
-    { name: "TikTok", icon: Music2, color: "text-foreground" },
-    { name: "Twitter", icon: Twitter, color: "text-blue-400" },
-    { name: "Telegram", icon: Send, color: "text-blue-500" },
-    { name: "Facebook", icon: Facebook, color: "text-blue-600" },
+    { name: "YouTube", color: "#FF0000" },
+    { name: "Instagram", color: "#E4405F" },
+    { name: "Facebook", color: "#1877F2" },
+    { name: "Twitter", color: "#1DA1F2" },
+    { name: "Spotify", color: "#1DB954" },
+    { name: "TikTok", color: "#000000" },
+    { name: "Telegram", color: "#0088CC" },
+    { name: "Threads", color: "#000000" },
+    { name: "Discord", color: "#5865F2" },
+    { name: "Twitch", color: "#9146FF" },
+    { name: "Website Traffic", color: "#5B4BFF" },
+    { name: "LinkedIn", color: "#0A66C2" },
+    { name: "SoundCloud", color: "#FF5500" },
+    { name: "Reddit", color: "#FF4500" },
+    { name: "Other", color: "#6B6F8D" },
+    { name: "Everything", color: "#5B4BFF" },
   ];
 
   const stats = [
@@ -104,19 +114,30 @@ const Landing = () => {
       </section>
 
       {/* Platform Icons */}
-      <section className="py-10 sm:py-16 px-5">
-        <div className="max-w-4xl mx-auto">
+      <section className="py-10 sm:py-14 px-5">
+        <div className="max-w-5xl mx-auto">
           <p className="text-center text-xs font-semibold uppercase tracking-wider mb-5 sm:mb-6" style={{ color: '#6B6F8D' }}>
-            Supported Platforms
+            All Platforms Supported
           </p>
-          <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2.5 sm:gap-3">
+          <div className="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-4 gap-2 sm:gap-2.5">
             {platforms.map((p) => (
               <div 
                 key={p.name}
-                className="flex items-center justify-center gap-2 px-3 py-2.5 sm:py-3 rounded-xl bg-white border border-gray-100 shadow-sm"
+                className="flex items-center gap-2.5 px-3 py-2.5 rounded-lg bg-white border border-gray-100 shadow-sm hover:shadow-md hover:border-gray-200 transition-all"
               >
-                <p.icon className={`w-4 h-4 ${p.color}`} />
-                <span className="text-xs sm:text-sm font-medium" style={{ color: '#0F1225' }}>{p.name}</span>
+                <div 
+                  className="w-6 h-6 rounded-md flex items-center justify-center text-white text-[10px] font-bold shrink-0"
+                  style={{ backgroundColor: p.color }}
+                >
+                  {p.name === "Website Traffic" ? (
+                    <Globe className="w-3.5 h-3.5" />
+                  ) : p.name === "Everything" ? (
+                    <Layers className="w-3.5 h-3.5" />
+                  ) : (
+                    p.name.charAt(0)
+                  )}
+                </div>
+                <span className="text-xs sm:text-sm font-medium truncate" style={{ color: '#0F1225' }}>{p.name}</span>
               </div>
             ))}
           </div>
