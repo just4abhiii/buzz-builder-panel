@@ -77,14 +77,6 @@ const DashboardLayout = ({ children }: DashboardLayoutProps) => {
                   <span className="font-semibold text-foreground">{ordersCount.toLocaleString()}</span>
                 </div>
                 
-                {/* Balance Chip */}
-                <button
-                  onClick={() => navigate("/wallet")}
-                  className="inline-flex items-center gap-2 px-3 py-1.5 rounded-lg bg-card border border-border hover:border-primary/50 text-sm transition-colors"
-                >
-                  <Wallet className="w-4 h-4 text-primary" />
-                  <span className="font-semibold text-foreground">{formatCurrency(wallet?.balance || 0)}</span>
-                </button>
               </div>
             </div>
 
