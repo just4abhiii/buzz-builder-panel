@@ -152,63 +152,80 @@ export default function InlineDepositCard() {
           Only send <span className="font-semibold text-primary">BNB Smart Chain</span> network assets to this address. Other assets will be lost forever.
         </p>
 
-        {/* Divider */}
-        <div className="border-t border-border" />
-
-        {/* Verification Section */}
-        <div className="space-y-4">
-          <h3 className="font-semibold text-foreground">Verify Your Payment</h3>
+        {/* Verification Section - Separate Card */}
+        <div className="bg-gradient-to-br from-primary/5 via-background to-purple-500/5 rounded-2xl border-2 border-primary/20 p-6 space-y-5">
+          {/* Header */}
+          <div className="flex items-center gap-3">
+            <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-primary to-purple-500 flex items-center justify-center shadow-lg shadow-primary/25">
+              <ShieldCheck className="w-5 h-5 text-white" />
+            </div>
+            <div>
+              <h3 className="text-lg font-bold text-foreground">Verify Your Payment</h3>
+              <p className="text-xs text-muted-foreground">Enter details to credit your wallet</p>
+            </div>
+          </div>
           
           {/* Amount Input */}
           <div className="space-y-2">
-            <Label className="text-sm font-medium text-muted-foreground">Amount (USD)</Label>
-            <Input
-              type="number"
-              min="1"
-              step="0.01"
-              value={amount}
-              onChange={(e) => setAmount(e.target.value)}
-              placeholder="Enter the amount you sent"
-              className="h-12 text-base border-border rounded-xl bg-background"
-              disabled={isSubmitting}
-            />
+            <Label className="text-sm font-semibold text-foreground flex items-center gap-2">
+              <span className="w-5 h-5 rounded-full bg-primary/10 text-primary text-xs flex items-center justify-center font-bold">1</span>
+              Amount (USD)
+            </Label>
+            <div className="relative">
+              <span className="absolute left-4 top-1/2 -translate-y-1/2 text-lg font-semibold text-muted-foreground">$</span>
+              <Input
+                type="number"
+                min="1"
+                step="0.01"
+                value={amount}
+                onChange={(e) => setAmount(e.target.value)}
+                placeholder="0.00"
+                className="h-14 text-lg font-semibold pl-9 border-2 border-border hover:border-primary/40 focus:border-primary rounded-xl bg-background transition-colors"
+                disabled={isSubmitting}
+              />
+            </div>
+            <p className="text-xs text-muted-foreground pl-1">Minimum deposit: $1.00</p>
           </div>
 
           {/* Transaction Hash Input */}
           <div className="space-y-2">
-            <Label className="text-sm font-medium text-muted-foreground">Transaction Hash</Label>
+            <Label className="text-sm font-semibold text-foreground flex items-center gap-2">
+              <span className="w-5 h-5 rounded-full bg-primary/10 text-primary text-xs flex items-center justify-center font-bold">2</span>
+              Transaction Hash
+            </Label>
             <Input
               placeholder="0x..."
               value={txHash}
               onChange={(e) => setTxHash(e.target.value)}
-              className="h-12 font-mono text-sm border-border rounded-xl bg-background"
+              className="h-14 font-mono text-sm border-2 border-border hover:border-primary/40 focus:border-primary rounded-xl bg-background transition-colors"
               disabled={isSubmitting}
             />
+            <p className="text-xs text-muted-foreground pl-1">Find this in your wallet's transaction history</p>
           </div>
 
           {/* Verify Button */}
           <Button 
-            className="w-full h-12 text-base font-semibold bg-primary hover:bg-primary/90 transition-all rounded-xl"
+            className="w-full h-14 text-base font-bold bg-gradient-to-r from-primary via-purple-500 to-pink-500 hover:opacity-90 transition-all rounded-xl shadow-lg shadow-primary/25 border-0"
             onClick={handleVerification}
             disabled={isSubmitting || !amount || parseFloat(amount) < 1 || !txHash.trim()}
           >
             {isSubmitting ? (
               <>
-                <Loader2 className="w-4 h-4 mr-2 animate-spin" />
-                Verifying...
+                <Loader2 className="w-5 h-5 mr-2 animate-spin" />
+                Verifying on Blockchain...
               </>
             ) : (
               <>
-                <ShieldCheck className="w-4 h-4 mr-2" />
+                <ShieldCheck className="w-5 h-5 mr-2" />
                 Verify & Add Funds
               </>
             )}
           </Button>
           
           {/* Auto verification notice */}
-          <div className="flex items-center justify-center gap-2 p-3 bg-success/5 rounded-xl border border-success/15">
-            <ShieldCheck className="w-4 h-4 text-success" />
-            <span className="text-xs text-success font-medium">
+          <div className="flex items-center justify-center gap-2 p-4 bg-success/10 rounded-xl border border-success/20">
+            <CheckCircle2 className="w-5 h-5 text-success" />
+            <span className="text-sm text-success font-medium">
               Amount auto-verified from blockchain
             </span>
           </div>
