@@ -53,18 +53,18 @@ const DashboardLayout = ({ children }: DashboardLayoutProps) => {
         {/* Top Header - Updated Design */}
         <header className="sticky top-0 z-30 bg-background/95 backdrop-blur-sm border-b border-border">
           <div className="flex items-center justify-between h-14 sm:h-16 px-3 sm:px-6 gap-2 sm:gap-4">
-            {/* Left: Mobile Menu + Info Chips */}
-            <div className="flex items-center gap-2 sm:gap-3 flex-1 min-w-0">
+            {/* Left: Mobile Menu */}
+            <div className="flex items-center gap-2 sm:gap-3 min-w-0">
               <Button
                 variant="ghost"
                 size="icon"
-                className="lg:hidden shrink-0 h-9 w-9"
+                className="lg:hidden shrink-0 h-11 w-11"
                 onClick={() => setSidebarOpen(true)}
               >
-                <Menu className="w-5 h-5" />
+                <Menu className="w-6 h-6" />
               </Button>
               
-              {/* Info Chips - Clean Separated Design */}
+              {/* Info Chips - Desktop Only */}
               <div className="hidden sm:flex items-center gap-3 flex-wrap">
                 {/* Welcome Chip */}
                 <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-lg bg-card border border-border text-sm">
@@ -88,19 +88,19 @@ const DashboardLayout = ({ children }: DashboardLayoutProps) => {
                   <span className="font-semibold text-foreground">{formatCurrency(wallet?.balance || 0)}</span>
                 </button>
               </div>
+            </div>
 
-              {/* Mobile: Only Balance */}
+            {/* Right: Balance + Actions */}
+            <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
+              {/* Mobile: Balance with Currency */}
               <button
                 onClick={() => navigate("/wallet")}
-                className="sm:hidden inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-card border border-border text-xs font-medium"
+                className="sm:hidden inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-card border border-border text-xs font-semibold"
               >
                 <Wallet className="w-4 h-4 text-primary" />
                 <span className="text-foreground">{formatCurrency(wallet?.balance || 0)}</span>
               </button>
-            </div>
 
-            {/* Right: Search + Actions */}
-            <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
               {/* Global Search */}
               <div className="hidden lg:block">
                 <GlobalSearch />
