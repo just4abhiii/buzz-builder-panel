@@ -50,11 +50,11 @@ const DashboardLayout = ({ children }: DashboardLayoutProps) => {
         onOpenChange={setSidebarOpen} 
       />
 
-      <div className="lg:pl-64">
+      <div className="lg:pl-64 w-full">
         {/* Top Header - Updated Design */}
         <header className="sticky top-0 z-30 bg-background/95 backdrop-blur-sm border-b border-border">
           <div className="flex items-center justify-between h-14 sm:h-16 px-3 sm:px-6 gap-2 sm:gap-4">
-            {/* Left: Mobile Menu */}
+            {/* Left: Mobile Menu - Only visible on mobile */}
             <div className="flex items-center gap-2 sm:gap-3 min-w-0">
               <button
                 className="lg:hidden shrink-0 p-3 rounded-xl bg-gradient-to-br from-primary/15 to-purple/10 hover:from-primary/20 hover:to-purple/15 border border-primary/25 transition-all duration-300 touch-manipulation min-w-[48px] min-h-[48px] flex items-center justify-center shadow-lg shadow-primary/10"
