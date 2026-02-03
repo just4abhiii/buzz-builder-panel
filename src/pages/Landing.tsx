@@ -215,23 +215,43 @@ const Landing = () => {
 
       {/* CTA */}
       {!user && (
-        <section className="py-20 px-4 bg-gradient-to-r from-primary via-primary/95 to-purple relative overflow-hidden">
-          {/* Decorative elements */}
-          <div className="absolute inset-0 bg-[radial-gradient(circle_at_30%_50%,rgba(255,255,255,0.08),transparent_50%)]" />
-          <div className="absolute inset-0 bg-[radial-gradient(circle_at_70%_80%,rgba(255,255,255,0.05),transparent_50%)]" />
+        <section className="py-24 px-4 relative overflow-hidden">
+          {/* Animated gradient background */}
+          <div className="absolute inset-0 bg-gradient-to-br from-primary via-purple to-pink" />
+          <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_top_left,rgba(0,212,255,0.3),transparent_50%)]" />
+          <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_bottom_right,rgba(255,100,150,0.25),transparent_50%)]" />
           
-          <div className="max-w-3xl mx-auto text-center relative z-10">
-            <h2 className="text-3xl font-bold text-white mb-4">
-              Ready to Grow Your Audience?
-            </h2>
-            <p className="text-white/80 mb-6">
-              Join over 100,000 satisfied customers and start growing today.
-            </p>
-            <Button asChild size="lg" className="bg-white text-primary hover:bg-white/90 rounded-full h-12 px-8 shadow-xl">
-              <Link to="/register" className="gap-2">
-                Create Free Account <ArrowRight className="w-4 h-4" />
-              </Link>
-            </Button>
+          {/* Floating shapes */}
+          <div className="absolute top-10 left-10 w-32 h-32 rounded-full bg-white/10 blur-2xl" />
+          <div className="absolute bottom-10 right-20 w-40 h-40 rounded-full bg-cyan/20 blur-3xl" />
+          <div className="absolute top-1/2 left-1/4 w-24 h-24 rounded-full bg-warning/15 blur-2xl" />
+          
+          <div className="max-w-4xl mx-auto relative z-10">
+            <div className="bg-white/10 backdrop-blur-md rounded-3xl p-10 md:p-14 border border-white/20 shadow-2xl">
+              <div className="flex flex-col md:flex-row items-center justify-between gap-8">
+                <div className="text-center md:text-left">
+                  <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/20 text-white text-sm font-medium mb-4">
+                    <Zap className="w-4 h-4" />
+                    Limited Time Offer
+                  </div>
+                  <h2 className="text-3xl md:text-4xl font-bold text-white mb-3">
+                    Start Growing <span className="text-cyan">Today!</span>
+                  </h2>
+                  <p className="text-white/80 text-lg max-w-md">
+                    Join 100,000+ creators & businesses already using {BRAND_NAME}
+                  </p>
+                </div>
+                
+                <div className="flex flex-col items-center gap-3">
+                  <Button asChild size="lg" className="bg-white text-primary hover:bg-white/90 rounded-full h-14 px-10 shadow-xl text-lg font-bold">
+                    <Link to="/register" className="gap-2">
+                      Get Started Free <ArrowRight className="w-5 h-5" />
+                    </Link>
+                  </Button>
+                  <span className="text-white/60 text-sm">No credit card required</span>
+                </div>
+              </div>
+            </div>
           </div>
         </section>
       )}
