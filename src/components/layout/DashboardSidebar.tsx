@@ -18,7 +18,8 @@ import {
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { BRAND_NAME } from "@/lib/brand";
-import { Sheet, SheetContent } from "@/components/ui/sheet";
+import { Sheet, SheetContent, SheetTitle, SheetDescription } from "@/components/ui/sheet";
+import { VisuallyHidden } from "@radix-ui/react-visually-hidden";
 import logoIcon from "@/assets/logo-icon.png";
 import { useAuth } from "@/contexts/AuthContext";
 
@@ -178,7 +179,10 @@ const MobileSidebar = ({
 }) => {
   return (
     <Sheet open={open} onOpenChange={onOpenChange}>
-      <SheetContent side="left" className="p-0 w-[280px] border-r-0 bg-sidebar">
+      <SheetContent side="left" className="p-0 w-[280px] border-r-0 bg-sidebar" aria-describedby={undefined}>
+        <VisuallyHidden>
+          <SheetTitle>Navigation Menu</SheetTitle>
+        </VisuallyHidden>
         <SidebarContent isAdmin={isAdmin} onNavigate={() => onOpenChange(false)} />
       </SheetContent>
     </Sheet>
