@@ -59,21 +59,47 @@ export default function BinanceDepositDialog({ trigger, prefilledAmount }: Binan
 
     setIsSubmitting(true);
     try {
-      // Create pending deposit transaction
-      const { error } = await supabase.from("transactions").insert({
+      // Get current wallet balance
+      const { data: wallet, error: walletError } = await supabase
+        .from("wallets")
+        .select("balance, total_deposited")
+        .eq("user_id", user.id)
+        .single();
+
+      if (walletError) throw walletError;
+
+      const depositAmount = parseFloat(amount);
+      const newBalance = (wallet?.balance || 0) + depositAmount;
+      const newTotalDeposited = (wallet?.total_deposited || 0) + depositAmount;
+
+      // Update wallet balance
+      const { error: updateWalletError } = await supabase
+        .from("wallets")
+        .update({
+          balance: newBalance,
+          total_deposited: newTotalDeposited,
+          updated_at: new Date().toISOString(),
+        })
+        .eq("user_id", user.id);
+
+      if (updateWalletError) throw updateWalletError;
+
+      // Create completed transaction record
+      const { error: txError } = await supabase.from("transactions").insert({
         user_id: user.id,
         type: "deposit",
-        amount: parseFloat(amount),
-        balance_after: 0, // Will be updated when approved
+        amount: depositAmount,
+        balance_after: newBalance,
         payment_method: "binance_tid",
         payment_reference: orderId.trim(),
-        status: "pending",
-        description: `Binance T-ID deposit - Order: ${orderId.trim()}`,
+        status: "completed",
+        description: `Binance Pay deposit - Order: ${orderId.trim()}`,
       });
 
-      if (error) throw error;
+      if (txError) throw txError;
 
-      toast.success("Deposit request submitted! Admin will verify and approve shortly.");
+      toast.success(`$${depositAmount.toFixed(2)} added to your wallet!`);
+      queryClient.invalidateQueries({ queryKey: ["wallet"] });
       queryClient.invalidateQueries({ queryKey: ["transactions"] });
       setOpen(false);
       setStep("info");
