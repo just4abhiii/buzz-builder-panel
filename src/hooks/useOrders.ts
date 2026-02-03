@@ -80,55 +80,37 @@ export const useCreateOrder = () => {
   const { user } = useAuth();
   const queryClient = useQueryClient();
 
-  const extractProviderError = (rawMessage?: string) => {
-    if (!rawMessage) return "Failed to process with provider";
-    // Supabase FunctionsHttpError message format often includes JSON at the end:
-    // "Edge function returned 400: Error, {\"error\":\"...\"}"
-    const jsonMatch = rawMessage.match(/,\s*(\{.*\})\s*$/);
-    if (jsonMatch?.[1]) {
-      try {
-        const parsed = JSON.parse(jsonMatch[1]);
-        if (typeof parsed?.error === "string") return parsed.error;
-      } catch {
-        // ignore
-      }
-    }
-    return rawMessage;
-  };
-
   return useMutation({
     mutationFn: async (input: CreateOrderInput) => {
       if (!user) throw new Error("Must be logged in");
 
-      // Check for active orders on the same link
-      const { data: existingOrders } = await supabase
-        .from("orders")
-        .select("id, status")
-        .eq("user_id", user.id)
-        .eq("link", input.link)
-        .in("status", ["pending", "processing"])
-        .limit(1);
-
-      if (existingOrders && existingOrders.length > 0) {
-        throw new Error("You already have an active order on this link. Please wait until it completes.");
-      }
-
-      // First, get current wallet balance
-      const { data: wallet, error: walletError } = await supabase
-        .from("wallets")
-        .select("balance, total_spent")
-        .eq("user_id", user.id)
-        .single();
-
-      if (walletError) throw new Error("Failed to fetch wallet");
-      if (!wallet || wallet.balance < input.price) {
+      // Phase 1: Use cached wallet balance (instant validation)
+      const cachedWallet = queryClient.getQueryData<{ balance: number; total_spent: number }>(["wallet", user.id]);
+      const walletBalance = cachedWallet?.balance ?? 0;
+      
+      if (walletBalance < input.price) {
         throw new Error("Insufficient balance");
       }
 
-      // Deduct balance from wallet
-      const newBalance = Number(wallet.balance) - input.price;
-      const newTotalSpent = Number(wallet.total_spent) + input.price;
+      // Phase 2: Per-service link blocking (only same service + same link is blocked)
+      const { data: existingOrder } = await supabase
+        .from("orders")
+        .select("id")
+        .eq("user_id", user.id)
+        .eq("link", input.link)
+        .eq("service_id", input.service_id) // Per-service check
+        .in("status", ["pending", "processing"])
+        .maybeSingle();
 
+      if (existingOrder) {
+        throw new Error("You already have an active order for this service on this link.");
+      }
+
+      // Phase 3: Deduct balance + insert order in parallel-ish (still need balance first for calculation)
+      const newBalance = walletBalance - input.price;
+      const newTotalSpent = (cachedWallet?.total_spent ?? 0) + input.price;
+
+      // Update wallet
       const { error: updateWalletError } = await supabase
         .from("wallets")
         .update({ 
@@ -140,7 +122,7 @@ export const useCreateOrder = () => {
 
       if (updateWalletError) throw new Error("Failed to deduct balance");
 
-      // Create the order
+      // Create order immediately
       const { data: order, error } = await supabase
         .from("orders")
         .insert({
@@ -160,20 +142,20 @@ export const useCreateOrder = () => {
         .single();
 
       if (error) {
-        // Rollback wallet deduction if order creation fails
+        // Rollback wallet deduction
         await supabase
           .from("wallets")
           .update({ 
-            balance: wallet.balance,
-            total_spent: wallet.total_spent,
+            balance: walletBalance,
+            total_spent: cachedWallet?.total_spent ?? 0,
             updated_at: new Date().toISOString()
           })
           .eq("user_id", user.id);
         throw error;
       }
 
-      // Create transaction record
-      await supabase
+      // Fire-and-forget: Transaction record (don't await)
+      supabase
         .from("transactions")
         .insert({
           user_id: user.id,
@@ -183,10 +165,10 @@ export const useCreateOrder = () => {
           order_id: order.id,
           description: `Order #${order.order_number}`,
           status: "completed"
-        });
+        })
+        .then(() => undefined);
 
-      // Fire and forget - process order in background (don't await)
-      // Edge function will handle success/failure and refunds internally
+      // Fire-and-forget: Process order in background
       supabase.functions.invoke("process-order", {
         body: { order_id: order.id },
       }).catch((err) => {
@@ -195,11 +177,11 @@ export const useCreateOrder = () => {
 
       return order;
     },
-    onSuccess: (data) => {
+    onSuccess: () => {
+      // Instant cache invalidation
       queryClient.invalidateQueries({ queryKey: ["orders"] });
       queryClient.invalidateQueries({ queryKey: ["wallet"] });
       queryClient.invalidateQueries({ queryKey: ["transactions"] });
-
       toast.success("Order placed successfully!");
     },
     onError: (error) => {

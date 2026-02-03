@@ -182,26 +182,26 @@ const QuickDripFeed = () => {
   const canOrder = link.trim() && selectedServiceId && parsedQty > 0 && hasFunds && !quantityError && 
     (!dripEnabled || (deliveryInfo && deliveryInfo.runs >= 1));
 
-  const handlePlaceOrder = async () => {
+  const handlePlaceOrder = () => {
     if (!canOrder || !selectedService) return;
 
-    try {
-      await createOrder.mutateAsync({
-        service_id: selectedServiceId,
-        link: link.trim(),
-        quantity: actualQty,
-        price: totalPrice,
-        is_drip_feed: dripEnabled,
-        drip_runs: dripEnabled && deliveryInfo ? deliveryInfo.runs : undefined,
-        drip_interval: dripEnabled ? parsedInterval : undefined,
-        drip_interval_unit: dripEnabled ? customIntervalUnit : undefined,
-        drip_quantity_per_run: dripEnabled ? parsedQtyPerInterval : undefined,
-      });
-      
-      navigate("/orders");
-    } catch (error) {
-      // Error handled in mutation
-    }
+    // Instant navigation - fire and forget the order
+    navigate("/orders");
+
+    // Order submission happens in background
+    createOrder.mutateAsync({
+      service_id: selectedServiceId,
+      link: link.trim(),
+      quantity: actualQty,
+      price: totalPrice,
+      is_drip_feed: dripEnabled,
+      drip_runs: dripEnabled && deliveryInfo ? deliveryInfo.runs : undefined,
+      drip_interval: dripEnabled ? parsedInterval : undefined,
+      drip_interval_unit: dripEnabled ? customIntervalUnit : undefined,
+      drip_quantity_per_run: dripEnabled ? parsedQtyPerInterval : undefined,
+    }).catch(() => {
+      // Error already handled in mutation onError
+    });
   };
 
   // dripServices is now computed at line 71 via useMemo
