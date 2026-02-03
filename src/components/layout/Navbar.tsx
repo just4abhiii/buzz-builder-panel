@@ -142,17 +142,19 @@ const Navbar = () => {
             )}
           </div>
 
-          {/* Mobile Menu Button - Enhanced */}
+          {/* Mobile Menu Button - Enhanced & Wider */}
           <button
-            className="md:hidden ml-auto p-3 rounded-xl bg-gradient-to-br from-primary/15 to-purple/10 hover:from-primary/20 hover:to-purple/15 border border-primary/25 transition-all duration-300 touch-manipulation min-w-[48px] min-h-[48px] flex items-center justify-center shadow-lg shadow-primary/10"
+            className="md:hidden ml-auto px-6 py-3 rounded-xl bg-gradient-to-r from-primary/20 via-purple/15 to-pink/10 hover:from-primary/30 hover:via-purple/25 hover:to-pink/15 border-2 border-primary/40 transition-all duration-300 touch-manipulation min-w-[90px] min-h-[52px] flex items-center justify-center gap-2 shadow-lg shadow-primary/15 active:scale-[0.98]"
             onClick={() => setIsOpen(!isOpen)}
             aria-label="Toggle menu"
           >
             <motion.div
               animate={{ rotate: isOpen ? 90 : 0 }}
               transition={{ duration: 0.2 }}
+              className="flex items-center gap-2"
             >
-              {isOpen ? <X className="w-6 h-6 text-primary" /> : <Menu className="w-6 h-6 text-primary" />}
+              {isOpen ? <X className="w-6 h-6 text-primary" strokeWidth={2.5} /> : <Menu className="w-6 h-6 text-primary" strokeWidth={2.5} />}
+              <span className="text-sm font-bold text-primary">{isOpen ? "Close" : "Menu"}</span>
             </motion.div>
           </button>
         </div>
