@@ -44,14 +44,14 @@ export const AuthProvider = ({ children }: AuthProviderProps) => {
         
         const currentUserId = session?.user?.id ?? null;
         
-        // Clear all cache when user changes (login/logout/switch account)
-        if (previousUserId !== currentUserId) {
+        // Only clear cache on actual user change (login/logout), not on token refresh
+        if (previousUserId !== currentUserId && (event === 'SIGNED_IN' || event === 'SIGNED_OUT')) {
           // Use setTimeout to avoid Supabase auth deadlock
           setTimeout(() => {
-            queryClient.clear(); // Clear all cached data
+            queryClient.invalidateQueries({ queryKey: ['user-roles'] });
           }, 0);
-          previousUserId = currentUserId;
         }
+        previousUserId = currentUserId;
         
         setSession(session);
         setUser(session?.user ?? null);

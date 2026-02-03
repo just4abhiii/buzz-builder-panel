@@ -28,18 +28,18 @@ export const useUserRole = () => {
       return data.map((r) => r.role as AppRole);
     },
     enabled: !!user,
-    staleTime: 0, // Always fetch fresh data - roles are critical
-    gcTime: 60_000, // 1 minute cache
-    refetchOnWindowFocus: true,
-    refetchOnMount: "always", // Always refetch when component mounts
-    retry: 2,
+    staleTime: 120_000, // 2 minutes - roles don't change often
+    gcTime: 300_000, // 5 minutes cache
+    refetchOnWindowFocus: false, // Don't refetch on focus - causes loops
+    refetchOnMount: false, // Use cached data on mount
+    retry: 1,
   });
 };
 
 export const useIsAdmin = () => {
-  const { data: roles, isLoading, isFetching } = useUserRole();
+  const { data: roles, isLoading } = useUserRole();
   return {
     isAdmin: roles?.includes("admin") ?? false,
-    isLoading: isLoading || isFetching,
+    isLoading,
   };
 };
