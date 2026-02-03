@@ -3,7 +3,7 @@ import { useNavigate } from "react-router-dom";
 import DashboardSidebar from "./DashboardSidebar";
 import MobileBottomNav from "./MobileBottomNav";
 import GlobalSearch from "./GlobalSearch";
-import { Search, User, Menu, LogOut, Wallet, Settings } from "lucide-react";
+import { Search, User, Menu, LogOut, Wallet, Settings, Sparkles, ShoppingBag } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useAuth } from "@/contexts/AuthContext";
 import { useWallet } from "@/hooks/useWallet";
@@ -65,18 +65,27 @@ const DashboardLayout = ({ children }: DashboardLayoutProps) => {
               
               {/* Info Chips - Desktop Only */}
               <div className="hidden sm:flex items-center gap-3 flex-wrap">
-                {/* Welcome Chip */}
-                <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-lg bg-card border border-border text-sm">
-                  <span className="text-muted-foreground font-normal">Welcome:</span>
-                  <span className="font-medium text-foreground truncate max-w-[100px]">{userName}</span>
+                {/* Welcome Chip - Stylish Gradient */}
+                <div className="group inline-flex items-center gap-2.5 px-4 py-2 rounded-xl bg-gradient-to-r from-primary/10 via-purple-500/10 to-pink-500/10 border border-primary/20 hover:border-primary/40 shadow-sm hover:shadow-md hover:shadow-primary/10 transition-all duration-300 text-sm">
+                  <div className="w-7 h-7 rounded-lg bg-gradient-to-br from-primary to-purple-500 flex items-center justify-center shadow-sm">
+                    <Sparkles className="w-3.5 h-3.5 text-white" />
+                  </div>
+                  <div className="flex flex-col">
+                    <span className="text-[10px] uppercase tracking-wider text-muted-foreground/70 font-medium">Welcome back</span>
+                    <span className="font-semibold text-foreground truncate max-w-[120px] -mt-0.5">{userName}</span>
+                  </div>
                 </div>
                 
-                {/* Total Orders Chip */}
-                <div className="hidden md:inline-flex items-center gap-2 px-3 py-1.5 rounded-lg bg-card border border-border text-sm">
-                  <span className="text-muted-foreground font-normal">Total Orders:</span>
-                  <span className="font-semibold text-foreground">{ordersCount.toLocaleString()}</span>
+                {/* Total Orders Chip - Stylish */}
+                <div className="hidden md:inline-flex group items-center gap-2.5 px-4 py-2 rounded-xl bg-gradient-to-r from-emerald-500/10 via-teal-500/10 to-cyan-500/10 border border-emerald-500/20 hover:border-emerald-500/40 shadow-sm hover:shadow-md hover:shadow-emerald-500/10 transition-all duration-300 text-sm">
+                  <div className="w-7 h-7 rounded-lg bg-gradient-to-br from-emerald-500 to-teal-500 flex items-center justify-center shadow-sm">
+                    <ShoppingBag className="w-3.5 h-3.5 text-white" />
+                  </div>
+                  <div className="flex flex-col">
+                    <span className="text-[10px] uppercase tracking-wider text-muted-foreground/70 font-medium">Total Orders</span>
+                    <span className="font-bold text-foreground -mt-0.5">{ordersCount.toLocaleString()}</span>
+                  </div>
                 </div>
-                
               </div>
             </div>
 
