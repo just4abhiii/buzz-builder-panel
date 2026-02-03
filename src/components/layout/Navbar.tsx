@@ -38,7 +38,7 @@ const Navbar = () => {
     <nav 
       className={`fixed top-0 left-0 right-0 z-50 transition-all duration-300 ${
         scrolled 
-          ? 'bg-background/95 backdrop-blur-2xl border-b-2 border-border/50 shadow-md' 
+          ? 'bg-card/95 backdrop-blur-xl border-b border-primary/10 shadow-lg shadow-primary/5' 
           : 'bg-transparent'
       }`}
     >
@@ -49,16 +49,16 @@ const Navbar = () => {
             <div className="w-9 h-9 sm:w-10 sm:h-10 rounded-xl overflow-hidden shadow-lg group-hover:shadow-xl transition-all duration-300 group-hover:scale-105 ring-2 ring-primary/20">
               <img src={logoIcon} alt={BRAND_NAME} className="w-full h-full object-cover" />
             </div>
-            <span className="text-lg sm:text-xl font-display font-bold gradient-text">{BRAND_NAME}</span>
+            <span className="text-lg sm:text-xl font-bold bg-gradient-to-r from-primary via-purple to-pink bg-clip-text text-transparent">{BRAND_NAME}</span>
           </Link>
 
           {/* Desktop Navigation - Centered */}
-          <div className="hidden md:flex items-center justify-center flex-1 gap-16">
+          <div className="hidden md:flex items-center justify-center flex-1 gap-10">
             {navLinks.map((link) => (
               <Link
                 key={link.href}
                 to={link.href}
-                className={`relative py-2 text-lg font-semibold transition-all duration-300 ${
+                className={`relative py-2 text-[15px] font-semibold transition-all duration-300 ${
                   isActive(link.href) 
                     ? "text-primary" 
                     : "text-foreground/70 hover:text-primary"
@@ -68,7 +68,7 @@ const Navbar = () => {
                 {isActive(link.href) && (
                   <motion.div
                     layoutId="navbar-indicator"
-                    className="absolute -bottom-0.5 left-0 right-0 h-0.5 rounded-full bg-primary"
+                    className="absolute -bottom-0.5 left-0 right-0 h-0.5 rounded-full bg-gradient-to-r from-primary via-purple to-pink"
                   />
                 )}
               </Link>
@@ -76,12 +76,12 @@ const Navbar = () => {
           </div>
 
           {/* Desktop Actions */}
-          <div className="hidden md:flex items-center gap-4 shrink-0">
-            <Button variant="ghost" size="sm" asChild className="font-medium">
+          <div className="hidden md:flex items-center gap-3 shrink-0">
+            <Button variant="ghost" size="sm" asChild className="font-semibold text-foreground/70 hover:text-primary hover:bg-primary/5">
               <Link to="/login">Sign In</Link>
             </Button>
-            <Button size="sm" asChild className="shadow-lg">
-              <Link to="/register" className="gap-1.5">
+            <Button size="sm" asChild className="rounded-full px-5 shadow-lg shadow-primary/20 bg-gradient-to-r from-primary to-purple hover:opacity-90">
+              <Link to="/register" className="gap-1.5 font-semibold">
                 Get Started
                 <ChevronRight className="w-4 h-4" />
               </Link>
@@ -90,7 +90,7 @@ const Navbar = () => {
 
           {/* Mobile Menu Button - Enhanced */}
           <button
-            className="md:hidden p-3 rounded-xl bg-secondary/80 hover:bg-secondary border-2 border-border/50 transition-colors touch-manipulation"
+            className="md:hidden ml-auto p-3 rounded-xl bg-primary/10 hover:bg-primary/15 border border-primary/20 transition-colors touch-manipulation"
             onClick={() => setIsOpen(!isOpen)}
             aria-label="Toggle menu"
           >
@@ -98,7 +98,7 @@ const Navbar = () => {
               animate={{ rotate: isOpen ? 90 : 0 }}
               transition={{ duration: 0.2 }}
             >
-              {isOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
+              {isOpen ? <X className="w-5 h-5 text-primary" /> : <Menu className="w-5 h-5 text-primary" />}
             </motion.div>
           </button>
         </div>
@@ -111,7 +111,7 @@ const Navbar = () => {
               animate={{ opacity: 1, height: "auto" }}
               exit={{ opacity: 0, height: 0 }}
               transition={{ duration: 0.3 }}
-              className="md:hidden overflow-hidden absolute left-0 right-0 top-full bg-background/98 backdrop-blur-2xl border-b-2 border-border shadow-2xl z-50"
+              className="md:hidden overflow-hidden absolute left-0 right-0 top-full bg-card/98 backdrop-blur-xl border-b border-primary/10 shadow-xl z-50"
             >
               <div className="container mx-auto px-4 py-5 space-y-1.5">
                 {navLinks.map((link, idx) => (
@@ -125,8 +125,8 @@ const Navbar = () => {
                       to={link.href}
                       className={`flex items-center justify-between px-5 py-3.5 rounded-xl text-base font-semibold transition-colors touch-manipulation ${
                         isActive(link.href)
-                          ? "bg-primary/10 text-primary"
-                          : "text-foreground hover:bg-secondary/80 active:bg-secondary"
+                          ? "bg-primary/10 text-primary border border-primary/20"
+                          : "text-foreground hover:bg-primary/5 active:bg-primary/10"
                       }`}
                       onClick={() => setIsOpen(false)}
                     >
@@ -136,11 +136,11 @@ const Navbar = () => {
                   </motion.div>
                 ))}
                 
-                <div className="pt-5 mt-3 border-t-2 border-border space-y-3 px-1">
-                  <Button variant="outline" className="w-full h-13 text-base justify-center border-2 border-border rounded-xl" asChild>
+                <div className="pt-5 mt-3 border-t border-primary/10 space-y-3 px-1">
+                  <Button variant="outline" className="w-full h-13 text-base justify-center border border-primary/20 rounded-xl hover:bg-primary/5" asChild>
                     <Link to="/login">Sign In</Link>
                   </Button>
-                  <Button variant="gradient" className="w-full h-13 text-base justify-center shadow-xl rounded-xl" asChild>
+                  <Button className="w-full h-13 text-base justify-center shadow-xl rounded-xl bg-gradient-to-r from-primary to-purple" asChild>
                     <Link to="/register" className="gap-2">
                       Get Started Free
                       <ChevronRight className="w-4 h-4" />
