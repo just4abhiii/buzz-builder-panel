@@ -71,11 +71,14 @@ const Navbar = () => {
         <div className="container mx-auto px-4 sm:px-6 lg:px-8">
           <div className="flex items-center justify-between h-16 sm:h-[72px]">
             {/* Logo */}
-            <Link to="/" className="flex items-center gap-2.5 shrink-0">
+            <Link to="/" className="flex items-center gap-2.5 shrink-0" aria-label={`${BRAND_NAME} - Go to homepage`}>
               <img 
                 src="/favicon.png" 
-                alt={BRAND_NAME} 
+                alt={`${BRAND_NAME} logo`}
+                width={40}
+                height={40}
                 className="w-9 h-9 sm:w-10 sm:h-10" 
+                loading="eager"
               />
               <span className="text-lg sm:text-xl font-bold" style={{ color: '#0F1225' }}>{BRAND_NAME}</span>
             </Link>
