@@ -21,10 +21,11 @@ export const useUserRole = () => {
       return data.map((r) => r.role as AppRole);
     },
     enabled: !!user,
-    staleTime: 600_000, // 10 minutes - roles rarely change
-    gcTime: 1800_000, // 30 minutes cache
-    refetchOnWindowFocus: false,
-    refetchOnMount: false,
+    staleTime: 60_000, // 1 minute - check more frequently
+    gcTime: 300_000, // 5 minutes cache
+    refetchOnWindowFocus: true, // Refetch when tab gets focus
+    refetchOnMount: true, // Always refetch on mount to get fresh data
+    retry: 2,
   });
 };
 
