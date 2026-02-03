@@ -22,6 +22,7 @@ import { useWallet } from "@/hooks/useWallet";
 import { useSelectedCurrency } from "@/hooks/useProfile";
 import CreateSpeedTemplateDialog from "@/components/settings/CreateSpeedTemplateDialog";
 import OrderSuccessCard, { OrderSuccessData } from "@/components/orders/OrderSuccessCard";
+import OrderErrorCard, { OrderErrorData } from "@/components/orders/OrderErrorCard";
 import { cn } from "@/lib/utils";
 
 const iconMap: Record<string, React.ComponentType<{ className?: string }>> = {
@@ -55,7 +56,7 @@ const QuickDripFeed = () => {
   const [selectedPresetId, setSelectedPresetId] = useState<string>("");
   const [createTemplateOpen, setCreateTemplateOpen] = useState(false);
   const [orderSuccess, setOrderSuccess] = useState<OrderSuccessData | null>(null);
-  
+  const [orderError, setOrderError] = useState<OrderErrorData | null>(null);
   // Custom settings
   const [customQtyPerInterval, setCustomQtyPerInterval] = useState<string>("100");
   const [customInterval, setCustomInterval] = useState<string>("30");
@@ -185,6 +186,10 @@ const QuickDripFeed = () => {
   const handlePlaceOrder = async () => {
     if (!canOrder || !selectedService) return;
 
+    // Clear previous states
+    setOrderSuccess(null);
+    setOrderError(null);
+
     try {
       const result = await createOrder.mutateAsync({
         service_id: selectedServiceId,
@@ -212,8 +217,27 @@ const QuickDripFeed = () => {
       // Clear link + quantity for next order (keep service selected!)
       setLink("");
       setQuantity("");
-    } catch {
-      // Error already handled in mutation onError
+    } catch (error: unknown) {
+      // Show inline error card instead of just toast
+      const errorMessage = error instanceof Error ? error.message : "Order failed";
+      
+      let errorType: OrderErrorData["type"] = "unknown";
+      if (errorMessage.toLowerCase().includes("duplicate") || errorMessage.toLowerCase().includes("already have")) {
+        errorType = "duplicate";
+      } else if (errorMessage.toLowerCase().includes("declined") || errorMessage.toLowerCase().includes("rejected")) {
+        errorType = "declined";
+      } else if (errorMessage.toLowerCase().includes("insufficient") || errorMessage.toLowerCase().includes("balance")) {
+        errorType = "insufficient_funds";
+      } else if (errorMessage.toLowerCase().includes("provider")) {
+        errorType = "provider_error";
+      }
+      
+      setOrderError({
+        type: errorType,
+        message: errorMessage,
+        serviceName: selectedService.name,
+        link: link.trim(),
+      });
     }
   };
 
@@ -239,7 +263,19 @@ const QuickDripFeed = () => {
           </div>
         )}
 
-        {/* Hero Header - Soft Lavender */}
+        {/* Order Error Card - Inline */}
+        {orderError && (
+          <div className="mb-2">
+            <OrderErrorCard
+              data={orderError}
+              onDismiss={() => setOrderError(null)}
+              onRetry={() => {
+                setOrderError(null);
+                handlePlaceOrder();
+              }}
+            />
+          </div>
+        )}
         <div 
           className="relative overflow-hidden rounded-2xl p-5 sm:p-8 text-center bg-gradient-to-br from-primary/15 via-primary/10 to-purple/10 border border-primary/20"
         >
