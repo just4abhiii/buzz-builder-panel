@@ -330,8 +330,8 @@ const NewOrder = () => {
                       <Clock className="w-5 h-5 text-cyan" />
                     </div>
                     <span className="text-[10px] text-muted-foreground uppercase font-semibold tracking-wide">Start Time</span>
-                    <span className="text-sm font-extrabold text-foreground tracking-tight">
-                      {service.speed === "instant" ? "INSTANT" : "0-1 HR"}
+                    <span className="text-sm font-extrabold text-foreground tracking-tight uppercase">
+                      {service.start_time || (service.speed === "instant" ? "INSTANT" : "0-1 HR")}
                     </span>
                   </div>
                   
@@ -350,7 +350,9 @@ const NewOrder = () => {
                       <RefreshCw className="w-5 h-5 text-success" />
                     </div>
                     <span className="text-[10px] text-muted-foreground uppercase font-semibold tracking-wide">Refill</span>
-                    <span className="text-sm font-extrabold text-foreground tracking-tight">LIFETIME</span>
+                    <span className="text-sm font-extrabold text-foreground tracking-tight uppercase">
+                      {service.refill || "No Refill"}
+                    </span>
                   </div>
                 </div>
 
@@ -361,7 +363,9 @@ const NewOrder = () => {
                       <XCircle className="w-5 h-5 text-blue" />
                     </div>
                     <span className="text-[10px] text-muted-foreground uppercase font-semibold tracking-wide">Cancel</span>
-                    <span className="text-sm font-extrabold text-foreground tracking-tight">YES</span>
+                    <span className="text-sm font-extrabold text-foreground tracking-tight uppercase">
+                      {service.cancel_allowed || "No"}
+                    </span>
                   </div>
                   
                   {/* Drop */}
@@ -370,7 +374,9 @@ const NewOrder = () => {
                       <TrendingDown className="w-5 h-5 text-purple" />
                     </div>
                     <span className="text-[10px] text-muted-foreground uppercase font-semibold tracking-wide">Drop</span>
-                    <span className="text-sm font-extrabold text-foreground tracking-tight">NON-DROP</span>
+                    <span className="text-sm font-extrabold text-foreground tracking-tight uppercase">
+                      {service.drop_type || "Non-Drop"}
+                    </span>
                   </div>
                   
                   {/* Quality */}

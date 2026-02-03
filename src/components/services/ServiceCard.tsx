@@ -12,7 +12,7 @@ interface ServiceCardProps {
   maxQty: number;
   description?: string;
   speed?: "slow" | "medium" | "fast" | "instant";
-  quality?: "standard" | "premium" | "ultra";
+  quality?: "standard" | "premium" | "ultra" | "high" | "low";
   dripFeed?: boolean;
   onOrder?: () => void;
 }
@@ -36,8 +36,10 @@ const speedConfig = {
   },
 };
 
-const qualityConfig = {
+const qualityConfig: Record<string, { class: string; icon: string } | null> = {
+  low: null,
   standard: null,
+  high: { class: "bg-gradient-to-r from-blue-500/15 to-cyan-500/15 text-blue-600 border-blue-500/40", icon: "✨" },
   premium: { class: "bg-gradient-to-r from-amber-500/15 to-orange-500/15 text-amber-600 border-amber-500/40", icon: "⭐" },
   ultra: { class: "bg-gradient-to-r from-violet-500/15 to-purple-500/15 text-violet-600 border-violet-500/40", icon: "💎" },
 };

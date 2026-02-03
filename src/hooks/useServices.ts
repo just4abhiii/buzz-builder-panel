@@ -12,11 +12,15 @@ export interface Service {
   min_quantity: number;
   max_quantity: number;
   speed: "slow" | "medium" | "fast" | "instant";
-  quality: "standard" | "premium" | "ultra";
+  quality: "standard" | "premium" | "ultra" | "high" | "low";
   drip_feed_enabled: boolean;
   is_active: boolean;
   created_at: string;
   updated_at: string;
+  start_time: string | null;
+  refill: string | null;
+  cancel_allowed: string | null;
+  drop_type: string | null;
 }
 
 export const useServices = (category?: string) => {
