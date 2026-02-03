@@ -462,7 +462,7 @@ const NewOrder = () => {
 
           {/* Want Natural Delivery Banner */}
           <div 
-            className="rounded-2xl p-4 flex items-center justify-between cursor-pointer bg-gradient-to-r from-primary via-purple to-pink border border-primary/20 shadow-lg shadow-primary/20 hover:shadow-xl hover:shadow-primary/25 transition-all duration-300"
+            className="rounded-2xl p-4 flex items-center justify-between cursor-pointer bg-gradient-to-r from-[#6366f1] via-[#8b5cf6] to-[#ec4899] shadow-lg shadow-purple-500/25 hover:shadow-xl hover:shadow-purple-500/30 transition-all duration-300"
             onClick={() => navigate("/quick-drip")}
           >
             <div className="flex items-center gap-3">
@@ -470,22 +470,22 @@ const NewOrder = () => {
                 <Zap className="w-5 h-5 text-white" />
               </div>
               <div>
-                <p className="text-white/90 font-medium text-sm">Want Natural Delivery?</p>
-                <p className="text-white/60 text-xs font-normal">Use Quick Drip-Feed for gradual, natural growth</p>
+                <p className="text-white font-medium text-sm">Want Natural Delivery?</p>
+                <p className="text-white/70 text-xs font-normal">Use Quick Drip-Feed for gradual, natural growth</p>
               </div>
             </div>
-            <ChevronRight className="w-5 h-5 text-white" />
+            <ChevronRight className="w-5 h-5 text-white/80" />
           </div>
         </form>
 
         {/* Bottom Order Bar - Scrolls with content */}
         <div 
-          className="flex items-center justify-between h-16 px-6 rounded-2xl mt-5 bg-gradient-to-r from-primary via-purple to-pink shadow-lg shadow-primary/20"
+          className="flex items-center justify-between h-16 px-6 rounded-2xl mt-5 bg-gradient-to-r from-[#6366f1] via-[#8b5cf6] to-[#ec4899] shadow-lg shadow-purple-500/25"
         >
           {/* Total Section */}
           <div className="flex-shrink-0">
-            <p className="text-[10px] text-white/60 font-normal uppercase tracking-wider">Total</p>
-            <p className="text-xl font-medium text-white/90">{formatCurrency(totalPrice)}</p>
+            <p className="text-[10px] text-white/70 font-medium uppercase tracking-wider">TOTAL</p>
+            <p className="text-xl font-semibold text-white">{formatCurrency(totalPrice)}</p>
           </div>
 
           {/* Order Button */}
@@ -494,7 +494,7 @@ const NewOrder = () => {
             <Button 
               onClick={() => handleSubmit()}
               disabled={createOrder.isPending || !hasSufficientFunds || !service || !link || !quantity}
-              className="bg-white/20 hover:bg-white/30 text-white/90 font-medium px-6 h-10 rounded-full text-sm gap-2 disabled:opacity-50 min-w-[140px] border border-white/30 backdrop-blur-sm shadow-lg"
+              className="bg-white/20 hover:bg-white/30 text-white font-medium px-6 h-10 rounded-full text-sm gap-2 disabled:opacity-50 min-w-[140px] border border-white/30 backdrop-blur-sm shadow-lg"
             >
               {createOrder.isPending ? (
                 <Loader2 className="w-4 h-4 animate-spin" />
