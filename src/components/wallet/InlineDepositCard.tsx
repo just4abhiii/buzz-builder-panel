@@ -85,74 +85,106 @@ export default function InlineDepositCard() {
   };
 
   return (
-    <Card className="rounded-2xl border border-border shadow-sm bg-card overflow-hidden">
-      <CardContent className="p-6 space-y-6">
-        {/* Header */}
-        <div className="flex items-center gap-3">
-          <span className="text-2xl font-bold text-primary">USDT</span>
-          <Badge variant="outline" className="bg-muted/50 text-muted-foreground border-border font-medium px-3 py-1">
-            BNB Smart Chain
-          </Badge>
-        </div>
-
-        {/* Address with Copy - More Prominent */}
-        <div className="flex items-center gap-3 p-2 bg-muted/40 rounded-xl border-2 border-border">
-          <code className="flex-1 px-4 py-3 text-base font-mono text-foreground break-all select-all">
-            {USDT_BEP20_ADDRESS}
-          </code>
-          <Button 
-            variant="outline" 
-            size="icon"
-            onClick={handleCopy}
-            className="flex-shrink-0 h-12 w-12 rounded-xl border-2 hover:bg-primary/10 hover:border-primary"
-          >
-            {copied ? <CheckCircle2 className="w-5 h-5 text-success" /> : <Copy className="w-5 h-5" />}
-          </Button>
-        </div>
-
-        {/* Centered QR Card - Bigger */}
-        <div className="flex justify-center py-8">
-          <div className="bg-card rounded-2xl border-2 border-border shadow-xl p-8">
-            {/* QR Card Header */}
-            <div className="flex items-center justify-center gap-3 mb-6">
-              <div className="w-10 h-10 rounded-full bg-gradient-to-br from-primary to-primary/60 flex items-center justify-center">
-                <Wallet className="w-5 h-5 text-primary-foreground" />
+    <Card className="rounded-2xl border-2 border-border shadow-xl bg-card overflow-hidden">
+      <CardContent className="p-0">
+        {/* Hero Header with Gradient */}
+        <div className="relative bg-gradient-to-br from-primary/10 via-purple-500/5 to-pink-500/5 p-6 pb-8">
+          <div className="absolute inset-0 bg-[radial-gradient(circle_at_top_right,_hsl(var(--primary)/0.15),_transparent_50%)]" />
+          
+          <div className="relative flex items-center justify-between">
+            <div className="flex items-center gap-4">
+              <div className="w-14 h-14 rounded-2xl bg-gradient-to-br from-primary to-purple-500 flex items-center justify-center shadow-lg shadow-primary/30">
+                <Wallet className="w-7 h-7 text-white" />
               </div>
               <div>
-                <p className="text-lg font-bold text-foreground">USDT</p>
-                <p className="text-sm text-muted-foreground">BNB Smart Chain</p>
+                <h2 className="text-2xl font-bold text-foreground">Add Funds</h2>
+                <div className="flex items-center gap-2 mt-1">
+                  <span className="text-primary font-bold">USDT</span>
+                  <Badge className="bg-primary/10 text-primary border-primary/20 font-medium text-xs">
+                    BNB Smart Chain (BEP20)
+                  </Badge>
+                </div>
               </div>
             </div>
-
-            {/* Address in card */}
-            <p className="text-xs font-mono text-muted-foreground text-center mb-6 break-all px-4 max-w-[280px]">
-              {USDT_BEP20_ADDRESS}
-            </p>
-
-            {/* QR Code - Bigger */}
-            <div className="flex justify-center mb-6">
-              <div className="p-4 bg-white rounded-2xl shadow-inner">
-                <img 
-                  src={usdtQR} 
-                  alt="USDT BEP20 QR Code" 
-                  className="w-56 h-56 sm:w-64 sm:h-64 object-contain"
-                />
-              </div>
-            </div>
-
-            {/* QR Card Footer */}
-            <p className="text-xs text-center text-muted-foreground max-w-[280px] mx-auto">
-              Only send <span className="font-semibold text-primary">BNB Smart Chain</span> network assets to this address. Other assets will be lost forever.
-            </p>
           </div>
         </div>
 
-        {/* Warning Text */}
-        <p className="text-sm text-center text-muted-foreground">
-          Only send <span className="font-semibold text-primary">BNB Smart Chain</span> network assets to this address. Other assets will be lost forever.
-        </p>
+        <div className="p-6 space-y-6">
+          {/* Address Section */}
+          <div className="space-y-3">
+            <Label className="text-sm font-semibold text-foreground flex items-center gap-2">
+              <span className="w-5 h-5 rounded-full bg-primary text-primary-foreground text-xs flex items-center justify-center font-bold">1</span>
+              Send USDT to this address
+            </Label>
+            <div className="flex items-center gap-2 p-1 bg-muted/30 rounded-2xl border-2 border-border">
+              <code className="flex-1 px-4 py-4 text-sm sm:text-base font-mono text-foreground break-all select-all bg-background rounded-xl">
+                {USDT_BEP20_ADDRESS}
+              </code>
+              <Button 
+                variant={copied ? "default" : "outline"}
+                size="icon"
+                onClick={handleCopy}
+                className={`flex-shrink-0 h-12 w-12 sm:h-14 sm:w-14 rounded-xl transition-all ${
+                  copied 
+                    ? "bg-success hover:bg-success text-white" 
+                    : "border-2 hover:bg-primary hover:text-primary-foreground hover:border-primary"
+                }`}
+              >
+                {copied ? <CheckCircle2 className="w-5 h-5" /> : <Copy className="w-5 h-5" />}
+              </Button>
+            </div>
+          </div>
+
+          {/* QR Code Section */}
+          <div className="space-y-3">
+            <Label className="text-sm font-semibold text-foreground flex items-center gap-2">
+              <span className="w-5 h-5 rounded-full bg-primary text-primary-foreground text-xs flex items-center justify-center font-bold">2</span>
+              Or scan QR code
+            </Label>
+            
+            <div className="flex justify-center">
+              <div className="relative bg-gradient-to-br from-primary/5 to-purple-500/5 rounded-3xl border-2 border-border p-6 sm:p-8">
+                {/* Inner QR Container */}
+                <div className="bg-white rounded-2xl p-4 shadow-xl shadow-black/5">
+                  <img 
+                    src={usdtQR} 
+                    alt="USDT BEP20 QR Code" 
+                    className="w-44 h-44 sm:w-52 sm:h-52 object-contain"
+                  />
+                </div>
+                
+                {/* Network Badge under QR */}
+                <div className="flex items-center justify-center gap-2 mt-4 px-4 py-2 bg-primary/10 rounded-full">
+                  <div className="w-2 h-2 rounded-full bg-success animate-pulse" />
+                  <span className="text-xs font-semibold text-primary">BNB Smart Chain Network</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          {/* Warning Notice */}
+          <div className="flex items-start gap-3 p-4 bg-warning/5 rounded-xl border border-warning/20">
+            <div className="w-8 h-8 rounded-lg bg-warning/10 flex items-center justify-center flex-shrink-0 mt-0.5">
+              <ShieldCheck className="w-4 h-4 text-warning" />
+            </div>
+            <p className="text-sm text-muted-foreground">
+              Only send <span className="font-bold text-foreground">USDT on BNB Smart Chain (BEP20)</span> to this address. Sending other tokens or using a different network will result in permanent loss of funds.
+            </p>
+          </div>
+
+          {/* Divider */}
+          <div className="relative">
+            <div className="absolute inset-0 flex items-center">
+              <div className="w-full border-t-2 border-border" />
+            </div>
+            <div className="relative flex justify-center">
+              <span className="bg-card px-4 text-sm font-semibold text-muted-foreground">After Payment</span>
+            </div>
+          </div>
+        </div>
 
         {/* Verification Section - Separate Card */}
+        <div className="p-6 pt-0">
         <div className="bg-gradient-to-br from-primary/5 via-background to-purple-500/5 rounded-2xl border-2 border-primary/20 p-6 space-y-5">
           {/* Header */}
           <div className="flex items-center gap-3">
@@ -229,6 +261,7 @@ export default function InlineDepositCard() {
               Amount auto-verified from blockchain
             </span>
           </div>
+        </div>
         </div>
       </CardContent>
     </Card>
