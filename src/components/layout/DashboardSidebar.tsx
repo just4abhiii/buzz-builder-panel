@@ -14,6 +14,7 @@ import {
   Receipt,
   Zap,
   ArrowDownLeft,
+  ArrowUpRight,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { BRAND_NAME } from "@/lib/brand";
@@ -64,6 +65,7 @@ const adminSections: SidebarSection[] = [
       { href: "/admin/transactions", label: "Transactions", icon: <Receipt className="w-5 h-5" /> },
       { href: "/admin/affiliates", label: "Affiliates", icon: <Wallet className="w-5 h-5" /> },
       { href: "/admin/withdrawals", label: "Withdrawals", icon: <ArrowDownLeft className="w-5 h-5" /> },
+      { href: "/admin/deposits", label: "Pending Deposits", icon: <ArrowUpRight className="w-5 h-5" /> },
       { href: "/admin/support", label: "Support", icon: <HelpCircle className="w-5 h-5" /> },
     ],
   },
