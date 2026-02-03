@@ -48,9 +48,12 @@ const Landing = () => {
       {/* Navbar */}
       <nav className="sticky top-0 z-50 bg-card/95 backdrop-blur-xl border-b border-border">
         <div className="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between">
-          <Link to="/" className="flex items-center gap-2.5">
-            <img src={logoIcon} alt={BRAND_NAME} className="w-8 h-8" />
-            <span className="font-bold text-lg text-foreground tracking-tight">{BRAND_NAME}</span>
+          <Link to="/" className="flex items-center gap-3 group">
+            <div className="relative">
+              <div className="absolute inset-0 gradient-indigo-purple rounded-xl blur-sm opacity-60 group-hover:opacity-80 transition-opacity" />
+              <img src={logoIcon} alt={BRAND_NAME} className="w-9 h-9 relative rounded-xl shadow-sm" />
+            </div>
+            <span className="font-bold text-xl text-foreground tracking-tight group-hover:text-primary transition-colors">{BRAND_NAME}</span>
           </Link>
           
           <div className="hidden md:flex items-center gap-8">
