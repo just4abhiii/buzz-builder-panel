@@ -104,7 +104,7 @@ const ServiceCard = ({
 
       {/* Service Name & ID Row */}
       <div className="flex items-start justify-between gap-2 mb-3">
-        <h3 className="text-sm sm:text-base font-display font-bold text-foreground leading-snug line-clamp-2 group-hover:text-primary transition-colors flex-1 min-w-0">
+        <h3 className="text-sm sm:text-base font-medium text-foreground/80 leading-snug line-clamp-2 group-hover:text-primary transition-colors flex-1 min-w-0">
           {name}
         </h3>
         {serviceNumber && (
