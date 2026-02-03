@@ -185,48 +185,13 @@ export const useCreateOrder = () => {
           status: "completed"
         });
 
-      // Send order to provider via edge function
-      // If provider fails immediately, we refund wallet + record refund transaction.
-      const invokeRes = await supabase.functions.invoke("process-order", {
+      // Fire and forget - process order in background (don't await)
+      // Edge function will handle success/failure and refunds internally
+      supabase.functions.invoke("process-order", {
         body: { order_id: order.id },
+      }).catch((err) => {
+        console.error("[useCreateOrder] Background process-order failed:", err);
       });
-
-      const providerError = invokeRes.error
-        ? extractProviderError(invokeRes.error.message)
-        : (typeof (invokeRes.data as any)?.error === "string" ? (invokeRes.data as any).error : null);
-
-      if (providerError) {
-        // Ensure order has failure reason (edge function also updates, but keep consistent)
-        await supabase
-          .from("orders")
-          .update({ status: "failed", error_message: providerError })
-          .eq("id", order.id);
-
-        // Refund wallet (best-effort)
-        await supabase
-          .from("wallets")
-          .update({
-            balance: wallet.balance,
-            total_spent: wallet.total_spent,
-            updated_at: new Date().toISOString(),
-          })
-          .eq("user_id", user.id);
-
-        // Record refund transaction
-        await supabase
-          .from("transactions")
-          .insert({
-            user_id: user.id,
-            type: "refund",
-            amount: input.price,
-            balance_after: wallet.balance,
-            order_id: order.id,
-            description: `Refund for Order #${order.order_number}`,
-            status: "completed",
-          });
-
-        throw new Error(providerError);
-      }
 
       return order;
     },
