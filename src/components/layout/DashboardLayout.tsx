@@ -55,14 +55,12 @@ const DashboardLayout = ({ children }: DashboardLayoutProps) => {
           <div className="flex items-center justify-between h-14 sm:h-16 px-3 sm:px-6 gap-2 sm:gap-4">
             {/* Left: Mobile Menu */}
             <div className="flex items-center gap-2 sm:gap-3 min-w-0">
-              <Button
-                variant="ghost"
-                size="icon"
-                className="lg:hidden shrink-0 h-11 w-11"
+              <button
+                className="lg:hidden shrink-0 p-3 rounded-xl bg-gradient-to-br from-primary/15 to-purple/10 hover:from-primary/20 hover:to-purple/15 border border-primary/25 transition-all duration-300 touch-manipulation min-w-[48px] min-h-[48px] flex items-center justify-center shadow-lg shadow-primary/10"
                 onClick={() => setSidebarOpen(true)}
               >
-                <Menu className="w-6 h-6" />
-              </Button>
+                <Menu className="w-6 h-6 text-primary" />
+              </button>
               
               {/* Info Chips - Desktop Only */}
               <div className="hidden sm:flex items-center gap-3 flex-wrap">
