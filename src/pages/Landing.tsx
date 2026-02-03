@@ -38,12 +38,13 @@ const Landing = () => {
   ];
 
   return (
-    <div className="min-h-screen bg-background relative overflow-hidden">
+    <div className="min-h-screen relative overflow-hidden" style={{ background: 'linear-gradient(135deg, hsl(250 40% 99%) 0%, hsl(255 35% 97%) 50%, hsl(250 30% 98%) 100%)' }}>
       {/* Background Gradient Blobs - Soft Lavender */}
       <div className="fixed inset-0 -z-10 overflow-hidden pointer-events-none">
-        <div className="absolute -top-40 -right-40 w-[500px] h-[500px] rounded-full bg-gradient-to-br from-primary/15 via-purple/10 to-pink/8 blur-3xl" />
-        <div className="absolute top-1/3 -left-32 w-[400px] h-[400px] rounded-full bg-gradient-to-tr from-cyan/10 via-blue/8 to-primary/5 blur-3xl" />
-        <div className="absolute bottom-20 right-1/4 w-[350px] h-[350px] rounded-full bg-gradient-to-tl from-pink/8 via-purple/8 to-primary/5 blur-3xl" />
+        <div className="absolute -top-40 -right-40 w-[600px] h-[600px] rounded-full bg-gradient-to-br from-primary/20 via-purple/15 to-pink/10 blur-[120px]" />
+        <div className="absolute top-1/3 -left-32 w-[500px] h-[500px] rounded-full bg-gradient-to-tr from-primary/12 via-purple/10 to-pink/8 blur-[100px]" />
+        <div className="absolute bottom-40 right-1/4 w-[450px] h-[450px] rounded-full bg-gradient-to-tl from-purple/15 via-pink/10 to-primary/8 blur-[100px]" />
+        <div className="absolute top-1/2 left-1/2 -translate-x-1/2 w-[400px] h-[400px] rounded-full bg-gradient-to-r from-primary/8 via-purple/6 to-transparent blur-[80px]" />
       </div>
 
       {/* Navbar */}
