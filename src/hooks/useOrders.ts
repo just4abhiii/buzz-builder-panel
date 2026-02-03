@@ -131,6 +131,9 @@ export const useCreateOrder = () => {
           link: input.link,
           quantity: input.quantity,
           price: input.price,
+           // Mark as processing immediately for a faster UX; backend will still reconcile
+           // actual provider state asynchronously.
+           status: "processing",
           remains: input.quantity,
           is_drip_feed: input.is_drip_feed || false,
           drip_runs: input.drip_runs,

@@ -612,7 +612,7 @@ const QuickDripFeed = () => {
             )}
 
             {/* Order Button - Always visible with vibrant gradient */}
-            <div className="sticky bottom-0 pt-4 pb-2 bg-card -mx-4 sm:-mx-6 px-4 sm:px-6 -mb-4 sm:-mb-6 mt-4 border-t border-border">
+            <div className="sticky bottom-16 lg:bottom-0 z-40 pt-4 pb-2 bg-card -mx-4 sm:-mx-6 px-4 sm:px-6 -mb-4 sm:-mb-6 mt-4 border-t border-border">
               <Button
                 size="lg"
                 className={cn(
@@ -622,6 +622,14 @@ const QuickDripFeed = () => {
                     : "bg-gradient-to-r from-slate-200 to-slate-300 text-slate-500 dark:from-slate-700 dark:to-slate-600 dark:text-slate-400"
                 )}
                 disabled={!canOrder || createOrder.isPending}
+                onPointerDown={(e) => {
+                  // Prevent accidental taps landing on the fixed bottom-nav during fast state updates.
+                  try {
+                    (e.currentTarget as HTMLElement).setPointerCapture(e.pointerId);
+                  } catch {
+                    // ignore
+                  }
+                }}
                 onClick={handlePlaceOrder}
               >
                 <div className="absolute inset-0 bg-gradient-to-r from-transparent via-white/20 to-transparent -translate-x-full group-hover:translate-x-full transition-transform duration-700" />
