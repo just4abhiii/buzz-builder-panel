@@ -190,35 +190,58 @@ const QuickDripFeed = () => {
     setOrderSuccess(null);
     setOrderError(null);
 
-    try {
-      const result = await createOrder.mutateAsync({
-        service_id: selectedServiceId,
-        link: link.trim(),
-        quantity: actualQty,
-        price: totalPrice,
-        is_drip_feed: dripEnabled,
-        drip_runs: dripEnabled && deliveryInfo ? deliveryInfo.runs : undefined,
-        drip_interval: dripEnabled ? parsedInterval : undefined,
-        drip_interval_unit: dripEnabled ? customIntervalUnit : undefined,
-        drip_quantity_per_run: dripEnabled ? parsedQtyPerInterval : undefined,
-      });
+    // 🚀 OPTIMISTIC UI: Show success INSTANTLY before backend call
+    const tempOrderNumber = Math.floor(Date.now() % 1000000);
+    const optimisticSuccessData: OrderSuccessData = {
+      orderId: `temp-${tempOrderNumber}`,
+      orderNumber: tempOrderNumber,
+      serviceName: selectedService.name,
+      link: link.trim(),
+      quantity: actualQty,
+      charge: totalPrice,
+      balanceAfter: (wallet?.balance || 0) - totalPrice,
+    };
+    
+    // Show success card IMMEDIATELY (0ms delay)
+    setOrderSuccess(optimisticSuccessData);
+    
+    // Save values before clearing
+    const savedLink = link.trim();
+    const savedServiceName = selectedService.name;
+    const savedActualQty = actualQty;
+    const savedTotalPrice = totalPrice;
+    const savedDripEnabled = dripEnabled;
+    const savedDeliveryInfo = deliveryInfo;
+    const savedParsedInterval = parsedInterval;
+    const savedCustomIntervalUnit = customIntervalUnit;
+    const savedParsedQtyPerInterval = parsedQtyPerInterval;
+    
+    // Clear form instantly for next order
+    setLink("");
+    setQuantity("");
 
-      // Show inline success card instead of redirect
+    // Fire-and-forget: Process in background
+    createOrder.mutateAsync({
+      service_id: selectedServiceId,
+      link: savedLink,
+      quantity: savedActualQty,
+      price: savedTotalPrice,
+      is_drip_feed: savedDripEnabled,
+      drip_runs: savedDripEnabled && savedDeliveryInfo ? savedDeliveryInfo.runs : undefined,
+      drip_interval: savedDripEnabled ? savedParsedInterval : undefined,
+      drip_interval_unit: savedDripEnabled ? savedCustomIntervalUnit : undefined,
+      drip_quantity_per_run: savedDripEnabled ? savedParsedQtyPerInterval : undefined,
+    }).then((result) => {
+      // Update with real order number when available
       setOrderSuccess({
+        ...optimisticSuccessData,
         orderId: result.id,
         orderNumber: result.order_number,
-        serviceName: selectedService.name,
-        link: link.trim(),
-        quantity: actualQty,
-        charge: totalPrice,
-        balanceAfter: (wallet?.balance || 0) - totalPrice,
       });
-
-      // Clear link + quantity for next order (keep service selected!)
-      setLink("");
-      setQuantity("");
-    } catch (error: unknown) {
-      // Show inline error card instead of just toast
+    }).catch((error: unknown) => {
+      // Rollback: Hide success, show error
+      setOrderSuccess(null);
+      
       const errorMessage = error instanceof Error ? error.message : "Order failed";
       
       let errorType: OrderErrorData["type"] = "unknown";
@@ -235,10 +258,10 @@ const QuickDripFeed = () => {
       setOrderError({
         type: errorType,
         message: errorMessage,
-        serviceName: selectedService.name,
-        link: link.trim(),
+        serviceName: savedServiceName,
+        link: savedLink,
       });
-    }
+    });
   };
 
   // dripServices is now computed at line 71 via useMemo
