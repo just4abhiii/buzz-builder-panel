@@ -6,29 +6,30 @@
 
 @layer base {
   :root {
-    /* Soft Lavender Light Theme */
-    --background: 250 30% 98%;
-    --foreground: 230 25% 12%;
+    /* Premium Purple-Blue Theme */
+    --background: 240 20% 98%;
+    --foreground: 230 35% 10%;
 
-    --card: 250 35% 99%;
-    --card-foreground: 230 25% 12%;
+    --card: 0 0% 100%;
+    --card-foreground: 230 35% 10%;
 
-    --popover: 250 35% 99%;
-    --popover-foreground: 230 25% 12%;
+    --popover: 0 0% 100%;
+    --popover-foreground: 230 35% 10%;
 
-    /* Deep Indigo/Violet Primary */
-    --primary: 250 85% 48%;
+    /* Premium Indigo Primary - #5B4BFF */
+    --primary: 245 100% 65%;
     --primary-foreground: 0 0% 100%;
 
     /* Light Lavender Secondary */
-    --secondary: 255 40% 96%;
-    --secondary-foreground: 250 40% 35%;
+    --secondary: 240 25% 96%;
+    --secondary-foreground: 240 20% 40%;
 
-    --muted: 250 25% 94%;
-    --muted-foreground: 250 15% 45%;
+    /* Muted Gray-Purple - #6B6F8D */
+    --muted: 235 15% 94%;
+    --muted-foreground: 233 13% 49%;
 
-    /* Coral/Pink Accent */
-    --accent: 340 75% 58%;
+    /* Accent */
+    --accent: 245 100% 65%;
     --accent-foreground: 0 0% 100%;
 
     /* Teal Success */
@@ -43,36 +44,36 @@
     --destructive: 350 65% 55%;
     --destructive-foreground: 0 0% 100%;
 
-    --border: 255 30% 92%;
-    --input: 255 30% 92%;
-    --ring: 250 70% 55%;
+    --border: 240 20% 92%;
+    --input: 240 20% 92%;
+    --ring: 245 100% 65%;
 
     --radius: 0.875rem;
 
-    /* Sidebar - Soft Lavender */
-    --sidebar-background: 255 40% 98%;
-    --sidebar-foreground: 230 25% 12%;
-    --sidebar-primary: 250 70% 55%;
+    /* Sidebar - Clean */
+    --sidebar-background: 0 0% 100%;
+    --sidebar-foreground: 230 35% 10%;
+    --sidebar-primary: 245 100% 65%;
     --sidebar-primary-foreground: 0 0% 100%;
-    --sidebar-accent: 255 45% 96%;
-    --sidebar-accent-foreground: 250 40% 35%;
-    --sidebar-border: 255 35% 93%;
-    --sidebar-ring: 250 70% 55%;
+    --sidebar-accent: 240 25% 96%;
+    --sidebar-accent-foreground: 240 20% 40%;
+    --sidebar-border: 240 20% 92%;
+    --sidebar-ring: 245 100% 65%;
 
-    /* Unique Color Palette - Softer */
-    --purple: 265 65% 58%;
+    /* Unique Color Palette */
+    --purple: 255 80% 62%;
     --pink: 330 70% 58%;
     --cyan: 185 70% 48%;
     --orange: 25 85% 55%;
     --lime: 85 65% 45%;
     --blue: 215 75% 55%;
 
-    /* Soft Lavender Shadows */
-    --shadow-xs: 0 1px 2px hsl(250 40% 50% / 0.04);
-    --shadow-sm: 0 2px 8px hsl(250 40% 50% / 0.06);
-    --shadow-md: 0 4px 16px hsl(250 40% 50% / 0.08);
-    --shadow-lg: 0 8px 32px hsl(250 40% 50% / 0.10);
-    --shadow-xl: 0 16px 48px hsl(250 40% 50% / 0.12);
+    /* Soft Premium Shadows */
+    --shadow-xs: 0 1px 2px hsl(245 50% 50% / 0.03);
+    --shadow-sm: 0 2px 8px hsl(245 50% 50% / 0.05);
+    --shadow-md: 0 4px 20px hsl(245 50% 50% / 0.08);
+    --shadow-lg: 0 8px 40px hsl(245 50% 50% / 0.10);
+    --shadow-xl: 0 20px 60px hsl(245 50% 50% / 0.12);
   }
 
   .dark {

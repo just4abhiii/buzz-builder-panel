@@ -1,6 +1,6 @@
 import { Link, Navigate } from "react-router-dom";
 import { Button } from "@/components/ui/button";
-import { ArrowRight, Zap, Shield, TrendingUp, CheckCircle2, Instagram, Youtube, Send, Facebook, Twitter, Music2, Users, Clock, Headphones } from "lucide-react";
+import { ArrowRight, Check, Instagram, Youtube, Send, Facebook, Twitter, Music2 } from "lucide-react";
 import { BRAND_NAME } from "@/lib/brand";
 import { useAuth } from "@/contexts/AuthContext";
 import Navbar from "@/components/layout/Navbar";
@@ -9,84 +9,108 @@ import logoIcon from "@/assets/logo-icon.png";
 const Landing = () => {
   const { user, loading } = useAuth();
 
-  // Redirect logged-in users directly to /order
   if (!loading && user) {
     return <Navigate to="/order" replace />;
   }
 
   const platforms = [
-    { name: "Instagram", icon: Instagram },
-    { name: "YouTube", icon: Youtube },
-    { name: "TikTok", icon: Music2 },
-    { name: "Twitter", icon: Twitter },
-    { name: "Telegram", icon: Send },
-    { name: "Facebook", icon: Facebook },
-  ];
-
-  const features = [
-    { icon: Zap, title: "Instant Delivery", desc: "Orders begin processing within minutes" },
-    { icon: Shield, title: "100% Secure", desc: "No passwords required, ever" },
-    { icon: TrendingUp, title: "Real Engagement", desc: "Authentic growth from real users" },
-    { icon: Headphones, title: "24/7 Support", desc: "Expert help whenever you need it" },
+    { name: "Instagram", icon: Instagram, color: "text-pink-500" },
+    { name: "YouTube", icon: Youtube, color: "text-red-500" },
+    { name: "TikTok", icon: Music2, color: "text-foreground" },
+    { name: "Twitter", icon: Twitter, color: "text-blue-400" },
+    { name: "Telegram", icon: Send, color: "text-blue-500" },
+    { name: "Facebook", icon: Facebook, color: "text-blue-600" },
   ];
 
   const stats = [
-    { value: "100K+", label: "Happy Customers" },
-    { value: "5M+", label: "Orders Delivered" },
+    { value: "100K+", label: "Users" },
+    { value: "5M+", label: "Orders" },
     { value: "99.9%", label: "Uptime" },
-    { value: "24/7", label: "Support" },
+  ];
+
+  const features = [
+    "Instant delivery within minutes",
+    "100% secure, no passwords needed",
+    "Real engagement from real users",
+    "24/7 expert support",
   ];
 
   return (
-    <div className="min-h-screen relative overflow-hidden" style={{ background: 'linear-gradient(135deg, hsl(250 40% 99%) 0%, hsl(255 35% 97%) 50%, hsl(250 30% 98%) 100%)' }}>
-      {/* Background Gradient Blobs - Soft Lavender */}
-      <div className="fixed inset-0 -z-10 overflow-hidden pointer-events-none">
-        <div className="absolute -top-40 -right-40 w-[600px] h-[600px] rounded-full bg-gradient-to-br from-primary/20 via-purple/15 to-pink/10 blur-[120px]" />
-        <div className="absolute top-1/3 -left-32 w-[500px] h-[500px] rounded-full bg-gradient-to-tr from-primary/12 via-purple/10 to-pink/8 blur-[100px]" />
-        <div className="absolute bottom-40 right-1/4 w-[450px] h-[450px] rounded-full bg-gradient-to-tl from-purple/15 via-pink/10 to-primary/8 blur-[100px]" />
-        <div className="absolute top-1/2 left-1/2 -translate-x-1/2 w-[400px] h-[400px] rounded-full bg-gradient-to-r from-primary/8 via-purple/6 to-transparent blur-[80px]" />
-      </div>
-
-      {/* Navbar */}
+    <div className="min-h-screen bg-[#F7F8FF]">
       <Navbar />
 
-      {/* Hero */}
-      <section className="py-20 sm:py-28 px-4 relative">
-        <div className="max-w-4xl mx-auto text-center">
-          <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-primary/10 border border-primary/20 text-primary text-sm font-medium mb-6">
-            <Users className="w-4 h-4" />
-            Trusted by 100,000+ customers worldwide
+      {/* Hero Section - Clean & Minimal */}
+      <section className="pt-24 pb-16 px-4 sm:pt-32 sm:pb-24">
+        <div className="max-w-3xl mx-auto text-center">
+          {/* Trust Badge - Compact */}
+          <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-primary/8 text-primary text-sm font-medium mb-8">
+            <Check className="w-4 h-4" />
+            <span>Trusted by 100K+ creators</span>
           </div>
-          
-          <h1 className="text-4xl sm:text-5xl lg:text-6xl font-bold text-foreground leading-tight mb-6">
-            Grow Your Social Media
-            <span className="block text-primary">Presence Today</span>
+
+          {/* Headline - Bold & Short */}
+          <h1 className="text-[2.5rem] sm:text-5xl lg:text-6xl font-bold leading-[1.1] mb-6" style={{ color: '#0F1225' }}>
+            Grow Your Social
+            <br />
+            <span className="bg-gradient-to-r from-[#5B4BFF] to-[#7B6CFF] bg-clip-text text-transparent">
+              Media Presence
+            </span>
           </h1>
-          
-          <p className="text-lg text-muted-foreground max-w-2xl mx-auto mb-8">
-            Premium SMM services for Instagram, YouTube, TikTok & more. 
-            Fast delivery, real engagement, competitive prices.
+
+          {/* Value Proposition */}
+          <p className="text-lg sm:text-xl mb-10 max-w-xl mx-auto" style={{ color: '#6B6F8D' }}>
+            Premium SMM services for Instagram, YouTube, TikTok & more. Fast, secure, affordable.
           </p>
 
-          <div className="flex flex-col sm:flex-row gap-3 justify-center mb-12">
-            <Button asChild size="lg" className="rounded-full h-12 px-8 bg-primary hover:bg-primary/90 shadow-lg shadow-primary/20">
-              <Link to={user ? "/order" : "/register"} className="gap-2">
-                Start Growing <ArrowRight className="w-4 h-4" />
+          {/* CTAs */}
+          <div className="flex flex-col sm:flex-row gap-4 justify-center mb-16">
+            <Button 
+              asChild 
+              size="lg" 
+              className="h-14 px-10 text-base font-semibold rounded-2xl bg-gradient-to-r from-[#5B4BFF] to-[#7B6CFF] hover:opacity-90 shadow-lg shadow-primary/25"
+            >
+              <Link to="/register" className="gap-2">
+                Get Started Free
+                <ArrowRight className="w-5 h-5" />
               </Link>
             </Button>
-            <Button asChild variant="outline" size="lg" className="rounded-full h-12 px-8 border-2 border-primary/30 hover:bg-primary/10">
+            <Button 
+              asChild 
+              variant="ghost" 
+              size="lg" 
+              className="h-14 px-10 text-base font-medium rounded-2xl text-muted-foreground hover:text-foreground hover:bg-transparent"
+            >
               <Link to="/public-services">View Services</Link>
             </Button>
           </div>
 
-          {/* Platform Icons */}
-          <div className="flex flex-wrap justify-center gap-3">
+          {/* Stats - Clean */}
+          <div className="flex justify-center gap-8 sm:gap-16">
+            {stats.map((stat) => (
+              <div key={stat.label} className="text-center">
+                <p className="text-2xl sm:text-3xl font-bold bg-gradient-to-r from-[#5B4BFF] to-[#7B6CFF] bg-clip-text text-transparent">
+                  {stat.value}
+                </p>
+                <p className="text-sm text-muted-foreground mt-1">{stat.label}</p>
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* Platform Icons - 2 Column Grid */}
+      <section className="py-12 px-4">
+        <div className="max-w-md mx-auto">
+          <p className="text-center text-sm font-medium text-muted-foreground mb-6">
+            Supported Platforms
+          </p>
+          <div className="grid grid-cols-2 gap-3">
             {platforms.map((p) => (
               <div 
                 key={p.name}
-                className="flex items-center gap-2 px-4 py-2 rounded-full bg-primary/5 border border-primary/15 shadow-sm hover:shadow-md hover:border-primary/30 transition-all duration-200"
+                className="flex items-center gap-3 px-4 py-3 rounded-xl bg-white border border-border/50 shadow-sm hover:shadow-md transition-shadow"
               >
-                <p.icon className="w-4 h-4 text-primary" />
+                <p.icon className={`w-5 h-5 ${p.color}`} />
                 <span className="text-sm font-medium text-foreground">{p.name}</span>
               </div>
             ))}
@@ -94,152 +118,96 @@ const Landing = () => {
         </div>
       </section>
 
-      {/* Stats */}
+      {/* Features - Simple List */}
       <section className="py-16 px-4">
-        <div className="max-w-6xl mx-auto">
-          <div className="grid grid-cols-2 md:grid-cols-4 gap-4 md:gap-6">
-            {stats.map((stat, i) => (
-              <div 
-                key={stat.label} 
-                className="relative p-6 rounded-2xl bg-card border border-primary/15 text-center group hover:border-primary/30 hover:shadow-lg transition-all duration-300"
-              >
-                <div className={`absolute top-0 left-1/2 -translate-x-1/2 w-12 h-1 rounded-b-full ${
-                  i === 0 ? 'bg-primary' : 
-                  i === 1 ? 'bg-primary' : 
-                  i === 2 ? 'bg-pink' : 
-                  'bg-purple'
-                }`} />
-                <p className={`text-3xl md:text-4xl font-bold mb-2 ${
-                  i === 0 ? 'text-primary' : 
-                  i === 1 ? 'text-primary' : 
-                  i === 2 ? 'text-pink' : 
-                  'text-purple'
-                }`}>{stat.value}</p>
-                <p className="text-sm font-medium text-muted-foreground">{stat.label}</p>
-              </div>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      {/* Features */}
-      <section className="py-20 px-4">
-        <div className="max-w-5xl mx-auto">
-          <div className="text-center mb-12">
-            <h2 className="text-3xl font-bold text-foreground mb-3">Why Choose {BRAND_NAME}?</h2>
-            <p className="text-muted-foreground">Trusted by thousands of creators and businesses</p>
-          </div>
-          
-          <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-6">
-            {features.map((f, i) => (
-              <div key={f.title} className="p-6 rounded-2xl bg-card border border-primary/15 hover:border-primary/30 hover:shadow-lg transition-all duration-200 group">
-                <div className={`w-11 h-11 rounded-xl flex items-center justify-center mb-4 ${
-                  i === 0 ? 'bg-primary/15' :
-                  i === 1 ? 'bg-primary/15' :
-                  i === 2 ? 'bg-pink/15' :
-                  'bg-purple/15'
-                }`}>
-                  <f.icon className={`w-5 h-5 ${
-                    i === 0 ? 'text-primary' :
-                    i === 1 ? 'text-primary' :
-                    i === 2 ? 'text-pink' :
-                    'text-purple'
-                  }`} />
+        <div className="max-w-2xl mx-auto">
+          <div className="bg-white rounded-3xl p-8 sm:p-10 border border-border/50 shadow-lg shadow-primary/5">
+            <h2 className="text-2xl sm:text-3xl font-bold mb-8 text-center" style={{ color: '#0F1225' }}>
+              Why {BRAND_NAME}?
+            </h2>
+            <div className="space-y-4">
+              {features.map((feature, i) => (
+                <div key={i} className="flex items-center gap-4 p-4 rounded-xl bg-[#F7F8FF]">
+                  <div className="w-8 h-8 rounded-full bg-gradient-to-r from-[#5B4BFF] to-[#7B6CFF] flex items-center justify-center shrink-0">
+                    <Check className="w-4 h-4 text-white" />
+                  </div>
+                  <p className="text-base font-medium" style={{ color: '#0F1225' }}>{feature}</p>
                 </div>
-                <h3 className="font-semibold text-foreground mb-2">{f.title}</h3>
-                <p className="text-sm text-muted-foreground">{f.desc}</p>
-              </div>
-            ))}
+              ))}
+            </div>
           </div>
         </div>
       </section>
 
-      {/* How It Works */}
-      <section className="py-20 px-4 bg-gradient-to-b from-primary/5 to-transparent relative">
-        <div className="max-w-4xl mx-auto">
-          <div className="text-center mb-12">
-            <h2 className="text-3xl font-bold text-foreground mb-3">How It Works</h2>
-            <p className="text-muted-foreground">Get started in just 3 simple steps</p>
-          </div>
-          
-          <div className="grid md:grid-cols-3 gap-6">
+      {/* How It Works - 3 Steps */}
+      <section className="py-16 px-4">
+        <div className="max-w-3xl mx-auto">
+          <h2 className="text-2xl sm:text-3xl font-bold mb-10 text-center" style={{ color: '#0F1225' }}>
+            How It Works
+          </h2>
+          <div className="grid sm:grid-cols-3 gap-6">
             {[
-              { step: "1", title: "Create Account", desc: "Sign up for free in seconds", color: "bg-primary/15 text-primary" },
-              { step: "2", title: "Add Funds", desc: "Choose your preferred payment method", color: "bg-purple/15 text-purple" },
-              { step: "3", title: "Place Order", desc: "Select service and watch your growth", color: "bg-pink/15 text-pink" },
+              { step: "1", title: "Sign Up", desc: "Create your free account" },
+              { step: "2", title: "Add Funds", desc: "Choose payment method" },
+              { step: "3", title: "Order", desc: "Watch your growth" },
             ].map((item) => (
-              <div key={item.step} className="p-6 rounded-2xl bg-card border border-primary/15 text-center hover:border-primary/30 hover:shadow-lg transition-all duration-200">
-                <div className={`w-12 h-12 rounded-full ${item.color} flex items-center justify-center text-lg font-bold mx-auto mb-4`}>
+              <div 
+                key={item.step} 
+                className="bg-white rounded-2xl p-6 border border-border/50 shadow-sm text-center"
+              >
+                <div className="w-12 h-12 rounded-full bg-gradient-to-r from-[#5B4BFF] to-[#7B6CFF] flex items-center justify-center text-white font-bold text-lg mx-auto mb-4">
                   {item.step}
                 </div>
-                <h3 className="font-semibold text-foreground mb-2">{item.title}</h3>
-                <p className="text-sm text-muted-foreground">{item.desc}</p>
+                <h3 className="font-semibold text-lg mb-2" style={{ color: '#0F1225' }}>{item.title}</h3>
+                <p className="text-sm" style={{ color: '#6B6F8D' }}>{item.desc}</p>
               </div>
             ))}
           </div>
         </div>
       </section>
 
-
-      {/* CTA */}
+      {/* CTA Section */}
       {!user && (
-        <section className="py-24 px-4 relative overflow-hidden">
-          {/* Soft gradient background */}
-          <div className="absolute inset-0 bg-gradient-to-br from-primary/20 via-purple/15 to-pink/10" />
-          <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_top_left,rgba(139,92,246,0.15),transparent_50%)]" />
-          <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_bottom_right,rgba(236,72,153,0.1),transparent_50%)]" />
-          
-          {/* Floating shapes */}
-          <div className="absolute top-10 left-10 w-32 h-32 rounded-full bg-primary/10 blur-2xl" />
-          <div className="absolute bottom-10 right-20 w-40 h-40 rounded-full bg-purple/10 blur-3xl" />
-          <div className="absolute top-1/2 left-1/4 w-24 h-24 rounded-full bg-pink/10 blur-2xl" />
-          
-          <div className="max-w-4xl mx-auto relative z-10">
-            <div className="bg-card/80 backdrop-blur-md rounded-3xl p-10 md:p-14 border border-primary/20 shadow-xl">
-              <div className="flex flex-col md:flex-row items-center justify-between gap-8">
-                <div className="text-center md:text-left">
-                  <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-primary/15 text-primary text-sm font-semibold mb-4">
-                    <Zap className="w-4 h-4" />
-                    Limited Time Offer
-                  </div>
-                  <h2 className="text-3xl md:text-4xl font-bold text-foreground mb-3">
-                    Start Growing <span className="text-primary">Today!</span>
-                  </h2>
-                  <p className="text-muted-foreground text-lg max-w-md">
-                    Join 100,000+ creators & businesses already using {BRAND_NAME}
-                  </p>
-                </div>
-                
-                <div className="flex flex-col items-center gap-3">
-                  <Button asChild size="lg" className="bg-primary hover:bg-primary/90 text-white rounded-full h-14 px-10 shadow-lg text-lg font-bold">
-                    <Link to="/register" className="gap-2">
-                      Get Started Free <ArrowRight className="w-5 h-5" />
-                    </Link>
-                  </Button>
-                  <span className="text-muted-foreground text-sm">No credit card required</span>
-                </div>
-              </div>
+        <section className="py-16 px-4">
+          <div className="max-w-2xl mx-auto">
+            <div className="bg-gradient-to-r from-[#5B4BFF] to-[#7B6CFF] rounded-3xl p-8 sm:p-12 text-center">
+              <h2 className="text-2xl sm:text-3xl font-bold text-white mb-4">
+                Ready to Grow?
+              </h2>
+              <p className="text-white/80 mb-8 max-w-md mx-auto">
+                Join 100,000+ creators already using {BRAND_NAME}
+              </p>
+              <Button 
+                asChild 
+                size="lg" 
+                className="h-14 px-10 text-base font-semibold rounded-2xl bg-white text-[#5B4BFF] hover:bg-white/90 shadow-lg"
+              >
+                <Link to="/register" className="gap-2">
+                  Get Started Free
+                  <ArrowRight className="w-5 h-5" />
+                </Link>
+              </Button>
             </div>
           </div>
         </section>
       )}
 
-      {/* Footer */}
+      {/* Footer - Minimal */}
       <footer className="py-8 px-4 border-t border-border">
-        <div className="max-w-5xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-4">
+        <div className="max-w-4xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-4">
           <div className="flex items-center gap-2">
-            <img src={logoIcon} alt={BRAND_NAME} className="w-7 h-7 rounded-md" />
-            <span className="font-semibold text-foreground">{BRAND_NAME}</span>
+            <img src={logoIcon} alt={BRAND_NAME} className="w-7 h-7 rounded-lg" />
+            <span className="font-semibold" style={{ color: '#0F1225' }}>{BRAND_NAME}</span>
           </div>
           
-          <div className="flex items-center gap-6 text-sm text-muted-foreground">
-            <Link to="/terms" className="hover:text-foreground">Terms</Link>
-            <Link to="/privacy" className="hover:text-foreground">Privacy</Link>
-            <Link to="/refund" className="hover:text-foreground">Refund</Link>
-            <Link to="/contact" className="hover:text-foreground">Contact</Link>
+          <div className="flex items-center gap-6 text-sm" style={{ color: '#6B6F8D' }}>
+            <Link to="/terms" className="hover:text-foreground transition-colors">Terms</Link>
+            <Link to="/privacy" className="hover:text-foreground transition-colors">Privacy</Link>
+            <Link to="/refund" className="hover:text-foreground transition-colors">Refund</Link>
+            <Link to="/contact" className="hover:text-foreground transition-colors">Contact</Link>
           </div>
           
-          <p className="text-sm text-muted-foreground">© 2025 {BRAND_NAME}</p>
+          <p className="text-sm" style={{ color: '#6B6F8D' }}>© 2025 {BRAND_NAME}</p>
         </div>
       </footer>
     </div>
