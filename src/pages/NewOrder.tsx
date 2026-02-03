@@ -283,7 +283,7 @@ const NewOrder = () => {
                 <SelectTrigger className="h-auto min-h-12 py-3 border-0 bg-transparent rounded-xl px-4 whitespace-normal text-left">
                   {service ? (
                     <span className="text-sm leading-snug">
-                      <span className="font-bold text-primary">{service.provider_service_id || "—"}</span>
+                      <span className="font-bold text-primary">{String(service.provider_service_id || "—").replace(/^#/, "")}</span>
                       <span className="text-muted-foreground mx-1">-</span>
                       <span className="break-words">{service.name}</span>
                     </span>
@@ -300,7 +300,7 @@ const NewOrder = () => {
                     filteredServices.map((s) => (
                       <SelectItem key={s.id} value={s.id} className="py-2.5 cursor-pointer">
                         <span className="text-sm">
-                          <span className="font-bold text-primary">{s.provider_service_id || "—"}</span>
+                          <span className="font-bold text-primary">{String(s.provider_service_id || "—").replace(/^#/, "")}</span>
                           <span className="text-muted-foreground mx-1">-</span>
                           <span>{s.name}</span>
                           <span className="text-muted-foreground ml-1">- {formatCurrency(Number(s.price))}/1K</span>
