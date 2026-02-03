@@ -1,9 +1,11 @@
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import DashboardLayout from "@/components/layout/DashboardLayout";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
 import { Card } from "@/components/ui/card";
+import { useQueryClient } from "@tanstack/react-query";
+import { supabase } from "@/integrations/supabase/client";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -112,9 +114,70 @@ const Orders = () => {
   const [refillOrderId, setRefillOrderId] = useState<string | null>(null);
   
   const { data: orders = [], isLoading, refetch, isRefetching } = useOrders();
+  const queryClient = useQueryClient();
   const refillOrder = useRefillOrder();
   const cancelOrder = useCancelOrder();
   const checkStatus = useCheckOrderStatus();
+
+  // Keep a stable reference for background polling without re-creating intervals
+  const ordersRef = useRef<Order[]>(orders);
+  useEffect(() => {
+    ordersRef.current = orders;
+  }, [orders]);
+
+  const shouldAutoSync = orders.some((o) => {
+    if (!['pending', 'processing'].includes(o.status)) return false;
+    const ageMs = Date.now() - new Date(o.created_at).getTime();
+    return ageMs < 15 * 60 * 1000; // only auto-sync recent active orders
+  });
+
+  // Auto-refresh + server-side status sync so "processing" updates faster.
+  useEffect(() => {
+    if (!shouldAutoSync) return;
+
+    let cancelled = false;
+    const intervalId = window.setInterval(async () => {
+      if (cancelled) return;
+
+      const current = ordersRef.current;
+      const active = current
+        .filter((o) => ['pending', 'processing'].includes(o.status))
+        .sort((a, b) => new Date(b.created_at).getTime() - new Date(a.created_at).getTime());
+
+      if (active.length === 0) return;
+      const newestAgeMs = Date.now() - new Date(active[0].created_at).getTime();
+      if (newestAgeMs > 15 * 60 * 1000) return;
+
+      // 1) Pull latest rows (provider_order_id may appear shortly after placing order)
+      try {
+        await refetch();
+      } catch {
+        // ignore
+      }
+
+      // 2) If provider IDs exist, ask backend to sync provider status now (silent)
+      const targets = ordersRef.current
+        .filter((o) => ['pending', 'processing'].includes(o.status) && !!o.provider_order_id)
+        .slice(0, 2);
+
+      if (targets.length === 0) return;
+
+      await Promise.allSettled(
+        targets.map((o) =>
+          supabase.functions.invoke('check-order-status', {
+            body: { order_id: o.id },
+          })
+        )
+      );
+
+      queryClient.invalidateQueries({ queryKey: ["orders"] });
+    }, 12_000);
+
+    return () => {
+      cancelled = true;
+      window.clearInterval(intervalId);
+    };
+  }, [queryClient, refetch, shouldAutoSync]);
 
   const canEditOrder = (order: Order) => {
     return order.status === "pending" || 
@@ -182,6 +245,13 @@ const Orders = () => {
             <RefreshCw className={cn("w-4 h-4", isRefetching && "animate-spin")} />
             Refresh
           </Button>
+
+          {shouldAutoSync && (
+            <Badge variant="secondary" className="w-fit gap-2 rounded-full">
+              <Loader2 className="w-3.5 h-3.5 animate-spin" />
+              Live updates
+            </Badge>
+          )}
         </div>
 
         {/* Premium Search - Soft styling */}
