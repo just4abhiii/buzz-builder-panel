@@ -25,7 +25,14 @@ const Contact = () => {
   };
 
   return (
-    <div className="min-h-screen bg-background">
+    <div className="min-h-screen relative overflow-hidden" style={{ background: 'linear-gradient(135deg, hsl(250 40% 99%) 0%, hsl(255 35% 97%) 50%, hsl(250 30% 98%) 100%)' }}>
+      {/* Background Gradient Blobs */}
+      <div className="fixed inset-0 -z-10 overflow-hidden pointer-events-none">
+        <div className="absolute -top-40 -right-40 w-[600px] h-[600px] rounded-full bg-gradient-to-br from-primary/20 via-purple/15 to-pink/10 blur-[120px]" />
+        <div className="absolute top-1/2 -left-32 w-[500px] h-[500px] rounded-full bg-gradient-to-tr from-primary/12 via-purple/10 to-pink/8 blur-[100px]" />
+        <div className="absolute bottom-20 right-1/4 w-[400px] h-[400px] rounded-full bg-gradient-to-tl from-purple/15 via-pink/10 to-primary/8 blur-[100px]" />
+      </div>
+
       <Navbar />
 
       <section className="pt-32 pb-20">
@@ -37,10 +44,10 @@ const Contact = () => {
           >
             {/* Header */}
             <div className="text-center mb-12">
-              <div className="inline-flex items-center justify-center w-16 h-16 rounded-2xl bg-primary/10 mb-6">
+              <div className="inline-flex items-center justify-center w-16 h-16 rounded-2xl bg-primary/10 border border-primary/20 mb-6">
                 <MessageSquare className="w-8 h-8 text-primary" />
               </div>
-              <h1 className="text-4xl md:text-5xl font-display font-bold text-foreground mb-4">
+              <h1 className="text-4xl md:text-5xl font-bold text-foreground mb-4">
                 Contact Us
               </h1>
               <p className="text-lg text-muted-foreground max-w-2xl mx-auto">
@@ -55,10 +62,10 @@ const Contact = () => {
                   initial={{ opacity: 0, x: -20 }}
                   animate={{ opacity: 1, x: 0 }}
                   transition={{ delay: 0.1 }}
-                  className="rounded-xl bg-card border border-border p-6"
+                  className="rounded-2xl bg-card/80 backdrop-blur-sm border border-primary/15 p-6 hover:border-primary/30 hover:shadow-lg transition-all duration-300"
                 >
                   <div className="flex items-start gap-4">
-                    <div className="w-12 h-12 rounded-xl bg-primary/10 flex items-center justify-center shrink-0">
+                    <div className="w-12 h-12 rounded-xl bg-primary/10 border border-primary/20 flex items-center justify-center shrink-0">
                       <Mail className="w-6 h-6 text-primary" />
                     </div>
                     <div>
@@ -80,10 +87,10 @@ const Contact = () => {
                   initial={{ opacity: 0, x: -20 }}
                   animate={{ opacity: 1, x: 0 }}
                   transition={{ delay: 0.2 }}
-                  className="rounded-xl bg-card border border-border p-6"
+                  className="rounded-2xl bg-card/80 backdrop-blur-sm border border-primary/15 p-6 hover:border-primary/30 hover:shadow-lg transition-all duration-300"
                 >
                   <div className="flex items-start gap-4">
-                    <div className="w-12 h-12 rounded-xl bg-success/10 flex items-center justify-center shrink-0">
+                    <div className="w-12 h-12 rounded-xl bg-success/10 border border-success/20 flex items-center justify-center shrink-0">
                       <Clock className="w-6 h-6 text-success" />
                     </div>
                     <div>
@@ -100,11 +107,11 @@ const Contact = () => {
                   initial={{ opacity: 0, x: -20 }}
                   animate={{ opacity: 1, x: 0 }}
                   transition={{ delay: 0.3 }}
-                  className="rounded-xl bg-card border border-border p-6"
+                  className="rounded-2xl bg-card/80 backdrop-blur-sm border border-primary/15 p-6 hover:border-primary/30 hover:shadow-lg transition-all duration-300"
                 >
                   <div className="flex items-start gap-4">
-                    <div className="w-12 h-12 rounded-xl bg-accent/10 flex items-center justify-center shrink-0">
-                      <MessageSquare className="w-6 h-6 text-accent" />
+                    <div className="w-12 h-12 rounded-xl bg-purple/10 border border-purple/20 flex items-center justify-center shrink-0">
+                      <MessageSquare className="w-6 h-6 text-purple" />
                     </div>
                     <div>
                       <h3 className="font-semibold text-foreground mb-1">Live Support</h3>
@@ -122,11 +129,11 @@ const Contact = () => {
                   initial={{ opacity: 0, x: -20 }}
                   animate={{ opacity: 1, x: 0 }}
                   transition={{ delay: 0.4 }}
-                  className="rounded-xl bg-card border border-border p-6"
+                  className="rounded-2xl bg-card/80 backdrop-blur-sm border border-primary/15 p-6 hover:border-primary/30 hover:shadow-lg transition-all duration-300"
                 >
                   <div className="flex items-start gap-4">
-                    <div className="w-12 h-12 rounded-xl bg-warning/10 flex items-center justify-center shrink-0">
-                      <MapPin className="w-6 h-6 text-warning" />
+                    <div className="w-12 h-12 rounded-xl bg-pink/10 border border-pink/20 flex items-center justify-center shrink-0">
+                      <MapPin className="w-6 h-6 text-pink" />
                     </div>
                     <div>
                       <h3 className="font-semibold text-foreground mb-1">Business Hours</h3>
@@ -146,7 +153,7 @@ const Contact = () => {
                 transition={{ delay: 0.2 }}
                 className="lg:col-span-2"
               >
-                <div className="rounded-xl bg-card border border-border p-6 md:p-8">
+                <div className="rounded-2xl bg-card/80 backdrop-blur-sm border border-primary/15 p-6 md:p-8 hover:border-primary/30 transition-all duration-300">
                   <h2 className="text-2xl font-semibold text-foreground mb-6">
                     Send us a Message
                   </h2>
@@ -160,7 +167,7 @@ const Contact = () => {
                         <Input 
                           placeholder="John Doe"
                           required
-                          className="h-12"
+                          className="h-12 bg-background/50 border-primary/20 focus:border-primary/40"
                         />
                       </div>
                       <div className="space-y-2">
@@ -171,7 +178,7 @@ const Contact = () => {
                           type="email"
                           placeholder="john@example.com"
                           required
-                          className="h-12"
+                          className="h-12 bg-background/50 border-primary/20 focus:border-primary/40"
                         />
                       </div>
                     </div>
@@ -183,7 +190,7 @@ const Contact = () => {
                       <Input 
                         placeholder="How can we help you?"
                         required
-                        className="h-12"
+                        className="h-12 bg-background/50 border-primary/20 focus:border-primary/40"
                       />
                     </div>
 
@@ -194,13 +201,13 @@ const Contact = () => {
                       <Textarea 
                         placeholder="Please describe your query in detail..."
                         required
-                        className="min-h-[150px] resize-none"
+                        className="min-h-[150px] resize-none bg-background/50 border-primary/20 focus:border-primary/40"
                       />
                     </div>
 
                     <Button 
                       type="submit" 
-                      className="w-full h-12 gap-2"
+                      className="w-full h-12 gap-2 rounded-xl shadow-lg shadow-primary/20"
                       disabled={isSubmitting}
                     >
                       {isSubmitting ? (
@@ -228,25 +235,25 @@ const Contact = () => {
                 Frequently Asked Questions
               </h2>
               <div className="grid md:grid-cols-2 gap-4">
-                <div className="rounded-xl bg-card border border-border p-6">
+                <div className="rounded-2xl bg-card/80 backdrop-blur-sm border border-primary/15 p-6 hover:border-primary/30 hover:shadow-lg transition-all duration-300">
                   <h3 className="font-semibold text-foreground mb-2">How long does order delivery take?</h3>
                   <p className="text-muted-foreground text-sm">
                     Most orders start within minutes and complete within the estimated timeframe shown on the service page.
                   </p>
                 </div>
-                <div className="rounded-xl bg-card border border-border p-6">
+                <div className="rounded-2xl bg-card/80 backdrop-blur-sm border border-primary/15 p-6 hover:border-primary/30 hover:shadow-lg transition-all duration-300">
                   <h3 className="font-semibold text-foreground mb-2">What payment methods do you accept?</h3>
                   <p className="text-muted-foreground text-sm">
                     We accept UPI, Credit/Debit Cards, Net Banking, and Cryptocurrency payments.
                   </p>
                 </div>
-                <div className="rounded-xl bg-card border border-border p-6">
+                <div className="rounded-2xl bg-card/80 backdrop-blur-sm border border-primary/15 p-6 hover:border-primary/30 hover:shadow-lg transition-all duration-300">
                   <h3 className="font-semibold text-foreground mb-2">Is my information secure?</h3>
                   <p className="text-muted-foreground text-sm">
                     Yes, we use industry-standard encryption and never ask for passwords. Your privacy is our priority.
                   </p>
                 </div>
-                <div className="rounded-xl bg-card border border-border p-6">
+                <div className="rounded-2xl bg-card/80 backdrop-blur-sm border border-primary/15 p-6 hover:border-primary/30 hover:shadow-lg transition-all duration-300">
                   <h3 className="font-semibold text-foreground mb-2">Do you offer refunds?</h3>
                   <p className="text-muted-foreground text-sm">
                     Yes, we offer refunds for undelivered orders. Please check our <Link to="/refund" className="text-primary hover:underline">Refund Policy</Link> for details.
