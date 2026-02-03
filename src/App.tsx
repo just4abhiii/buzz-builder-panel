@@ -10,40 +10,43 @@ import ErrorBoundary from "@/components/ErrorBoundary";
 import ProtectedRoute from "@/components/auth/ProtectedRoute";
 import { AdminRoute } from "@/components/auth/AdminRoute";
 import { Loader2 } from "lucide-react";
+// Critical pages - loaded immediately
 import Landing from "./pages/Landing";
-import Dashboard from "./pages/Dashboard";
-import Services from "./pages/Services";
-import PublicServices from "./pages/PublicServices";
-import NewOrder from "./pages/NewOrder";
-import Orders from "./pages/Orders";
-import Wallet from "./pages/Wallet";
-import Support from "./pages/Support";
-import Settings from "./pages/Settings";
-import ApiDocs from "./pages/ApiDocs";
-import AdminOverview from "./pages/AdminOverview";
-import AdminProviders from "./pages/AdminProviders";
-import AdminServices from "./pages/AdminServices";
-import AdminUsers from "./pages/AdminUsers";
-import AdminOrders from "./pages/AdminOrders";
-import AdminTransactions from "./pages/AdminTransactions";
-import AdminSupport from "./pages/AdminSupport";
-import AdminAffiliates from "./pages/AdminAffiliates";
-import AdminWithdrawals from "./pages/AdminWithdrawals";
-
-import AdminContent from "./pages/AdminContent";
-import QuickDripFeed from "./pages/QuickDripFeed";
-import Affiliates from "./pages/Affiliates";
-import ReferralRedirect from "./pages/ReferralRedirect";
 import Login from "./pages/Login";
 import Register from "./pages/Register";
-import ForgotPassword from "./pages/ForgotPassword";
-import ResetPassword from "./pages/ResetPassword";
 import NotFound from "./pages/NotFound";
 
-import Terms from "./pages/Terms";
-import Privacy from "./pages/Privacy";
-import Contact from "./pages/Contact";
-import Refund from "./pages/Refund";
+// Lazy loaded pages for better performance
+const Dashboard = lazy(() => import("./pages/Dashboard"));
+const Services = lazy(() => import("./pages/Services"));
+const PublicServices = lazy(() => import("./pages/PublicServices"));
+const NewOrder = lazy(() => import("./pages/NewOrder"));
+const Orders = lazy(() => import("./pages/Orders"));
+const Wallet = lazy(() => import("./pages/Wallet"));
+const Support = lazy(() => import("./pages/Support"));
+const Settings = lazy(() => import("./pages/Settings"));
+const ApiDocs = lazy(() => import("./pages/ApiDocs"));
+const QuickDripFeed = lazy(() => import("./pages/QuickDripFeed"));
+const Affiliates = lazy(() => import("./pages/Affiliates"));
+const ReferralRedirect = lazy(() => import("./pages/ReferralRedirect"));
+const ForgotPassword = lazy(() => import("./pages/ForgotPassword"));
+const ResetPassword = lazy(() => import("./pages/ResetPassword"));
+const Terms = lazy(() => import("./pages/Terms"));
+const Privacy = lazy(() => import("./pages/Privacy"));
+const Contact = lazy(() => import("./pages/Contact"));
+const Refund = lazy(() => import("./pages/Refund"));
+
+// Admin pages - lazy loaded
+const AdminOverview = lazy(() => import("./pages/AdminOverview"));
+const AdminProviders = lazy(() => import("./pages/AdminProviders"));
+const AdminServices = lazy(() => import("./pages/AdminServices"));
+const AdminUsers = lazy(() => import("./pages/AdminUsers"));
+const AdminOrders = lazy(() => import("./pages/AdminOrders"));
+const AdminTransactions = lazy(() => import("./pages/AdminTransactions"));
+const AdminSupport = lazy(() => import("./pages/AdminSupport"));
+const AdminAffiliates = lazy(() => import("./pages/AdminAffiliates"));
+const AdminWithdrawals = lazy(() => import("./pages/AdminWithdrawals"));
+const AdminContent = lazy(() => import("./pages/AdminContent"));
 
 const queryClient = new QueryClient({
   defaultOptions: {
@@ -85,23 +88,23 @@ const App = () => (
             <AuthProvider>
               <Routes>
               <Route path="/" element={<Landing />} />
-              <Route path="/public-services" element={<PublicServices />} />
-              <Route path="/api-docs" element={<ApiDocs />} />
+              <Route path="/public-services" element={<Suspense fallback={<PageLoader />}><PublicServices /></Suspense>} />
+              <Route path="/api-docs" element={<Suspense fallback={<PageLoader />}><ApiDocs /></Suspense>} />
               
-              <Route path="/terms" element={<Terms />} />
-              <Route path="/privacy" element={<Privacy />} />
-              <Route path="/contact" element={<Contact />} />
-              <Route path="/refund" element={<Refund />} />
-              <Route path="/ref/:code" element={<ReferralRedirect />} />
+              <Route path="/terms" element={<Suspense fallback={<PageLoader />}><Terms /></Suspense>} />
+              <Route path="/privacy" element={<Suspense fallback={<PageLoader />}><Privacy /></Suspense>} />
+              <Route path="/contact" element={<Suspense fallback={<PageLoader />}><Contact /></Suspense>} />
+              <Route path="/refund" element={<Suspense fallback={<PageLoader />}><Refund /></Suspense>} />
+              <Route path="/ref/:code" element={<Suspense fallback={<PageLoader />}><ReferralRedirect /></Suspense>} />
               <Route path="/login" element={<Login />} />
               <Route path="/register" element={<Register />} />
-              <Route path="/forgot-password" element={<ForgotPassword />} />
-              <Route path="/reset-password" element={<ResetPassword />} />
+              <Route path="/forgot-password" element={<Suspense fallback={<PageLoader />}><ForgotPassword /></Suspense>} />
+              <Route path="/reset-password" element={<Suspense fallback={<PageLoader />}><ResetPassword /></Suspense>} />
               <Route
                 path="/order"
                 element={
                   <ProtectedRoute>
-                    <NewOrder />
+                    <Suspense fallback={<PageLoader />}><NewOrder /></Suspense>
                   </ProtectedRoute>
                 }
               />
@@ -109,7 +112,7 @@ const App = () => (
                 path="/services"
                 element={
                   <ProtectedRoute>
-                    <Services />
+                    <Suspense fallback={<PageLoader />}><Services /></Suspense>
                   </ProtectedRoute>
                 }
               />
@@ -117,7 +120,7 @@ const App = () => (
                 path="/quick-drip"
                 element={
                   <ProtectedRoute>
-                    <QuickDripFeed />
+                    <Suspense fallback={<PageLoader />}><QuickDripFeed /></Suspense>
                   </ProtectedRoute>
                 }
               />
@@ -125,7 +128,7 @@ const App = () => (
                 path="/orders"
                 element={
                   <ProtectedRoute>
-                    <Orders />
+                    <Suspense fallback={<PageLoader />}><Orders /></Suspense>
                   </ProtectedRoute>
                 }
               />
@@ -133,7 +136,7 @@ const App = () => (
                 path="/affiliates"
                 element={
                   <ProtectedRoute>
-                    <Affiliates />
+                    <Suspense fallback={<PageLoader />}><Affiliates /></Suspense>
                   </ProtectedRoute>
                 }
               />
@@ -141,7 +144,7 @@ const App = () => (
                 path="/wallet"
                 element={
                   <ProtectedRoute>
-                    <Wallet />
+                    <Suspense fallback={<PageLoader />}><Wallet /></Suspense>
                   </ProtectedRoute>
                 }
               />
@@ -149,7 +152,7 @@ const App = () => (
                 path="/support"
                 element={
                   <ProtectedRoute>
-                    <Support />
+                    <Suspense fallback={<PageLoader />}><Support /></Suspense>
                   </ProtectedRoute>
                 }
               />
@@ -157,7 +160,7 @@ const App = () => (
                 path="/settings"
                 element={
                   <ProtectedRoute>
-                    <Settings />
+                    <Suspense fallback={<PageLoader />}><Settings /></Suspense>
                   </ProtectedRoute>
                 }
               />
@@ -165,7 +168,7 @@ const App = () => (
                 path="/api"
                 element={
                   <ProtectedRoute>
-                    <ApiDocs />
+                    <Suspense fallback={<PageLoader />}><ApiDocs /></Suspense>
                   </ProtectedRoute>
                 }
               />
@@ -175,7 +178,7 @@ const App = () => (
                 element={
                   <ProtectedRoute>
                     <AdminRoute>
-                      <AdminOverview />
+                      <Suspense fallback={<PageLoader />}><AdminOverview /></Suspense>
                     </AdminRoute>
                   </ProtectedRoute>
                 }
@@ -185,7 +188,7 @@ const App = () => (
                 element={
                   <ProtectedRoute>
                     <AdminRoute>
-                      <AdminProviders />
+                      <Suspense fallback={<PageLoader />}><AdminProviders /></Suspense>
                     </AdminRoute>
                   </ProtectedRoute>
                 }
@@ -195,7 +198,7 @@ const App = () => (
                 element={
                   <ProtectedRoute>
                     <AdminRoute>
-                      <AdminServices />
+                      <Suspense fallback={<PageLoader />}><AdminServices /></Suspense>
                     </AdminRoute>
                   </ProtectedRoute>
                 }
@@ -205,7 +208,7 @@ const App = () => (
                 element={
                   <ProtectedRoute>
                     <AdminRoute>
-                      <AdminUsers />
+                      <Suspense fallback={<PageLoader />}><AdminUsers /></Suspense>
                     </AdminRoute>
                   </ProtectedRoute>
                 }
@@ -215,7 +218,7 @@ const App = () => (
                 element={
                   <ProtectedRoute>
                     <AdminRoute>
-                      <AdminOrders />
+                      <Suspense fallback={<PageLoader />}><AdminOrders /></Suspense>
                     </AdminRoute>
                   </ProtectedRoute>
                 }
@@ -225,7 +228,7 @@ const App = () => (
                 element={
                   <ProtectedRoute>
                     <AdminRoute>
-                      <AdminTransactions />
+                      <Suspense fallback={<PageLoader />}><AdminTransactions /></Suspense>
                     </AdminRoute>
                   </ProtectedRoute>
                 }
@@ -235,7 +238,7 @@ const App = () => (
                 element={
                   <ProtectedRoute>
                     <AdminRoute>
-                      <AdminSupport />
+                      <Suspense fallback={<PageLoader />}><AdminSupport /></Suspense>
                     </AdminRoute>
                   </ProtectedRoute>
                 }
@@ -245,7 +248,7 @@ const App = () => (
                 element={
                   <ProtectedRoute>
                     <AdminRoute>
-                      <AdminAffiliates />
+                      <Suspense fallback={<PageLoader />}><AdminAffiliates /></Suspense>
                     </AdminRoute>
                   </ProtectedRoute>
                 }
@@ -255,7 +258,7 @@ const App = () => (
                 element={
                   <ProtectedRoute>
                     <AdminRoute>
-                      <AdminWithdrawals />
+                      <Suspense fallback={<PageLoader />}><AdminWithdrawals /></Suspense>
                     </AdminRoute>
                   </ProtectedRoute>
                 }
@@ -265,7 +268,7 @@ const App = () => (
                 element={
                   <ProtectedRoute>
                     <AdminRoute>
-                      <AdminContent />
+                      <Suspense fallback={<PageLoader />}><AdminContent /></Suspense>
                     </AdminRoute>
                   </ProtectedRoute>
                 }
