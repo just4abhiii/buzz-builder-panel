@@ -118,11 +118,11 @@ const DashboardLayout = ({ children }: DashboardLayoutProps) => {
               {/* Theme */}
               <ThemeToggle />
 
-              {/* Balance with Currency - All devices, right before profile */}
-              <div className="inline-flex items-center gap-0.5 rounded-xl bg-card border border-border">
+              {/* Balance with Currency - Desktop only (mobile has it in left chips) */}
+              <div className="hidden sm:inline-flex items-center gap-0.5 rounded-xl bg-card border border-border">
                 <button
                   onClick={() => navigate("/wallet")}
-                  className="inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 hover:bg-secondary/50 rounded-l-xl text-xs sm:text-sm font-semibold transition-colors"
+                  className="inline-flex items-center gap-1.5 px-3 py-1.5 hover:bg-secondary/50 rounded-l-xl text-sm font-semibold transition-colors"
                 >
                   <Wallet className="w-4 h-4 text-primary" />
                   <span className="text-foreground">{formatCurrency(wallet?.balance || 0)}</span>
