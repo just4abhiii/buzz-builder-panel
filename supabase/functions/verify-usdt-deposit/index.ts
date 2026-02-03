@@ -53,12 +53,20 @@ Deno.serve(async (req) => {
   }
 
   try {
-    const { txHash } = await req.json();
+    const { txHash, claimedAmount } = await req.json();
 
     // Validate txHash format
     if (!txHash || typeof txHash !== "string") {
       return new Response(
         JSON.stringify({ success: false, error: "Transaction hash is required" }),
+        { status: 200, headers: { ...corsHeaders, "Content-Type": "application/json" } }
+      );
+    }
+
+    // Validate claimed amount
+    if (!claimedAmount || typeof claimedAmount !== "number" || claimedAmount < 1) {
+      return new Response(
+        JSON.stringify({ success: false, error: "Valid amount is required (minimum $1)" }),
         { status: 200, headers: { ...corsHeaders, "Content-Type": "application/json" } }
       );
     }
@@ -196,6 +204,19 @@ Deno.serve(async (req) => {
     if (depositAmount < 1) {
       return new Response(
         JSON.stringify({ success: false, error: `Minimum deposit is $1. You sent $${depositAmount.toFixed(2)}` }),
+        { status: 200, headers: { ...corsHeaders, "Content-Type": "application/json" } }
+      );
+    }
+
+    // Validate that claimed amount matches blockchain amount (with small tolerance for rounding)
+    const tolerance = 0.01; // $0.01 tolerance
+    if (Math.abs(depositAmount - claimedAmount) > tolerance) {
+      console.log(`Amount mismatch! Claimed: $${claimedAmount}, Blockchain: $${depositAmount}`);
+      return new Response(
+        JSON.stringify({ 
+          success: false, 
+          error: `Amount mismatch! You claimed $${claimedAmount.toFixed(2)} but blockchain shows $${depositAmount.toFixed(2)}. Enter the exact amount you sent.` 
+        }),
         { status: 200, headers: { ...corsHeaders, "Content-Type": "application/json" } }
       );
     }
