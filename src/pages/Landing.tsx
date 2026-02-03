@@ -218,39 +218,39 @@ const Landing = () => {
       {/* CTA */}
       {!user && (
         <section className="py-24 px-4 relative overflow-hidden">
-          {/* Animated gradient background */}
-          <div className="absolute inset-0 bg-gradient-to-br from-primary via-purple to-pink" />
-          <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_top_left,rgba(0,212,255,0.3),transparent_50%)]" />
-          <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_bottom_right,rgba(255,100,150,0.25),transparent_50%)]" />
+          {/* Soft gradient background */}
+          <div className="absolute inset-0 bg-gradient-to-br from-primary/20 via-purple/15 to-pink/10" />
+          <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_top_left,rgba(139,92,246,0.15),transparent_50%)]" />
+          <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_bottom_right,rgba(236,72,153,0.1),transparent_50%)]" />
           
           {/* Floating shapes */}
-          <div className="absolute top-10 left-10 w-32 h-32 rounded-full bg-white/10 blur-2xl" />
-          <div className="absolute bottom-10 right-20 w-40 h-40 rounded-full bg-cyan/20 blur-3xl" />
-          <div className="absolute top-1/2 left-1/4 w-24 h-24 rounded-full bg-warning/15 blur-2xl" />
+          <div className="absolute top-10 left-10 w-32 h-32 rounded-full bg-primary/10 blur-2xl" />
+          <div className="absolute bottom-10 right-20 w-40 h-40 rounded-full bg-purple/10 blur-3xl" />
+          <div className="absolute top-1/2 left-1/4 w-24 h-24 rounded-full bg-pink/10 blur-2xl" />
           
           <div className="max-w-4xl mx-auto relative z-10">
-            <div className="bg-white/10 backdrop-blur-md rounded-3xl p-10 md:p-14 border border-white/20 shadow-2xl">
+            <div className="bg-card/80 backdrop-blur-md rounded-3xl p-10 md:p-14 border border-primary/20 shadow-xl">
               <div className="flex flex-col md:flex-row items-center justify-between gap-8">
                 <div className="text-center md:text-left">
-                  <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-cyan text-white text-sm font-semibold mb-4">
+                  <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-primary/15 text-primary text-sm font-semibold mb-4">
                     <Zap className="w-4 h-4" />
                     Limited Time Offer
                   </div>
-                  <h2 className="text-3xl md:text-4xl font-bold text-white mb-3">
-                    Start Growing <span className="text-cyan">Today!</span>
+                  <h2 className="text-3xl md:text-4xl font-bold text-foreground mb-3">
+                    Start Growing <span className="text-primary">Today!</span>
                   </h2>
-                  <p className="text-white/80 text-lg max-w-md">
+                  <p className="text-muted-foreground text-lg max-w-md">
                     Join 100,000+ creators & businesses already using {BRAND_NAME}
                   </p>
                 </div>
                 
                 <div className="flex flex-col items-center gap-3">
-                  <Button asChild size="lg" className="bg-white text-primary hover:bg-white/90 rounded-full h-14 px-10 shadow-xl text-lg font-bold">
+                  <Button asChild size="lg" className="bg-primary hover:bg-primary/90 text-white rounded-full h-14 px-10 shadow-lg text-lg font-bold">
                     <Link to="/register" className="gap-2">
                       Get Started Free <ArrowRight className="w-5 h-5" />
                     </Link>
                   </Button>
-                  <span className="text-white/60 text-sm">No credit card required</span>
+                  <span className="text-muted-foreground text-sm">No credit card required</span>
                 </div>
               </div>
             </div>
