@@ -82,6 +82,15 @@ const Wallet = () => {
     }
   };
 
+  // Format amount with proper precision - show up to 4 decimals for small amounts
+  const formatAmount = (amount: number) => {
+    const absAmount = Math.abs(amount);
+    if (absAmount === 0) return "0.00";
+    if (absAmount < 0.01) return absAmount.toFixed(4);
+    if (absAmount < 1) return absAmount.toFixed(3);
+    return absAmount.toFixed(2);
+  };
+
   return (
     <DashboardLayout>
       <div className="space-y-6">
@@ -138,7 +147,7 @@ const Wallet = () => {
                         </div>
                         <div className="text-right flex flex-col items-end gap-1">
                           <p className={cn("font-bold text-base", styles.amountClass)}>
-                            {styles.prefix}${Math.abs(tx.amount).toFixed(2)}
+                            {styles.prefix}${formatAmount(tx.amount)}
                           </p>
                           <Badge variant="outline" className={cn("text-[10px] px-2 py-0",
                             tx.status === "completed" ? "bg-success/10 text-success border-success/20" 
