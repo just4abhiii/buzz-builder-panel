@@ -435,3 +435,9 @@
   from { height: var(--radix-accordion-content-height); opacity: 1; }
   to { height: 0; opacity: 0; }
 }
+
+/* Performance: Content visibility for large lists */
+.virtualize-item {
+  content-visibility: auto;
+  contain-intrinsic-size: 0 120px;
+}

@@ -227,21 +227,22 @@ const Services = () => {
         {!isLoading && (
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
             {filteredServices.map((service) => (
-              <ServiceCard
-                key={service.id}
-                id={service.id}
-                serviceNumber={service.provider_service_id || undefined}
-                name={service.name}
-                category={service.category}
-                price={Number(service.price)}
-                minQty={service.min_quantity}
-                maxQty={service.max_quantity}
-                description={service.description || undefined}
-                speed={service.speed}
-                quality={service.quality}
-                dripFeed={service.drip_feed_enabled}
-                onOrder={() => handleOrder(service.id)}
-              />
+              <div key={service.id} className="virtualize-item">
+                <ServiceCard
+                  id={service.id}
+                  serviceNumber={service.provider_service_id || undefined}
+                  name={service.name}
+                  category={service.category}
+                  price={Number(service.price)}
+                  minQty={service.min_quantity}
+                  maxQty={service.max_quantity}
+                  description={service.description || undefined}
+                  speed={service.speed}
+                  quality={service.quality}
+                  dripFeed={service.drip_feed_enabled}
+                  onOrder={() => handleOrder(service.id)}
+                />
+              </div>
             ))}
           </div>
         )}

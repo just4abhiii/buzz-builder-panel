@@ -3,7 +3,7 @@ import { useNavigate } from "react-router-dom";
 import DashboardSidebar from "./DashboardSidebar";
 import MobileBottomNav from "./MobileBottomNav";
 import GlobalSearch from "./GlobalSearch";
-import { User, Menu, LogOut, Wallet, Settings, Sparkles, ShoppingBag } from "lucide-react";
+import { User, LogOut, Wallet, Settings, Sparkles, ShoppingBag } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useAuth } from "@/contexts/AuthContext";
 import { useWallet } from "@/hooks/useWallet";
@@ -12,6 +12,7 @@ import { useIsAdmin } from "@/hooks/useUserRole";
 import { useProfile, useSelectedCurrency } from "@/hooks/useProfile";
 import { ThemeToggle } from "@/components/ThemeToggle";
 import { CurrencySelector } from "@/components/CurrencySelector";
+import { Skeleton } from "@/components/ui/skeleton";
 
 import {
   DropdownMenu,
@@ -28,14 +29,15 @@ interface DashboardLayoutProps {
 const DashboardLayout = ({ children }: DashboardLayoutProps) => {
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const { user, signOut } = useAuth();
-  const { data: wallet } = useWallet();
-  const { data: ordersCount = 0 } = useOrdersCount();
-  const { data: profile } = useProfile();
+  const { data: wallet, isLoading: walletLoading } = useWallet();
+  const { data: ordersCount = 0, isLoading: ordersLoading } = useOrdersCount();
+  const { data: profile, isLoading: profileLoading } = useProfile();
   const { formatCurrency } = useSelectedCurrency();
   const { isAdmin } = useIsAdmin();
   const navigate = useNavigate();
 
   const userName = profile?.full_name || user?.user_metadata?.full_name || "User";
+  const isDataLoading = walletLoading || profileLoading;
 
   const handleSignOut = async () => {
     await signOut();
@@ -87,7 +89,11 @@ const DashboardLayout = ({ children }: DashboardLayoutProps) => {
                     <div className="w-5 h-5 shrink-0 rounded-md bg-gradient-to-br from-emerald-500 to-teal-500 flex items-center justify-center shadow-sm">
                       <Wallet className="w-2.5 h-2.5 text-white" />
                     </div>
-                    <span className="font-bold text-foreground text-[11px] leading-tight whitespace-nowrap">{formatCurrency(wallet?.balance || 0)}</span>
+                    {isDataLoading ? (
+                      <Skeleton className="h-3 w-12" />
+                    ) : (
+                      <span className="font-bold text-foreground text-[11px] leading-tight whitespace-nowrap">{formatCurrency(wallet?.balance || 0)}</span>
+                    )}
                   </button>
                   <div className="border-l border-emerald-500/30 flex items-center px-1.5 bg-emerald-500/5">
                     <CurrencySelector />
@@ -101,7 +107,11 @@ const DashboardLayout = ({ children }: DashboardLayoutProps) => {
                   </div>
                   <div className="flex flex-col">
                     <span className="text-[10px] uppercase tracking-wider text-muted-foreground/70 font-medium">Total Orders</span>
-                    <span className="font-bold text-foreground -mt-0.5">{ordersCount.toLocaleString()}</span>
+                    {ordersLoading ? (
+                      <Skeleton className="h-4 w-10 mt-0.5" />
+                    ) : (
+                      <span className="font-bold text-foreground -mt-0.5">{ordersCount.toLocaleString()}</span>
+                    )}
                   </div>
                 </div>
               </div>
@@ -125,7 +135,11 @@ const DashboardLayout = ({ children }: DashboardLayoutProps) => {
                   className="inline-flex items-center gap-1.5 px-3 py-1.5 hover:bg-secondary/50 rounded-l-xl text-sm font-semibold transition-colors"
                 >
                   <Wallet className="w-4 h-4 text-primary" />
-                  <span className="text-foreground">{formatCurrency(wallet?.balance || 0)}</span>
+                  {isDataLoading ? (
+                    <Skeleton className="h-4 w-16" />
+                  ) : (
+                    <span className="text-foreground">{formatCurrency(wallet?.balance || 0)}</span>
+                  )}
                 </button>
                 <div className="border-l border-border">
                   <CurrencySelector />
