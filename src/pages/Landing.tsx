@@ -58,11 +58,11 @@ const Landing = () => {
           </Link>
           
           {/* Nav Links - Center */}
-          <div className="hidden md:flex items-center gap-10 absolute left-1/2 -translate-x-1/2">
-            <Link to="/" className="text-base font-semibold text-primary">Home</Link>
-            <Link to="/public-services" className="text-base font-semibold text-foreground/70 hover:text-primary transition-colors">Services</Link>
-            <Link to="/api-docs" className="text-base font-semibold text-foreground/70 hover:text-primary transition-colors">API</Link>
-            <Link to="/contact" className="text-base font-semibold text-foreground/70 hover:text-primary transition-colors">Contact</Link>
+          <div className="hidden md:flex items-center gap-12 absolute left-1/2 -translate-x-1/2">
+            <Link to="/" className="text-lg font-semibold text-primary">Home</Link>
+            <Link to="/public-services" className="text-lg font-semibold text-foreground/70 hover:text-primary transition-colors">Services</Link>
+            <Link to="/api-docs" className="text-lg font-semibold text-foreground/70 hover:text-primary transition-colors">API</Link>
+            <Link to="/contact" className="text-lg font-semibold text-foreground/70 hover:text-primary transition-colors">Contact</Link>
           </div>
 
           <div className="flex items-center gap-3">
