@@ -110,7 +110,7 @@ const ServiceCard = ({
         </h3>
         {serviceNumber && (
           <Badge variant="outline" className="text-[9px] sm:text-[10px] font-mono font-bold bg-muted/80 border-border px-1.5 py-0.5 shrink-0">
-            #{serviceNumber}
+            {serviceNumber}
           </Badge>
         )}
       </div>
