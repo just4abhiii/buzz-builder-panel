@@ -1,6 +1,6 @@
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import { Button } from "@/components/ui/button";
-import { Menu, X, ChevronRight, MoreVertical, User, LogOut, Settings, Wallet } from "lucide-react";
+import { Menu, X, ChevronRight, User, LogOut, Settings, Wallet } from "lucide-react";
 import { useState, useEffect } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { BRAND_NAME } from "@/lib/brand";
@@ -103,7 +103,7 @@ const Navbar = () => {
                 <DropdownMenu>
                   <DropdownMenuTrigger asChild>
                     <Button variant="ghost" size="icon" className="h-10 w-10 rounded-full border border-primary/20 hover:bg-primary/10">
-                      <MoreVertical className="w-5 h-5 text-foreground" />
+                      <Menu className="w-5 h-5 text-foreground" />
                     </Button>
                   </DropdownMenuTrigger>
                   <DropdownMenuContent align="end" className="w-56">
@@ -144,7 +144,7 @@ const Navbar = () => {
 
           {/* Mobile Menu Button - Enhanced */}
           <button
-            className="md:hidden ml-auto p-3 rounded-xl bg-primary/10 hover:bg-primary/15 border border-primary/20 transition-colors touch-manipulation min-w-[48px] min-h-[48px] flex items-center justify-center"
+            className="md:hidden ml-auto p-3 rounded-xl bg-gradient-to-br from-primary/15 to-purple/10 hover:from-primary/20 hover:to-purple/15 border border-primary/25 transition-all duration-300 touch-manipulation min-w-[48px] min-h-[48px] flex items-center justify-center shadow-lg shadow-primary/10"
             onClick={() => setIsOpen(!isOpen)}
             aria-label="Toggle menu"
           >
@@ -152,7 +152,7 @@ const Navbar = () => {
               animate={{ rotate: isOpen ? 90 : 0 }}
               transition={{ duration: 0.2 }}
             >
-              {isOpen ? <X className="w-7 h-7 text-primary" /> : <MoreVertical className="w-7 h-7 text-primary" />}
+              {isOpen ? <X className="w-6 h-6 text-primary" /> : <Menu className="w-6 h-6 text-primary" />}
             </motion.div>
           </button>
         </div>
