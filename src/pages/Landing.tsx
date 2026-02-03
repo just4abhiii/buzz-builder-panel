@@ -1,6 +1,6 @@
 import { Link, Navigate } from "react-router-dom";
 import { Button } from "@/components/ui/button";
-import { ArrowRight, Check, Sparkles, Zap, Timer, TrendingUp, Shield } from "lucide-react";
+import { ArrowRight, Check, Sparkles, Zap, Timer, TrendingUp, Shield, Clock, Lock, Users, Headphones } from "lucide-react";
 import { BRAND_NAME } from "@/lib/brand";
 import { useAuth } from "@/contexts/AuthContext";
 import Navbar from "@/components/layout/Navbar";
@@ -39,10 +39,10 @@ const Landing = () => {
   ];
 
   const features = [
-    "Instant delivery within minutes",
-    "100% secure, no passwords needed",
-    "Real engagement from real users",
-    "24/7 expert support",
+    { text: "Instant delivery within minutes", icon: Clock },
+    { text: "100% secure, no passwords needed", icon: Lock },
+    { text: "Real engagement from real users", icon: Users },
+    { text: "24/7 expert support", icon: Headphones },
   ];
 
   return (
@@ -271,7 +271,7 @@ const Landing = () => {
       </section>
 
       {/* Why Choose Us */}
-      <section className="py-16 sm:py-24 px-5 bg-gradient-to-b from-[#F7F8FF] to-[#F0F1FF]">
+      <section className="py-16 sm:py-24 px-5 bg-gradient-to-b from-[#F7F8FF] via-[#F3F4FF] to-[#EDEEFF]">
         <div className="max-w-5xl mx-auto">
           <div className="text-center mb-10 sm:mb-14">
             <h2 className="text-2xl sm:text-3xl lg:text-4xl font-bold mb-3" style={{ color: '#0F1225' }}>
@@ -285,16 +285,16 @@ const Landing = () => {
               Everything you need to grow your social presence
             </p>
           </div>
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-6">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-5">
             {features.map((feature, i) => (
               <div 
                 key={i} 
-                className="flex flex-col items-center text-center gap-4 p-6 sm:p-8 rounded-2xl bg-white border border-gray-100/80 shadow-sm hover:shadow-lg transition-all duration-300"
+                className="group flex flex-col items-center text-center gap-4 p-6 sm:p-8 rounded-2xl bg-white/80 backdrop-blur-sm border border-white shadow-[0_4px_20px_rgba(91,75,255,0.06)] hover:shadow-[0_8px_30px_rgba(91,75,255,0.12)] hover:border-[#5B4BFF]/20 transition-all duration-300 hover:-translate-y-1"
               >
-                <div className="w-14 h-14 rounded-2xl bg-gradient-to-br from-[#5B4BFF] to-[#7B6CFF] flex items-center justify-center shadow-lg shadow-[#5B4BFF]/25">
-                  <Check className="w-6 h-6 text-white" />
+                <div className="w-14 h-14 rounded-2xl bg-gradient-to-br from-[#5B4BFF] to-[#7B6CFF] flex items-center justify-center shadow-lg shadow-[#5B4BFF]/25 group-hover:shadow-xl group-hover:shadow-[#5B4BFF]/30 transition-all duration-300 group-hover:scale-105">
+                  <feature.icon className="w-6 h-6 text-white" />
                 </div>
-                <p className="text-sm sm:text-base font-medium leading-relaxed" style={{ color: '#0F1225' }}>{feature}</p>
+                <p className="text-sm sm:text-base font-medium leading-relaxed" style={{ color: '#0F1225' }}>{feature.text}</p>
               </div>
             ))}
           </div>
