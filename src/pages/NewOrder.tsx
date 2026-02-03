@@ -47,6 +47,7 @@ import { useSelectedCurrency } from "@/hooks/useProfile";
 import { useDebounce } from "@/hooks/useDebounce";
 import ServiceSearchAutocomplete from "@/components/orders/ServiceSearchAutocomplete";
 import OrderSuccessCard, { OrderSuccessData } from "@/components/orders/OrderSuccessCard";
+import OrderErrorCard, { OrderErrorData } from "@/components/orders/OrderErrorCard";
 
 const NewOrder = () => {
   const [searchParams] = useSearchParams();
@@ -61,6 +62,7 @@ const NewOrder = () => {
   const [serviceSelectOpen, setServiceSelectOpen] = useState(false);
   const serviceSectionRef = useRef<HTMLDivElement | null>(null);
   const [orderSuccess, setOrderSuccess] = useState<OrderSuccessData | null>(null);
+  const [orderError, setOrderError] = useState<OrderErrorData | null>(null);
   // Debounce search for performance
   const debouncedSearchQuery = useDebounce(searchQuery, 150);
 
@@ -157,6 +159,10 @@ const NewOrder = () => {
   const handleSubmit = async (e?: React.FormEvent) => {
     e?.preventDefault();
     
+    // Clear previous states
+    setOrderSuccess(null);
+    setOrderError(null);
+    
     if (!selectedService || !link || !quantity) {
       toast.error("Please fill in all required fields");
       return;
@@ -173,7 +179,12 @@ const NewOrder = () => {
     }
 
     if (!hasSufficientFunds) {
-      toast.error("Insufficient balance. Please add funds to your wallet.");
+      setOrderError({
+        type: "insufficient_funds",
+        message: `Current balance: ${formatCurrency(wallet?.balance || 0)}. Required: ${formatCurrency(totalPrice)}`,
+        serviceName: service.name,
+        link,
+      });
       return;
     }
 
@@ -200,8 +211,27 @@ const NewOrder = () => {
       // Clear link + quantity for next order (keep service selected!)
       setLink("");
       setQuantity("");
-    } catch {
-      // Error already handled in mutation onError
+    } catch (error: unknown) {
+      // Show inline error card instead of just toast
+      const errorMessage = error instanceof Error ? error.message : "Order failed";
+      
+      let errorType: OrderErrorData["type"] = "unknown";
+      if (errorMessage.toLowerCase().includes("duplicate") || errorMessage.toLowerCase().includes("already have")) {
+        errorType = "duplicate";
+      } else if (errorMessage.toLowerCase().includes("declined") || errorMessage.toLowerCase().includes("rejected")) {
+        errorType = "declined";
+      } else if (errorMessage.toLowerCase().includes("insufficient") || errorMessage.toLowerCase().includes("balance")) {
+        errorType = "insufficient_funds";
+      } else if (errorMessage.toLowerCase().includes("provider")) {
+        errorType = "provider_error";
+      }
+      
+      setOrderError({
+        type: errorType,
+        message: errorMessage,
+        serviceName: service.name,
+        link,
+      });
     }
   };
 
@@ -237,6 +267,20 @@ const NewOrder = () => {
               data={orderSuccess}
               onDismiss={() => setOrderSuccess(null)}
               formatCurrency={formatCurrency}
+            />
+          </div>
+        )}
+
+        {/* Order Error Card - Inline */}
+        {orderError && (
+          <div className="mb-6">
+            <OrderErrorCard
+              data={orderError}
+              onDismiss={() => setOrderError(null)}
+              onRetry={() => {
+                setOrderError(null);
+                handleSubmit();
+              }}
             />
           </div>
         )}
