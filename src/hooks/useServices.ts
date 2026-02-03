@@ -49,11 +49,11 @@ export const useServices = (category?: string) => {
       }
       return data as Service[];
     },
-    staleTime: 60_000, // 1 minute - balance freshness with performance
-    gcTime: 300_000, // 5 minutes cache
-    refetchOnWindowFocus: true,
-    refetchOnMount: true,
-    retry: 2,
+    staleTime: 300_000, // 5 minutes - services don't change often
+    gcTime: 600_000, // 10 minutes cache
+    refetchOnWindowFocus: false, // Don't refetch on focus
+    refetchOnMount: false, // Use cached data
+    retry: 1,
   });
 };
 
