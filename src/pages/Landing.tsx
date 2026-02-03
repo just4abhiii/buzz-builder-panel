@@ -114,31 +114,6 @@ const Landing = () => {
         </div>
       </section>
 
-      {/* Platform Icons */}
-      <section className="pt-8 pb-12 sm:pt-12 sm:pb-16 px-5">
-        <div className="max-w-4xl mx-auto">
-          <h2 className="text-center text-xs font-semibold uppercase tracking-wider mb-6 sm:mb-8" style={{ color: '#6B6F8D' }}>
-            All Platforms Supported
-          </h2>
-          <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
-            {platforms.map((p) => (
-              <div 
-                key={p.name}
-                className="flex items-center gap-3 px-4 py-3 rounded-xl bg-white border border-gray-100 shadow-sm hover:shadow-md transition-all"
-              >
-                <div 
-                  className="w-8 h-8 rounded-full flex items-center justify-center text-white shrink-0"
-                  style={{ backgroundColor: p.color }}
-                >
-                  <PlatformIcon name={p.name} className="w-4 h-4" />
-                </div>
-                <span className="text-sm font-medium truncate" style={{ color: '#0F1225' }}>{p.name}</span>
-              </div>
-            ))}
-          </div>
-        </div>
-      </section>
-
       {/* Natural Drip-Feed Feature */}
       <section className="py-12 sm:py-20 px-5">
         <div className="max-w-5xl mx-auto">
@@ -266,6 +241,31 @@ const Landing = () => {
                 </Button>
               </div>
             </div>
+          </div>
+        </div>
+      </section>
+
+      {/* Platform Icons */}
+      <section className="pt-8 pb-12 sm:pt-12 sm:pb-16 px-5">
+        <div className="max-w-4xl mx-auto">
+          <h2 className="text-center text-xs font-semibold uppercase tracking-wider mb-6 sm:mb-8" style={{ color: '#6B6F8D' }}>
+            All Platforms Supported
+          </h2>
+          <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
+            {platforms.map((p) => (
+              <div 
+                key={p.name}
+                className="flex items-center gap-3 px-4 py-3 rounded-xl bg-white border border-gray-100 shadow-sm hover:shadow-md transition-all"
+              >
+                <div 
+                  className="w-8 h-8 rounded-full flex items-center justify-center text-white shrink-0"
+                  style={{ backgroundColor: p.color }}
+                >
+                  <PlatformIcon name={p.name} className="w-4 h-4" />
+                </div>
+                <span className="text-sm font-medium truncate" style={{ color: '#0F1225' }}>{p.name}</span>
+              </div>
+            ))}
           </div>
         </div>
       </section>
