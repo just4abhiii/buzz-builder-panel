@@ -1,6 +1,6 @@
 import { Link, Navigate } from "react-router-dom";
 import { Button } from "@/components/ui/button";
-import { ArrowRight, Check, Sparkles } from "lucide-react";
+import { ArrowRight, Check, Sparkles, Zap, Timer, TrendingUp, Shield } from "lucide-react";
 import { BRAND_NAME } from "@/lib/brand";
 import { useAuth } from "@/contexts/AuthContext";
 import Navbar from "@/components/layout/Navbar";
@@ -169,6 +169,142 @@ const Landing = () => {
               </li>
             ))}
           </ul>
+        </div>
+      </section>
+
+      {/* Natural Drip-Feed Feature - Unique Selling Point */}
+      <section className="py-12 sm:py-20 px-5 bg-gradient-to-b from-white to-[#F7F8FF]" aria-labelledby="drip-feed-heading">
+        <div className="max-w-5xl mx-auto">
+          <div className="text-center mb-8 sm:mb-12">
+            <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-gradient-to-r from-green-500/10 to-emerald-500/10 text-green-600 text-xs sm:text-sm font-semibold mb-4 border border-green-500/20">
+              <Zap className="w-3.5 h-3.5 sm:w-4 sm:h-4" aria-hidden="true" />
+              <span>Exclusive Feature</span>
+            </div>
+            <h2 id="drip-feed-heading" className="text-2xl sm:text-3xl lg:text-4xl font-bold mb-3" style={{ color: '#0F1225' }}>
+              Natural{" "}
+              <span className="bg-gradient-to-r from-green-500 to-emerald-500 bg-clip-text text-transparent">
+                Drip-Feed
+              </span>
+              {" "}Delivery
+            </h2>
+            <p className="text-sm sm:text-base max-w-xl mx-auto" style={{ color: '#6B6F8D' }}>
+              Grow like real creators do — with gradual, natural engagement that keeps your account safe
+            </p>
+          </div>
+
+          {/* Drip Feed Visual Card */}
+          <div className="bg-white rounded-2xl sm:rounded-3xl border border-gray-100 shadow-xl overflow-hidden">
+            {/* Top Section */}
+            <div className="p-6 sm:p-10 bg-gradient-to-br from-slate-900 via-slate-800 to-slate-900 text-white">
+              <div className="flex flex-col lg:flex-row items-center gap-6 lg:gap-12">
+                {/* Left: Animation Preview */}
+                <div className="flex-1 w-full">
+                  <div className="bg-white/5 backdrop-blur rounded-xl p-5 sm:p-6 border border-white/10">
+                    <p className="text-xs text-white/60 mb-4 font-medium uppercase tracking-wider">Live Preview</p>
+                    <div className="space-y-3">
+                      {[
+                        { time: "9:00 AM", views: "+110", status: "done" },
+                        { time: "9:30 AM", views: "+134", status: "done" },
+                        { time: "10:00 AM", views: "+160", status: "active" },
+                        { time: "10:30 AM", views: "+200", status: "pending" },
+                      ].map((item, i) => (
+                        <div key={i} className={`flex items-center justify-between p-3 rounded-lg transition-all ${
+                          item.status === "active" 
+                            ? "bg-gradient-to-r from-green-500/20 to-emerald-500/20 border border-green-500/30" 
+                            : item.status === "done"
+                            ? "bg-white/5 border border-white/5"
+                            : "bg-white/5 border border-white/5 opacity-50"
+                        }`}>
+                          <div className="flex items-center gap-3">
+                            <div className={`w-2 h-2 rounded-full ${
+                              item.status === "active" ? "bg-green-400 animate-pulse" 
+                              : item.status === "done" ? "bg-green-400" : "bg-white/30"
+                            }`} />
+                            <span className="text-sm font-medium">{item.time}</span>
+                          </div>
+                          <span className={`text-sm font-bold ${
+                            item.status === "active" ? "text-green-400" : "text-white/80"
+                          }`}>{item.views} views</span>
+                        </div>
+                      ))}
+                    </div>
+                    <div className="mt-4 pt-4 border-t border-white/10 flex items-center justify-between">
+                      <span className="text-xs text-white/50">Total Delivered</span>
+                      <span className="text-lg font-bold text-green-400">604 / 1,000</span>
+                    </div>
+                  </div>
+                </div>
+
+                {/* Right: Description */}
+                <div className="flex-1 text-center lg:text-left">
+                  <h3 className="text-xl sm:text-2xl font-bold mb-4">
+                    Simulate{" "}
+                    <span className="text-green-400">Organic Growth</span>
+                  </h3>
+                  <p className="text-white/70 text-sm sm:text-base mb-6 leading-relaxed">
+                    Our smart drip-feed system delivers engagement gradually over time, mimicking natural user behavior. 
+                    This keeps your account safe from detection while maximizing engagement impact.
+                  </p>
+                  <div className="grid grid-cols-2 gap-3">
+                    {[
+                      { icon: Timer, label: "Scheduled Delivery" },
+                      { icon: Shield, label: "Account Safe" },
+                      { icon: TrendingUp, label: "Better Retention" },
+                      { icon: Zap, label: "Algorithm Friendly" },
+                    ].map((item, i) => (
+                      <div key={i} className="flex items-center gap-2 text-white/80 text-xs sm:text-sm">
+                        <item.icon className="w-4 h-4 text-green-400" />
+                        <span>{item.label}</span>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            {/* Bottom Section - Presets */}
+            <div className="p-6 sm:p-8 bg-gradient-to-b from-gray-50 to-white">
+              <p className="text-xs font-semibold uppercase tracking-wider text-center mb-5" style={{ color: '#6B6F8D' }}>
+                Choose Your Growth Speed
+              </p>
+              <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
+                {[
+                  { name: "Slow & Safe", speed: "110 / 30min", color: "blue", icon: Shield },
+                  { name: "Natural", speed: "134 / 25min", color: "green", icon: TrendingUp },
+                  { name: "Fast Growth", speed: "160 / 30min", color: "orange", icon: Zap },
+                  { name: "Ultra Fast", speed: "200 / 20min", color: "red", icon: Zap },
+                ].map((preset, i) => (
+                  <div 
+                    key={i} 
+                    className={`p-4 rounded-xl border-2 text-center transition-all hover:scale-105 cursor-pointer ${
+                      preset.color === "green" 
+                        ? "border-green-500/30 bg-green-50" 
+                        : "border-gray-200 bg-white hover:border-gray-300"
+                    }`}
+                  >
+                    <preset.icon className={`w-5 h-5 mx-auto mb-2 ${
+                      preset.color === "blue" ? "text-blue-500" :
+                      preset.color === "green" ? "text-green-500" :
+                      preset.color === "orange" ? "text-orange-500" : "text-red-500"
+                    }`} />
+                    <p className="font-semibold text-sm mb-1" style={{ color: '#0F1225' }}>{preset.name}</p>
+                    <p className="text-xs" style={{ color: '#6B6F8D' }}>{preset.speed}</p>
+                  </div>
+                ))}
+              </div>
+              <div className="text-center mt-6">
+                <Button 
+                  asChild 
+                  className="h-11 px-8 font-semibold rounded-xl bg-gradient-to-r from-green-500 to-emerald-500 hover:opacity-95 shadow-lg shadow-green-500/25"
+                >
+                  <Link to="/register" className="gap-2">
+                    Try Drip-Feed Free
+                    <ArrowRight className="w-4 h-4" />
+                  </Link>
+                </Button>
+              </div>
+            </div>
+          </div>
         </div>
       </section>
 
