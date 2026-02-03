@@ -95,53 +95,53 @@ export default function InlineDepositCard() {
           </Badge>
         </div>
 
-        {/* Address with Copy */}
-        <div className="flex items-center gap-2 p-1 bg-muted/30 rounded-xl border border-border">
-          <code className="flex-1 px-4 py-3 text-sm font-mono text-muted-foreground truncate">
+        {/* Address with Copy - More Prominent */}
+        <div className="flex items-center gap-3 p-2 bg-muted/40 rounded-xl border-2 border-border">
+          <code className="flex-1 px-4 py-3 text-base font-mono text-foreground break-all select-all">
             {USDT_BEP20_ADDRESS}
           </code>
           <Button 
-            variant="ghost" 
+            variant="outline" 
             size="icon"
             onClick={handleCopy}
-            className="flex-shrink-0 h-10 w-10 rounded-lg hover:bg-muted"
+            className="flex-shrink-0 h-12 w-12 rounded-xl border-2 hover:bg-primary/10 hover:border-primary"
           >
-            {copied ? <CheckCircle2 className="w-4 h-4 text-success" /> : <Copy className="w-4 h-4" />}
+            {copied ? <CheckCircle2 className="w-5 h-5 text-success" /> : <Copy className="w-5 h-5" />}
           </Button>
         </div>
 
-        {/* Centered QR Card */}
-        <div className="flex justify-center py-6">
-          <div className="bg-card rounded-2xl border border-border shadow-lg p-6 max-w-xs">
+        {/* Centered QR Card - Bigger */}
+        <div className="flex justify-center py-8">
+          <div className="bg-card rounded-2xl border-2 border-border shadow-xl p-8">
             {/* QR Card Header */}
-            <div className="flex items-center gap-2 mb-4">
-              <div className="w-8 h-8 rounded-full bg-gradient-to-br from-primary to-primary/60 flex items-center justify-center">
-                <Wallet className="w-4 h-4 text-primary-foreground" />
+            <div className="flex items-center justify-center gap-3 mb-6">
+              <div className="w-10 h-10 rounded-full bg-gradient-to-br from-primary to-primary/60 flex items-center justify-center">
+                <Wallet className="w-5 h-5 text-primary-foreground" />
               </div>
               <div>
-                <p className="text-sm font-semibold text-foreground">USDT</p>
-                <p className="text-xs text-muted-foreground">BNB Smart Chain</p>
+                <p className="text-lg font-bold text-foreground">USDT</p>
+                <p className="text-sm text-muted-foreground">BNB Smart Chain</p>
               </div>
             </div>
 
             {/* Address in card */}
-            <p className="text-[10px] font-mono text-muted-foreground text-center mb-4 break-all px-2">
+            <p className="text-xs font-mono text-muted-foreground text-center mb-6 break-all px-4 max-w-[280px]">
               {USDT_BEP20_ADDRESS}
             </p>
 
-            {/* QR Code */}
-            <div className="flex justify-center mb-4">
-              <div className="p-3 bg-white rounded-xl">
+            {/* QR Code - Bigger */}
+            <div className="flex justify-center mb-6">
+              <div className="p-4 bg-white rounded-2xl shadow-inner">
                 <img 
                   src={usdtQR} 
                   alt="USDT BEP20 QR Code" 
-                  className="w-40 h-40 object-contain"
+                  className="w-56 h-56 sm:w-64 sm:h-64 object-contain"
                 />
               </div>
             </div>
 
             {/* QR Card Footer */}
-            <p className="text-[10px] text-center text-muted-foreground">
+            <p className="text-xs text-center text-muted-foreground max-w-[280px] mx-auto">
               Only send <span className="font-semibold text-primary">BNB Smart Chain</span> network assets to this address. Other assets will be lost forever.
             </p>
           </div>
