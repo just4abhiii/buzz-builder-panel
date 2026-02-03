@@ -11,7 +11,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { Loader2, QrCode, CheckCircle2, Copy, ExternalLink, Wallet } from "lucide-react";
+import { Loader2, QrCode, CheckCircle2, Copy, ExternalLink, Wallet, ShieldCheck } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/contexts/AuthContext";
 import { toast } from "sonner";
@@ -47,9 +47,57 @@ export default function BinanceDepositDialog({ trigger, prefilledAmount }: Binan
     setTimeout(() => setCopied(false), 2000);
   };
 
-  const handleSubmitVerification = async () => {
+  // USDT BEP20 - Automatic verification via BSCScan
+  const handleUsdtVerification = async () => {
     if (!txId.trim()) {
-      toast.error(paymentMethod === "binance" ? "Please enter Order ID" : "Please enter Transaction Hash");
+      toast.error("Please enter Transaction Hash");
+      return;
+    }
+    if (!user) {
+      toast.error("Please login to continue");
+      return;
+    }
+
+    const cleanTxHash = txId.trim();
+    if (!/^0x[a-f0-9]{64}$/i.test(cleanTxHash)) {
+      toast.error("Invalid transaction hash format. It should start with 0x followed by 64 characters.");
+      return;
+    }
+
+    setIsSubmitting(true);
+    try {
+      const { data, error } = await supabase.functions.invoke("verify-usdt-deposit", {
+        body: { txHash: cleanTxHash },
+      });
+
+      if (error) {
+        console.error("Edge function error:", error);
+        toast.error("Verification failed. Please try again.");
+        return;
+      }
+
+      if (!data.success) {
+        toast.error(data.error || "Verification failed");
+        return;
+      }
+
+      toast.success(data.message || `$${data.amount?.toFixed(2)} added to your wallet!`);
+      queryClient.invalidateQueries({ queryKey: ["wallet"] });
+      queryClient.invalidateQueries({ queryKey: ["transactions"] });
+      setOpen(false);
+      resetForm();
+    } catch (error) {
+      console.error("Error verifying USDT deposit:", error);
+      toast.error("Failed to verify deposit");
+    } finally {
+      setIsSubmitting(false);
+    }
+  };
+
+  // Binance Pay - Manual submission (instant credit)
+  const handleBinanceVerification = async () => {
+    if (!txId.trim()) {
+      toast.error("Please enter Order ID");
       return;
     }
     if (!amount || parseFloat(amount) < 5) {
@@ -91,12 +139,10 @@ export default function BinanceDepositDialog({ trigger, prefilledAmount }: Binan
         type: "deposit",
         amount: depositAmount,
         balance_after: newBalance,
-        payment_method: paymentMethod === "binance" ? "binance_pay" : "usdt_bep20",
+        payment_method: "binance_pay",
         payment_reference: txId.trim(),
         status: "completed",
-        description: paymentMethod === "binance" 
-          ? `Binance Pay deposit - Order: ${txId.trim()}`
-          : `USDT BEP20 deposit - TxHash: ${txId.trim()}`,
+        description: `Binance Pay deposit - Order: ${txId.trim()}`,
       });
 
       if (txError) throw txError;
@@ -111,6 +157,14 @@ export default function BinanceDepositDialog({ trigger, prefilledAmount }: Binan
       toast.error("Failed to process deposit");
     } finally {
       setIsSubmitting(false);
+    }
+  };
+
+  const handleSubmitVerification = () => {
+    if (paymentMethod === "usdt") {
+      handleUsdtVerification();
+    } else {
+      handleBinanceVerification();
     }
   };
 
@@ -188,6 +242,14 @@ export default function BinanceDepositDialog({ trigger, prefilledAmount }: Binan
               </TabsContent>
 
               <TabsContent value="usdt" className="space-y-4 mt-4">
+                {/* Auto-verification badge */}
+                <div className="flex items-center gap-2 p-2 bg-green-500/10 rounded-lg border border-green-500/20">
+                  <ShieldCheck className="w-4 h-4 text-green-500" />
+                  <span className="text-xs text-green-600 dark:text-green-400 font-medium">
+                    Automatic Verification via Blockchain
+                  </span>
+                </div>
+
                 {/* USDT BEP20 QR */}
                 <div className="flex flex-col items-center p-4 bg-white rounded-xl">
                   <img 
@@ -220,40 +282,44 @@ export default function BinanceDepositDialog({ trigger, prefilledAmount }: Binan
               </TabsContent>
             </Tabs>
 
-            {/* Quick Amounts */}
-            <div className="space-y-2">
-              <Label className="text-sm text-muted-foreground">Quick Select</Label>
-              <div className="grid grid-cols-4 gap-2">
-                {quickAmounts.map((amt) => (
-                  <Button
-                    key={amt}
-                    variant={amount === amt.toString() ? "default" : "outline"}
-                    size="sm"
-                    onClick={() => setAmount(amt.toString())}
-                  >
-                    ${amt}
-                  </Button>
-                ))}
-              </div>
-            </div>
+            {/* Quick Amounts - Only for Binance Pay */}
+            {paymentMethod === "binance" && (
+              <>
+                <div className="space-y-2">
+                  <Label className="text-sm text-muted-foreground">Quick Select</Label>
+                  <div className="grid grid-cols-4 gap-2">
+                    {quickAmounts.map((amt) => (
+                      <Button
+                        key={amt}
+                        variant={amount === amt.toString() ? "default" : "outline"}
+                        size="sm"
+                        onClick={() => setAmount(amt.toString())}
+                      >
+                        ${amt}
+                      </Button>
+                    ))}
+                  </div>
+                </div>
 
-            {/* Amount */}
-            <div className="space-y-2">
-              <Label htmlFor="deposit-amount">Amount (USDT)</Label>
-              <div className="relative">
-                <span className="absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground">$</span>
-                <Input
-                  id="deposit-amount"
-                  type="number"
-                  placeholder="Enter amount"
-                  value={amount}
-                  onChange={(e) => setAmount(e.target.value)}
-                  className="pl-8"
-                  min="5"
-                />
-              </div>
-              <p className="text-xs text-muted-foreground">Minimum: $5</p>
-            </div>
+                {/* Amount - Only for Binance Pay */}
+                <div className="space-y-2">
+                  <Label htmlFor="deposit-amount">Amount (USDT)</Label>
+                  <div className="relative">
+                    <span className="absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground">$</span>
+                    <Input
+                      id="deposit-amount"
+                      type="number"
+                      placeholder="Enter amount"
+                      value={amount}
+                      onChange={(e) => setAmount(e.target.value)}
+                      className="pl-8"
+                      min="5"
+                    />
+                  </div>
+                  <p className="text-xs text-muted-foreground">Minimum: $5</p>
+                </div>
+              </>
+            )}
 
             {/* Instructions */}
             <div className="p-3 bg-primary/5 rounded-lg border border-primary/20">
@@ -270,8 +336,9 @@ export default function BinanceDepositDialog({ trigger, prefilledAmount }: Binan
                   <>
                     <li>Copy the wallet address above</li>
                     <li>Send USDT via BNB Smart Chain (BEP20)</li>
-                    <li>Wait for confirmation</li>
-                    <li>Note the Transaction Hash</li>
+                    <li>Wait for blockchain confirmation (~15 seconds)</li>
+                    <li>Copy the Transaction Hash from your wallet</li>
+                    <li>Amount will be auto-detected from blockchain</li>
                   </>
                 )}
               </ol>
@@ -280,7 +347,7 @@ export default function BinanceDepositDialog({ trigger, prefilledAmount }: Binan
             <Button 
               className="w-full" 
               onClick={() => setStep("verify")}
-              disabled={!amount || parseFloat(amount) < 5}
+              disabled={paymentMethod === "binance" && (!amount || parseFloat(amount) < 5)}
             >
               I've Made the Payment
               <ExternalLink className="w-4 h-4 ml-2" />
@@ -288,6 +355,16 @@ export default function BinanceDepositDialog({ trigger, prefilledAmount }: Binan
           </div>
         ) : (
           <div className="space-y-4">
+            {/* Auto-verification badge for USDT */}
+            {paymentMethod === "usdt" && (
+              <div className="flex items-center gap-2 p-2 bg-green-500/10 rounded-lg border border-green-500/20">
+                <ShieldCheck className="w-4 h-4 text-green-500" />
+                <span className="text-xs text-green-600 dark:text-green-400 font-medium">
+                  Amount will be auto-detected from blockchain
+                </span>
+              </div>
+            )}
+
             {/* Transaction ID Input */}
             <div className="space-y-2">
               <Label htmlFor="tx-id">
@@ -295,63 +372,79 @@ export default function BinanceDepositDialog({ trigger, prefilledAmount }: Binan
               </Label>
               <Input
                 id="tx-id"
-                placeholder={paymentMethod === "binance" ? "Enter Order ID" : "Enter TxHash (0x...)"}
+                placeholder={paymentMethod === "binance" ? "Enter Order ID" : "0x..."}
                 value={txId}
                 onChange={(e) => setTxId(e.target.value)}
+                className={paymentMethod === "usdt" ? "font-mono text-sm" : ""}
               />
               <p className="text-xs text-muted-foreground">
                 {paymentMethod === "binance" 
                   ? "Find in Binance Pay → Transaction History"
-                  : "Find in your wallet's transaction history"
+                  : "Find in your wallet's transaction history or BSCScan"
                 }
               </p>
             </div>
 
-            {/* Amount */}
-            <div className="space-y-2">
-              <Label htmlFor="confirm-amount">Amount Sent (USDT)</Label>
-              <div className="relative">
-                <span className="absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground">$</span>
-                <Input
-                  id="confirm-amount"
-                  type="number"
-                  value={amount}
-                  onChange={(e) => setAmount(e.target.value)}
-                  className="pl-8"
-                  min="5"
-                />
+            {/* Amount - Only for Binance Pay */}
+            {paymentMethod === "binance" && (
+              <div className="space-y-2">
+                <Label htmlFor="confirm-amount">Amount Sent (USDT)</Label>
+                <div className="relative">
+                  <span className="absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground">$</span>
+                  <Input
+                    id="confirm-amount"
+                    type="number"
+                    value={amount}
+                    onChange={(e) => setAmount(e.target.value)}
+                    className="pl-8"
+                    min="5"
+                  />
+                </div>
               </div>
-            </div>
+            )}
 
             <div className="flex gap-2">
               <Button 
                 variant="outline" 
                 className="flex-1"
                 onClick={() => setStep("info")}
+                disabled={isSubmitting}
               >
                 Back
               </Button>
               <Button 
                 className="flex-1"
                 onClick={handleSubmitVerification}
-                disabled={isSubmitting || !txId.trim() || !amount}
+                disabled={isSubmitting || !txId.trim() || (paymentMethod === "binance" && !amount)}
               >
                 {isSubmitting ? (
                   <>
                     <Loader2 className="w-4 h-4 mr-2 animate-spin" />
-                    Processing...
+                    {paymentMethod === "usdt" ? "Verifying..." : "Processing..."}
                   </>
                 ) : (
                   <>
-                    <CheckCircle2 className="w-4 h-4 mr-2" />
-                    Add Balance
+                    {paymentMethod === "usdt" ? (
+                      <>
+                        <ShieldCheck className="w-4 h-4 mr-2" />
+                        Verify & Add Balance
+                      </>
+                    ) : (
+                      <>
+                        <CheckCircle2 className="w-4 h-4 mr-2" />
+                        Add Balance
+                      </>
+                    )}
                   </>
                 )}
               </Button>
             </div>
 
             <p className="text-xs text-center text-muted-foreground">
-              Balance will be added instantly
+              {paymentMethod === "usdt" 
+                ? "Transaction will be verified on the blockchain"
+                : "Balance will be added instantly"
+              }
             </p>
           </div>
         )}
