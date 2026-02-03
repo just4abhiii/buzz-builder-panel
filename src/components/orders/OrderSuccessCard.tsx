@@ -1,6 +1,6 @@
 import { CheckCircle2, ExternalLink, Copy, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { useNavigate } from "react-router-dom";
+import { Link } from "react-router-dom";
 import { toast } from "sonner";
 import { cn } from "@/lib/utils";
 
@@ -21,7 +21,6 @@ interface OrderSuccessCardProps {
 }
 
 const OrderSuccessCard = ({ data, onDismiss, formatCurrency }: OrderSuccessCardProps) => {
-  const navigate = useNavigate();
 
   const copyOrderId = () => {
     navigator.clipboard.writeText(data.orderNumber.toString());
@@ -115,11 +114,11 @@ const OrderSuccessCard = ({ data, onDismiss, formatCurrency }: OrderSuccessCardP
           🚀 Place Another Order
         </Button>
         <Button
-          onClick={() => navigate("/orders")}
+          asChild
           variant="outline"
           className="flex-1 bg-transparent border-white/30 text-white hover:bg-white/10 hover:text-white h-11 font-semibold"
         >
-          📋 View Orders
+          <Link to="/orders">📋 View Orders</Link>
         </Button>
       </div>
     </div>
