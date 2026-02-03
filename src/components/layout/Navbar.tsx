@@ -80,8 +80,8 @@ const Navbar = () => {
               <span className="text-lg sm:text-xl font-bold" style={{ color: '#0F1225' }}>{BRAND_NAME}</span>
             </Link>
 
-            {/* Desktop Navigation - Centered */}
-            <div className="hidden md:flex items-center justify-center flex-1 gap-14">
+            {/* Desktop Navigation - Centered (hidden on tablet) */}
+            <div className="hidden lg:flex items-center justify-center flex-1 gap-14">
               {navLinks.map((link) => (
                 <Link
                   key={link.href}
@@ -100,8 +100,8 @@ const Navbar = () => {
               ))}
             </div>
 
-            {/* Desktop Actions */}
-            <div className="hidden md:flex items-center gap-5 shrink-0">
+            {/* Desktop Actions (hidden on tablet) */}
+            <div className="hidden lg:flex items-center gap-5 shrink-0">
               {user ? (
                 <>
                   <Button size="default" asChild className="rounded-xl px-6 h-11 shadow-lg shadow-[#5B4BFF]/25 bg-gradient-to-r from-[#5B4BFF] to-[#7B6CFF] hover:opacity-95">
@@ -152,9 +152,9 @@ const Navbar = () => {
               )}
             </div>
 
-            {/* Mobile Menu Button - Clean Circle Design */}
+            {/* Mobile/Tablet Menu Button - Clean Circle Design */}
             <button
-              className={`md:hidden relative w-12 h-12 rounded-full flex flex-col items-center justify-center gap-[5px] transition-all duration-300 active:scale-95 ${
+              className={`lg:hidden relative w-12 h-12 rounded-full flex flex-col items-center justify-center gap-[5px] transition-all duration-300 active:scale-95 ${
                 isOpen 
                   ? 'bg-gradient-to-br from-[#5B4BFF] to-[#7B6CFF] shadow-lg shadow-[#5B4BFF]/40' 
                   : 'bg-white border border-gray-200 shadow-lg hover:shadow-xl'
@@ -188,17 +188,17 @@ const Navbar = () => {
         </div>
       </nav>
 
-      {/* Mobile Menu Overlay */}
+      {/* Mobile/Tablet Menu Overlay */}
       {isOpen && (
         <div 
-          className="fixed inset-0 bg-black/20 z-40 md:hidden"
+          className="fixed inset-0 bg-black/20 z-40 lg:hidden"
           onClick={() => setIsOpen(false)}
         />
       )}
 
-      {/* Mobile Navigation Dropdown */}
+      {/* Mobile/Tablet Navigation Dropdown */}
       <div 
-        className={`fixed left-0 right-0 top-16 z-50 md:hidden transition-all duration-300 ${
+        className={`fixed left-0 right-0 top-16 z-50 lg:hidden transition-all duration-300 ${
           isOpen ? 'opacity-100 translate-y-0' : 'opacity-0 -translate-y-4 pointer-events-none'
         }`}
       >
