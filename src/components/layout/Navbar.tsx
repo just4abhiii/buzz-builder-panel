@@ -53,7 +53,7 @@ const Navbar = () => {
           </Link>
 
           {/* Desktop Navigation - Centered */}
-          <div className="hidden md:flex items-center justify-center flex-1 gap-12">
+          <div className="hidden md:flex items-center justify-center flex-1 gap-16">
             {navLinks.map((link) => (
               <Link
                 key={link.href}
