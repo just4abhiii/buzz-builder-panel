@@ -9,7 +9,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/contexts/AuthContext";
 import { toast } from "sonner";
 import { useQueryClient } from "@tanstack/react-query";
-import usdtBep20QR from "@/assets/usdt-bep20-qr.png";
+import usdtQR from "@/assets/usdt-qr-new.jpeg";
 
 const USDT_BEP20_ADDRESS = "0xA07b34C582F31e70110C59faD70C0395a5BD339f";
 
@@ -85,114 +85,119 @@ export default function InlineDepositCard() {
     }
   };
 
+  const steps = [
+    { num: 1, text: "Scan QR or copy address above" },
+    { num: 2, text: "Send USDT (min $1) via BNB Smart Chain only" },
+    { num: 3, text: "Enter the exact amount you sent below" },
+    { num: 4, text: "Paste Transaction Hash & click Verify" },
+  ];
+
   return (
-    <Card className="rounded-2xl border-2 border-primary/20 shadow-xl bg-gradient-to-br from-primary/5 to-card">
-      <CardHeader className="pb-4">
+    <Card className="rounded-2xl border border-border shadow-sm bg-card">
+      <CardHeader className="pb-4 border-b border-border">
         <div className="flex items-center justify-between">
-          <CardTitle className="text-xl font-bold flex items-center gap-2">
-            <div className="p-2 rounded-lg bg-primary/15">
-              <Wallet className="w-5 h-5 text-primary" />
+          <div className="flex items-center gap-2">
+            <div className="p-2 rounded-lg bg-primary/10">
+              <Wallet className="w-4 h-4 text-primary" />
             </div>
-            Add Funds
-          </CardTitle>
-          <Badge className="bg-success/15 text-success border border-success/20 px-3 py-1 rounded-full">
+            <CardTitle className="text-lg font-bold">Add Funds</CardTitle>
+          </div>
+          <Badge className="bg-success/10 text-success border-0 px-3 py-1 text-xs font-semibold">
             0% Fee
           </Badge>
         </div>
       </CardHeader>
       
-      <CardContent className="space-y-5">
-        {/* QR Code & Address - Soft lavender */}
-        <div className="flex flex-col sm:flex-row gap-4 items-center p-4 bg-gradient-to-br from-primary/8 via-primary/5 to-transparent rounded-xl border border-primary/15">
-          <div className="flex-shrink-0 p-2 bg-white rounded-xl shadow-sm">
-            <img 
-              src={usdtBep20QR} 
-              alt="USDT BEP20 QR" 
-              className="w-28 h-28 rounded-lg object-contain"
-            />
-          </div>
-          <div className="flex-1 space-y-2 text-center sm:text-left">
-            <div className="inline-flex items-center gap-1.5 px-2.5 py-1 bg-amber-100 dark:bg-amber-500/20 text-amber-700 dark:text-amber-400 rounded-full text-xs font-semibold">
-              <span className="w-1.5 h-1.5 rounded-full bg-amber-500 animate-pulse" />
-              BNB Smart Chain (BEP20)
-            </div>
-            <div className="flex items-center gap-2">
-              <code className="flex-1 p-2.5 bg-background rounded-lg text-xs font-mono break-all border select-all">
-                {USDT_BEP20_ADDRESS}
-              </code>
-              <Button 
-                variant="outline" 
-                size="icon"
-                onClick={handleCopy}
-                className="flex-shrink-0 h-9 w-9"
-              >
-                {copied ? <CheckCircle2 className="w-4 h-4 text-success" /> : <Copy className="w-4 h-4" />}
-              </Button>
-            </div>
-          </div>
+      <CardContent className="p-5 space-y-5">
+        {/* Header with USDT and Network Badge */}
+        <div className="flex items-center gap-3">
+          <span className="text-xl font-bold text-foreground">USDT</span>
+          <Badge variant="outline" className="bg-muted/50 text-muted-foreground border-border font-medium">
+            BNB Smart Chain
+          </Badge>
         </div>
 
-        {/* Instructions - Soft styling */}
-        <div className="p-3 bg-primary/8 rounded-xl border border-primary/15">
-          <ol className="text-xs text-muted-foreground space-y-1 list-decimal list-inside">
-            <li>Scan QR or copy address above</li>
-            <li>Send USDT (min $1) via <strong className="text-foreground">BNB Smart Chain only</strong></li>
-            <li>Enter the exact amount you sent below</li>
-            <li>Paste your Transaction Hash & click Verify</li>
-          </ol>
+        {/* Address with Copy */}
+        <div className="flex items-center gap-2">
+          <code className="flex-1 p-3 bg-muted/50 rounded-lg text-xs font-mono break-all text-muted-foreground select-all">
+            {USDT_BEP20_ADDRESS}
+          </code>
+          <Button 
+            variant="outline" 
+            size="icon"
+            onClick={handleCopy}
+            className="flex-shrink-0 h-10 w-10 rounded-lg"
+          >
+            {copied ? <CheckCircle2 className="w-4 h-4 text-success" /> : <Copy className="w-4 h-4" />}
+          </Button>
+        </div>
+
+        {/* Big QR Code - Centered */}
+        <div className="flex justify-center py-4">
+          <div className="p-4 bg-white rounded-xl border border-border shadow-sm">
+            <img 
+              src={usdtQR} 
+              alt="USDT BEP20 QR Code" 
+              className="w-56 h-56 sm:w-64 sm:h-64 object-contain"
+            />
+          </div>
         </div>
 
         {/* Warning */}
-        <div className="flex items-start gap-2 p-2.5 bg-destructive/10 rounded-lg border border-destructive/20">
-          <AlertCircle className="w-4 h-4 text-destructive flex-shrink-0 mt-0.5" />
-          <p className="text-xs text-destructive font-medium">
-            Only send USDT on BNB Smart Chain (BEP20). Other networks will be lost!
-          </p>
+        <div className="text-center text-sm text-muted-foreground">
+          Only send <span className="font-semibold text-foreground">BNB Smart Chain</span> network assets to this address. Other assets will be lost forever.
+        </div>
+
+        {/* Numbered Instructions */}
+        <div className="space-y-2 p-4 bg-muted/30 rounded-xl border border-border">
+          <h4 className="font-semibold text-sm text-foreground mb-3">Instructions</h4>
+          {steps.map((step) => (
+            <div key={step.num} className="flex items-start gap-3">
+              <div className="flex-shrink-0 w-6 h-6 rounded-md bg-primary text-primary-foreground text-xs font-bold flex items-center justify-center">
+                {step.num}
+              </div>
+              <p className="text-sm text-muted-foreground leading-relaxed">{step.text}</p>
+            </div>
+          ))}
         </div>
 
         {/* Amount Input */}
         <div className="space-y-2">
-          <Label className="text-sm font-medium">Amount You Paid (USD)</Label>
-          <div className="relative">
-            <span className="absolute left-3 top-1/2 -translate-y-1/2 text-lg text-muted-foreground font-medium">$</span>
-            <Input
-              type="number"
-              min="1"
-              step="0.01"
-              value={amount}
-              onChange={(e) => setAmount(e.target.value)}
-              placeholder="Enter exact amount"
-              className="h-12 pl-8 text-lg font-semibold border-2 rounded-xl"
-              disabled={isSubmitting}
-            />
-          </div>
+          <Label className="text-sm font-semibold text-foreground">AMOUNT</Label>
+          <Input
+            type="number"
+            min="1"
+            step="0.01"
+            value={amount}
+            onChange={(e) => setAmount(e.target.value)}
+            placeholder="Enter the amount"
+            className="h-12 text-base border-border rounded-lg bg-background"
+            disabled={isSubmitting}
+          />
         </div>
 
         {/* Transaction Hash Input */}
         <div className="space-y-2">
-          <Label className="text-sm font-medium">Transaction Hash</Label>
+          <Label className="text-sm font-semibold text-foreground">TRANSACTION ID</Label>
           <Input
-            placeholder="0x..."
+            placeholder="TXXXXXXXXXXX"
             value={txHash}
             onChange={(e) => setTxHash(e.target.value)}
-            className="h-12 font-mono text-sm border-2 rounded-xl"
+            className="h-12 font-mono text-sm border-border rounded-lg bg-background"
             disabled={isSubmitting}
           />
-          <p className="text-xs text-muted-foreground">
-            Find in your wallet app or on BSCScan after sending
-          </p>
         </div>
 
-        {/* Verify Button - Clean primary */}
+        {/* Verify Button */}
         <Button 
-          className="w-full h-12 text-base font-bold bg-primary hover:bg-primary/90 transition-all rounded-full shadow-lg shadow-primary/20"
+          className="w-full h-12 text-base font-bold bg-primary hover:bg-primary/90 transition-all rounded-xl shadow-lg shadow-primary/20"
           onClick={handleVerification}
           disabled={isSubmitting || !amount || parseFloat(amount) < 1 || !txHash.trim()}
         >
           {isSubmitting ? (
             <>
               <Loader2 className="w-4 h-4 mr-2 animate-spin" />
-              Verifying on Blockchain...
+              Verifying...
             </>
           ) : (
             <>
@@ -202,12 +207,20 @@ export default function InlineDepositCard() {
           )}
         </Button>
         
-        {/* Auto verification badge */}
-        <div className="flex items-center justify-center gap-2 p-2 bg-success/10 rounded-full border border-success/15">
-          <ShieldCheck className="w-3.5 h-3.5 text-success" />
+        {/* Auto verification notice */}
+        <div className="flex items-center justify-center gap-2 p-3 bg-success/5 rounded-xl border border-success/15">
+          <ShieldCheck className="w-4 h-4 text-success" />
           <span className="text-xs text-success font-medium">
             Amount auto-verified from blockchain • Mismatch = No credit
           </span>
+        </div>
+
+        {/* Support notice */}
+        <div className="text-center pt-2">
+          <p className="text-sm font-semibold text-foreground mb-1">Payment Not Added?</p>
+          <p className="text-xs text-muted-foreground">
+            Reach out to us — our support team is available 24×7<br />to help you resolve any problem quickly.
+          </p>
         </div>
       </CardContent>
     </Card>
