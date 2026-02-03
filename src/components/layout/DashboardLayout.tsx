@@ -11,6 +11,7 @@ import { useOrdersCount } from "@/hooks/useOrdersCount";
 import { useIsAdmin } from "@/hooks/useUserRole";
 import { useProfile, useSelectedCurrency } from "@/hooks/useProfile";
 import { ThemeToggle } from "@/components/ThemeToggle";
+import { CurrencySelector } from "@/components/CurrencySelector";
 
 import {
   DropdownMenu,
@@ -104,13 +105,18 @@ const DashboardLayout = ({ children }: DashboardLayoutProps) => {
               <ThemeToggle />
 
               {/* Balance with Currency - All devices, right before profile */}
-              <button
-                onClick={() => navigate("/wallet")}
-                className="inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-lg bg-card border border-border hover:border-primary/50 text-xs sm:text-sm font-semibold transition-colors"
-              >
-                <Wallet className="w-4 h-4 text-primary" />
-                <span className="text-foreground">{formatCurrency(wallet?.balance || 0)}</span>
-              </button>
+              <div className="inline-flex items-center gap-0.5 rounded-xl bg-card border border-border">
+                <button
+                  onClick={() => navigate("/wallet")}
+                  className="inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 hover:bg-secondary/50 rounded-l-xl text-xs sm:text-sm font-semibold transition-colors"
+                >
+                  <Wallet className="w-4 h-4 text-primary" />
+                  <span className="text-foreground">{formatCurrency(wallet?.balance || 0)}</span>
+                </button>
+                <div className="border-l border-border">
+                  <CurrencySelector />
+                </div>
+              </div>
 
               {/* User Menu / Logout */}
               <DropdownMenu>
