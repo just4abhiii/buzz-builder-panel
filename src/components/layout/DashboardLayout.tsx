@@ -11,7 +11,7 @@ import { useOrdersCount } from "@/hooks/useOrdersCount";
 import { useIsAdmin } from "@/hooks/useUserRole";
 import { useProfile, useSelectedCurrency } from "@/hooks/useProfile";
 import { ThemeToggle } from "@/components/ThemeToggle";
-import { CurrencySelector } from "@/components/CurrencySelector";
+
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -133,11 +133,11 @@ const DashboardLayout = ({ children }: DashboardLayoutProps) => {
                     <Settings className="w-4 h-4 mr-2" />
                     Settings
                   </DropdownMenuItem>
-                  {/* Currency Change Option */}
-                  <DropdownMenuSeparator />
-                  <div className="px-2 py-1.5">
-                    <CurrencySelector />
-                  </div>
+                  <DropdownMenuItem onClick={() => navigate("/settings")}>
+                    <span className="w-4 h-4 mr-2 flex items-center justify-center text-sm font-bold">
+                      {formatCurrency(0).charAt(0)}
+                    </span>
+                  </DropdownMenuItem>
                   <DropdownMenuSeparator />
                   <DropdownMenuItem onClick={handleSignOut} className="text-destructive focus:text-destructive">
                     <LogOut className="w-4 h-4 mr-2" />
