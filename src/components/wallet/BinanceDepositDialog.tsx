@@ -166,7 +166,7 @@ export default function BinanceDepositDialog({ trigger }: BinanceDepositDialogPr
               <p className="text-sm font-medium text-primary mb-2">How it works:</p>
               <ol className="text-xs text-muted-foreground space-y-1.5 list-decimal list-inside">
                 <li>Copy the wallet address above</li>
-                <li>Send USDT (minimum $5) via BNB Smart Chain</li>
+                <li>Send USDT (minimum $1) via BNB Smart Chain</li>
                 <li>Wait for blockchain confirmation (~15 sec)</li>
                 <li>Click below and paste your Transaction Hash</li>
                 <li>Amount will be auto-detected & credited instantly</li>
@@ -245,7 +245,7 @@ export default function BinanceDepositDialog({ trigger }: BinanceDepositDialogPr
             </div>
 
             <p className="text-xs text-center text-muted-foreground">
-              Transaction will be verified on the blockchain. Minimum deposit: $5
+              Transaction will be verified on the blockchain. Minimum deposit: $1
             </p>
           </div>
         )}
