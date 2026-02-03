@@ -347,10 +347,17 @@ const Orders = () => {
                         </td>
 
                         {/* Service */}
-                        <td className="px-5 py-4 max-w-[180px]">
-                          <p className="text-sm font-medium text-foreground line-clamp-2">
-                            {order.services?.name || "Unknown Service"}
-                          </p>
+                        <td className="px-5 py-4 max-w-[200px]">
+                          <div className="space-y-1">
+                            {order.services?.provider_service_id && (
+                              <Badge variant="secondary" className="text-[10px] font-mono font-bold px-1.5 py-0 bg-muted">
+                                #{order.services.provider_service_id}
+                              </Badge>
+                            )}
+                            <p className="text-sm font-medium text-foreground line-clamp-2">
+                              {order.services?.name || (order.service_id ? "Service Deleted" : "No Service")}
+                            </p>
+                          </div>
                         </td>
 
                         {/* Link */}
