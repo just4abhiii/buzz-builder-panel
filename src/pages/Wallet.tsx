@@ -238,7 +238,7 @@ const Wallet = () => {
               />
               
               <p className="text-xs text-muted-foreground text-center">
-                Minimum deposit: $5 • Balance credited after admin verification
+                Minimum deposit: $1 • Balance credited after admin verification
               </p>
             </div>
           </div>

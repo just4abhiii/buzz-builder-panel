@@ -12,8 +12,8 @@ export const useBinanceDeposit = () => {
   const [isLoading, setIsLoading] = useState(false);
 
   const createDeposit = async (amount: number): Promise<BinanceDepositResult | null> => {
-    if (amount < 5) {
-      toast.error("Minimum deposit is $5");
+    if (amount < 1) {
+      toast.error("Minimum deposit is $1");
       return null;
     }
 
