@@ -20,7 +20,7 @@ import { cn } from "@/lib/utils";
 import { BRAND_NAME } from "@/lib/brand";
 import { Sheet, SheetContent, SheetTitle, SheetDescription } from "@/components/ui/sheet";
 import { VisuallyHidden } from "@radix-ui/react-visually-hidden";
-import logoIcon from "@/assets/logo-icon.png";
+
 import { useAuth } from "@/contexts/AuthContext";
 
 interface SidebarLink {
@@ -107,7 +107,7 @@ const SidebarContent = ({
       {/* Logo */}
       <div className="p-5 border-b border-sidebar-border relative z-10">
         <Link to="/order" className="flex items-center gap-3" onClick={onNavigate}>
-          <img src={logoIcon} alt={BRAND_NAME} className="w-10 h-10 rounded-xl" />
+          <img src="/favicon.png" alt={BRAND_NAME} className="w-10 h-10 rounded-xl" />
           <span className="text-lg font-bold gradient-text">{BRAND_NAME}</span>
         </Link>
       </div>
