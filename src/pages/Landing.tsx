@@ -98,17 +98,17 @@ const Landing = () => {
         </div>
       </section>
 
-      {/* Platform Icons - 2 Column Grid */}
+      {/* Platform Icons - Responsive Grid */}
       <section className="py-12 px-4">
-        <div className="max-w-md mx-auto">
+        <div className="max-w-4xl mx-auto">
           <p className="text-center text-sm font-medium text-muted-foreground mb-6">
             Supported Platforms
           </p>
-          <div className="grid grid-cols-2 gap-3">
+          <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3">
             {platforms.map((p) => (
               <div 
                 key={p.name}
-                className="flex items-center gap-3 px-4 py-3 rounded-xl bg-white border border-border/50 shadow-sm hover:shadow-md transition-shadow"
+                className="flex items-center justify-center gap-3 px-4 py-3 rounded-xl bg-white border border-border/50 shadow-sm hover:shadow-md hover:border-primary/30 transition-all"
               >
                 <p.icon className={`w-5 h-5 ${p.color}`} />
                 <span className="text-sm font-medium text-foreground">{p.name}</span>
@@ -118,44 +118,42 @@ const Landing = () => {
         </div>
       </section>
 
-      {/* Features - Simple List */}
+      {/* Features - Responsive Grid */}
       <section className="py-16 px-4">
-        <div className="max-w-2xl mx-auto">
-          <div className="bg-white rounded-3xl p-8 sm:p-10 border border-border/50 shadow-lg shadow-primary/5">
-            <h2 className="text-2xl sm:text-3xl font-bold mb-8 text-center" style={{ color: '#0F1225' }}>
-              Why {BRAND_NAME}?
-            </h2>
-            <div className="space-y-4">
-              {features.map((feature, i) => (
-                <div key={i} className="flex items-center gap-4 p-4 rounded-xl bg-[#F7F8FF]">
-                  <div className="w-8 h-8 rounded-full bg-gradient-to-r from-[#5B4BFF] to-[#7B6CFF] flex items-center justify-center shrink-0">
-                    <Check className="w-4 h-4 text-white" />
-                  </div>
-                  <p className="text-base font-medium" style={{ color: '#0F1225' }}>{feature}</p>
+        <div className="max-w-5xl mx-auto">
+          <h2 className="text-2xl sm:text-3xl font-bold mb-10 text-center" style={{ color: '#0F1225' }}>
+            Why {BRAND_NAME}?
+          </h2>
+          <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-4">
+            {features.map((feature, i) => (
+              <div key={i} className="flex flex-col items-center text-center gap-4 p-6 rounded-2xl bg-white border border-border/50 shadow-sm hover:shadow-md transition-shadow">
+                <div className="w-12 h-12 rounded-full bg-gradient-to-r from-[#5B4BFF] to-[#7B6CFF] flex items-center justify-center shrink-0">
+                  <Check className="w-5 h-5 text-white" />
                 </div>
-              ))}
-            </div>
+                <p className="text-sm font-medium" style={{ color: '#0F1225' }}>{feature}</p>
+              </div>
+            ))}
           </div>
         </div>
       </section>
 
       {/* How It Works - 3 Steps */}
       <section className="py-16 px-4">
-        <div className="max-w-3xl mx-auto">
+        <div className="max-w-4xl mx-auto">
           <h2 className="text-2xl sm:text-3xl font-bold mb-10 text-center" style={{ color: '#0F1225' }}>
             How It Works
           </h2>
           <div className="grid sm:grid-cols-3 gap-6">
             {[
-              { step: "1", title: "Sign Up", desc: "Create your free account" },
-              { step: "2", title: "Add Funds", desc: "Choose payment method" },
-              { step: "3", title: "Order", desc: "Watch your growth" },
+              { step: "1", title: "Sign Up", desc: "Create your free account in seconds" },
+              { step: "2", title: "Add Funds", desc: "Choose your preferred payment method" },
+              { step: "3", title: "Order", desc: "Select service and watch your growth" },
             ].map((item) => (
               <div 
                 key={item.step} 
-                className="bg-white rounded-2xl p-6 border border-border/50 shadow-sm text-center"
+                className="bg-white rounded-2xl p-8 border border-border/50 shadow-sm hover:shadow-md transition-shadow text-center"
               >
-                <div className="w-12 h-12 rounded-full bg-gradient-to-r from-[#5B4BFF] to-[#7B6CFF] flex items-center justify-center text-white font-bold text-lg mx-auto mb-4">
+                <div className="w-14 h-14 rounded-full bg-gradient-to-r from-[#5B4BFF] to-[#7B6CFF] flex items-center justify-center text-white font-bold text-xl mx-auto mb-5">
                   {item.step}
                 </div>
                 <h3 className="font-semibold text-lg mb-2" style={{ color: '#0F1225' }}>{item.title}</h3>
@@ -169,18 +167,18 @@ const Landing = () => {
       {/* CTA Section */}
       {!user && (
         <section className="py-16 px-4">
-          <div className="max-w-2xl mx-auto">
-            <div className="bg-gradient-to-r from-[#5B4BFF] to-[#7B6CFF] rounded-3xl p-8 sm:p-12 text-center">
-              <h2 className="text-2xl sm:text-3xl font-bold text-white mb-4">
+          <div className="max-w-4xl mx-auto">
+            <div className="bg-gradient-to-r from-[#5B4BFF] to-[#7B6CFF] rounded-3xl p-8 sm:p-12 lg:p-16 text-center">
+              <h2 className="text-2xl sm:text-3xl lg:text-4xl font-bold text-white mb-4">
                 Ready to Grow?
               </h2>
-              <p className="text-white/80 mb-8 max-w-md mx-auto">
+              <p className="text-white/80 text-lg mb-8 max-w-lg mx-auto">
                 Join 100,000+ creators already using {BRAND_NAME}
               </p>
               <Button 
                 asChild 
                 size="lg" 
-                className="h-14 px-10 text-base font-semibold rounded-2xl bg-white text-[#5B4BFF] hover:bg-white/90 shadow-lg"
+                className="h-14 px-12 text-base font-semibold rounded-2xl bg-white text-[#5B4BFF] hover:bg-white/90 shadow-lg"
               >
                 <Link to="/register" className="gap-2">
                   Get Started Free
@@ -193,14 +191,14 @@ const Landing = () => {
       )}
 
       {/* Footer - Minimal */}
-      <footer className="py-8 px-4 border-t border-border">
-        <div className="max-w-4xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-4">
+      <footer className="py-10 px-4 border-t border-border">
+        <div className="max-w-5xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-6">
           <div className="flex items-center gap-2">
-            <img src={logoIcon} alt={BRAND_NAME} className="w-7 h-7 rounded-lg" />
-            <span className="font-semibold" style={{ color: '#0F1225' }}>{BRAND_NAME}</span>
+            <img src={logoIcon} alt={BRAND_NAME} className="w-8 h-8 rounded-lg" />
+            <span className="font-semibold text-lg" style={{ color: '#0F1225' }}>{BRAND_NAME}</span>
           </div>
           
-          <div className="flex items-center gap-6 text-sm" style={{ color: '#6B6F8D' }}>
+          <div className="flex items-center gap-8 text-sm" style={{ color: '#6B6F8D' }}>
             <Link to="/terms" className="hover:text-foreground transition-colors">Terms</Link>
             <Link to="/privacy" className="hover:text-foreground transition-colors">Privacy</Link>
             <Link to="/refund" className="hover:text-foreground transition-colors">Refund</Link>
