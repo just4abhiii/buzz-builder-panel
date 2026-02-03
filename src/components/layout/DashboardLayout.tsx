@@ -107,10 +107,6 @@ const DashboardLayout = ({ children }: DashboardLayoutProps) => {
                 <GlobalSearch />
               </div>
 
-              {/* Mobile Search Icon */}
-              <Button variant="ghost" size="icon" className="lg:hidden h-9 w-9">
-                <Search className="w-4 h-4" />
-              </Button>
 
               {/* Theme */}
               <ThemeToggle />
