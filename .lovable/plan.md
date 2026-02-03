@@ -1,134 +1,102 @@
 
-# Drip-Feed System - Full Working Implementation Plan
+# Automatic USDT BEP20 Deposit Verification System
 
-## Current Status Analysis
+## Overview
+BSCScan API key generate ho gyi hai! Ab hum ek automatic verification system banayenge jo:
+- User ka Transaction Hash verify karega BSCScan se
+- Check karega ki payment sahi address pe aaya hai ya nahi
+- Amount automatically detect karega
+- Fraud protection - duplicate txhash use nahi ho payega
 
-The drip-feed system has all the core components in place but has a few issues causing errors and incomplete functionality:
+## System Flow
 
-### What's Already Working:
-1. **Order Placement** - `process-order` sends drip-feed orders to providers with `quantity`, `runs`, and `interval` parameters
-2. **Order Cancellation** - `cancel-order` handles provider API cancel + local refunds (returns 200 OK for graceful error handling)
-3. **Order Editing** - `update-drip-order` uses "cancel and replace" strategy with retry mechanism
-4. **Status Checking** - `check-order-status` syncs order status from provider
-5. **UI Components** - Quick Drip-Feed page, Orders page, EditOrderDialog all in place
-
-### Issues to Fix:
-
-1. **Provider API URL Configuration** - Need to verify `dripfeedpanel.com/api/v2` is saved correctly in providers table
-2. **Error Response Standardization** - Some edge functions still return non-200 status codes causing blank screens
-3. **Better User Feedback** - When provider blocks cancel/edit, users need clearer guidance
-
----
+```text
+┌─────────────────────────────────────────────────────────────────┐
+│                     USER DEPOSIT FLOW                           │
+├─────────────────────────────────────────────────────────────────┤
+│                                                                 │
+│  1. User USDT bhejta hai wallet address pe                      │
+│                    ↓                                            │
+│  2. User Transaction Hash submit karta hai                      │
+│                    ↓                                            │
+│  3. Edge Function BSCScan API call karta hai                    │
+│                    ↓                                            │
+│  4. Verification Checks:                                        │
+│     ✓ Transaction exists?                                       │
+│     ✓ Status confirmed?                                         │
+│     ✓ Recipient address match?                                  │
+│     ✓ USDT token transfer hai?                                  │
+│     ✓ Duplicate txhash nahi hai?                                │
+│                    ↓                                            │
+│  5. SUCCESS → Balance auto-credit                               │
+│     FAIL → Error message show                                   │
+│                                                                 │
+└─────────────────────────────────────────────────────────────────┘
+```
 
 ## Implementation Steps
 
-### Step 1: Add/Update Provider Configuration
-The user mentioned `dripfeedpanel.com/api/v2` - ensure this provider is properly configured in the database:
-- Go to Admin Providers page (`/admin/providers`)
-- Add or update provider with:
-  - **API URL**: `https://dripfeedpanel.com/api/v2`
-  - **API Key**: (user needs to enter their key)
-  - **Is Active**: true
+### Step 1: BSCScan API Key Secret Add Karna
+- `BSCSCAN_API_KEY` secret add hoga project mein
+- Ye edge function mein use hoga
 
-### Step 2: Standardize Error Handling in All Edge Functions
-Update remaining edge functions that may still return non-200 for business errors:
+### Step 2: New Edge Function - `verify-usdt-deposit`
+Create a new edge function that will:
+- BSCScan API se transaction details fetch karna
+- USDT BEP20 token transfer validate karna (Contract: `0x55d398326f99059fF775485246999027B3197955`)
+- Recipient address verify karna (`0xA07b34C582F31e70110C59faD70C0395a5BD339f`)
+- Transaction status check karna
+- Duplicate transaction hash check karna
 
-**Files to update:**
-- `supabase/functions/check-order-status/index.ts` - Apply `okError` pattern for consistency
-- `supabase/functions/process-order/index.ts` - Already refunds on failure but ensure clean error extraction
-
-**Changes:**
-```typescript
-// Add helper function for consistent error responses
-const okError = (error: string) =>
-  new Response(
-    JSON.stringify({ success: false, error }),
-    { status: 200, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
-  );
-```
-
-### Step 3: Improve Cancel Order Logic
-Update `cancel-order` to better handle the refund flow:
-- If provider says "Cancel unavailable" - show clear message to user
-- If order hasn't been sent to provider yet - allow immediate local cancellation
-- Calculate proportional refund based on `remains` vs `quantity`
-
-### Step 4: Add Universal Scheduler Support (Optional Enhancement)
-For providers without native drip-feed API support, the system already has `execute-drip-run` function. Ensure:
-- Cron job is set up to call `execute-drip-run` every 5 minutes (via Supabase scheduled functions or pg_cron)
-- `drip_run_logs` table tracks individual run status
-
-### Step 5: UI Improvements
-Already done in previous messages:
-- Provider Cancel Limited badge in EditOrderDialog
-- Inline error banners instead of crashes
-- Warning text for active orders
-
----
+### Step 3: Frontend Update - `BinanceDepositDialog.tsx`
+- USDT tab ke liye edge function call karna
+- Amount field hatana (auto-detect from blockchain)
+- Better loading states aur error messages
+- Success/failure feedback improve karna
 
 ## Technical Details
 
-### Provider API Standard (SMM Panel API v2)
-The dripfeedpanel.com uses standard SMM Panel API format:
+### BSCScan API Endpoints
+- Token Transfer Verification: `https://api.bscscan.com/api?module=account&action=tokentx`
+- Parameters: address, contractaddress (USDT), startblock, endblock, apikey
 
-**Place Order (with drip-feed):**
-```
-POST /api/v2
-key=API_KEY&action=add&service=123&link=URL&quantity=100&runs=10&interval=30
-```
-
-**Cancel Order:**
-```
-POST /api/v2
-key=API_KEY&action=cancel&order=PROVIDER_ORDER_ID
-```
-Response: `{"cancel": true}` or `{"error": "Cancel unavailable..."}`
-
-**Check Status:**
-```
-POST /api/v2
-key=API_KEY&action=status&order=PROVIDER_ORDER_ID
-```
-Response: `{"status": "Processing", "start_count": 100, "remains": 50}`
-
-### Refund Calculation
-When cancel is successful:
-```javascript
-const remainsRatio = order.remains / order.quantity;
-const refundAmount = Number(order.price) * remainsRatio;
+### Validation Logic
+```text
+1. Fetch token transfers for our wallet address
+2. Find transaction with matching txhash
+3. Verify:
+   - tokenSymbol = "USDT"
+   - to = our wallet address (lowercase match)
+   - confirmations > 0
+   - txhash not already used in transactions table
+4. Calculate amount from value (divide by 10^18)
+5. Credit user wallet
 ```
 
----
+### Error Handling
+- Invalid txhash format → "Invalid transaction hash"
+- Transaction not found → "Transaction not found on blockchain"
+- Wrong recipient → "This transaction was not sent to our wallet"
+- Already used → "This transaction has already been claimed"
+- Not USDT → "Only USDT deposits are accepted"
+- Not confirmed → "Please wait for transaction confirmation"
 
-## Summary of Code Changes
+## Files to Create/Modify
 
-| File | Change |
-|------|--------|
-| `supabase/functions/check-order-status/index.ts` | Add `okError` helper, standardize error responses |
-| `supabase/functions/process-order/index.ts` | Ensure clean error extraction pattern |
-| `supabase/functions/cancel-order/index.ts` | Already updated (return 200 for errors) |
-| `supabase/functions/refill-order/index.ts` | Already updated (return 200 for errors) |
-| `supabase/functions/update-drip-order/index.ts` | Already updated (return 200 for errors) |
+| File | Action | Description |
+|------|--------|-------------|
+| `supabase/functions/verify-usdt-deposit/index.ts` | Create | BSCScan verification logic |
+| `src/components/wallet/BinanceDepositDialog.tsx` | Modify | Call edge function for USDT verification |
+| `supabase/config.toml` | Update | Add new function config |
 
----
+## Security Features
+- Duplicate protection - same txhash cannot be used twice
+- Address validation - only accepts transfers to our specific wallet
+- Token validation - only USDT token accepted
+- Confirmation check - transaction must be confirmed
 
-## User Action Required
-
-Before testing:
-1. **Add Provider**: Go to Admin > Providers
-2. **Enter API URL**: `https://dripfeedpanel.com/api/v2`
-3. **Enter API Key**: Your dripfeedpanel.com API key
-4. **Import Services**: Use "Import Services" to fetch available services from the provider
-5. **Test Order**: Place a drip-feed order and verify it appears on provider panel
-6. **Test Cancel**: Try cancelling - if provider allows, refund will happen automatically
-
----
-
-## What This Fixes
-
-After implementation:
-- Orders placed on your website will be sent to dripfeedpanel.com
-- Cancel on your website will cancel on provider + refund user wallet
-- Edit drip-feed will cancel old + create new order at provider
-- No more blank screens on any error
-- Clear error messages shown to users
+## User Experience
+- User sirf Transaction Hash paste karega
+- Amount automatically blockchain se detect hoga
+- Real-time verification with loading spinner
+- Clear success/error messages
