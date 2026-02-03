@@ -53,18 +53,20 @@ const Navbar = () => {
     <nav 
       className={`fixed top-0 left-0 right-0 z-50 transition-all duration-300 ${
         scrolled 
-          ? 'bg-white/95 backdrop-blur-md border-b border-border/50 shadow-sm' 
-          : 'bg-transparent'
+          ? 'bg-white/95 backdrop-blur-xl border-b border-[#5B4BFF]/10 shadow-lg shadow-[#5B4BFF]/5' 
+          : 'bg-white/60 backdrop-blur-sm'
       }`}
     >
       <div className="container mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="flex items-center justify-between h-16 sm:h-18">
+        <div className="flex items-center justify-between h-16 sm:h-[72px]">
           {/* Logo */}
           <Link to="/" className="flex items-center gap-2.5 group shrink-0">
-            <div className="w-9 h-9 sm:w-10 sm:h-10 rounded-xl overflow-hidden shadow-md group-hover:shadow-lg transition-shadow ring-1 ring-border/50">
-              <img src={logoIcon} alt={BRAND_NAME} className="w-full h-full object-cover" />
+            <div className="w-10 h-10 sm:w-11 sm:h-11 rounded-xl overflow-hidden bg-gradient-to-br from-[#5B4BFF] to-[#7B6CFF] p-[2px] shadow-lg shadow-[#5B4BFF]/30 group-hover:shadow-xl group-hover:shadow-[#5B4BFF]/40 transition-all">
+              <div className="w-full h-full rounded-[10px] overflow-hidden bg-white">
+                <img src={logoIcon} alt={BRAND_NAME} className="w-full h-full object-cover" />
+              </div>
             </div>
-            <span className="text-lg sm:text-xl font-bold" style={{ color: '#0F1225' }}>{BRAND_NAME}</span>
+            <span className="text-lg sm:text-xl font-bold bg-gradient-to-r from-[#0F1225] to-[#3D4167] bg-clip-text text-transparent">{BRAND_NAME}</span>
           </Link>
 
           {/* Desktop Navigation - Centered */}
@@ -142,25 +144,25 @@ const Navbar = () => {
             )}
           </div>
 
-          {/* Mobile Menu Button - Clean & Premium */}
+          {/* Mobile Menu Button - Stylish */}
           <button
-            className="md:hidden p-3.5 rounded-2xl bg-white border-2 border-border hover:border-primary/30 shadow-md hover:shadow-lg transition-all duration-200 active:scale-95 min-w-[56px] min-h-[56px] flex flex-col items-center justify-center gap-[6px]"
+            className="md:hidden p-3 rounded-xl bg-gradient-to-br from-[#5B4BFF]/10 to-[#7B6CFF]/5 border border-[#5B4BFF]/20 hover:border-[#5B4BFF]/40 shadow-md hover:shadow-lg transition-all duration-200 active:scale-95 min-w-[48px] min-h-[48px] flex flex-col items-center justify-center gap-[5px]"
             onClick={() => setIsOpen(!isOpen)}
             aria-label="Toggle menu"
           >
             <motion.span
-              className="block w-6 h-[3px] bg-[#0F1225] rounded-full origin-center"
-              animate={isOpen ? { rotate: 45, y: 9 } : { rotate: 0, y: 0 }}
+              className="block w-5 h-[2.5px] bg-gradient-to-r from-[#5B4BFF] to-[#7B6CFF] rounded-full origin-center"
+              animate={isOpen ? { rotate: 45, y: 7.5 } : { rotate: 0, y: 0 }}
               transition={{ duration: 0.2 }}
             />
             <motion.span
-              className="block w-6 h-[3px] bg-[#0F1225] rounded-full"
+              className="block w-5 h-[2.5px] bg-gradient-to-r from-[#5B4BFF] to-[#7B6CFF] rounded-full"
               animate={isOpen ? { opacity: 0, x: 10 } : { opacity: 1, x: 0 }}
               transition={{ duration: 0.15 }}
             />
             <motion.span
-              className="block w-6 h-[3px] bg-[#0F1225] rounded-full origin-center"
-              animate={isOpen ? { rotate: -45, y: -9 } : { rotate: 0, y: 0 }}
+              className="block w-5 h-[2.5px] bg-gradient-to-r from-[#5B4BFF] to-[#7B6CFF] rounded-full origin-center"
+              animate={isOpen ? { rotate: -45, y: -7.5 } : { rotate: 0, y: 0 }}
               transition={{ duration: 0.2 }}
             />
           </button>
