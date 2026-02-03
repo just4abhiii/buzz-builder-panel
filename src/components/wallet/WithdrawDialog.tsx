@@ -10,9 +10,10 @@ import { useCreateWithdrawal } from "@/hooks/useWalletWithdrawal";
 interface WithdrawDialogProps {
   availableBalance: number;
   trigger?: React.ReactNode;
+  children?: React.ReactNode;
 }
 
-const WithdrawDialog = ({ availableBalance, trigger }: WithdrawDialogProps) => {
+const WithdrawDialog = ({ availableBalance, trigger, children }: WithdrawDialogProps) => {
   const [open, setOpen] = useState(false);
   const [paymentMethod, setPaymentMethod] = useState<string>("upi");
   const [amount, setAmount] = useState<string>("");
@@ -111,7 +112,7 @@ const WithdrawDialog = ({ availableBalance, trigger }: WithdrawDialogProps) => {
       if (!isOpen) resetForm();
     }}>
       <DialogTrigger asChild>
-        {trigger || (
+        {children || trigger || (
           <Button 
             variant="secondary"
             size="sm"
