@@ -104,16 +104,6 @@ const Wallet = () => {
             )}
             
             <div className="flex items-center gap-3">
-              <WithdrawDialog availableBalance={wallet?.balance || 0}>
-                <Button 
-                  variant="outline" 
-                  className="h-11 px-6 rounded-full border-2 border-border bg-card hover:bg-muted font-medium gap-2"
-                >
-                  <span className="text-muted-foreground">—</span>
-                  Withdraw
-                </Button>
-              </WithdrawDialog>
-              
               <Button 
                 className="h-11 px-6 rounded-full bg-primary hover:bg-primary/90 font-medium gap-2 shadow-lg shadow-primary/25"
                 onClick={() => document.getElementById('deposit-section')?.scrollIntoView({ behavior: 'smooth' })}
