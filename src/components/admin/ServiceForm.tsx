@@ -40,6 +40,10 @@ interface ServiceFormProps {
     is_active?: boolean;
     provider_id?: string;
     provider_service_id?: string;
+    start_time?: string;
+    refill?: string;
+    cancel_allowed?: string;
+    drop_type?: string;
   }) => void;
   isLoading?: boolean;
 }
@@ -84,6 +88,10 @@ export function ServiceForm({
     is_active: true,
     provider_id: "",
     provider_service_id: "",
+    start_time: "0-1 HR",
+    refill: "No Refill",
+    cancel_allowed: "No",
+    drop_type: "Non-Drop",
   });
 
   useEffect(() => {
@@ -101,6 +109,10 @@ export function ServiceForm({
         is_active: service.is_active ?? true,
         provider_id: service.provider_id || "",
         provider_service_id: service.provider_service_id || "",
+        start_time: service.start_time || "0-1 HR",
+        refill: service.refill || "No Refill",
+        cancel_allowed: service.cancel_allowed || "No",
+        drop_type: service.drop_type || "Non-Drop",
       });
     } else {
       setFormData({
@@ -116,6 +128,10 @@ export function ServiceForm({
         is_active: true,
         provider_id: "",
         provider_service_id: "",
+        start_time: "0-1 HR",
+        refill: "No Refill",
+        cancel_allowed: "No",
+        drop_type: "Non-Drop",
       });
     }
   }, [service, open]);
@@ -126,6 +142,10 @@ export function ServiceForm({
       ...formData,
       provider_id: formData.provider_id || undefined,
       provider_service_id: formData.provider_service_id || undefined,
+      start_time: formData.start_time || undefined,
+      refill: formData.refill || undefined,
+      cancel_allowed: formData.cancel_allowed || undefined,
+      drop_type: formData.drop_type || undefined,
     });
   };
 
@@ -271,6 +291,66 @@ export function ServiceForm({
                   <SelectItem value="instant">Instant</SelectItem>
                 </SelectContent>
               </Select>
+            </div>
+          </div>
+
+          {/* Service Specifications Section */}
+          <div className="border-t pt-4 mt-4">
+            <h4 className="font-medium mb-3">Service Specifications</h4>
+            <div className="grid grid-cols-2 gap-4">
+              <div className="space-y-2">
+                <Label htmlFor="start_time">Start Time</Label>
+                <Input
+                  id="start_time"
+                  value={formData.start_time}
+                  onChange={(e) =>
+                    setFormData({ ...formData, start_time: e.target.value })
+                  }
+                  placeholder="e.g., 0-1 HR, Instant"
+                />
+              </div>
+
+              <div className="space-y-2">
+                <Label htmlFor="refill">Refill</Label>
+                <Input
+                  id="refill"
+                  value={formData.refill}
+                  onChange={(e) =>
+                    setFormData({ ...formData, refill: e.target.value })
+                  }
+                  placeholder="e.g., 30 Days, Lifetime, No Refill"
+                />
+              </div>
+
+              <div className="space-y-2">
+                <Label htmlFor="cancel_allowed">Cancel</Label>
+                <Select
+                  value={formData.cancel_allowed}
+                  onValueChange={(value) =>
+                    setFormData({ ...formData, cancel_allowed: value })
+                  }
+                >
+                  <SelectTrigger>
+                    <SelectValue />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="Yes">Yes</SelectItem>
+                    <SelectItem value="No">No</SelectItem>
+                  </SelectContent>
+                </Select>
+              </div>
+
+              <div className="space-y-2">
+                <Label htmlFor="drop_type">Drop</Label>
+                <Input
+                  id="drop_type"
+                  value={formData.drop_type}
+                  onChange={(e) =>
+                    setFormData({ ...formData, drop_type: e.target.value })
+                  }
+                  placeholder="e.g., Non-Drop, Low Drop"
+                />
+              </div>
             </div>
           </div>
 
