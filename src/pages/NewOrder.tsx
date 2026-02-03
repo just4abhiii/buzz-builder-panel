@@ -188,31 +188,45 @@ const NewOrder = () => {
       return;
     }
 
-    try {
-      const result = await createOrder.mutateAsync({
-        service_id: selectedService,
-        link,
-        quantity: qty,
-        price: totalPrice,
-        is_drip_feed: false,
-      });
+    // 🚀 OPTIMISTIC UI: Show success INSTANTLY before backend call
+    const tempOrderNumber = Math.floor(Date.now() % 1000000);
+    const optimisticSuccessData: OrderSuccessData = {
+      orderId: `temp-${tempOrderNumber}`,
+      orderNumber: tempOrderNumber,
+      serviceName: service.name,
+      link,
+      quantity: qty,
+      charge: totalPrice,
+      balanceAfter: (wallet?.balance || 0) - totalPrice,
+    };
+    
+    // Show success card IMMEDIATELY (0ms delay)
+    setOrderSuccess(optimisticSuccessData);
+    
+    // Clear form instantly for next order
+    const savedLink = link;
+    const savedServiceName = service.name;
+    setLink("");
+    setQuantity("");
 
-      // Show inline success card instead of redirect
+    // Fire-and-forget: Process in background
+    createOrder.mutateAsync({
+      service_id: selectedService,
+      link: savedLink,
+      quantity: qty,
+      price: totalPrice,
+      is_drip_feed: false,
+    }).then((result) => {
+      // Update with real order number when available
       setOrderSuccess({
+        ...optimisticSuccessData,
         orderId: result.id,
         orderNumber: result.order_number,
-        serviceName: service.name,
-        link,
-        quantity: qty,
-        charge: totalPrice,
-        balanceAfter: (wallet?.balance || 0) - totalPrice,
       });
-
-      // Clear link + quantity for next order (keep service selected!)
-      setLink("");
-      setQuantity("");
-    } catch (error: unknown) {
-      // Show inline error card instead of just toast
+    }).catch((error: unknown) => {
+      // Rollback: Hide success, show error
+      setOrderSuccess(null);
+      
       const errorMessage = error instanceof Error ? error.message : "Order failed";
       
       let errorType: OrderErrorData["type"] = "unknown";
@@ -229,10 +243,10 @@ const NewOrder = () => {
       setOrderError({
         type: errorType,
         message: errorMessage,
-        serviceName: service.name,
-        link,
+        serviceName: savedServiceName,
+        link: savedLink,
       });
-    }
+    });
   };
 
   // Get speed text
