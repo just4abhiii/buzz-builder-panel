@@ -27,6 +27,7 @@ import { format } from "date-fns";
 
 interface Order {
   id: string;
+  order_number: number;
   user_id: string;
   link: string;
   quantity: number;
@@ -89,6 +90,7 @@ export default function AdminOrders() {
 
   const filteredOrders = orders?.filter(order => {
     const matchesSearch = 
+      order.order_number?.toString().includes(search) ||
       order.link.toLowerCase().includes(search.toLowerCase()) ||
       order.id.toLowerCase().includes(search.toLowerCase()) ||
       order.service?.name.toLowerCase().includes(search.toLowerCase()) ||
@@ -184,8 +186,8 @@ export default function AdminOrders() {
                         <div className="flex items-start justify-between gap-3">
                           <div className="min-w-0">
                             <div className="flex items-center gap-2 flex-wrap">
-                              <code className="text-xs bg-muted px-1.5 py-0.5 rounded">
-                                {order.id.slice(0, 8)}
+                              <code className="text-xs bg-primary/10 text-primary font-bold px-2 py-0.5 rounded">
+                                #{order.order_number}
                               </code>
                               <Badge
                                 variant="outline"
@@ -263,8 +265,8 @@ export default function AdminOrders() {
                         filteredOrders.map((order) => (
                           <TableRow key={order.id}>
                             <TableCell>
-                              <code className="text-xs bg-muted px-1.5 py-0.5 rounded">
-                                {order.id.slice(0, 8)}
+                              <code className="text-xs bg-primary/10 text-primary font-bold px-2 py-0.5 rounded">
+                                #{order.order_number}
                               </code>
                             </TableCell>
                             <TableCell>

@@ -69,8 +69,8 @@ const RecentOrdersSidebar = () => {
       </div>
 
       <div className="divide-y-2 divide-border max-h-[400px] sm:max-h-[600px] overflow-y-auto">
-        {recentOrders.map((order, index) => (
-          <OrderItem key={order.id} order={order} orderNumber={orders.length - index} />
+        {recentOrders.map((order) => (
+          <OrderItem key={order.id} order={order} orderNumber={order.order_number} />
         ))}
       </div>
 
