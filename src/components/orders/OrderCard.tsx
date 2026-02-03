@@ -168,7 +168,7 @@ const OrderCard = ({
                 </Badge>
               )}
               <h3 className="text-sm font-semibold text-foreground leading-snug line-clamp-2">
-                {order.services?.name || "Unknown Service"}
+                {order.services?.name || (order.service_id ? "Service Deleted" : "No Service Linked")}
               </h3>
             </div>
           </div>

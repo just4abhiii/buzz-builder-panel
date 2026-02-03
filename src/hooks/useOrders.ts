@@ -6,7 +6,7 @@ import { toast } from "sonner";
 export interface Order {
   id: string;
   user_id: string;
-  service_id: string;
+  service_id: string | null;
   link: string;
   quantity: number;
   price: number;
@@ -26,7 +26,8 @@ export interface Order {
     name: string;
     category: string;
     provider_service_id: string | null;
-  };
+    drip_feed_enabled: boolean | null;
+  } | null;
 }
 
 export interface CreateOrderInput {
@@ -56,7 +57,8 @@ export const useOrders = () => {
           services (
             name,
             category,
-            provider_service_id
+            provider_service_id,
+            drip_feed_enabled
           )
         `)
         .eq("user_id", user.id)
