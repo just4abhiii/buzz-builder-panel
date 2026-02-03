@@ -153,7 +153,7 @@ const NewOrder = () => {
     }
   }, [selectedCategory, service]);
 
-  const handleSubmit = async (e?: React.FormEvent) => {
+  const handleSubmit = (e?: React.FormEvent) => {
     e?.preventDefault();
     
     if (!selectedService || !link || !quantity) {
@@ -176,15 +176,19 @@ const NewOrder = () => {
       return;
     }
 
-    await createOrder.mutateAsync({
+    // Instant navigation - fire and forget the order
+    navigate("/orders");
+
+    // Order submission happens in background
+    createOrder.mutateAsync({
       service_id: selectedService,
       link,
       quantity: qty,
       price: totalPrice,
       is_drip_feed: false,
+    }).catch(() => {
+      // Error already handled in mutation onError
     });
-
-    navigate("/orders");
   };
 
   // Get speed text
