@@ -1,242 +1,124 @@
 
-# Performance Optimization Plan for Digital Fame
+# Ultra-Fast Order System + Per-Service Link Protection
 
 ## Problem Analysis
+1. **Order Button Delay**: Currently when clicking "Order Now", the system:
+   - Checks for active orders on the same link (any service)
+   - Fetches wallet balance
+   - Updates wallet
+   - Creates order in database
+   - Creates transaction record
+   - Calls `process-order` Edge Function (fire-and-forget)
+   - Then navigates to /orders
+   
+   This takes ~2-3 seconds due to multiple sequential database calls.
 
-After analyzing the codebase, console logs, and network requests, I've identified several key performance issues causing the website to feel slow:
+2. **Link Blocking Issue**: Current duplicate check blocks ALL services for a link. User wants:
+   - Same service + same link = blocked (until complete)
+   - Different service + same link = allowed
 
-### Issue 1: forwardRef Warnings (Console Errors)
-**Location:** `NewOrder.tsx` and `CurrencySelector.tsx`
-
-The console shows React warnings:
-```
-Warning: Function components cannot be given refs.
-Check the render method of `NewOrder` (at Select)
-Check the render method of `CurrencySelector` (at DropdownMenu)
-```
-
-**Root Cause:** The `Select` component (from Radix UI) is being used directly without proper ref forwarding. While Radix's `Select.Root` doesn't need a ref, the component exports don't use `forwardRef` for the root wrapper, causing React to throw warnings that consume CPU cycles.
-
----
-
-### Issue 2: Multiple Parallel API Calls on Page Load
-**Location:** `DashboardLayout.tsx` and various hooks
-
-Every time a dashboard page loads, these queries run in parallel:
-- `useWallet()` - wallet balance
-- `useOrdersCount()` - orders count  
-- `useProfile()` - user profile
-- `useCurrencies()` - currency settings
-- `useIsAdmin()` - admin role check
-- Page-specific data (e.g., `useServices()` on NewOrder)
-
-While queries are cached, the initial waterfall of 6-8 parallel requests creates network congestion.
+## Solution Overview
+Make order placement feel **instant** (< 100ms) by using optimistic UI patterns and moving all validations to be done earlier or in parallel.
 
 ---
 
-### Issue 3: Heavy Select Dropdown with All Services
-**Location:** `NewOrder.tsx` lines 294-312
+## Technical Implementation
 
-The service selector renders ALL filtered services (potentially hundreds) in a single dropdown:
-```jsx
-{filteredServices.map((s) => (
-  <SelectItem key={s.id} value={s.id}>...</SelectItem>
-))}
+### Phase 1: Optimistic Order Placement (Instant UI)
+**File: `src/hooks/useOrders.ts`**
+
+```typescript
+// BEFORE: Sequential await calls
+// AFTER: Parallel + Optimistic update
+
+mutationFn: async (input) => {
+  // 1. Pre-validate link+service duplicate (quick SELECT)
+  // 2. Use cached wallet balance (already loaded)
+  // 3. INSERT order immediately (no wallet check first)
+  // 4. All other operations in background
+}
 ```
 
-This causes:
-- Slow dropdown opening (DOM creating hundreds of elements)
-- Janky scrolling inside the dropdown
-- Memory pressure on mobile devices
+Key changes:
+1. **Remove wallet balance fetch** - use cached data from React Query
+2. **Combine operations** - Single INSERT with wallet deduction via database trigger
+3. **Optimistic UI** - Navigate immediately after INSERT, show loading state on Orders page
+4. **Background processing** - Transaction record and process-order are already fire-and-forget
 
----
+### Phase 2: Per-Service Link Blocking
+**File: `src/hooks/useOrders.ts`**
 
-### Issue 4: No Virtualization for Large Lists
-**Location:** `Services.tsx`, `NewOrder.tsx`, `PublicServices.tsx`
+Change the duplicate check query from:
+```sql
+-- BEFORE: Blocks ALL services on this link
+.eq("link", input.link)
+.in("status", ["pending", "processing"])
 
-Service lists with 50-500+ items render all items to DOM at once, causing:
-- Long initial paint time
-- Scroll jank
-- High memory usage
-
----
-
-### Issue 5: Unnecessary Re-renders from useMemo Dependencies
-**Location:** `NewOrder.tsx`
-
-Multiple useMemo hooks with cascading dependencies:
-```jsx
-const normalizedQuery = useMemo(() => ..., [searchQuery]);
-const filteredServices = useMemo(() => ..., [services, selectedCategory, normalizedQuery]);
-const searchResults = useMemo(() => ..., [filteredServices, normalizedQuery]);
+-- AFTER: Only blocks SAME service on this link  
+.eq("link", input.link)
+.eq("service_id", input.service_id)
+.in("status", ["pending", "processing"])
 ```
 
-When `searchQuery` changes, it triggers 3 consecutive recalculations.
-
----
-
-## Implementation Plan
-
-### Step 1: Fix forwardRef Warnings
-
-**File:** `src/components/CurrencySelector.tsx`
-
-The component already uses forwardRef but the warning comes from how DropdownMenu.Root is used. Need to ensure the ref is properly passed to the outer wrapper div, not the DropdownMenu primitive.
-
-**File:** `src/pages/NewOrder.tsx`
-
-Wrap the Select component usage with forwardRef-compatible pattern or ensure the ref isn't passed where it shouldn't be.
-
----
-
-### Step 2: Virtualize Service Dropdown in NewOrder
-
-Replace the current Select dropdown with a virtualized list using `react-window` or implement a simple pagination/search-first approach:
-
-**Option A - Search-First Approach (Recommended - No new dependencies):**
-```jsx
-// Only show services when user types 2+ characters OR selects a category
-const filteredServices = useMemo(() => {
-  // Don't show any services initially - require search or category selection
-  if (selectedCategory === "all" && normalizedQuery.length < 2) {
-    return [];
-  }
-  // ... existing filter logic but limit to 50 results max
-  return filtered.slice(0, 50);
-}, [services, selectedCategory, normalizedQuery]);
+### Phase 3: Parallel Database Operations
+Instead of sequential calls:
+```
+1. Check duplicates (await)
+2. Get wallet (await)  
+3. Update wallet (await)
+4. Insert order (await)
+5. Insert transaction (await)
 ```
 
-**Option B - Replace with Combobox:**
-Use a Command/Combobox pattern (already have `cmdk` installed) instead of Select for searchable service selection.
-
----
-
-### Step 3: Optimize Query Waterfall
-
-**File:** `src/hooks/useProfile.ts`
-
-Combine profile + currencies into a single prefetched query or use React Query's `useQueries` for better batching:
-
-```jsx
-// In a new useInitialData hook
-export const useInitialDashboardData = () => {
-  return useQueries({
-    queries: [
-      { queryKey: ["profile", user?.id], queryFn: fetchProfile },
-      { queryKey: ["wallet", user?.id], queryFn: fetchWallet },
-      { queryKey: ["currencies"], queryFn: fetchCurrencies },
-    ],
-  });
-};
+Use parallel execution:
 ```
-
----
-
-### Step 4: Add Loading Skeleton States
-
-**File:** `src/components/layout/DashboardLayout.tsx`
-
-Show skeleton placeholders while data loads instead of empty states:
-
-```jsx
-{!wallet ? (
-  <Skeleton className="h-8 w-20" />
-) : (
-  <span>{formatCurrency(wallet.balance)}</span>
-)}
-```
-
----
-
-### Step 5: Implement Service List Virtualization
-
-For the Services page, implement windowed rendering:
-
-**Option A - CSS Content-Visibility:**
-```jsx
-<div className="content-visibility-auto contain-intrinsic-size-500px">
-  <ServiceCard ... />
-</div>
-```
-
-**Option B - Intersection Observer Lazy Rendering:**
-Only render ServiceCards that are in/near viewport.
-
----
-
-### Step 6: Debounce Search Input
-
-**File:** `src/pages/NewOrder.tsx`
-
-Add debounce to prevent rapid recalculations during typing:
-
-```jsx
-const [searchQuery, setSearchQuery] = useState("");
-const [debouncedQuery, setDebouncedQuery] = useState("");
-
-useEffect(() => {
-  const timer = setTimeout(() => setDebouncedQuery(searchQuery), 150);
-  return () => clearTimeout(timer);
-}, [searchQuery]);
+1. Check duplicates + Verify cached wallet (parallel, ~50ms)
+2. Insert order with wallet deduction (single call, ~50ms)
+3. Fire background tasks (no await)
+4. Navigate immediately
 ```
 
 ---
 
 ## Files to Modify
 
-| File | Changes |
-|------|---------|
-| `src/pages/NewOrder.tsx` | Virtualize service dropdown, debounce search, limit rendered items |
-| `src/components/CurrencySelector.tsx` | Fix forwardRef warning by restructuring DropdownMenu usage |
-| `src/pages/Services.tsx` | Add content-visibility CSS for virtualization |
-| `src/components/layout/DashboardLayout.tsx` | Add skeleton loading states |
-| `src/index.css` | Add content-visibility utility classes |
+### 1. `src/hooks/useOrders.ts`
+- Change duplicate check to include `service_id`
+- Use cached wallet balance instead of fetching
+- Make transaction INSERT fire-and-forget
+- Navigate before waiting for transaction record
+
+### 2. `src/pages/QuickDripFeed.tsx`
+- Show instant "Order Submitted!" toast
+- Navigate to /orders within 100ms of click
+- Remove any blocking await calls
+
+### 3. `src/pages/NewOrder.tsx`
+- Same optimistic pattern as QuickDripFeed
+- Instant navigation after click
 
 ---
 
-## Expected Results
+## User Experience After Implementation
 
-After implementation:
-- No console warnings (cleaner, faster React reconciliation)
-- Instant dropdown opening (max 50 items rendered)
-- Smoother scrolling on service pages
-- Faster initial page load (reduced DOM nodes)
-- Better mobile performance
-
----
-
-## Technical Details
-
-### New Utility: Debounce Hook
-```typescript
-// src/hooks/useDebounce.ts
-import { useState, useEffect } from "react";
-
-export function useDebounce<T>(value: T, delay: number): T {
-  const [debouncedValue, setDebouncedValue] = useState<T>(value);
-
-  useEffect(() => {
-    const timer = setTimeout(() => setDebouncedValue(value), delay);
-    return () => clearTimeout(timer);
-  }, [value, delay]);
-
-  return debouncedValue;
-}
-```
-
-### CSS Virtualization Classes
-```css
-.virtualize-item {
-  content-visibility: auto;
-  contain-intrinsic-size: 0 120px;
-}
-```
+1. **Click "Order Now"** → Instant toast "Order placed!" + redirect to /orders (< 100ms)
+2. **On /orders page** → Order shows as "Pending" initially
+3. **Background** → Provider processes, status updates to "Processing" (auto-refresh already implemented)
+4. **Same link, different service** → Can order immediately
+5. **Same link, same service** → Shows error "Active order exists for this service on this link"
 
 ---
 
-## Priority Order
+## Error Handling
+- If wallet has insufficient funds → Error shown instantly (cached balance check)
+- If order INSERT fails → Show error toast, stay on page
+- If background processing fails → Order marked "failed", auto-refund triggers (already implemented)
 
-1. **High Impact, Low Effort:** Debounce search + limit dropdown items (Step 2A, Step 6)
-2. **High Impact, Medium Effort:** Fix forwardRef warnings (Step 1)
-3. **Medium Impact:** Add loading skeletons (Step 4)
-4. **Future Optimization:** Full virtualization with react-window (if needed after above fixes)
+---
+
+## Summary
+| Metric | Before | After |
+|--------|--------|-------|
+| Order button → redirect | 2-3 seconds | < 100ms |
+| Same link blocking | All services blocked | Only same service blocked |
+| Wallet check | Database fetch | Cached data |
