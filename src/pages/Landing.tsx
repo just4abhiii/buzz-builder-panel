@@ -301,25 +301,39 @@ const Landing = () => {
         </div>
       </section>
 
-      {/* CTA Section */}
+      {/* Premium CTA Section */}
       {!user && (
-        <section className="py-12 sm:py-20 px-5 bg-[#EDEEFF]">
-          <div className="max-w-2xl mx-auto">
-            <div className="bg-gradient-to-br from-[#6B5CFF] via-[#5B4BFF] to-[#7B6CFF] rounded-[2rem] p-10 sm:p-14 text-center shadow-xl">
-              <h2 className="text-2xl sm:text-3xl lg:text-4xl font-bold text-white mb-3">
-                Ready to Grow?
+        <section className="relative py-20 sm:py-28 lg:py-36 px-5 overflow-hidden">
+          {/* Background with subtle gradient */}
+          <div className="absolute inset-0 bg-gradient-to-b from-[#EDEEFF] via-[#E8EAFF] to-[#F0F2FF]" />
+          
+          {/* Soft glow accents */}
+          <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[600px] h-[400px] bg-gradient-to-br from-[#5B4BFF]/8 via-[#7B6CFF]/6 to-transparent rounded-full blur-[80px]" />
+          <div className="absolute top-1/3 right-1/4 w-[300px] h-[300px] bg-gradient-to-bl from-[#8B7CFF]/6 to-transparent rounded-full blur-[60px]" />
+          
+          {/* Content */}
+          <div className="relative max-w-xl mx-auto text-center">
+            {/* Premium card container */}
+            <div className="bg-gradient-to-br from-[#5B4BFF] via-[#6358FF] to-[#7B6CFF] rounded-[2.5rem] p-10 sm:p-14 lg:p-16 shadow-2xl shadow-[#5B4BFF]/20">
+              {/* Subtle inner glow */}
+              <div className="absolute inset-0 rounded-[2.5rem] bg-gradient-to-t from-white/0 via-white/5 to-white/10 pointer-events-none" />
+              
+              <h2 className="relative text-2xl sm:text-3xl lg:text-4xl font-bold text-white mb-4 leading-tight">
+                Your Growth Journey<br className="hidden sm:block" /> Starts Here
               </h2>
-              <p className="text-white/75 text-base sm:text-lg mb-8">
-                Join 100,000+ creators using {BRAND_NAME}
+              
+              <p className="relative text-white/70 text-base sm:text-lg mb-8 sm:mb-10 max-w-sm mx-auto leading-relaxed">
+                Join thousands of creators who trust us to grow their presence
               </p>
+              
               <Button 
                 asChild 
                 size="lg" 
-                className="h-12 sm:h-14 px-10 sm:px-12 text-base font-semibold rounded-full bg-white text-[#5B4BFF] hover:bg-white/95 shadow-lg"
+                className="relative h-13 sm:h-14 px-10 sm:px-14 text-base sm:text-lg font-semibold rounded-full bg-white text-[#5B4BFF] hover:bg-white/95 shadow-lg shadow-black/10 active:scale-[0.98] transition-all duration-200"
               >
-                <Link to="/register" className="gap-2">
+                <Link to="/register" className="gap-2.5">
                   Get Started Free
-                  <ArrowRight className="w-4 h-4 sm:w-5 sm:h-5" />
+                  <ArrowRight className="w-5 h-5" />
                 </Link>
               </Button>
             </div>
