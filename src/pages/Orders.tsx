@@ -162,10 +162,10 @@ const Orders = () => {
   return (
     <DashboardLayout>
       <div className="space-y-6">
-        {/* Premium Header */}
+        {/* Premium Header - Soft Lavender */}
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div className="flex items-center gap-3">
-            <div className="p-2.5 rounded-xl bg-gradient-to-br from-primary/20 to-purple-500/20 border border-primary/20">
+            <div className="p-2.5 rounded-xl bg-primary/15 border border-primary/20">
               <ShoppingBag className="w-5 h-5 text-primary" />
             </div>
             <div>
@@ -176,7 +176,7 @@ const Orders = () => {
           <Button 
             variant="outline" 
             size="sm" 
-            className="gap-2 border-2 hover:bg-primary/5 hover:border-primary/50 transition-all"
+            className="gap-2 border-2 border-primary/20 hover:bg-primary/10 hover:border-primary/40 transition-all rounded-full"
             onClick={() => refetch()}
             disabled={isRefetching}
           >
@@ -185,21 +185,21 @@ const Orders = () => {
           </Button>
         </div>
 
-        {/* Premium Search */}
+        {/* Premium Search - Soft styling */}
         <div className="relative max-w-lg">
-          <div className="absolute inset-0 bg-gradient-to-r from-primary/10 to-purple-500/10 rounded-xl blur-xl opacity-50" />
+          <div className="absolute inset-0 bg-primary/10 rounded-xl blur-xl opacity-50" />
           <div className="relative">
             <Search className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
             <Input
               placeholder="Search by ID, service, or link..."
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              className="pl-11 h-12 border-2 bg-background/80 backdrop-blur-sm rounded-xl focus:border-primary/50 transition-all"
+              className="pl-11 h-12 border-2 border-primary/15 bg-card rounded-full focus:border-primary/40 transition-all"
             />
           </div>
         </div>
 
-        {/* Status Filter Chips */}
+        {/* Status Filter Chips - Soft lavender */}
         <div className="flex gap-2 overflow-x-auto pb-2 scrollbar-hide">
           {statusFilters.map((filter) => {
             const Icon = filter.icon;
@@ -210,17 +210,17 @@ const Orders = () => {
                 key={filter.key}
                 onClick={() => setStatusFilter(filter.key)}
                 className={cn(
-                  "inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-medium border-2 whitespace-nowrap transition-all",
+                  "inline-flex items-center gap-2 px-4 py-2.5 rounded-full text-sm font-medium border-2 whitespace-nowrap transition-all",
                   isActive 
-                    ? "bg-primary text-primary-foreground border-primary shadow-lg shadow-primary/25"
-                    : "bg-card/50 border-border text-foreground hover:border-primary/30 hover:bg-primary/5"
+                    ? "bg-primary text-primary-foreground border-primary shadow-lg shadow-primary/20"
+                    : "bg-primary/5 border-primary/15 text-foreground hover:border-primary/30 hover:bg-primary/10"
                 )}
               >
                 {Icon && <Icon className="w-3.5 h-3.5" />}
                 {filter.label}
                 <span className={cn(
-                  "px-1.5 py-0.5 rounded-md text-xs font-bold",
-                  isActive ? "bg-white/20" : "bg-muted"
+                  "px-1.5 py-0.5 rounded-full text-xs font-bold",
+                  isActive ? "bg-white/20" : "bg-primary/15"
                 )}>
                   {count}
                 </span>
@@ -268,9 +268,9 @@ const Orders = () => {
           </div>
         )}
 
-        {/* Desktop Table */}
+        {/* Desktop Table - Soft styling */}
         {!isLoading && (
-          <Card className="rounded-2xl overflow-hidden hidden md:block border-2 shadow-xl shadow-black/5">
+          <Card className="rounded-2xl overflow-hidden hidden md:block border-2 border-primary/15 shadow-xl">
             <div className="overflow-x-auto">
               <table className="w-full">
                 <thead>

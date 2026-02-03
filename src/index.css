@@ -6,134 +6,134 @@
 
 @layer base {
   :root {
-    /* Vibrant Light Theme - Unique & Colorful */
-    --background: 240 20% 98%;
-    --foreground: 230 25% 15%;
+    /* Soft Lavender Light Theme */
+    --background: 250 30% 98%;
+    --foreground: 230 25% 12%;
 
-    --card: 0 0% 100%;
-    --card-foreground: 230 25% 15%;
+    --card: 250 35% 99%;
+    --card-foreground: 230 25% 12%;
 
-    --popover: 0 0% 100%;
-    --popover-foreground: 230 25% 15%;
+    --popover: 250 35% 99%;
+    --popover-foreground: 230 25% 12%;
 
-    /* Vibrant Indigo Primary */
-    --primary: 245 75% 58%;
+    /* Soft Indigo/Lavender Primary */
+    --primary: 250 70% 55%;
     --primary-foreground: 0 0% 100%;
 
-    /* Soft Lavender Secondary */
-    --secondary: 250 30% 96%;
-    --secondary-foreground: 245 40% 35%;
+    /* Light Lavender Secondary */
+    --secondary: 255 40% 96%;
+    --secondary-foreground: 250 40% 35%;
 
-    --muted: 240 15% 93%;
-    --muted-foreground: 240 10% 45%;
+    --muted: 250 25% 94%;
+    --muted-foreground: 250 15% 45%;
 
     /* Coral/Pink Accent */
-    --accent: 340 80% 60%;
+    --accent: 340 75% 58%;
     --accent-foreground: 0 0% 100%;
 
     /* Teal Success */
-    --success: 165 65% 42%;
+    --success: 165 60% 42%;
     --success-foreground: 0 0% 100%;
 
     /* Amber Warning */
-    --warning: 42 95% 52%;
+    --warning: 42 90% 52%;
     --warning-foreground: 30 50% 15%;
-
-    /* Rose Destructive */
-    --destructive: 350 70% 55%;
-    --destructive-foreground: 0 0% 100%;
-
-    --border: 245 20% 90%;
-    --input: 245 20% 90%;
-    --ring: 245 75% 58%;
-
-    --radius: 0.875rem;
-
-    /* Sidebar - Soft Gradient Feel */
-    --sidebar-background: 250 35% 98%;
-    --sidebar-foreground: 230 25% 15%;
-    --sidebar-primary: 245 75% 58%;
-    --sidebar-primary-foreground: 0 0% 100%;
-    --sidebar-accent: 250 40% 96%;
-    --sidebar-accent-foreground: 245 40% 35%;
-    --sidebar-border: 250 25% 92%;
-    --sidebar-ring: 245 75% 58%;
-
-    /* Unique Color Palette */
-    --purple: 270 70% 60%;
-    --pink: 330 75% 60%;
-    --cyan: 185 75% 48%;
-    --orange: 25 90% 55%;
-    --lime: 85 70% 45%;
-    --blue: 215 80% 55%;
-
-    /* Soft Shadows with Color */
-    --shadow-xs: 0 1px 2px hsl(245 30% 20% / 0.04);
-    --shadow-sm: 0 2px 8px hsl(245 30% 20% / 0.06);
-    --shadow-md: 0 4px 16px hsl(245 30% 20% / 0.08);
-    --shadow-lg: 0 8px 32px hsl(245 30% 20% / 0.10);
-    --shadow-xl: 0 16px 48px hsl(245 30% 20% / 0.12);
-  }
-
-  .dark {
-    /* Rich Dark Theme - Vibrant Accents */
-    --background: 235 30% 8%;
-    --foreground: 240 15% 95%;
-
-    --card: 235 28% 12%;
-    --card-foreground: 240 15% 95%;
-
-    --popover: 235 28% 13%;
-    --popover-foreground: 240 15% 95%;
-
-    /* Vibrant Purple Primary */
-    --primary: 250 80% 65%;
-    --primary-foreground: 0 0% 100%;
-
-    /* Deep Purple Secondary */
-    --secondary: 235 25% 18%;
-    --secondary-foreground: 250 20% 85%;
-
-    --muted: 235 22% 20%;
-    --muted-foreground: 240 12% 55%;
-
-    /* Hot Pink Accent */
-    --accent: 335 75% 58%;
-    --accent-foreground: 0 0% 100%;
-
-    /* Teal Success */
-    --success: 165 60% 48%;
-    --success-foreground: 0 0% 100%;
-
-    /* Amber Warning */
-    --warning: 40 90% 55%;
-    --warning-foreground: 40 90% 10%;
 
     /* Rose Destructive */
     --destructive: 350 65% 55%;
     --destructive-foreground: 0 0% 100%;
 
-    --border: 235 22% 20%;
-    --input: 235 22% 20%;
-    --ring: 250 80% 65%;
+    --border: 255 30% 92%;
+    --input: 255 30% 92%;
+    --ring: 250 70% 55%;
 
-    /* Dark Sidebar */
-    --sidebar-background: 235 32% 10%;
-    --sidebar-foreground: 240 15% 95%;
-    --sidebar-primary: 250 80% 65%;
+    --radius: 0.875rem;
+
+    /* Sidebar - Soft Lavender */
+    --sidebar-background: 255 40% 98%;
+    --sidebar-foreground: 230 25% 12%;
+    --sidebar-primary: 250 70% 55%;
     --sidebar-primary-foreground: 0 0% 100%;
-    --sidebar-accent: 235 25% 16%;
-    --sidebar-accent-foreground: 250 20% 85%;
-    --sidebar-border: 235 22% 16%;
-    --sidebar-ring: 250 80% 65%;
+    --sidebar-accent: 255 45% 96%;
+    --sidebar-accent-foreground: 250 40% 35%;
+    --sidebar-border: 255 35% 93%;
+    --sidebar-ring: 250 70% 55%;
 
-    /* Dark Unique Colors */
-    --purple: 270 75% 65%;
-    --pink: 330 80% 65%;
-    --cyan: 185 80% 55%;
-    --orange: 25 95% 58%;
-    --lime: 85 75% 50%;
-    --blue: 215 85% 60%;
+    /* Unique Color Palette - Softer */
+    --purple: 265 65% 58%;
+    --pink: 330 70% 58%;
+    --cyan: 185 70% 48%;
+    --orange: 25 85% 55%;
+    --lime: 85 65% 45%;
+    --blue: 215 75% 55%;
+
+    /* Soft Lavender Shadows */
+    --shadow-xs: 0 1px 2px hsl(250 40% 50% / 0.04);
+    --shadow-sm: 0 2px 8px hsl(250 40% 50% / 0.06);
+    --shadow-md: 0 4px 16px hsl(250 40% 50% / 0.08);
+    --shadow-lg: 0 8px 32px hsl(250 40% 50% / 0.10);
+    --shadow-xl: 0 16px 48px hsl(250 40% 50% / 0.12);
+  }
+
+  .dark {
+    /* Elegant Dark Lavender Theme */
+    --background: 250 35% 8%;
+    --foreground: 250 20% 95%;
+
+    --card: 250 30% 11%;
+    --card-foreground: 250 20% 95%;
+
+    --popover: 250 30% 12%;
+    --popover-foreground: 250 20% 95%;
+
+    /* Soft Lavender Primary */
+    --primary: 255 75% 65%;
+    --primary-foreground: 0 0% 100%;
+
+    /* Deep Lavender Secondary */
+    --secondary: 250 28% 16%;
+    --secondary-foreground: 255 25% 85%;
+
+    --muted: 250 25% 18%;
+    --muted-foreground: 250 15% 55%;
+
+    /* Hot Pink Accent */
+    --accent: 335 70% 58%;
+    --accent-foreground: 0 0% 100%;
+
+    /* Teal Success */
+    --success: 165 55% 48%;
+    --success-foreground: 0 0% 100%;
+
+    /* Amber Warning */
+    --warning: 40 85% 55%;
+    --warning-foreground: 40 90% 10%;
+
+    /* Rose Destructive */
+    --destructive: 350 60% 55%;
+    --destructive-foreground: 0 0% 100%;
+
+    --border: 250 25% 18%;
+    --input: 250 25% 18%;
+    --ring: 255 75% 65%;
+
+    /* Dark Sidebar - Lavender Tinted */
+    --sidebar-background: 250 35% 10%;
+    --sidebar-foreground: 250 20% 95%;
+    --sidebar-primary: 255 75% 65%;
+    --sidebar-primary-foreground: 0 0% 100%;
+    --sidebar-accent: 250 28% 15%;
+    --sidebar-accent-foreground: 255 25% 85%;
+    --sidebar-border: 250 25% 15%;
+    --sidebar-ring: 255 75% 65%;
+
+    /* Dark Unique Colors - Softer */
+    --purple: 265 70% 62%;
+    --pink: 330 75% 62%;
+    --cyan: 185 75% 52%;
+    --orange: 25 90% 58%;
+    --lime: 85 70% 50%;
+    --blue: 215 80% 58%;
   }
 }
 

@@ -106,17 +106,16 @@ const Wallet = () => {
         <div className="grid grid-cols-1 lg:grid-cols-5 gap-6">
           {/* Left Column - Balance & Stats */}
           <div className="lg:col-span-2 space-y-4">
-            {/* Premium Balance Card */}
-            <Card className="rounded-2xl border-2 overflow-hidden relative">
-              {/* Gradient background */}
-              <div className="absolute inset-0 bg-gradient-to-br from-primary/10 via-purple-500/10 to-pink-500/10" />
-              <div className="absolute top-0 right-0 w-32 h-32 bg-primary/10 rounded-full blur-3xl" />
-              <div className="absolute bottom-0 left-0 w-24 h-24 bg-purple-500/10 rounded-full blur-2xl" />
+            {/* Premium Balance Card - Soft Lavender */}
+            <Card className="rounded-2xl border-2 border-primary/20 overflow-hidden relative bg-gradient-to-br from-primary/5 via-purple/5 to-primary/10">
+              {/* Soft gradient background */}
+              <div className="absolute top-0 right-0 w-40 h-40 bg-primary/8 rounded-full blur-3xl" />
+              <div className="absolute bottom-0 left-0 w-32 h-32 bg-purple/8 rounded-full blur-2xl" />
               
               <CardContent className="relative p-6">
                 <div className="flex items-center gap-3 mb-5">
-                  <div className="p-2.5 rounded-xl bg-gradient-to-br from-primary to-purple-600 shadow-lg shadow-primary/25">
-                    <WalletIcon className="h-5 w-5 text-white" />
+                  <div className="p-2.5 rounded-xl bg-gradient-to-br from-primary/20 to-purple/20 border border-primary/20">
+                    <WalletIcon className="h-5 w-5 text-primary" />
                   </div>
                   <span className="text-sm font-medium text-muted-foreground">Available Balance</span>
                 </div>
@@ -135,7 +134,7 @@ const Wallet = () => {
                     trigger={
                       <Button 
                         variant="outline"
-                        className="flex-1 h-12 border-2 font-semibold text-base hover:bg-destructive/10 hover:border-destructive/50 hover:text-destructive transition-all"
+                        className="flex-1 h-12 border-2 font-semibold text-base hover:bg-destructive/10 hover:border-destructive/50 hover:text-destructive transition-all rounded-full"
                         disabled={!wallet || wallet.balance < 10}
                       >
                         <Minus className="h-4 w-4 mr-2" />
@@ -144,7 +143,7 @@ const Wallet = () => {
                     }
                   />
                   <Button 
-                    className="flex-1 h-12 font-semibold text-base bg-gradient-to-r from-primary to-purple-600 hover:opacity-90 transition-opacity shadow-lg shadow-primary/25"
+                    className="flex-1 h-12 font-semibold text-base bg-primary hover:bg-primary/90 transition-all shadow-lg shadow-primary/20 rounded-full"
                     onClick={() => document.getElementById('deposit-section')?.scrollIntoView({ behavior: 'smooth' })}
                   >
                     <Plus className="h-4 w-4 mr-2" />
@@ -154,12 +153,12 @@ const Wallet = () => {
               </CardContent>
             </Card>
 
-            {/* Enhanced Stats */}
+            {/* Enhanced Stats - Soft styling */}
             <div className="grid grid-cols-2 gap-3">
-              <Card className="rounded-xl border-2 hover:border-success/30 transition-colors group">
+              <Card className="rounded-xl border-2 border-success/20 bg-success/5 hover:border-success/40 transition-colors group">
                 <CardContent className="p-4">
                   <div className="flex items-center gap-2.5 mb-3">
-                    <div className="p-2 rounded-lg bg-success/10 group-hover:bg-success/20 transition-colors">
+                    <div className="p-2 rounded-lg bg-success/15 group-hover:bg-success/20 transition-colors">
                       <TrendingUp className="h-4 w-4 text-success" />
                     </div>
                     <span className="text-xs font-medium text-muted-foreground">Deposited</span>
@@ -174,10 +173,10 @@ const Wallet = () => {
                 </CardContent>
               </Card>
 
-              <Card className="rounded-xl border-2 hover:border-pink/30 transition-colors group">
+              <Card className="rounded-xl border-2 border-pink/20 bg-pink/5 hover:border-pink/40 transition-colors group">
                 <CardContent className="p-4">
                   <div className="flex items-center gap-2.5 mb-3">
-                    <div className="p-2 rounded-lg bg-pink/10 group-hover:bg-pink/20 transition-colors">
+                    <div className="p-2 rounded-lg bg-pink/15 group-hover:bg-pink/20 transition-colors">
                       <TrendingDown className="h-4 w-4 text-pink" />
                     </div>
                     <span className="text-xs font-medium text-muted-foreground">Spent</span>
@@ -193,8 +192,8 @@ const Wallet = () => {
               </Card>
             </div>
 
-            {/* Trust Indicators */}
-            <div className="flex items-center justify-center gap-6 p-4 rounded-xl bg-muted/30 border border-border/50">
+            {/* Trust Indicators - Soft lavender */}
+            <div className="flex items-center justify-center gap-6 p-4 rounded-xl bg-primary/5 border border-primary/10">
               <div className="flex items-center gap-2 text-xs text-muted-foreground">
                 <Shield className="w-3.5 h-3.5 text-success" />
                 <span>Secure</span>

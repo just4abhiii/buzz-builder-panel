@@ -86,22 +86,24 @@ export default function InlineDepositCard() {
   };
 
   return (
-    <Card className="rounded-2xl border-2 shadow-xl shadow-black/5">
+    <Card className="rounded-2xl border-2 border-primary/20 shadow-xl bg-gradient-to-br from-primary/5 to-card">
       <CardHeader className="pb-4">
         <div className="flex items-center justify-between">
           <CardTitle className="text-xl font-bold flex items-center gap-2">
-            <Wallet className="w-5 h-5 text-primary" />
+            <div className="p-2 rounded-lg bg-primary/15">
+              <Wallet className="w-5 h-5 text-primary" />
+            </div>
             Add Funds
           </CardTitle>
-          <Badge className="bg-success/10 text-success border border-success/20 px-3 py-1">
+          <Badge className="bg-success/15 text-success border border-success/20 px-3 py-1 rounded-full">
             0% Fee
           </Badge>
         </div>
       </CardHeader>
       
       <CardContent className="space-y-5">
-        {/* QR Code & Address */}
-        <div className="flex flex-col sm:flex-row gap-4 items-center p-4 bg-gradient-to-br from-muted/50 to-muted/30 rounded-xl border border-border/50">
+        {/* QR Code & Address - Soft lavender */}
+        <div className="flex flex-col sm:flex-row gap-4 items-center p-4 bg-gradient-to-br from-primary/8 via-primary/5 to-transparent rounded-xl border border-primary/15">
           <div className="flex-shrink-0 p-2 bg-white rounded-xl shadow-sm">
             <img 
               src={usdtBep20QR} 
@@ -130,11 +132,11 @@ export default function InlineDepositCard() {
           </div>
         </div>
 
-        {/* Instructions */}
-        <div className="p-3 bg-primary/5 rounded-xl border border-primary/10">
+        {/* Instructions - Soft styling */}
+        <div className="p-3 bg-primary/8 rounded-xl border border-primary/15">
           <ol className="text-xs text-muted-foreground space-y-1 list-decimal list-inside">
             <li>Scan QR or copy address above</li>
-            <li>Send USDT (min $1) via <strong>BNB Smart Chain only</strong></li>
+            <li>Send USDT (min $1) via <strong className="text-foreground">BNB Smart Chain only</strong></li>
             <li>Enter the exact amount you sent below</li>
             <li>Paste your Transaction Hash & click Verify</li>
           </ol>
@@ -181,9 +183,9 @@ export default function InlineDepositCard() {
           </p>
         </div>
 
-        {/* Verify Button */}
+        {/* Verify Button - Clean primary */}
         <Button 
-          className="w-full h-12 text-base font-bold bg-gradient-to-r from-primary via-purple-600 to-primary bg-[length:200%_100%] hover:bg-[position:100%_0] transition-all duration-500 rounded-xl shadow-lg shadow-primary/25"
+          className="w-full h-12 text-base font-bold bg-primary hover:bg-primary/90 transition-all rounded-full shadow-lg shadow-primary/20"
           onClick={handleVerification}
           disabled={isSubmitting || !amount || parseFloat(amount) < 1 || !txHash.trim()}
         >
@@ -201,7 +203,7 @@ export default function InlineDepositCard() {
         </Button>
         
         {/* Auto verification badge */}
-        <div className="flex items-center justify-center gap-2 p-2 bg-success/5 rounded-lg border border-success/10">
+        <div className="flex items-center justify-center gap-2 p-2 bg-success/10 rounded-full border border-success/15">
           <ShieldCheck className="w-3.5 h-3.5 text-success" />
           <span className="text-xs text-success font-medium">
             Amount auto-verified from blockchain • Mismatch = No credit

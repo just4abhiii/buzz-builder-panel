@@ -204,14 +204,14 @@ const NewOrder = () => {
   return (
     <DashboardLayout>
       <div className="max-w-4xl mx-auto pb-8 px-4">
-        {/* Search Bar */}
+        {/* Search Bar - Soft lavender */}
         <div className="relative mb-6">
           <Search className="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-muted-foreground" />
           <Input
             placeholder="Search services..."
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
-            className="pl-12 h-12 bg-card border-border rounded-full text-base shadow-sm"
+            className="pl-12 h-12 bg-primary/5 border-2 border-primary/15 rounded-full text-base shadow-sm focus:border-primary/40"
           />
 
           <ServiceSearchAutocomplete
@@ -237,7 +237,7 @@ const NewOrder = () => {
               <span className="w-2.5 h-2.5 rounded-full bg-primary"></span>
               Category
             </Label>
-            <div className="bg-card rounded-xl border border-border shadow-sm">
+            <div className="bg-primary/5 rounded-xl border-2 border-primary/15 shadow-sm">
               <Select value={selectedCategory} onValueChange={setSelectedCategory}>
                 <SelectTrigger className="h-12 border-0 bg-transparent rounded-xl px-4">
                   <SelectValue placeholder="All Categories" />
@@ -263,7 +263,7 @@ const NewOrder = () => {
               <span className="w-2.5 h-2.5 rounded-full bg-primary"></span>
               Service
             </Label>
-            <div className="bg-card rounded-xl border border-border shadow-sm">
+            <div className="bg-primary/5 rounded-xl border-2 border-primary/15 shadow-sm">
               <Select
                 value={selectedService}
                 onValueChange={(val) => {
@@ -321,13 +321,13 @@ const NewOrder = () => {
                 Description
               </Label>
               
-              <div className="bg-card rounded-xl border border-border shadow-sm p-4 space-y-3">
+              <div className="bg-primary/5 rounded-xl border-2 border-primary/15 shadow-sm p-4 space-y-3">
                 {/* Specs Grid - 2 rows of 3 */}
                 <div className="grid grid-cols-3 gap-3">
                   {/* Start Time */}
-                  <div className="flex flex-col items-center text-center p-3 bg-muted/30 rounded-xl">
-                    <div className="w-10 h-10 rounded-full bg-sky-100 flex items-center justify-center mb-2">
-                      <Clock className="w-5 h-5 text-sky-500" />
+                  <div className="flex flex-col items-center text-center p-3 bg-primary/8 rounded-xl">
+                    <div className="w-10 h-10 rounded-full bg-cyan/15 flex items-center justify-center mb-2">
+                      <Clock className="w-5 h-5 text-cyan" />
                     </div>
                     <span className="text-[10px] text-muted-foreground uppercase font-semibold tracking-wide">Start Time</span>
                     <span className="text-sm font-extrabold text-foreground tracking-tight">
@@ -336,18 +336,18 @@ const NewOrder = () => {
                   </div>
                   
                   {/* Speed */}
-                  <div className="flex flex-col items-center text-center p-3 bg-muted/30 rounded-xl">
-                    <div className="w-10 h-10 rounded-full bg-amber-100 flex items-center justify-center mb-2">
-                      <Zap className="w-5 h-5 text-amber-500" />
+                  <div className="flex flex-col items-center text-center p-3 bg-primary/8 rounded-xl">
+                    <div className="w-10 h-10 rounded-full bg-warning/15 flex items-center justify-center mb-2">
+                      <Zap className="w-5 h-5 text-warning" />
                     </div>
                     <span className="text-[10px] text-muted-foreground uppercase font-semibold tracking-wide">Speed</span>
                     <span className="text-sm font-extrabold text-foreground tracking-tight">{getSpeedText()}</span>
                   </div>
                   
                   {/* Refill */}
-                  <div className="flex flex-col items-center text-center p-3 bg-muted/30 rounded-xl">
-                    <div className="w-10 h-10 rounded-full bg-sky-100 flex items-center justify-center mb-2">
-                      <RefreshCw className="w-5 h-5 text-sky-500" />
+                  <div className="flex flex-col items-center text-center p-3 bg-primary/8 rounded-xl">
+                    <div className="w-10 h-10 rounded-full bg-success/15 flex items-center justify-center mb-2">
+                      <RefreshCw className="w-5 h-5 text-success" />
                     </div>
                     <span className="text-[10px] text-muted-foreground uppercase font-semibold tracking-wide">Refill</span>
                     <span className="text-sm font-extrabold text-foreground tracking-tight">LIFETIME</span>
@@ -356,27 +356,27 @@ const NewOrder = () => {
 
                 <div className="grid grid-cols-3 gap-3">
                   {/* Cancel */}
-                  <div className="flex flex-col items-center text-center p-3 bg-muted/30 rounded-xl">
-                    <div className="w-10 h-10 rounded-full bg-sky-100 flex items-center justify-center mb-2">
-                      <XCircle className="w-5 h-5 text-sky-500" />
+                  <div className="flex flex-col items-center text-center p-3 bg-primary/8 rounded-xl">
+                    <div className="w-10 h-10 rounded-full bg-blue/15 flex items-center justify-center mb-2">
+                      <XCircle className="w-5 h-5 text-blue" />
                     </div>
                     <span className="text-[10px] text-muted-foreground uppercase font-semibold tracking-wide">Cancel</span>
                     <span className="text-sm font-extrabold text-foreground tracking-tight">YES</span>
                   </div>
                   
                   {/* Drop */}
-                  <div className="flex flex-col items-center text-center p-3 bg-muted/30 rounded-xl">
-                    <div className="w-10 h-10 rounded-full bg-sky-100 flex items-center justify-center mb-2">
-                      <TrendingDown className="w-5 h-5 text-sky-500" />
+                  <div className="flex flex-col items-center text-center p-3 bg-primary/8 rounded-xl">
+                    <div className="w-10 h-10 rounded-full bg-purple/15 flex items-center justify-center mb-2">
+                      <TrendingDown className="w-5 h-5 text-purple" />
                     </div>
                     <span className="text-[10px] text-muted-foreground uppercase font-semibold tracking-wide">Drop</span>
                     <span className="text-sm font-extrabold text-foreground tracking-tight">NON-DROP</span>
                   </div>
                   
                   {/* Quality */}
-                  <div className="flex flex-col items-center text-center p-3 bg-muted/30 rounded-xl">
-                    <div className="w-10 h-10 rounded-full bg-amber-100 flex items-center justify-center mb-2">
-                      <Star className="w-5 h-5 text-amber-500" />
+                  <div className="flex flex-col items-center text-center p-3 bg-primary/8 rounded-xl">
+                    <div className="w-10 h-10 rounded-full bg-warning/15 flex items-center justify-center mb-2">
+                      <Star className="w-5 h-5 text-warning" />
                     </div>
                     <span className="text-[10px] text-muted-foreground uppercase font-semibold tracking-wide">Quality</span>
                     <span className="text-sm font-extrabold text-foreground tracking-tight">{getQualityText()}</span>

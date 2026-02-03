@@ -23,13 +23,13 @@ const WelcomeHeader = () => {
         <h1 className="text-xl font-bold text-foreground">{userName}</h1>
       </div>
 
-      {/* Stats Cards */}
+      {/* Stats Cards - Soft Lavender */}
       <div className="grid grid-cols-2 gap-3">
         <button
           onClick={() => navigate("/wallet")}
-          className="flex items-center gap-3 p-4 rounded-xl bg-card border border-border hover:border-primary/50 text-left"
+          className="flex items-center gap-3 p-4 rounded-xl bg-gradient-to-br from-primary/10 to-primary/5 border border-primary/20 hover:border-primary/40 text-left transition-all"
         >
-          <div className="w-10 h-10 rounded-lg bg-primary/10 flex items-center justify-center">
+          <div className="w-10 h-10 rounded-lg bg-primary/15 flex items-center justify-center">
             <Wallet className="w-5 h-5 text-primary" />
           </div>
           <div>
@@ -40,9 +40,9 @@ const WelcomeHeader = () => {
 
         <button
           onClick={() => navigate("/orders")}
-          className="flex items-center gap-3 p-4 rounded-xl bg-card border border-border hover:border-primary/50 text-left"
+          className="flex items-center gap-3 p-4 rounded-xl bg-gradient-to-br from-accent/10 to-accent/5 border border-accent/20 hover:border-accent/40 text-left transition-all"
         >
-          <div className="w-10 h-10 rounded-lg bg-accent/10 flex items-center justify-center">
+          <div className="w-10 h-10 rounded-lg bg-accent/15 flex items-center justify-center">
             <Package className="w-5 h-5 text-accent" />
           </div>
           <div>

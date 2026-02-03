@@ -215,24 +215,24 @@ const QuickDripFeed = () => {
   return (
     <DashboardLayout>
       <div className="max-w-2xl mx-auto space-y-4 pb-6">
-        {/* Hero Header */}
+        {/* Hero Header - Soft Lavender */}
         <div 
-          className="relative overflow-hidden rounded-2xl p-5 sm:p-8 text-center bg-slate-900"
+          className="relative overflow-hidden rounded-2xl p-5 sm:p-8 text-center bg-gradient-to-br from-primary/15 via-primary/10 to-purple/10 border border-primary/20"
         >
-          <Sparkles className="absolute top-4 right-4 w-5 h-5 text-white/40 animate-pulse" />
+          <Sparkles className="absolute top-4 right-4 w-5 h-5 text-primary/50 animate-pulse" />
           <div className="relative z-10 space-y-2">
-            <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-white/20 backdrop-blur-sm text-white border border-white/30">
+            <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-primary/20 border border-primary/30 text-primary">
               <Rocket className="w-4 h-4" />
               <span className="text-sm font-semibold">Quick Drip-Feed</span>
             </div>
-            <h1 className="text-2xl sm:text-3xl font-bold text-white">Natural Delivery 🚀</h1>
-            <p className="text-white/80 text-sm">Gradual growth, maximum engagement</p>
+            <h1 className="text-2xl sm:text-3xl font-bold text-foreground">Natural Delivery 🚀</h1>
+            <p className="text-muted-foreground text-sm">Gradual growth, maximum engagement</p>
           </div>
         </div>
 
-        {/* Main Card */}
-        <Card className="border-2 border-primary/20 shadow-xl overflow-hidden">
-          <div className="h-1.5 w-full" style={{ background: 'var(--gradient-primary)' }} />
+        {/* Main Card - Soft styling */}
+        <Card className="border-2 border-primary/20 shadow-xl overflow-hidden bg-card">
+          <div className="h-1.5 w-full bg-gradient-to-r from-primary via-purple to-primary" />
           
           <CardContent className="p-4 sm:p-6 space-y-4">
             {/* Step 1: Service Select - First */}
