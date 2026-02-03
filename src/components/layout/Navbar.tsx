@@ -90,7 +90,7 @@ const Navbar = () => {
 
           {/* Mobile Menu Button - Enhanced */}
           <button
-            className="md:hidden ml-auto p-3 rounded-xl bg-primary/10 hover:bg-primary/15 border border-primary/20 transition-colors touch-manipulation"
+            className="md:hidden ml-auto p-3 rounded-xl bg-primary/10 hover:bg-primary/15 border border-primary/20 transition-colors touch-manipulation min-w-[48px] min-h-[48px] flex items-center justify-center"
             onClick={() => setIsOpen(!isOpen)}
             aria-label="Toggle menu"
           >
@@ -98,7 +98,7 @@ const Navbar = () => {
               animate={{ rotate: isOpen ? 90 : 0 }}
               transition={{ duration: 0.2 }}
             >
-              {isOpen ? <X className="w-5 h-5 text-primary" /> : <Menu className="w-5 h-5 text-primary" />}
+              {isOpen ? <X className="w-7 h-7 text-primary" /> : <Menu className="w-7 h-7 text-primary" />}
             </motion.div>
           </button>
         </div>
