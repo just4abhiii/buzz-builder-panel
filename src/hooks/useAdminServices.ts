@@ -16,6 +16,10 @@ export interface AdminService {
   is_active: boolean | null;
   provider_id: string | null;
   provider_service_id: string | null;
+  start_time: string | null;
+  refill: string | null;
+  cancel_allowed: string | null;
+  drop_type: string | null;
   created_at: string;
   updated_at: string;
 }
@@ -33,6 +37,10 @@ export interface CreateServiceInput {
   is_active?: boolean;
   provider_id?: string;
   provider_service_id?: string;
+  start_time?: string;
+  refill?: string;
+  cancel_allowed?: string;
+  drop_type?: string;
 }
 
 export interface UpdateServiceInput extends Partial<CreateServiceInput> {
@@ -76,6 +84,10 @@ export const useCreateService = () => {
           is_active: input.is_active ?? true,
           provider_id: input.provider_id,
           provider_service_id: input.provider_service_id,
+          start_time: input.start_time || "0-1 HR",
+          refill: input.refill || "No Refill",
+          cancel_allowed: input.cancel_allowed || "No",
+          drop_type: input.drop_type || "Non-Drop",
         })
         .select()
         .single();

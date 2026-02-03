@@ -513,10 +513,12 @@ export type Database = {
       }
       services: {
         Row: {
+          cancel_allowed: string | null
           category: string
           created_at: string
           description: string | null
           drip_feed_enabled: boolean | null
+          drop_type: string | null
           id: string
           is_active: boolean | null
           max_quantity: number
@@ -526,14 +528,18 @@ export type Database = {
           provider_id: string | null
           provider_service_id: string | null
           quality: string | null
+          refill: string | null
           speed: string | null
+          start_time: string | null
           updated_at: string
         }
         Insert: {
+          cancel_allowed?: string | null
           category: string
           created_at?: string
           description?: string | null
           drip_feed_enabled?: boolean | null
+          drop_type?: string | null
           id?: string
           is_active?: boolean | null
           max_quantity?: number
@@ -543,14 +549,18 @@ export type Database = {
           provider_id?: string | null
           provider_service_id?: string | null
           quality?: string | null
+          refill?: string | null
           speed?: string | null
+          start_time?: string | null
           updated_at?: string
         }
         Update: {
+          cancel_allowed?: string | null
           category?: string
           created_at?: string
           description?: string | null
           drip_feed_enabled?: boolean | null
+          drop_type?: string | null
           id?: string
           is_active?: boolean | null
           max_quantity?: number
@@ -560,7 +570,9 @@ export type Database = {
           provider_id?: string | null
           provider_service_id?: string | null
           quality?: string | null
+          refill?: string | null
           speed?: string | null
+          start_time?: string | null
           updated_at?: string
         }
         Relationships: [
