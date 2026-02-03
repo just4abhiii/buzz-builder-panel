@@ -462,15 +462,15 @@ const NewOrder = () => {
 
           {/* Want Natural Delivery Banner */}
           <div 
-            className="rounded-xl p-4 flex items-center justify-between cursor-pointer gradient-indigo-purple"
+            className="rounded-2xl p-4 flex items-center justify-between cursor-pointer bg-gradient-to-r from-primary via-purple to-pink border border-primary/20 shadow-lg shadow-primary/20 hover:shadow-xl hover:shadow-primary/25 transition-all duration-300"
             onClick={() => navigate("/quick-drip")}
           >
             <div className="flex items-center gap-3">
-              <div className="w-10 h-10 rounded-full bg-white/20 flex items-center justify-center">
+              <div className="w-10 h-10 rounded-full bg-white/20 backdrop-blur-sm flex items-center justify-center">
                 <Zap className="w-5 h-5 text-white" />
               </div>
               <div>
-                <p className="text-white font-semibold text-sm">Want Natural Delivery?</p>
+                <p className="text-white font-bold text-sm">Want Natural Delivery?</p>
                 <p className="text-white/80 text-xs">Use Quick Drip-Feed for gradual, natural growth</p>
               </div>
             </div>
@@ -480,21 +480,21 @@ const NewOrder = () => {
 
         {/* Bottom Order Bar - Scrolls with content */}
         <div 
-          className="flex items-center justify-between h-14 px-6 rounded-xl mt-5 gradient-indigo-purple"
+          className="flex items-center justify-between h-16 px-6 rounded-2xl mt-5 bg-gradient-to-r from-primary via-purple to-pink shadow-lg shadow-primary/20"
         >
           {/* Total Section */}
           <div className="flex-shrink-0">
-            <p className="text-xs text-white/90 font-medium uppercase tracking-wide">Total</p>
-            <p className="text-lg font-bold text-white">{formatCurrency(totalPrice)}</p>
+            <p className="text-[10px] text-white/80 font-semibold uppercase tracking-wider">Total</p>
+            <p className="text-xl font-bold text-white">{formatCurrency(totalPrice)}</p>
           </div>
 
           {/* Order Button */}
           <div className="flex items-center gap-3 flex-shrink-0">
-            <span className="text-white/60">—</span>
+            <span className="text-white/40">—</span>
             <Button 
               onClick={() => handleSubmit()}
               disabled={createOrder.isPending || !hasSufficientFunds || !service || !link || !quantity}
-              className="bg-white/15 hover:bg-white/25 text-white font-semibold px-5 h-9 rounded-lg text-sm gap-1.5 disabled:opacity-50 min-w-[130px] border border-white/20"
+              className="bg-white/20 hover:bg-white/30 text-white font-bold px-6 h-10 rounded-full text-sm gap-2 disabled:opacity-50 min-w-[140px] border border-white/30 backdrop-blur-sm shadow-lg"
             >
               {createOrder.isPending ? (
                 <Loader2 className="w-4 h-4 animate-spin" />
