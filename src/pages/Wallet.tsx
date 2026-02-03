@@ -211,8 +211,10 @@ const Wallet = () => {
 
           {/* Right Column - Deposit & Transactions */}
           <div id="deposit-section" className="lg:col-span-3 space-y-6">
-            {/* Inline Deposit Card */}
-            <InlineDepositCard />
+            {/* Inline Deposit Card - Full Width */}
+            <div className="w-full">
+              <InlineDepositCard />
+            </div>
 
             {/* Premium Transactions */}
             <Card className="rounded-2xl border-2 shadow-xl shadow-black/5">
