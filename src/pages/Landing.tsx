@@ -4,7 +4,6 @@ import { ArrowRight, Check, Instagram, Youtube, Send, Facebook, Twitter, Music2,
 import { BRAND_NAME } from "@/lib/brand";
 import { useAuth } from "@/contexts/AuthContext";
 import Navbar from "@/components/layout/Navbar";
-import logoIcon from "@/assets/logo-icon.png";
 
 const Landing = () => {
   const { user, loading } = useAuth();
@@ -220,7 +219,7 @@ const Landing = () => {
       <footer className="py-8 sm:py-12 px-5 border-t border-gray-200/50">
         <div className="max-w-5xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-5 sm:gap-6">
           <div className="flex items-center gap-2.5">
-            <img src={logoIcon} alt={BRAND_NAME} className="w-8 h-8 sm:w-9 sm:h-9 rounded-lg" />
+            <img src="/favicon.png" alt={BRAND_NAME} className="w-8 h-8 sm:w-9 sm:h-9" />
             <span className="font-bold text-lg" style={{ color: '#0F1225' }}>{BRAND_NAME}</span>
           </div>
           

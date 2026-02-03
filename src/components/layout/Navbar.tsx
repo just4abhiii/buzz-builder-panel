@@ -1,10 +1,8 @@
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import { Button } from "@/components/ui/button";
-import { Menu, X, ChevronRight, User, LogOut, Settings, Wallet } from "lucide-react";
+import { ChevronRight, LogOut, Settings, Wallet, Menu } from "lucide-react";
 import { useState, useEffect } from "react";
-import { motion, AnimatePresence } from "framer-motion";
 import { BRAND_NAME } from "@/lib/brand";
-import logoIcon from "@/assets/logo-icon.png";
 import { useAuth } from "@/contexts/AuthContext";
 import {
   DropdownMenu,
@@ -49,208 +47,217 @@ const Navbar = () => {
     setIsOpen(false);
   }, [location.pathname]);
 
-  return (
-    <nav 
-      className={`fixed top-0 left-0 right-0 z-50 transition-all duration-300 ${
-        scrolled 
-          ? 'bg-white/95 backdrop-blur-xl border-b border-[#5B4BFF]/10 shadow-lg shadow-[#5B4BFF]/5' 
-          : 'bg-white/60 backdrop-blur-sm'
-      }`}
-    >
-      <div className="container mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="flex items-center justify-between h-16 sm:h-[72px]">
-          {/* Logo */}
-          <Link to="/" className="flex items-center gap-2.5 group shrink-0">
-            <div className="w-10 h-10 sm:w-11 sm:h-11 rounded-xl overflow-hidden bg-gradient-to-br from-[#5B4BFF] to-[#7B6CFF] p-[2px] shadow-lg shadow-[#5B4BFF]/30 group-hover:shadow-xl group-hover:shadow-[#5B4BFF]/40 transition-all">
-              <div className="w-full h-full rounded-[10px] overflow-hidden bg-white">
-                <img src={logoIcon} alt={BRAND_NAME} className="w-full h-full object-cover" />
-              </div>
-            </div>
-            <span className="text-lg sm:text-xl font-bold bg-gradient-to-r from-[#0F1225] to-[#3D4167] bg-clip-text text-transparent">{BRAND_NAME}</span>
-          </Link>
+  // Close menu when clicking outside
+  useEffect(() => {
+    if (isOpen) {
+      document.body.style.overflow = 'hidden';
+    } else {
+      document.body.style.overflow = '';
+    }
+    return () => {
+      document.body.style.overflow = '';
+    };
+  }, [isOpen]);
 
-          {/* Desktop Navigation - Centered */}
-          <div className="hidden md:flex items-center justify-center flex-1 gap-14">
+  return (
+    <>
+      <nav 
+        className={`fixed top-0 left-0 right-0 z-50 transition-all duration-300 ${
+          scrolled || isOpen
+            ? 'bg-white border-b border-gray-100 shadow-sm' 
+            : 'bg-white/80 backdrop-blur-sm'
+        }`}
+      >
+        <div className="container mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="flex items-center justify-between h-16 sm:h-[72px]">
+            {/* Logo */}
+            <Link to="/" className="flex items-center gap-2.5 shrink-0">
+              <img 
+                src="/favicon.png" 
+                alt={BRAND_NAME} 
+                className="w-9 h-9 sm:w-10 sm:h-10" 
+              />
+              <span className="text-lg sm:text-xl font-bold" style={{ color: '#0F1225' }}>{BRAND_NAME}</span>
+            </Link>
+
+            {/* Desktop Navigation - Centered */}
+            <div className="hidden md:flex items-center justify-center flex-1 gap-14">
+              {navLinks.map((link) => (
+                <Link
+                  key={link.href}
+                  to={link.href}
+                  className={`relative py-2 text-base font-semibold transition-colors ${
+                    isActive(link.href) 
+                      ? "text-[#5B4BFF]" 
+                      : "text-[#6B6F8D] hover:text-[#5B4BFF]"
+                  }`}
+                >
+                  {link.label}
+                  {isActive(link.href) && (
+                    <div className="absolute -bottom-0.5 left-0 right-0 h-0.5 rounded-full bg-gradient-to-r from-[#5B4BFF] to-[#7B6CFF]" />
+                  )}
+                </Link>
+              ))}
+            </div>
+
+            {/* Desktop Actions */}
+            <div className="hidden md:flex items-center gap-5 shrink-0">
+              {user ? (
+                <>
+                  <Button size="default" asChild className="rounded-xl px-6 h-11 shadow-lg shadow-[#5B4BFF]/25 bg-gradient-to-r from-[#5B4BFF] to-[#7B6CFF] hover:opacity-95">
+                    <Link to="/order" className="gap-2 font-semibold text-[15px]">
+                      Dashboard
+                      <ChevronRight className="w-4 h-4" />
+                    </Link>
+                  </Button>
+                  <DropdownMenu>
+                    <DropdownMenuTrigger asChild>
+                      <Button variant="ghost" size="icon" className="h-10 w-10 rounded-full border border-[#5B4BFF]/20 hover:bg-[#5B4BFF]/10">
+                        <Menu className="w-5 h-5 text-[#0F1225]" />
+                      </Button>
+                    </DropdownMenuTrigger>
+                    <DropdownMenuContent align="end" className="w-56">
+                      <div className="px-3 py-2">
+                        <p className="text-sm font-medium truncate">{user?.email}</p>
+                      </div>
+                      <DropdownMenuSeparator />
+                      <DropdownMenuItem onClick={() => navigate("/wallet")}>
+                        <Wallet className="w-4 h-4 mr-2" />
+                        Wallet
+                      </DropdownMenuItem>
+                      <DropdownMenuItem onClick={() => navigate("/settings")}>
+                        <Settings className="w-4 h-4 mr-2" />
+                        Settings
+                      </DropdownMenuItem>
+                      <DropdownMenuSeparator />
+                      <DropdownMenuItem onClick={handleSignOut} className="text-destructive focus:text-destructive">
+                        <LogOut className="w-4 h-4 mr-2" />
+                        Sign Out
+                      </DropdownMenuItem>
+                    </DropdownMenuContent>
+                  </DropdownMenu>
+                </>
+              ) : (
+                <>
+                  <Link to="/login" className="text-[15px] font-semibold text-[#6B6F8D] hover:text-[#5B4BFF] transition-colors">
+                    Sign In
+                  </Link>
+                  <Button size="default" asChild className="rounded-xl px-6 h-11 shadow-lg shadow-[#5B4BFF]/25 bg-gradient-to-r from-[#5B4BFF] to-[#7B6CFF] hover:opacity-95">
+                    <Link to="/register" className="gap-2 font-semibold text-[15px]">
+                      Get Started
+                      <ChevronRight className="w-4 h-4" />
+                    </Link>
+                  </Button>
+                </>
+              )}
+            </div>
+
+            {/* Mobile Menu Button */}
+            <button
+              className={`md:hidden p-2.5 rounded-xl border transition-all duration-200 active:scale-95 min-w-[44px] min-h-[44px] flex flex-col items-center justify-center gap-[5px] ${
+                isOpen 
+                  ? 'bg-[#5B4BFF] border-[#5B4BFF]' 
+                  : 'bg-white border-gray-200 shadow-sm'
+              }`}
+              onClick={() => setIsOpen(!isOpen)}
+              aria-label="Toggle menu"
+            >
+              <span 
+                className={`block w-5 h-[2px] rounded-full transition-all duration-200 ${isOpen ? 'bg-white rotate-45 translate-y-[7px]' : 'bg-[#0F1225]'}`}
+              />
+              <span 
+                className={`block w-5 h-[2px] rounded-full transition-all duration-200 ${isOpen ? 'opacity-0' : 'bg-[#0F1225]'}`}
+              />
+              <span 
+                className={`block w-5 h-[2px] rounded-full transition-all duration-200 ${isOpen ? 'bg-white -rotate-45 -translate-y-[7px]' : 'bg-[#0F1225]'}`}
+              />
+            </button>
+          </div>
+        </div>
+      </nav>
+
+      {/* Mobile Menu Overlay */}
+      {isOpen && (
+        <div 
+          className="fixed inset-0 bg-black/20 z-40 md:hidden"
+          onClick={() => setIsOpen(false)}
+        />
+      )}
+
+      {/* Mobile Navigation Dropdown */}
+      <div 
+        className={`fixed left-0 right-0 top-16 z-50 md:hidden transition-all duration-300 ${
+          isOpen ? 'opacity-100 translate-y-0' : 'opacity-0 -translate-y-4 pointer-events-none'
+        }`}
+      >
+        <div className="bg-white border-b border-gray-100 shadow-xl mx-4 rounded-2xl overflow-hidden">
+          <div className="p-4 space-y-2">
             {navLinks.map((link) => (
               <Link
                 key={link.href}
                 to={link.href}
-                className={`relative py-2 text-base font-semibold transition-all duration-300 ${
-                  isActive(link.href) 
-                    ? "text-primary" 
-                    : "text-foreground/70 hover:text-primary"
+                className={`flex items-center justify-between px-4 py-3 rounded-xl text-base font-semibold transition-colors ${
+                  isActive(link.href)
+                    ? "bg-[#5B4BFF]/10 text-[#5B4BFF]"
+                    : "text-[#0F1225] hover:bg-gray-50 active:bg-gray-100"
                 }`}
+                onClick={() => setIsOpen(false)}
               >
                 {link.label}
-                {isActive(link.href) && (
-                  <motion.div
-                    layoutId="navbar-indicator"
-                    className="absolute -bottom-0.5 left-0 right-0 h-0.5 rounded-full bg-gradient-to-r from-primary via-purple to-pink"
-                  />
-                )}
+                <ChevronRight className="w-4 h-4 opacity-40" />
               </Link>
             ))}
-          </div>
-
-          {/* Desktop Actions */}
-          <div className="hidden md:flex items-center gap-5 shrink-0">
-            {user ? (
-              <>
-                <Button size="default" asChild className="rounded-full px-6 h-11 shadow-lg shadow-primary/25 bg-gradient-to-r from-primary to-purple hover:opacity-90">
-                  <Link to="/order" className="gap-2 font-semibold text-[15px]">
-                    Dashboard
-                    <ChevronRight className="w-4 h-4" />
-                  </Link>
-                </Button>
-                <DropdownMenu>
-                  <DropdownMenuTrigger asChild>
-                    <Button variant="ghost" size="icon" className="h-10 w-10 rounded-full border border-primary/20 hover:bg-primary/10">
-                      <Menu className="w-5 h-5 text-foreground" />
-                    </Button>
-                  </DropdownMenuTrigger>
-                  <DropdownMenuContent align="end" className="w-56">
-                    <div className="px-3 py-2">
-                      <p className="text-sm font-medium truncate">{user?.email}</p>
-                    </div>
-                    <DropdownMenuSeparator />
-                    <DropdownMenuItem onClick={() => navigate("/wallet")}>
-                      <Wallet className="w-4 h-4 mr-2" />
-                      Wallet
-                    </DropdownMenuItem>
-                    <DropdownMenuItem onClick={() => navigate("/settings")}>
-                      <Settings className="w-4 h-4 mr-2" />
-                      Settings
-                    </DropdownMenuItem>
-                    <DropdownMenuSeparator />
-                    <DropdownMenuItem onClick={handleSignOut} className="text-destructive focus:text-destructive">
-                      <LogOut className="w-4 h-4 mr-2" />
-                      Sign Out
-                    </DropdownMenuItem>
-                  </DropdownMenuContent>
-                </DropdownMenu>
-              </>
-            ) : (
-              <>
-                <Link to="/login" className="text-[15px] font-semibold text-foreground/80 hover:text-primary transition-colors">
-                  Sign In
-                </Link>
-                <Button size="default" asChild className="rounded-full px-6 h-11 shadow-lg shadow-primary/25 bg-gradient-to-r from-primary to-purple hover:opacity-90">
-                  <Link to="/register" className="gap-2 font-semibold text-[15px]">
-                    Get Started
-                    <ChevronRight className="w-4 h-4" />
-                  </Link>
-                </Button>
-              </>
-            )}
-          </div>
-
-          {/* Mobile Menu Button - Stylish */}
-          <button
-            className="md:hidden p-3 rounded-xl bg-gradient-to-br from-[#5B4BFF]/10 to-[#7B6CFF]/5 border border-[#5B4BFF]/20 hover:border-[#5B4BFF]/40 shadow-md hover:shadow-lg transition-all duration-200 active:scale-95 min-w-[48px] min-h-[48px] flex flex-col items-center justify-center gap-[5px]"
-            onClick={() => setIsOpen(!isOpen)}
-            aria-label="Toggle menu"
-          >
-            <motion.span
-              className="block w-5 h-[2.5px] bg-gradient-to-r from-[#5B4BFF] to-[#7B6CFF] rounded-full origin-center"
-              animate={isOpen ? { rotate: 45, y: 7.5 } : { rotate: 0, y: 0 }}
-              transition={{ duration: 0.2 }}
-            />
-            <motion.span
-              className="block w-5 h-[2.5px] bg-gradient-to-r from-[#5B4BFF] to-[#7B6CFF] rounded-full"
-              animate={isOpen ? { opacity: 0, x: 10 } : { opacity: 1, x: 0 }}
-              transition={{ duration: 0.15 }}
-            />
-            <motion.span
-              className="block w-5 h-[2.5px] bg-gradient-to-r from-[#5B4BFF] to-[#7B6CFF] rounded-full origin-center"
-              animate={isOpen ? { rotate: -45, y: -7.5 } : { rotate: 0, y: 0 }}
-              transition={{ duration: 0.2 }}
-            />
-          </button>
-        </div>
-
-        {/* Mobile Navigation - Enhanced */}
-        <AnimatePresence>
-          {isOpen && (
-            <motion.div
-              initial={{ opacity: 0, height: 0 }}
-              animate={{ opacity: 1, height: "auto" }}
-              exit={{ opacity: 0, height: 0 }}
-              transition={{ duration: 0.3 }}
-              className="md:hidden overflow-hidden absolute left-0 right-0 top-full bg-card/98 backdrop-blur-xl border-b border-primary/10 shadow-xl z-50"
-            >
-              <div className="container mx-auto px-4 py-5 space-y-1.5">
-                {navLinks.map((link, idx) => (
-                  <motion.div
-                    key={link.href}
-                    initial={{ opacity: 0, x: -20 }}
-                    animate={{ opacity: 1, x: 0 }}
-                    transition={{ delay: idx * 0.05 }}
-                  >
-                    <Link
-                      to={link.href}
-                      className={`flex items-center justify-between px-5 py-3.5 rounded-xl text-base font-semibold transition-colors touch-manipulation ${
-                        isActive(link.href)
-                          ? "bg-primary/10 text-primary border border-primary/20"
-                          : "text-foreground hover:bg-primary/5 active:bg-primary/10"
-                      }`}
-                      onClick={() => setIsOpen(false)}
-                    >
-                      {link.label}
-                      <ChevronRight className="w-4 h-4 opacity-50" />
+            
+            <div className="pt-4 mt-2 border-t border-gray-100 space-y-2">
+              {user ? (
+                <>
+                  <Button className="w-full h-12 text-base justify-center shadow-lg rounded-xl bg-gradient-to-r from-[#5B4BFF] to-[#7B6CFF]" asChild>
+                    <Link to="/order" className="gap-2" onClick={() => setIsOpen(false)}>
+                      Dashboard
+                      <ChevronRight className="w-4 h-4" />
                     </Link>
-                  </motion.div>
-                ))}
-                
-                <div className="pt-5 mt-3 border-t border-primary/10 space-y-3 px-1">
-                  {user ? (
-                    <>
-                      <Button className="w-full h-13 text-base justify-center shadow-xl rounded-xl bg-gradient-to-r from-primary to-purple" asChild>
-                        <Link to="/order" className="gap-2">
-                          Dashboard
-                          <ChevronRight className="w-4 h-4" />
-                        </Link>
-                      </Button>
-                      <Button variant="outline" className="w-full h-13 text-base justify-center border border-primary/20 rounded-xl hover:bg-primary/5" asChild>
-                        <Link to="/wallet">
-                          <Wallet className="w-4 h-4 mr-2" />
-                          Wallet
-                        </Link>
-                      </Button>
-                      <Button variant="outline" className="w-full h-13 text-base justify-center border border-primary/20 rounded-xl hover:bg-primary/5" asChild>
-                        <Link to="/settings">
-                          <Settings className="w-4 h-4 mr-2" />
-                          Settings
-                        </Link>
-                      </Button>
-                      <Button 
-                        variant="outline" 
-                        className="w-full h-13 text-base justify-center border border-destructive/20 rounded-xl text-destructive hover:bg-destructive/5"
-                        onClick={handleSignOut}
-                      >
-                        <LogOut className="w-4 h-4 mr-2" />
-                        Sign Out
-                      </Button>
-                    </>
-                  ) : (
-                    <>
-                      <Button variant="outline" className="w-full h-13 text-base justify-center border border-primary/20 rounded-xl hover:bg-primary/5" asChild>
-                        <Link to="/login">Sign In</Link>
-                      </Button>
-                      <Button className="w-full h-13 text-base justify-center shadow-xl rounded-xl bg-gradient-to-r from-primary to-purple" asChild>
-                        <Link to="/register" className="gap-2">
-                          Get Started Free
-                          <ChevronRight className="w-4 h-4" />
-                        </Link>
-                      </Button>
-                    </>
-                  )}
-                </div>
-              </div>
-            </motion.div>
-          )}
-        </AnimatePresence>
+                  </Button>
+                  <div className="grid grid-cols-2 gap-2">
+                    <Button variant="outline" className="h-11 text-sm justify-center border-gray-200 rounded-xl" asChild>
+                      <Link to="/wallet" onClick={() => setIsOpen(false)}>
+                        <Wallet className="w-4 h-4 mr-1.5" />
+                        Wallet
+                      </Link>
+                    </Button>
+                    <Button variant="outline" className="h-11 text-sm justify-center border-gray-200 rounded-xl" asChild>
+                      <Link to="/settings" onClick={() => setIsOpen(false)}>
+                        <Settings className="w-4 h-4 mr-1.5" />
+                        Settings
+                      </Link>
+                    </Button>
+                  </div>
+                  <Button 
+                    variant="outline" 
+                    className="w-full h-11 text-sm justify-center border-red-200 rounded-xl text-red-500 hover:bg-red-50"
+                    onClick={() => { handleSignOut(); setIsOpen(false); }}
+                  >
+                    <LogOut className="w-4 h-4 mr-1.5" />
+                    Sign Out
+                  </Button>
+                </>
+              ) : (
+                <>
+                  <Button variant="outline" className="w-full h-12 text-base justify-center border-gray-200 rounded-xl" asChild>
+                    <Link to="/login" onClick={() => setIsOpen(false)}>Sign In</Link>
+                  </Button>
+                  <Button className="w-full h-12 text-base justify-center shadow-lg rounded-xl bg-gradient-to-r from-[#5B4BFF] to-[#7B6CFF]" asChild>
+                    <Link to="/register" className="gap-2" onClick={() => setIsOpen(false)}>
+                      Get Started Free
+                      <ChevronRight className="w-4 h-4" />
+                    </Link>
+                  </Button>
+                </>
+              )}
+            </div>
+          </div>
+        </div>
       </div>
-    </nav>
+    </>
   );
 };
 
