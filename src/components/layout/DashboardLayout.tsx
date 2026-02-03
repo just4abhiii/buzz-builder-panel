@@ -3,7 +3,7 @@ import { useNavigate } from "react-router-dom";
 import DashboardSidebar from "./DashboardSidebar";
 import MobileBottomNav from "./MobileBottomNav";
 import GlobalSearch from "./GlobalSearch";
-import { Bell, Search, User, Menu, LogOut, Wallet, Settings, Send } from "lucide-react";
+import { Search, User, Menu, LogOut, Wallet, Settings, Send } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useAuth } from "@/contexts/AuthContext";
 import { useWallet } from "@/hooks/useWallet";
@@ -111,13 +111,7 @@ const DashboardLayout = ({ children }: DashboardLayoutProps) => {
                 <Search className="w-4 h-4" />
               </Button>
 
-              {/* Notifications */}
-              <Button variant="ghost" size="icon" className="relative h-9 w-9">
-                <Bell className="w-4 h-4" />
-                <span className="absolute top-1.5 right-1.5 w-2 h-2 bg-destructive rounded-full" />
-              </Button>
-
-              {/* Settings */}
+              {/* Settings - Desktop Only */}
               <Button 
                 variant="ghost" 
                 size="icon" 
@@ -127,7 +121,7 @@ const DashboardLayout = ({ children }: DashboardLayoutProps) => {
                 <Settings className="w-4 h-4" />
               </Button>
 
-              {/* Telegram */}
+              {/* Telegram - Desktop Only */}
               <Button variant="ghost" size="icon" className="hidden sm:flex h-9 w-9">
                 <Send className="w-4 h-4" />
               </Button>
@@ -135,10 +129,8 @@ const DashboardLayout = ({ children }: DashboardLayoutProps) => {
               {/* Theme */}
               <ThemeToggle />
 
-              {/* Currency */}
-              <div className="hidden sm:block">
-                <CurrencySelector />
-              </div>
+              {/* Currency - Visible on all devices */}
+              <CurrencySelector />
 
               {/* User Menu / Logout */}
               <DropdownMenu>
