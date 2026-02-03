@@ -40,6 +40,7 @@ import {
   Timer,
   Repeat,
   Package,
+  ShoppingBag,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { useOrders, Order } from "@/hooks/useOrders";
@@ -49,23 +50,58 @@ import EditOrderDialog from "@/components/orders/EditOrderDialog";
 import OrderCard from "@/components/orders/OrderCard";
 
 const statusFilters = [
-  { key: "all", label: "All", color: "primary" },
+  { key: "all", label: "All Orders", color: "primary" },
   { key: "pending", label: "Pending", icon: Clock, color: "warning" },
   { key: "processing", label: "Processing", icon: Loader2, color: "cyan" },
   { key: "completed", label: "Completed", icon: CheckCircle, color: "success" },
   { key: "partial", label: "Partial", icon: AlertCircle, color: "orange" },
   { key: "failed", label: "Failed", icon: XCircle, color: "destructive" },
-  { key: "cancelled", label: "Cancelled", icon: Ban, color: "destructive" },
+  { key: "cancelled", label: "Cancelled", icon: Ban, color: "muted" },
 ];
 
-const statusConfig: Record<string, { label: string; icon: React.ReactNode; class: string }> = {
-  pending: { label: "Pending", icon: <Clock className="w-3.5 h-3.5" />, class: "bg-warning/10 text-warning border-warning/30" },
-  processing: { label: "Processing", icon: <Loader2 className="w-3.5 h-3.5" />, class: "bg-cyan/10 text-cyan border-cyan/30" },
-  completed: { label: "Completed", icon: <CheckCircle className="w-3.5 h-3.5" />, class: "bg-success/10 text-success border-success/30" },
-  partial: { label: "Partial", icon: <AlertCircle className="w-3.5 h-3.5" />, class: "bg-orange/10 text-orange border-orange/30" },
-  failed: { label: "Failed", icon: <XCircle className="w-3.5 h-3.5" />, class: "bg-destructive/10 text-destructive border-destructive/30" },
-  sleeping: { label: "Sleeping", icon: <Clock className="w-3.5 h-3.5" />, class: "bg-muted text-muted-foreground border-muted" },
-  cancelled: { label: "Cancelled", icon: <XCircle className="w-3.5 h-3.5" />, class: "bg-muted text-muted-foreground border-muted" },
+const statusConfig: Record<string, { label: string; icon: React.ReactNode; class: string; dotColor: string }> = {
+  pending: { 
+    label: "Pending", 
+    icon: <Clock className="w-3 h-3" />, 
+    class: "bg-warning/10 text-warning border-warning/20",
+    dotColor: "bg-warning"
+  },
+  processing: { 
+    label: "Processing", 
+    icon: <Loader2 className="w-3 h-3 animate-spin" />, 
+    class: "bg-cyan/10 text-cyan border-cyan/20",
+    dotColor: "bg-cyan"
+  },
+  completed: { 
+    label: "Completed", 
+    icon: <CheckCircle className="w-3 h-3" />, 
+    class: "bg-success/10 text-success border-success/20",
+    dotColor: "bg-success"
+  },
+  partial: { 
+    label: "Partial", 
+    icon: <AlertCircle className="w-3 h-3" />, 
+    class: "bg-orange/10 text-orange border-orange/20",
+    dotColor: "bg-orange"
+  },
+  failed: { 
+    label: "Failed", 
+    icon: <XCircle className="w-3 h-3" />, 
+    class: "bg-destructive/10 text-destructive border-destructive/20",
+    dotColor: "bg-destructive"
+  },
+  sleeping: { 
+    label: "Sleeping", 
+    icon: <Clock className="w-3 h-3" />, 
+    class: "bg-muted text-muted-foreground border-muted",
+    dotColor: "bg-muted-foreground"
+  },
+  cancelled: { 
+    label: "Cancelled", 
+    icon: <XCircle className="w-3 h-3" />, 
+    class: "bg-muted text-muted-foreground border-muted",
+    dotColor: "bg-muted-foreground"
+  },
 };
 
 const Orders = () => {
@@ -113,70 +149,94 @@ const Orders = () => {
     return matchesSearch && matchesStatus;
   });
 
+  const orderCounts = {
+    all: orders.length,
+    pending: orders.filter(o => o.status === 'pending').length,
+    processing: orders.filter(o => o.status === 'processing').length,
+    completed: orders.filter(o => o.status === 'completed').length,
+    partial: orders.filter(o => o.status === 'partial').length,
+    failed: orders.filter(o => o.status === 'failed').length,
+    cancelled: orders.filter(o => o.status === 'cancelled').length,
+  };
+
   return (
     <DashboardLayout>
       <div className="space-y-6">
-        {/* Header */}
-        <div className="flex items-center justify-between">
-          <div>
-            <h1 className="text-2xl font-bold text-foreground">Orders</h1>
-            <p className="text-sm text-muted-foreground">Track and manage all your orders.</p>
+        {/* Premium Header */}
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div className="flex items-center gap-3">
+            <div className="p-2.5 rounded-xl bg-gradient-to-br from-primary/20 to-purple-500/20 border border-primary/20">
+              <ShoppingBag className="w-5 h-5 text-primary" />
+            </div>
+            <div>
+              <h1 className="text-2xl font-bold text-foreground">Orders</h1>
+              <p className="text-sm text-muted-foreground">Track and manage all your orders</p>
+            </div>
           </div>
           <Button 
             variant="outline" 
             size="sm" 
-            className="gap-2"
+            className="gap-2 border-2 hover:bg-primary/5 hover:border-primary/50 transition-all"
             onClick={() => refetch()}
             disabled={isRefetching}
           >
             <RefreshCw className={cn("w-4 h-4", isRefetching && "animate-spin")} />
-            Refresh All
+            Refresh
           </Button>
         </div>
 
-        {/* Status Filter Pills */}
+        {/* Premium Search */}
+        <div className="relative max-w-lg">
+          <div className="absolute inset-0 bg-gradient-to-r from-primary/10 to-purple-500/10 rounded-xl blur-xl opacity-50" />
+          <div className="relative">
+            <Search className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
+            <Input
+              placeholder="Search by ID, service, or link..."
+              value={searchQuery}
+              onChange={(e) => setSearchQuery(e.target.value)}
+              className="pl-11 h-12 border-2 bg-background/80 backdrop-blur-sm rounded-xl focus:border-primary/50 transition-all"
+            />
+          </div>
+        </div>
+
+        {/* Status Filter Chips */}
         <div className="flex gap-2 overflow-x-auto pb-2 scrollbar-hide">
           {statusFilters.map((filter) => {
             const Icon = filter.icon;
             const isActive = statusFilter === filter.key;
+            const count = orderCounts[filter.key as keyof typeof orderCounts] || 0;
             return (
               <button
                 key={filter.key}
                 onClick={() => setStatusFilter(filter.key)}
                 className={cn(
-                  "inline-flex items-center gap-1.5 px-4 py-2 rounded-full text-sm font-medium border-2 whitespace-nowrap",
+                  "inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-medium border-2 whitespace-nowrap transition-all",
                   isActive 
-                    ? filter.color === "primary" ? "bg-primary text-primary-foreground border-primary"
-                    : filter.color === "warning" ? "bg-warning text-warning-foreground border-warning"
-                    : filter.color === "cyan" ? "bg-cyan text-white border-cyan"
-                    : filter.color === "success" ? "bg-success text-success-foreground border-success"
-                    : filter.color === "orange" ? "bg-orange text-white border-orange"
-                    : "bg-destructive text-destructive-foreground border-destructive"
-                    : "bg-card border-border text-foreground hover:border-primary/50"
+                    ? "bg-primary text-primary-foreground border-primary shadow-lg shadow-primary/25"
+                    : "bg-card/50 border-border text-foreground hover:border-primary/30 hover:bg-primary/5"
                 )}
               >
                 {Icon && <Icon className="w-3.5 h-3.5" />}
                 {filter.label}
+                <span className={cn(
+                  "px-1.5 py-0.5 rounded-md text-xs font-bold",
+                  isActive ? "bg-white/20" : "bg-muted"
+                )}>
+                  {count}
+                </span>
               </button>
             );
           })}
         </div>
 
-        {/* Search */}
-        <div className="relative max-w-md">
-          <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
-          <Input
-            placeholder="Search orders by ID, service or link..."
-            value={searchQuery}
-            onChange={(e) => setSearchQuery(e.target.value)}
-            className="pl-10 h-11"
-          />
-        </div>
-
         {/* Loading */}
         {isLoading && (
-          <div className="flex items-center justify-center py-16">
-            <Loader2 className="w-8 h-8 animate-spin text-primary" />
+          <div className="flex flex-col items-center justify-center py-20 gap-4">
+            <div className="relative">
+              <div className="absolute inset-0 bg-primary/20 rounded-full blur-xl animate-pulse" />
+              <Loader2 className="relative w-10 h-10 animate-spin text-primary" />
+            </div>
+            <p className="text-muted-foreground">Loading orders...</p>
           </div>
         )}
 
@@ -199,9 +259,10 @@ const Orders = () => {
               );
             })}
             {filteredOrders.length === 0 && (
-              <Card className="py-12 text-center">
-                <Package className="w-10 h-10 mx-auto text-muted-foreground mb-3" />
-                <p className="text-muted-foreground">No orders found.</p>
+              <Card className="py-16 text-center border-2 border-dashed">
+                <Package className="w-12 h-12 mx-auto text-muted-foreground/50 mb-4" />
+                <p className="text-muted-foreground font-medium">No orders found</p>
+                <p className="text-sm text-muted-foreground/70">Try adjusting your filters</p>
               </Card>
             )}
           </div>
@@ -209,48 +270,48 @@ const Orders = () => {
 
         {/* Desktop Table */}
         {!isLoading && (
-          <Card className="rounded-xl overflow-hidden hidden md:block">
+          <Card className="rounded-2xl overflow-hidden hidden md:block border-2 shadow-xl shadow-black/5">
             <div className="overflow-x-auto">
               <table className="w-full">
                 <thead>
-                  <tr className="bg-muted/50 border-b border-border">
-                    <th className="text-left px-4 py-3 text-xs font-semibold text-muted-foreground uppercase tracking-wider">
-                      Order ID
+                  <tr className="bg-muted/30">
+                    <th className="text-left px-5 py-4 text-xs font-bold text-muted-foreground uppercase tracking-wider">
+                      Order
                     </th>
-                    <th className="text-left px-4 py-3 text-xs font-semibold text-muted-foreground uppercase tracking-wider">
+                    <th className="text-left px-5 py-4 text-xs font-bold text-muted-foreground uppercase tracking-wider">
                       Service
                     </th>
-                    <th className="text-left px-4 py-3 text-xs font-semibold text-muted-foreground uppercase tracking-wider">
+                    <th className="text-left px-5 py-4 text-xs font-bold text-muted-foreground uppercase tracking-wider">
                       Link
                     </th>
-                    <th className="text-center px-4 py-3 text-xs font-semibold text-muted-foreground uppercase tracking-wider">
+                    <th className="text-center px-5 py-4 text-xs font-bold text-muted-foreground uppercase tracking-wider">
                       Quantity
                     </th>
-                    <th className="text-center px-4 py-3 text-xs font-semibold text-muted-foreground uppercase tracking-wider">
-                      <span className="flex items-center justify-center gap-1">
-                        <Repeat className="w-3 h-3" /> Runs
+                    <th className="text-center px-5 py-4 text-xs font-bold text-muted-foreground uppercase tracking-wider">
+                      <span className="inline-flex items-center gap-1.5">
+                        <Repeat className="w-3.5 h-3.5" /> Runs
                       </span>
                     </th>
-                    <th className="text-center px-4 py-3 text-xs font-semibold text-muted-foreground uppercase tracking-wider">
-                      <span className="flex items-center justify-center gap-1">
-                        <Timer className="w-3 h-3" /> Interval
+                    <th className="text-center px-5 py-4 text-xs font-bold text-muted-foreground uppercase tracking-wider">
+                      <span className="inline-flex items-center gap-1.5">
+                        <Timer className="w-3.5 h-3.5" /> Interval
                       </span>
                     </th>
-                    <th className="text-center px-4 py-3 text-xs font-semibold text-muted-foreground uppercase tracking-wider">
-                      Total Qty
+                    <th className="text-center px-5 py-4 text-xs font-bold text-muted-foreground uppercase tracking-wider">
+                      Total
                     </th>
-                    <th className="text-center px-4 py-3 text-xs font-semibold text-muted-foreground uppercase tracking-wider">
+                    <th className="text-center px-5 py-4 text-xs font-bold text-muted-foreground uppercase tracking-wider">
                       Status
                     </th>
-                    <th className="text-right px-4 py-3 text-xs font-semibold text-muted-foreground uppercase tracking-wider">
+                    <th className="text-right px-5 py-4 text-xs font-bold text-muted-foreground uppercase tracking-wider">
                       Price
                     </th>
-                    <th className="text-center px-4 py-3 text-xs font-semibold text-muted-foreground uppercase tracking-wider">
+                    <th className="text-center px-5 py-4 text-xs font-bold text-muted-foreground uppercase tracking-wider">
                       Actions
                     </th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-border">
+                <tbody className="divide-y divide-border/50">
                   {filteredOrders.map((order) => {
                     const status = statusConfig[order.status] || statusConfig.pending;
                     const orderNumber = orders.length - orders.findIndex(o => o.id === order.id);
@@ -264,14 +325,14 @@ const Orders = () => {
                     const completedRuns = isDrip ? Math.min(Math.ceil(delivered / perRunQty), order.drip_runs!) : null;
                     
                     return (
-                      <tr key={order.id} className="hover:bg-muted/30">
+                      <tr key={order.id} className="hover:bg-muted/20 transition-colors group">
                         {/* Order ID */}
-                        <td className="px-4 py-4">
-                          <div className="flex flex-col gap-0.5">
+                        <td className="px-5 py-4">
+                          <div className="flex flex-col gap-1">
                             <div className="flex items-center gap-2">
-                              <span className="font-bold text-primary">#{orderNumber}</span>
+                              <span className="font-bold text-primary text-base">#{orderNumber}</span>
                               {order.is_drip_feed && (
-                                <Badge className="text-[10px] px-1.5 py-0 h-5 bg-purple/10 text-purple border-purple/30 gap-0.5">
+                                <Badge className="text-[10px] px-1.5 py-0 h-5 bg-gradient-to-r from-purple-500/20 to-pink-500/20 text-purple-600 dark:text-purple-400 border-purple-500/30 gap-0.5">
                                   <Zap className="w-2.5 h-2.5" /> Drip
                                 </Badge>
                               )}
@@ -279,88 +340,90 @@ const Orders = () => {
                             <span className="text-xs text-muted-foreground">
                               {format(new Date(order.created_at), "MMM dd, yyyy")}
                             </span>
-                            <span className="text-xs text-muted-foreground">
+                            <span className="text-[11px] text-muted-foreground/70">
                               {format(new Date(order.created_at), "HH:mm")}
                             </span>
                           </div>
                         </td>
 
                         {/* Service */}
-                        <td className="px-4 py-4 max-w-[160px]">
+                        <td className="px-5 py-4 max-w-[180px]">
                           <p className="text-sm font-medium text-foreground line-clamp-2">
                             {order.services?.name || "Unknown Service"}
                           </p>
                         </td>
 
                         {/* Link */}
-                        <td className="px-4 py-4">
+                        <td className="px-5 py-4">
                           <a
                             href={order.link.startsWith("http") ? order.link : `https://${order.link}`}
                             target="_blank"
                             rel="noopener noreferrer"
-                            className="inline-flex items-center gap-1 text-sm text-primary hover:underline"
+                            className="inline-flex items-center gap-1.5 text-sm text-primary hover:underline font-medium group/link"
                           >
-                            <span className="truncate max-w-[100px]">
-                              {order.link.replace(/^https?:\/\/(www\.)?/, '').split('/')[0].slice(0, 12)}
+                            <span className="truncate max-w-[120px]">
+                              {order.link.replace(/^https?:\/\/(www\.)?/, '').split('/')[0].slice(0, 15)}
                             </span>
-                            <ExternalLink className="w-3 h-3 flex-shrink-0" />
+                            <ExternalLink className="w-3 h-3 flex-shrink-0 opacity-50 group-hover/link:opacity-100 transition-opacity" />
                           </a>
                         </td>
 
                         {/* Quantity */}
-                        <td className="px-4 py-4 text-center">
-                          <span className="text-sm font-bold">{perRunQty.toLocaleString()}</span>
-                          {isDrip && <span className="block text-[10px] text-muted-foreground">per run</span>}
+                        <td className="px-5 py-4 text-center">
+                          <div className="flex flex-col items-center">
+                            <span className="text-sm font-bold">{perRunQty.toLocaleString()}</span>
+                            {isDrip && <span className="text-[10px] text-muted-foreground">per run</span>}
+                          </div>
                         </td>
 
                         {/* Runs */}
-                        <td className="px-4 py-4 text-center">
+                        <td className="px-5 py-4 text-center">
                           {isDrip ? (
                             <Badge variant="outline" className={cn(
-                              "font-mono text-xs",
+                              "font-mono text-xs px-2 py-1",
                               order.status === 'completed' ? "bg-success/10 text-success border-success/30"
                               : order.status === 'processing' ? "bg-cyan/10 text-cyan border-cyan/30"
-                              : "bg-muted text-muted-foreground"
+                              : "bg-muted/50 text-muted-foreground border-border"
                             )}>
                               {completedRuns}/{order.drip_runs}
                             </Badge>
-                          ) : <span className="text-muted-foreground">—</span>}
+                          ) : <span className="text-muted-foreground/50">—</span>}
                         </td>
 
                         {/* Interval */}
-                        <td className="px-4 py-4 text-center">
+                        <td className="px-5 py-4 text-center">
                           {isDrip ? (
-                            <span className="text-sm">{order.drip_interval} {order.drip_interval_unit?.slice(0, 3) || 'min'}</span>
-                          ) : <span className="text-muted-foreground">—</span>}
+                            <span className="text-sm font-medium">{order.drip_interval} {order.drip_interval_unit?.slice(0, 3) || 'min'}</span>
+                          ) : <span className="text-muted-foreground/50">—</span>}
                         </td>
 
                         {/* Total Qty */}
-                        <td className="px-4 py-4 text-center">
-                          <span className="text-sm font-semibold">{totalQuantity.toLocaleString()}</span>
+                        <td className="px-5 py-4 text-center">
+                          <span className="text-sm font-bold">{totalQuantity.toLocaleString()}</span>
                         </td>
 
                         {/* Status */}
-                        <td className="px-4 py-4 text-center">
-                          <Badge variant="outline" className={cn("gap-1 px-2 py-1", status.class)}>
-                            {status.icon}
+                        <td className="px-5 py-4 text-center">
+                          <Badge variant="outline" className={cn("gap-1.5 px-2.5 py-1 text-xs font-medium", status.class)}>
+                            <span className={cn("w-1.5 h-1.5 rounded-full", status.dotColor)} />
                             {status.label}
                           </Badge>
                         </td>
 
                         {/* Price */}
-                        <td className="px-4 py-4 text-right">
-                          <span className="text-sm font-semibold">${Number(order.price).toFixed(4)}</span>
+                        <td className="px-5 py-4 text-right">
+                          <span className="text-sm font-bold text-foreground">${Number(order.price).toFixed(4)}</span>
                         </td>
 
                         {/* Actions */}
-                        <td className="px-4 py-4 text-center">
+                        <td className="px-5 py-4 text-center">
                           <DropdownMenu>
                             <DropdownMenuTrigger asChild>
-                              <Button variant="ghost" size="sm" className="h-8 w-8 p-0">
+                              <Button variant="ghost" size="sm" className="h-8 w-8 p-0 opacity-70 group-hover:opacity-100 transition-opacity">
                                 <MoreHorizontal className="w-4 h-4" />
                               </Button>
                             </DropdownMenuTrigger>
-                            <DropdownMenuContent align="end" className="w-44">
+                            <DropdownMenuContent align="end" className="w-48">
                               <DropdownMenuItem onClick={() => window.open(order.link.startsWith("http") ? order.link : `https://${order.link}`, "_blank")}>
                                 <Eye className="w-4 h-4 mr-2" /> View Link
                               </DropdownMenuItem>
@@ -370,19 +433,19 @@ const Orders = () => {
                               <DropdownMenuSeparator />
                               {canEditOrder(order) && (
                                 <DropdownMenuItem onClick={() => setEditingOrder(order)}>
-                                  <Edit2 className="w-4 h-4 mr-2" /> Edit
+                                  <Edit2 className="w-4 h-4 mr-2" /> Edit Order
                                 </DropdownMenuItem>
                               )}
                               {canRefillOrder(order) && (
-                                <DropdownMenuItem onClick={() => setRefillOrderId(order.id)} className="text-success">
-                                  <RotateCcw className="w-4 h-4 mr-2" /> Refill
+                                <DropdownMenuItem onClick={() => setRefillOrderId(order.id)} className="text-success focus:text-success">
+                                  <RotateCcw className="w-4 h-4 mr-2" /> Request Refill
                                 </DropdownMenuItem>
                               )}
                               {canCancelOrder(order) && (
                                 <>
                                   <DropdownMenuSeparator />
-                                  <DropdownMenuItem onClick={() => setCancelOrderId(order.id)} className="text-destructive">
-                                    <Ban className="w-4 h-4 mr-2" /> Cancel
+                                  <DropdownMenuItem onClick={() => setCancelOrderId(order.id)} className="text-destructive focus:text-destructive">
+                                    <Ban className="w-4 h-4 mr-2" /> Cancel Order
                                   </DropdownMenuItem>
                                 </>
                               )}
@@ -397,9 +460,10 @@ const Orders = () => {
             </div>
 
             {filteredOrders.length === 0 && (
-              <div className="py-16 text-center">
-                <Package className="w-10 h-10 mx-auto text-muted-foreground mb-3" />
-                <p className="text-muted-foreground">No orders found.</p>
+              <div className="py-20 text-center">
+                <Package className="w-14 h-14 mx-auto text-muted-foreground/30 mb-4" />
+                <p className="text-lg font-medium text-muted-foreground">No orders found</p>
+                <p className="text-sm text-muted-foreground/70 mt-1">Try adjusting your search or filters</p>
               </div>
             )}
           </Card>
@@ -414,7 +478,7 @@ const Orders = () => {
 
         {/* Refill Dialog */}
         <AlertDialog open={!!refillOrderId} onOpenChange={() => setRefillOrderId(null)}>
-          <AlertDialogContent>
+          <AlertDialogContent className="border-2">
             <AlertDialogHeader>
               <AlertDialogTitle>Request Refill</AlertDialogTitle>
               <AlertDialogDescription>
@@ -422,8 +486,8 @@ const Orders = () => {
               </AlertDialogDescription>
             </AlertDialogHeader>
             <AlertDialogFooter>
-              <AlertDialogCancel>Cancel</AlertDialogCancel>
-              <AlertDialogAction onClick={handleRefill} disabled={refillOrder.isPending} className="bg-success hover:bg-success/90">
+              <AlertDialogCancel className="border-2">Cancel</AlertDialogCancel>
+              <AlertDialogAction onClick={handleRefill} disabled={refillOrder.isPending} className="bg-success hover:bg-success/90 border-2 border-success">
                 {refillOrder.isPending ? <Loader2 className="w-4 h-4 mr-2 animate-spin" /> : <RotateCcw className="w-4 h-4 mr-2" />}
                 Request Refill
               </AlertDialogAction>
@@ -433,16 +497,16 @@ const Orders = () => {
 
         {/* Cancel Dialog */}
         <AlertDialog open={!!cancelOrderId} onOpenChange={() => setCancelOrderId(null)}>
-          <AlertDialogContent>
+          <AlertDialogContent className="border-2">
             <AlertDialogHeader>
               <AlertDialogTitle>Cancel Order</AlertDialogTitle>
               <AlertDialogDescription>
-                Are you sure? Undelivered portion will be refunded.
+                Are you sure? Undelivered portion will be refunded to your wallet.
               </AlertDialogDescription>
             </AlertDialogHeader>
             <AlertDialogFooter>
-              <AlertDialogCancel>Keep Order</AlertDialogCancel>
-              <AlertDialogAction onClick={handleCancel} disabled={cancelOrder.isPending} className="bg-destructive hover:bg-destructive/90">
+              <AlertDialogCancel className="border-2">Keep Order</AlertDialogCancel>
+              <AlertDialogAction onClick={handleCancel} disabled={cancelOrder.isPending} className="bg-destructive hover:bg-destructive/90 border-2 border-destructive">
                 {cancelOrder.isPending ? <Loader2 className="w-4 h-4 mr-2 animate-spin" /> : <Ban className="w-4 h-4 mr-2" />}
                 Cancel Order
               </AlertDialogAction>
