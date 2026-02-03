@@ -1,5 +1,6 @@
 import { Link } from "react-router-dom";
 import Navbar from "@/components/layout/Navbar";
+import DashboardLayout from "@/components/layout/DashboardLayout";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
@@ -333,24 +334,10 @@ const ApiDocs = () => {
     );
   }
 
-  // Authenticated view - Full documentation
+  // Authenticated view - Full documentation with DashboardLayout
   return (
-    <div className="min-h-screen bg-background">
-      {/* Navbar for logged in */}
-      <nav className="sticky top-0 z-50 bg-background/95 backdrop-blur-xl border-b border-border">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
-          <Link to="/" className="flex items-center gap-2.5">
-            <img src={logoIcon} alt={BRAND_NAME} className="w-10 h-10 rounded-xl shadow-lg" />
-            <span className="font-bold text-xl text-foreground">{BRAND_NAME}</span>
-          </Link>
-          
-          <Button asChild className="rounded-full px-6">
-            <Link to="/order">Go to Dashboard</Link>
-          </Button>
-        </div>
-      </nav>
-
-      <div className="max-w-5xl mx-auto px-4 py-8 space-y-8">
+    <DashboardLayout>
+      <div className="max-w-5xl mx-auto space-y-8">
         {/* Header */}
         <div>
           <h1 className="text-3xl font-bold text-foreground">API Documentation</h1>
@@ -552,7 +539,7 @@ const ApiDocs = () => {
           </div>
         </div>
       </div>
-    </div>
+    </DashboardLayout>
   );
 };
 
