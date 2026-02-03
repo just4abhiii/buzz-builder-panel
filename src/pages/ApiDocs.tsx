@@ -1,4 +1,5 @@
 import { Link } from "react-router-dom";
+import Navbar from "@/components/layout/Navbar";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
@@ -163,41 +164,10 @@ const ApiDocs = () => {
   if (!user) {
     return (
       <div className="min-h-screen bg-background">
-        {/* Navbar */}
-        <nav className="sticky top-0 z-50 bg-background/95 backdrop-blur-xl border-b border-border">
-          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
-            <Link to="/" className="flex items-center gap-2.5">
-              <img src={logoIcon} alt={BRAND_NAME} className="w-10 h-10 rounded-xl shadow-lg" />
-              <span className="font-bold text-xl text-foreground">{BRAND_NAME}</span>
-            </Link>
-            
-            <div className="hidden md:flex items-center gap-8">
-              <Link to="/" className="text-sm font-medium text-muted-foreground hover:text-foreground transition-colors">
-                Home
-              </Link>
-              <Link to="/public-services" className="text-sm font-medium text-muted-foreground hover:text-foreground transition-colors">
-                Services
-              </Link>
-              <Link to="/api-docs" className="text-sm font-medium text-primary transition-colors">
-                API
-              </Link>
-              <Link to="/contact" className="text-sm font-medium text-muted-foreground hover:text-foreground transition-colors">
-                Contact
-              </Link>
-            </div>
+        {/* Navbar (shared) */}
+        <Navbar />
 
-            <div className="flex items-center gap-3">
-              <Link to="/login" className="text-sm font-medium text-muted-foreground hover:text-foreground hidden sm:block">
-                Sign In
-              </Link>
-              <Button asChild className="rounded-full px-6">
-                <Link to="/register">Get Started</Link>
-              </Button>
-            </div>
-          </div>
-        </nav>
-
-        <div className="max-w-5xl mx-auto px-4 py-12 space-y-12">
+        <div className="max-w-5xl mx-auto px-4 pt-24 pb-12 space-y-12">
           {/* Hero Section */}
           <div className="text-center space-y-4">
             <Badge className="mb-4">Developer API</Badge>
