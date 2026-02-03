@@ -238,46 +238,49 @@ const PublicServices = () => {
 
           {/* Services List - Card Layout */}
           {!isLoading && (
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 mt-4">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 mt-4">
               {filteredServices.map((service) => (
                 <div
                   key={service.id}
                   onClick={() => handleOrder(service.id)}
-                  className="group relative bg-card rounded-xl border-2 border-border/60 hover:border-primary/50 p-4 cursor-pointer transition-all duration-200 active:scale-[0.98] touch-manipulation"
+                  className="group relative bg-card rounded-2xl border border-primary/20 hover:border-primary/40 hover:shadow-lg p-5 cursor-pointer transition-all duration-200 active:scale-[0.98] touch-manipulation overflow-hidden"
                 >
+                  {/* Left accent bar */}
+                  <div className="absolute left-0 top-0 bottom-0 w-1 bg-gradient-to-b from-primary via-purple to-pink rounded-l-2xl" />
+                  
                   {/* Category Label */}
-                  <p className="text-[10px] sm:text-xs font-bold text-primary uppercase tracking-wider mb-1">
+                  <p className="text-xs font-bold text-primary uppercase tracking-wider mb-2 pl-3">
                     {service.category}
                   </p>
 
                   {/* Service Name & ID Row */}
-                  <div className="flex items-start justify-between gap-2 mb-2">
-                    <h3 className="text-sm sm:text-base font-display font-bold text-foreground leading-snug line-clamp-2 group-hover:text-primary transition-colors">
+                  <div className="flex items-start justify-between gap-2 mb-3 pl-3">
+                    <h3 className="text-base font-bold text-foreground leading-snug line-clamp-2 group-hover:text-primary transition-colors">
                       {service.name}
                     </h3>
                     {service.provider_service_id && (
-                      <Badge variant="outline" className="text-[10px] font-mono font-bold bg-muted/80 border-border px-1.5 py-0.5 shrink-0">
+                      <Badge variant="outline" className="text-[10px] font-mono font-bold bg-primary/10 border-primary/30 text-primary px-2 py-0.5 shrink-0">
                         #{service.provider_service_id}
                       </Badge>
                     )}
                   </div>
 
                   {/* Speed & Drip Badges */}
-                  <div className="flex items-center gap-1.5 mb-2">
-                    <Badge variant="outline" className={cn("text-[10px] font-bold px-2 py-0.5", speedColors[service.speed || "medium"])}>
-                      <Zap className="w-3 h-3 mr-0.5" />
+                  <div className="flex items-center gap-2 mb-3 pl-3">
+                    <Badge variant="outline" className="text-xs font-semibold px-2.5 py-1 bg-primary/10 text-primary border-primary/30">
+                      <Zap className="w-3 h-3 mr-1" />
                       {service.speed || "medium"}
                     </Badge>
                     {service.drip_feed_enabled && (
-                      <Badge variant="outline" className="text-[10px] font-bold px-2 py-0.5 bg-accent/15 text-accent border-accent/30">
-                        <Clock className="w-3 h-3 mr-0.5" />
+                      <Badge variant="outline" className="text-xs font-semibold px-2.5 py-1 bg-pink/10 text-pink border-pink/30">
+                        <Clock className="w-3 h-3 mr-1" />
                         Drip
                       </Badge>
                     )}
                   </div>
 
                   {/* Quantity Range */}
-                  <p className="text-xs text-muted-foreground mb-3">
+                  <p className="text-sm text-muted-foreground mb-4 pl-3">
                     <span className="font-medium">Qty:</span>{" "}
                     <span className="font-semibold text-foreground">
                       {service.min_quantity.toLocaleString()} - {service.max_quantity.toLocaleString()}
@@ -285,22 +288,22 @@ const PublicServices = () => {
                   </p>
 
                   {/* Price & Order Button */}
-                  <div className="flex items-end justify-between">
+                  <div className="flex items-end justify-between pl-3">
                     <div>
-                      <p className="text-xl sm:text-2xl font-display font-extrabold text-primary leading-none">
+                      <p className="text-2xl font-extrabold text-primary leading-none">
                         ${Number(service.price).toFixed(4)}
                       </p>
-                      <p className="text-[10px] text-muted-foreground font-medium mt-0.5">per 1000</p>
+                      <p className="text-xs text-muted-foreground font-medium mt-1">per 1000</p>
                     </div>
                     <button
                       onClick={(e) => {
                         e.stopPropagation();
                         handleOrder(service.id);
                       }}
-                      className="flex items-center gap-1 bg-primary hover:bg-primary/90 text-primary-foreground font-bold text-xs px-3 py-2 rounded-lg shadow-lg shadow-primary/25 transition-all duration-200"
+                      className="flex items-center gap-1.5 bg-primary hover:bg-primary/90 text-primary-foreground font-bold text-sm px-4 py-2.5 rounded-full shadow-lg shadow-primary/25 transition-all duration-200"
                     >
                       <ShoppingCart className="w-4 h-4" />
-                      <ArrowRight className="w-3.5 h-3.5" />
+                      <ArrowRight className="w-4 h-4" />
                     </button>
                   </div>
                 </div>
