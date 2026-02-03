@@ -29,3 +29,9 @@ verify_jwt = false
 
 [functions.update-drip-order]
 verify_jwt = false
+
+[functions.binance-create-order]
+verify_jwt = false
+
+[functions.binance-webhook]
+verify_jwt = false

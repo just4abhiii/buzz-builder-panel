@@ -1,13 +1,12 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
+import { useSearchParams } from "react-router-dom";
 import DashboardLayout from "@/components/layout/DashboardLayout";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import {
   Wallet as WalletIcon,
-  CreditCard,
   Bitcoin,
-  Smartphone,
   Plus,
   ArrowUpRight,
   ArrowDownLeft,
@@ -22,12 +21,11 @@ import { useTransactions } from "@/hooks/useTransactions";
 import { format } from "date-fns";
 import { toast } from "sonner";
 import WithdrawDialog from "@/components/wallet/WithdrawDialog";
+import { useBinanceDeposit } from "@/hooks/useBinanceDeposit";
+import { useQueryClient } from "@tanstack/react-query";
 
 const paymentMethods = [
-  { id: "stripe", name: "Credit Card", icon: <CreditCard className="w-5 h-5" />, fee: "2.9%" },
-  { id: "paypal", name: "PayPal", icon: <CreditCard className="w-5 h-5" />, fee: "3.5%" },
-  { id: "crypto", name: "Crypto", icon: <Bitcoin className="w-5 h-5" />, fee: "0%" },
-  { id: "upi", name: "UPI", icon: <Smartphone className="w-5 h-5" />, fee: "0%" },
+  { id: "binance", name: "Binance Pay", icon: <Bitcoin className="w-5 h-5" />, fee: "0%", available: true },
 ];
 
 const quickAmounts = [10, 25, 50, 100, 250, 500];
@@ -40,17 +38,32 @@ const statusIcons = {
 
 const Wallet = () => {
   const [amount, setAmount] = useState("");
-  const [selectedMethod, setSelectedMethod] = useState("stripe");
+  const [selectedMethod, setSelectedMethod] = useState("binance");
+  const [searchParams] = useSearchParams();
+  const queryClient = useQueryClient();
   
   const { data: wallet, isLoading: walletLoading } = useWallet();
   const { data: transactions = [], isLoading: transactionsLoading } = useTransactions(10);
+  const { isLoading: depositLoading, initiateDeposit } = useBinanceDeposit();
 
-  const handleAddFunds = () => {
-    if (!amount || parseFloat(amount) <= 0) {
-      toast.error("Please enter a valid amount");
+  // Handle return from Binance Pay
+  useEffect(() => {
+    const status = searchParams.get("status");
+    if (status === "success") {
+      toast.success("Payment successful! Your balance will be updated shortly.");
+      queryClient.invalidateQueries({ queryKey: ["wallet"] });
+      queryClient.invalidateQueries({ queryKey: ["transactions"] });
+    } else if (status === "cancelled") {
+      toast.info("Payment was cancelled");
+    }
+  }, [searchParams, queryClient]);
+
+  const handleAddFunds = async () => {
+    if (!amount || parseFloat(amount) < 5) {
+      toast.error("Minimum deposit is $5");
       return;
     }
-    toast.info("Payment integration coming soon! For now, contact support to add funds.");
+    await initiateDeposit(parseFloat(amount));
   };
 
   return (
@@ -179,36 +192,64 @@ const Wallet = () => {
               {/* Payment Methods */}
               <div className="space-y-2">
                 <Label className="text-sm">Payment Method</Label>
-                <div className="grid grid-cols-2 gap-2 sm:gap-3">
+                <div className="grid grid-cols-1 gap-2 sm:gap-3">
                   {paymentMethods.map((method) => (
                     <button
                       key={method.id}
                       onClick={() => setSelectedMethod(method.id)}
                       className={cn(
-                        "p-3 sm:p-4 rounded-lg sm:rounded-xl border text-left transition-all touch-manipulation",
+                        "p-4 sm:p-5 rounded-lg sm:rounded-xl border text-left transition-all touch-manipulation",
                         selectedMethod === method.id
                           ? "border-primary bg-primary/5 ring-2 ring-primary/20"
                           : "border-border hover:border-primary/50 active:scale-[0.98]"
                       )}
                     >
-                      <div className="flex items-center gap-2 mb-1 sm:mb-2">
-                        {method.icon}
-                        <span className="font-medium text-xs sm:text-sm text-foreground">
-                          {method.name}
+                      <div className="flex items-center justify-between">
+                        <div className="flex items-center gap-3">
+                          <div className="w-10 h-10 rounded-lg bg-accent/10 flex items-center justify-center text-accent">
+                            {method.icon}
+                          </div>
+                          <div>
+                            <span className="font-medium text-sm sm:text-base text-foreground">
+                              {method.name}
+                            </span>
+                            <p className="text-xs text-muted-foreground">
+                              Pay with USDT (BEP20/TRC20)
+                            </p>
+                          </div>
+                        </div>
+                        <span className="text-xs font-medium text-success bg-success/10 px-2 py-1 rounded">
+                          {method.fee} Fee
                         </span>
                       </div>
-                      <p className="text-[10px] sm:text-xs text-muted-foreground">
-                        Fee: {method.fee}
-                      </p>
                     </button>
                   ))}
                 </div>
               </div>
 
-              <Button variant="gradient" size="lg" className="w-full h-11 sm:h-12 touch-manipulation" onClick={handleAddFunds}>
-                <Plus className="w-5 h-5 mr-2" />
-                Add ${amount || "0.00"} to Wallet
+              <Button 
+                variant="gradient" 
+                size="lg" 
+                className="w-full h-11 sm:h-12 touch-manipulation" 
+                onClick={handleAddFunds}
+                disabled={depositLoading || !amount || parseFloat(amount) < 5}
+              >
+                {depositLoading ? (
+                  <>
+                    <Loader2 className="w-5 h-5 mr-2 animate-spin" />
+                    Processing...
+                  </>
+                ) : (
+                  <>
+                    <Plus className="w-5 h-5 mr-2" />
+                    Add ${amount || "0.00"} via Binance Pay
+                  </>
+                )}
               </Button>
+              
+              <p className="text-xs text-muted-foreground text-center">
+                Minimum deposit: $5 • Instant credit after payment confirmation
+              </p>
             </div>
           </div>
         </div>
