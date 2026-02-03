@@ -233,6 +233,7 @@ export type Database = {
           id: string
           is_drip_feed: boolean | null
           link: string
+          order_number: number
           price: number
           provider_order_id: string | null
           quantity: number
@@ -253,6 +254,7 @@ export type Database = {
           id?: string
           is_drip_feed?: boolean | null
           link: string
+          order_number?: number
           price: number
           provider_order_id?: string | null
           quantity: number
@@ -273,6 +275,7 @@ export type Database = {
           id?: string
           is_drip_feed?: boolean | null
           link?: string
+          order_number?: number
           price?: number
           provider_order_id?: string | null
           quantity?: number

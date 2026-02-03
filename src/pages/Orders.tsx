@@ -138,10 +138,9 @@ const Orders = () => {
 
   const handleCheckStatus = (orderId: string) => checkStatus.mutate(orderId);
 
-  const filteredOrders = orders.filter((order, index) => {
-    const orderNumber = orders.length - index;
+  const filteredOrders = orders.filter((order) => {
     const matchesSearch =
-      orderNumber.toString().includes(searchQuery) ||
+      order.order_number?.toString().includes(searchQuery) ||
       order.id.toLowerCase().includes(searchQuery.toLowerCase()) ||
       order.services?.name?.toLowerCase().includes(searchQuery.toLowerCase()) ||
       order.link.toLowerCase().includes(searchQuery.toLowerCase());
@@ -243,21 +242,18 @@ const Orders = () => {
         {/* Mobile Cards */}
         {!isLoading && (
           <div className="grid gap-3 md:hidden pb-20">
-            {filteredOrders.map((order) => {
-              const orderNumber = orders.length - orders.findIndex(o => o.id === order.id);
-              return (
+            {filteredOrders.map((order) => (
                 <OrderCard
                   key={order.id}
                   order={order}
-                  orderNumber={orderNumber}
+                  orderNumber={order.order_number}
                   onEdit={setEditingOrder}
                   onRefill={setRefillOrderId}
                   onCancel={setCancelOrderId}
                   onCheckStatus={handleCheckStatus}
                   isCheckingStatus={checkStatus.isPending}
                 />
-              );
-            })}
+            ))}
             {filteredOrders.length === 0 && (
               <Card className="py-16 text-center border-2 border-dashed">
                 <Package className="w-12 h-12 mx-auto text-muted-foreground/50 mb-4" />
@@ -314,8 +310,6 @@ const Orders = () => {
                 <tbody className="divide-y divide-border/50">
                   {filteredOrders.map((order) => {
                     const status = statusConfig[order.status] || statusConfig.pending;
-                    const orderNumber = orders.length - orders.findIndex(o => o.id === order.id);
-                    
                     const isDrip = order.is_drip_feed && order.drip_runs && order.drip_interval;
                     const perRunQty = isDrip 
                       ? (order.drip_quantity_per_run || Math.floor(order.quantity / order.drip_runs!))
@@ -330,7 +324,7 @@ const Orders = () => {
                         <td className="px-5 py-4">
                           <div className="flex flex-col gap-1">
                             <div className="flex items-center gap-2">
-                              <span className="font-bold text-primary text-base">#{orderNumber}</span>
+                              <span className="font-bold text-primary text-base">#{order.order_number}</span>
                               {order.is_drip_feed && (
                                 <Badge className="text-[10px] px-1.5 py-0 h-5 bg-gradient-to-r from-purple-500/20 to-pink-500/20 text-purple-600 dark:text-purple-400 border-purple-500/30 gap-0.5">
                                   <Zap className="w-2.5 h-2.5" /> Drip

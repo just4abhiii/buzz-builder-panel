@@ -5,6 +5,7 @@ import { toast } from "sonner";
 
 export interface Order {
   id: string;
+  order_number: number;
   user_id: string;
   service_id: string | null;
   link: string;
@@ -180,7 +181,7 @@ export const useCreateOrder = () => {
           amount: -input.price,
           balance_after: newBalance,
           order_id: order.id,
-          description: `Order #${order.id.slice(0, 8)}`,
+          description: `Order #${order.order_number}`,
           status: "completed"
         });
 
@@ -220,7 +221,7 @@ export const useCreateOrder = () => {
             amount: input.price,
             balance_after: wallet.balance,
             order_id: order.id,
-            description: `Refund for Order #${order.id.slice(0, 8)}`,
+            description: `Refund for Order #${order.order_number}`,
             status: "completed",
           });
 
