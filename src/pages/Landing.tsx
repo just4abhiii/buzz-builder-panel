@@ -114,8 +114,8 @@ const Landing = () => {
         </div>
       </section>
 
-      {/* Platform Icons */}
-      <section className="py-10 sm:py-14 px-5">
+      {/* Platform Icons - Reduced top spacing */}
+      <section className="pt-2 pb-10 sm:pt-4 sm:pb-14 px-5">
         <div className="max-w-5xl mx-auto">
           <p className="text-center text-xs font-semibold uppercase tracking-wider mb-5 sm:mb-6" style={{ color: '#6B6F8D' }}>
             All Platforms Supported
