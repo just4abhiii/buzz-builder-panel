@@ -152,38 +152,57 @@ const Navbar = () => {
               )}
             </div>
 
-            {/* Mobile/Tablet Menu Button - Clean Circle Design */}
-            <button
-              className={`lg:hidden relative w-12 h-12 rounded-full flex flex-col items-center justify-center gap-[5px] transition-all duration-300 active:scale-95 ${
-                isOpen 
-                  ? 'bg-gradient-to-br from-[#5B4BFF] to-[#7B6CFF] shadow-lg shadow-[#5B4BFF]/40' 
-                  : 'bg-white border border-gray-200 shadow-lg hover:shadow-xl'
-              }`}
-              onClick={() => setIsOpen(!isOpen)}
-              aria-label="Toggle menu"
-            >
-              <span 
-                className={`block h-[3px] rounded-full transition-all duration-300 ${
+            {/* Mobile/Tablet Auth Buttons - Show when not logged in */}
+            {!user && (
+              <div className="flex lg:hidden items-center gap-2">
+                <Link 
+                  to="/login" 
+                  className="px-4 py-2 text-sm font-semibold text-[#5B4BFF] hover:bg-[#5B4BFF]/10 rounded-lg transition-colors"
+                >
+                  Sign In
+                </Link>
+                <Button size="sm" asChild className="rounded-lg px-4 h-9 shadow-md shadow-[#5B4BFF]/25 bg-gradient-to-r from-[#5B4BFF] to-[#7B6CFF] hover:opacity-95">
+                  <Link to="/register" className="font-semibold text-sm">
+                    Sign Up
+                  </Link>
+                </Button>
+              </div>
+            )}
+
+            {/* Mobile/Tablet Menu Button - Only show when logged in */}
+            {user && (
+              <button
+                className={`lg:hidden relative w-12 h-12 rounded-full flex flex-col items-center justify-center gap-[5px] transition-all duration-300 active:scale-95 ${
                   isOpen 
-                    ? 'w-5 bg-white rotate-45 translate-y-2' 
-                    : 'w-5 bg-gradient-to-r from-[#5B4BFF] to-[#7B6CFF]'
+                    ? 'bg-gradient-to-br from-[#5B4BFF] to-[#7B6CFF] shadow-lg shadow-[#5B4BFF]/40' 
+                    : 'bg-white border border-gray-200 shadow-lg hover:shadow-xl'
                 }`}
-              />
-              <span 
-                className={`block h-[3px] rounded-full transition-all duration-300 ${
-                  isOpen 
-                    ? 'w-0 opacity-0' 
-                    : 'w-4 bg-gradient-to-r from-[#6B5CFF] to-[#8B7CFF]'
-                }`}
-              />
-              <span 
-                className={`block h-[3px] rounded-full transition-all duration-300 ${
-                  isOpen 
-                    ? 'w-5 bg-white -rotate-45 -translate-y-2' 
-                    : 'w-5 bg-gradient-to-r from-[#5B4BFF] to-[#7B6CFF]'
-                }`}
-              />
-            </button>
+                onClick={() => setIsOpen(!isOpen)}
+                aria-label="Toggle menu"
+              >
+                <span 
+                  className={`block h-[3px] rounded-full transition-all duration-300 ${
+                    isOpen 
+                      ? 'w-5 bg-white rotate-45 translate-y-2' 
+                      : 'w-5 bg-gradient-to-r from-[#5B4BFF] to-[#7B6CFF]'
+                  }`}
+                />
+                <span 
+                  className={`block h-[3px] rounded-full transition-all duration-300 ${
+                    isOpen 
+                      ? 'w-0 opacity-0' 
+                      : 'w-4 bg-gradient-to-r from-[#6B5CFF] to-[#8B7CFF]'
+                  }`}
+                />
+                <span 
+                  className={`block h-[3px] rounded-full transition-all duration-300 ${
+                    isOpen 
+                      ? 'w-5 bg-white -rotate-45 -translate-y-2' 
+                      : 'w-5 bg-gradient-to-r from-[#5B4BFF] to-[#7B6CFF]'
+                  }`}
+                />
+              </button>
+            )}
           </div>
         </div>
       </nav>
