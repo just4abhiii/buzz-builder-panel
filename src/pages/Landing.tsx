@@ -135,19 +135,19 @@ const Landing = () => {
             {stats.map((stat, i) => (
               <div 
                 key={stat.label} 
-                className="relative p-6 rounded-2xl bg-card border border-border text-center group hover:border-primary/30 hover:shadow-lg transition-all duration-300"
+                className="relative p-6 rounded-2xl bg-card border border-primary/15 text-center group hover:border-primary/30 hover:shadow-lg transition-all duration-300"
               >
                 <div className={`absolute top-0 left-1/2 -translate-x-1/2 w-12 h-1 rounded-b-full ${
                   i === 0 ? 'bg-primary' : 
-                  i === 1 ? 'bg-success' : 
-                  i === 2 ? 'bg-warning' : 
-                  'bg-cyan'
+                  i === 1 ? 'bg-primary' : 
+                  i === 2 ? 'bg-pink' : 
+                  'bg-purple'
                 }`} />
                 <p className={`text-3xl md:text-4xl font-bold mb-2 ${
                   i === 0 ? 'text-primary' : 
-                  i === 1 ? 'text-success' : 
-                  i === 2 ? 'text-warning' : 
-                  'text-cyan'
+                  i === 1 ? 'text-primary' : 
+                  i === 2 ? 'text-pink' : 
+                  'text-purple'
                 }`}>{stat.value}</p>
                 <p className="text-sm font-medium text-muted-foreground">{stat.label}</p>
               </div>
@@ -166,17 +166,17 @@ const Landing = () => {
           
           <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-6">
             {features.map((f, i) => (
-              <div key={f.title} className="p-6 rounded-2xl bg-primary/5 border border-primary/10 hover:border-primary/25 hover:shadow-lg transition-all duration-200 group">
+              <div key={f.title} className="p-6 rounded-2xl bg-card border border-primary/15 hover:border-primary/30 hover:shadow-lg transition-all duration-200 group">
                 <div className={`w-11 h-11 rounded-xl flex items-center justify-center mb-4 ${
-                  i === 0 ? 'bg-warning/15' :
-                  i === 1 ? 'bg-success/15' :
-                  i === 2 ? 'bg-blue/15' :
+                  i === 0 ? 'bg-primary/15' :
+                  i === 1 ? 'bg-primary/15' :
+                  i === 2 ? 'bg-pink/15' :
                   'bg-purple/15'
                 }`}>
                   <f.icon className={`w-5 h-5 ${
-                    i === 0 ? 'text-warning' :
-                    i === 1 ? 'text-success' :
-                    i === 2 ? 'text-blue' :
+                    i === 0 ? 'text-primary' :
+                    i === 1 ? 'text-primary' :
+                    i === 2 ? 'text-pink' :
                     'text-purple'
                   }`} />
                 </div>
@@ -198,11 +198,11 @@ const Landing = () => {
           
           <div className="grid md:grid-cols-3 gap-6">
             {[
-              { step: "1", title: "Create Account", desc: "Sign up for free in seconds", color: "bg-cyan/15 text-cyan" },
-              { step: "2", title: "Add Funds", desc: "Choose your preferred payment method", color: "bg-primary/15 text-primary" },
+              { step: "1", title: "Create Account", desc: "Sign up for free in seconds", color: "bg-primary/15 text-primary" },
+              { step: "2", title: "Add Funds", desc: "Choose your preferred payment method", color: "bg-purple/15 text-purple" },
               { step: "3", title: "Place Order", desc: "Select service and watch your growth", color: "bg-pink/15 text-pink" },
             ].map((item) => (
-              <div key={item.step} className="p-6 rounded-2xl bg-primary/5 border border-primary/10 text-center hover:shadow-lg transition-all duration-200">
+              <div key={item.step} className="p-6 rounded-2xl bg-card border border-primary/15 text-center hover:border-primary/30 hover:shadow-lg transition-all duration-200">
                 <div className={`w-12 h-12 rounded-full ${item.color} flex items-center justify-center text-lg font-bold mx-auto mb-4`}>
                   {item.step}
                 </div>
