@@ -2,8 +2,6 @@ import { useState, useEffect } from "react";
 import { useSearchParams } from "react-router-dom";
 import DashboardLayout from "@/components/layout/DashboardLayout";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
@@ -27,13 +25,10 @@ import { useTransactions } from "@/hooks/useTransactions";
 import { format } from "date-fns";
 import { toast } from "sonner";
 import WithdrawDialog from "@/components/wallet/WithdrawDialog";
-import BinanceDepositDialog from "@/components/wallet/BinanceDepositDialog";
+import InlineDepositCard from "@/components/wallet/InlineDepositCard";
 import { useQueryClient } from "@tanstack/react-query";
 
-const quickAmounts = [5, 10, 25, 50, 100];
-
 const Wallet = () => {
-  const [amount, setAmount] = useState("");
   const [txFilter, setTxFilter] = useState<"all" | "deposit" | "withdrawal" | "order">("all");
   const [searchParams] = useSearchParams();
   const queryClient = useQueryClient();
@@ -148,14 +143,13 @@ const Wallet = () => {
                       </Button>
                     }
                   />
-                  <BinanceDepositDialog
-                    trigger={
-                      <Button className="flex-1 h-12 font-semibold text-base bg-gradient-to-r from-primary to-purple-600 hover:opacity-90 transition-opacity shadow-lg shadow-primary/25">
-                        <Plus className="h-4 w-4 mr-2" />
-                        Add Funds
-                      </Button>
-                    }
-                  />
+                  <Button 
+                    className="flex-1 h-12 font-semibold text-base bg-gradient-to-r from-primary to-purple-600 hover:opacity-90 transition-opacity shadow-lg shadow-primary/25"
+                    onClick={() => document.getElementById('deposit-section')?.scrollIntoView({ behavior: 'smooth' })}
+                  >
+                    <Plus className="h-4 w-4 mr-2" />
+                    Add Funds
+                  </Button>
                 </div>
               </CardContent>
             </Card>
@@ -217,69 +211,9 @@ const Wallet = () => {
           </div>
 
           {/* Right Column - Deposit & Transactions */}
-          <div className="lg:col-span-3 space-y-6">
-            {/* Premium Add Funds */}
-            <Card className="rounded-2xl border-2 shadow-xl shadow-black/5">
-              <CardHeader className="pb-4">
-                <div className="flex items-center justify-between">
-                  <CardTitle className="text-xl font-bold">Add Funds</CardTitle>
-                  <Badge className="bg-success/10 text-success border border-success/20 px-3 py-1">
-                    0% Fee
-                  </Badge>
-                </div>
-              </CardHeader>
-              
-              <CardContent className="space-y-5">
-                <div className="space-y-2">
-                  <Label className="text-sm font-medium">Amount (USD)</Label>
-                  <div className="relative">
-                    <span className="absolute left-4 top-1/2 -translate-y-1/2 text-xl text-muted-foreground font-medium">$</span>
-                    <Input
-                      type="number"
-                      min="1"
-                      value={amount}
-                      onChange={(e) => setAmount(e.target.value)}
-                      placeholder="0.00"
-                      className="h-14 pl-10 text-2xl font-bold border-2 rounded-xl focus:border-primary/50 transition-all"
-                    />
-                  </div>
-                </div>
-
-                <div className="flex flex-wrap gap-2">
-                  {quickAmounts.map((value) => (
-                    <button
-                      key={value}
-                      onClick={() => setAmount(value.toString())}
-                      className={cn(
-                        "px-5 py-2.5 rounded-xl text-sm font-semibold border-2 transition-all",
-                        amount === value.toString()
-                          ? "bg-primary text-primary-foreground border-primary shadow-lg shadow-primary/25"
-                          : "bg-card border-border hover:border-primary/50 hover:bg-primary/5"
-                      )}
-                    >
-                      ${value}
-                    </button>
-                  ))}
-                </div>
-
-                <BinanceDepositDialog
-                  trigger={
-                    <Button 
-                      disabled={!amount || parseFloat(amount) < 1}
-                      className="w-full h-14 text-lg font-bold bg-gradient-to-r from-primary via-purple-600 to-primary bg-[length:200%_100%] hover:bg-[position:100%_0] transition-all duration-500 rounded-xl shadow-lg shadow-primary/25"
-                    >
-                      <Plus className="h-5 w-5 mr-2" />
-                      Deposit ${amount || "0"} via USDT
-                    </Button>
-                  }
-                  prefilledAmount={amount}
-                />
-                
-                <p className="text-xs text-center text-muted-foreground">
-                  Minimum $1 • USDT BEP-20 only
-                </p>
-              </CardContent>
-            </Card>
+          <div id="deposit-section" className="lg:col-span-3 space-y-6">
+            {/* Inline Deposit Card */}
+            <InlineDepositCard />
 
             {/* Premium Transactions */}
             <Card className="rounded-2xl border-2 shadow-xl shadow-black/5">
