@@ -8,17 +8,8 @@ const corsHeaders = {
 // Constants
 const USDT_CONTRACT = "0x55d398326f99059fF775485246999027B3197955";
 const WALLET_ADDRESS = "0xA07b34C582F31e70110C59faD70C0395a5BD339f";
-
-interface BSCScanTokenTx {
-  hash: string;
-  from: string;
-  to: string;
-  value: string;
-  tokenSymbol: string;
-  contractAddress: string;
-  confirmations: string;
-  timeStamp: string;
-}
+// ERC20 Transfer event topic: keccak256("Transfer(address,address,uint256)")
+const TRANSFER_TOPIC = "0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef";
 
 Deno.serve(async (req) => {
   // Handle CORS preflight
@@ -94,61 +85,78 @@ Deno.serve(async (req) => {
       );
     }
 
-    const bscscanUrl = `https://api.bscscan.com/api?module=account&action=tokentx&address=${WALLET_ADDRESS}&contractaddress=${USDT_CONTRACT}&startblock=0&endblock=99999999&sort=desc&apikey=${bscscanApiKey}`;
-
-    console.log("Fetching from BSCScan for wallet:", WALLET_ADDRESS);
-    const bscscanResponse = await fetch(bscscanUrl);
-    const bscscanData = await bscscanResponse.json();
-
-    console.log("BSCScan response status:", bscscanData.status, "message:", bscscanData.message);
-
-    if (bscscanData.status !== "1" || !bscscanData.result) {
-      return new Response(
-        JSON.stringify({ success: false, error: "Unable to verify transaction. Please try again later." }),
-        { status: 200, headers: { ...corsHeaders, "Content-Type": "application/json" } }
-      );
-    }
-
-    // Find matching transaction
-    const transactions: BSCScanTokenTx[] = bscscanData.result;
-    const matchingTx = transactions.find(
-      (tx) => tx.hash.toLowerCase() === cleanTxHash
-    );
-
-    if (!matchingTx) {
+    // Step 1: Get transaction receipt to verify it exists and succeeded
+    const txReceiptUrl = `https://api.bscscan.com/api?module=transaction&action=gettxreceiptstatus&txhash=${cleanTxHash}&apikey=${bscscanApiKey}`;
+    console.log("Checking transaction receipt for:", cleanTxHash);
+    
+    const receiptResponse = await fetch(txReceiptUrl);
+    const receiptData = await receiptResponse.json();
+    
+    console.log("Receipt response:", JSON.stringify(receiptData));
+    
+    if (receiptData.status !== "1") {
       return new Response(
         JSON.stringify({ success: false, error: "Transaction not found. Please check the hash and try again." }),
         { status: 200, headers: { ...corsHeaders, "Content-Type": "application/json" } }
       );
     }
-
-    console.log("Found matching transaction:", matchingTx.hash);
-
-    // Validate transaction
-    if (matchingTx.to.toLowerCase() !== WALLET_ADDRESS.toLowerCase()) {
-      return new Response(
-        JSON.stringify({ success: false, error: "This transaction was not sent to our wallet" }),
-        { status: 200, headers: { ...corsHeaders, "Content-Type": "application/json" } }
-      );
-    }
-
-    if (matchingTx.tokenSymbol !== "USDT") {
-      return new Response(
-        JSON.stringify({ success: false, error: "Only USDT deposits are accepted" }),
-        { status: 200, headers: { ...corsHeaders, "Content-Type": "application/json" } }
-      );
-    }
-
-    if (parseInt(matchingTx.confirmations) < 1) {
-      return new Response(
-        JSON.stringify({ success: false, error: "Please wait for transaction confirmation" }),
-        { status: 200, headers: { ...corsHeaders, "Content-Type": "application/json" } }
-      );
-    }
-
-    // Calculate amount (USDT has 18 decimals on BSC)
-    const depositAmount = parseFloat(matchingTx.value) / 1e18;
     
+    if (receiptData.result?.status === "0") {
+      return new Response(
+        JSON.stringify({ success: false, error: "Transaction failed on blockchain" }),
+        { status: 200, headers: { ...corsHeaders, "Content-Type": "application/json" } }
+      );
+    }
+
+    // Step 2: Get full transaction receipt with logs using proxy API
+    const proxyUrl = `https://api.bscscan.com/api?module=proxy&action=eth_getTransactionReceipt&txhash=${cleanTxHash}&apikey=${bscscanApiKey}`;
+    console.log("Fetching transaction details via proxy");
+    
+    const proxyResponse = await fetch(proxyUrl);
+    const proxyData = await proxyResponse.json();
+    
+    console.log("Proxy response has result:", !!proxyData.result);
+    
+    if (!proxyData.result || !proxyData.result.logs) {
+      return new Response(
+        JSON.stringify({ success: false, error: "Could not fetch transaction details. Please try again." }),
+        { status: 200, headers: { ...corsHeaders, "Content-Type": "application/json" } }
+      );
+    }
+
+    // Step 3: Parse logs to find USDT transfer to our wallet
+    const txLogs = proxyData.result.logs;
+    let depositAmount = 0;
+    let foundValidTransfer = false;
+
+    for (const log of txLogs) {
+      // Check if it's from USDT contract and is a Transfer event
+      if (log.address.toLowerCase() === USDT_CONTRACT.toLowerCase() && 
+          log.topics && log.topics[0] === TRANSFER_TOPIC && log.topics.length >= 3) {
+        
+        // topics[2] is the 'to' address (padded to 32 bytes)
+        const toAddress = "0x" + log.topics[2].slice(26).toLowerCase();
+        
+        if (toAddress === WALLET_ADDRESS.toLowerCase()) {
+          // Parse the value from data (hex string)
+          const valueHex = log.data;
+          const valueBigInt = BigInt(valueHex);
+          // USDT on BSC has 18 decimals
+          depositAmount = Number(valueBigInt) / 1e18;
+          foundValidTransfer = true;
+          console.log("Found USDT transfer to our wallet:", depositAmount, "USDT");
+          break;
+        }
+      }
+    }
+
+    if (!foundValidTransfer) {
+      return new Response(
+        JSON.stringify({ success: false, error: "This transaction does not contain a USDT transfer to our wallet address." }),
+        { status: 200, headers: { ...corsHeaders, "Content-Type": "application/json" } }
+      );
+    }
+
     if (depositAmount < 5) {
       return new Response(
         JSON.stringify({ success: false, error: `Minimum deposit is $5. You sent $${depositAmount.toFixed(2)}` }),
@@ -156,7 +164,7 @@ Deno.serve(async (req) => {
       );
     }
 
-    console.log("Deposit amount:", depositAmount);
+    console.log("Deposit amount verified:", depositAmount);
 
     // Get user's wallet
     const { data: wallet, error: walletError } = await supabase
