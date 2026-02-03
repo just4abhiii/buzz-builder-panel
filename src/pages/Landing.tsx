@@ -56,11 +56,11 @@ const Landing = () => {
             <span className="font-bold text-xl text-foreground tracking-tight group-hover:text-primary transition-colors">{BRAND_NAME}</span>
           </Link>
           
-          <div className="hidden md:flex items-center gap-1">
-            <Link to="/" className="px-4 py-2 rounded-lg text-sm font-medium text-primary bg-primary/10">Home</Link>
-            <Link to="/public-services" className="px-4 py-2 rounded-lg text-sm font-medium text-muted-foreground hover:text-success hover:bg-success/10 transition-all">Services</Link>
-            <Link to="/api-docs" className="px-4 py-2 rounded-lg text-sm font-medium text-muted-foreground hover:text-warning hover:bg-warning/10 transition-all">API</Link>
-            <Link to="/contact" className="px-4 py-2 rounded-lg text-sm font-medium text-muted-foreground hover:text-cyan hover:bg-cyan/10 transition-all">Contact</Link>
+          <div className="hidden md:flex items-center gap-6">
+            <Link to="/" className="text-sm font-medium text-primary">Home</Link>
+            <Link to="/public-services" className="text-sm font-medium text-foreground/70 hover:text-primary transition-colors">Services</Link>
+            <Link to="/api-docs" className="text-sm font-medium text-foreground/70 hover:text-primary transition-colors">API</Link>
+            <Link to="/contact" className="text-sm font-medium text-foreground/70 hover:text-primary transition-colors">Contact</Link>
           </div>
 
           <div className="flex items-center gap-3">
