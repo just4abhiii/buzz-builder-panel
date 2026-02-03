@@ -268,6 +268,8 @@ Deno.serve(async (req) => {
       (providerData.status === 'fail' ? providerData.message : null);
     
     if (errorMessage) {
+      console.error(`Provider error for order ${order_id}: ${errorMessage}`)
+      
       await supabase
         .from('orders')
         .update({ 
@@ -275,6 +277,42 @@ Deno.serve(async (req) => {
           error_message: errorMessage 
         })
         .eq('id', order_id)
+
+      // AUTO-REFUND: Restore wallet balance when provider fails
+      const { data: wallet } = await supabase
+        .from('wallets')
+        .select('balance, total_spent')
+        .eq('user_id', order.user_id)
+        .single()
+
+      if (wallet) {
+        const refundedBalance = Number(wallet.balance) + Number(order.price)
+        const adjustedSpent = Math.max(0, Number(wallet.total_spent) - Number(order.price))
+        
+        await supabase
+          .from('wallets')
+          .update({
+            balance: refundedBalance,
+            total_spent: adjustedSpent,
+            updated_at: new Date().toISOString(),
+          })
+          .eq('user_id', order.user_id)
+
+        // Record refund transaction
+        await supabase
+          .from('transactions')
+          .insert({
+            user_id: order.user_id,
+            type: 'refund',
+            amount: order.price,
+            balance_after: refundedBalance,
+            order_id: order_id,
+            description: `Auto-refund: ${errorMessage}`,
+            status: 'completed',
+          })
+
+        console.log(`Auto-refunded $${order.price} for order ${order_id}`)
+      }
 
       // Log failed drip run attempt
       if (isDripFeed) {
