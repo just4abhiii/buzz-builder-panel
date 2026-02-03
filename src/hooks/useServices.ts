@@ -26,7 +26,7 @@ export interface Service {
 export const useServices = (category?: string) => {
   return useQuery({
     queryKey: ["services", category],
-    queryFn: async () => {
+    queryFn: async ({ signal }) => {
       let query = supabase
         .from("services")
         .select("*")
@@ -38,15 +38,22 @@ export const useServices = (category?: string) => {
         query = query.ilike("category", category);
       }
 
-      const { data, error } = await query;
+      const { data, error } = await query.abortSignal(signal);
 
-      if (error) throw error;
+      if (error) {
+        // Don't throw on abort - just return empty array
+        if (error.message?.includes("aborted")) {
+          return [];
+        }
+        throw error;
+      }
       return data as Service[];
     },
-    staleTime: 300_000, // 5 minutes - services rarely change
-    gcTime: 600_000, // 10 minutes cache
-    refetchOnWindowFocus: false,
-    refetchOnMount: false,
+    staleTime: 60_000, // 1 minute - balance freshness with performance
+    gcTime: 300_000, // 5 minutes cache
+    refetchOnWindowFocus: true,
+    refetchOnMount: true,
+    retry: 2,
   });
 };
 
