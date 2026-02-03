@@ -10,15 +10,18 @@ import {
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { Loader2, QrCode, CheckCircle2, Copy, ExternalLink } from "lucide-react";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { Loader2, QrCode, CheckCircle2, Copy, ExternalLink, Wallet } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/contexts/AuthContext";
 import { toast } from "sonner";
 import { useQueryClient } from "@tanstack/react-query";
 import binanceQR from "@/assets/binance-qr.jpeg";
+import usdtBep20QR from "@/assets/usdt-bep20-qr.png";
 
-// Admin's Binance Pay ID
+// Payment details
 const BINANCE_PAY_ID = "204aborux";
+const USDT_BEP20_ADDRESS = "0xA07b34C582F31e70110C59faD70C0395a5BD339f";
 
 interface BinanceDepositDialogProps {
   trigger: React.ReactNode;
@@ -28,7 +31,8 @@ interface BinanceDepositDialogProps {
 export default function BinanceDepositDialog({ trigger, prefilledAmount }: BinanceDepositDialogProps) {
   const [open, setOpen] = useState(false);
   const [step, setStep] = useState<"info" | "verify">("info");
-  const [orderId, setOrderId] = useState("");
+  const [paymentMethod, setPaymentMethod] = useState<"binance" | "usdt">("binance");
+  const [txId, setTxId] = useState("");
   const [amount, setAmount] = useState(prefilledAmount || "");
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [copied, setCopied] = useState(false);
@@ -36,16 +40,16 @@ export default function BinanceDepositDialog({ trigger, prefilledAmount }: Binan
   const { user } = useAuth();
   const queryClient = useQueryClient();
 
-  const handleCopyId = () => {
-    navigator.clipboard.writeText(BINANCE_PAY_ID);
+  const handleCopy = (text: string, label: string) => {
+    navigator.clipboard.writeText(text);
     setCopied(true);
-    toast.success("Binance Pay ID copied!");
+    toast.success(`${label} copied!`);
     setTimeout(() => setCopied(false), 2000);
   };
 
   const handleSubmitVerification = async () => {
-    if (!orderId.trim()) {
-      toast.error("Please enter the Order ID from Binance");
+    if (!txId.trim()) {
+      toast.error(paymentMethod === "binance" ? "Please enter Order ID" : "Please enter Transaction Hash");
       return;
     }
     if (!amount || parseFloat(amount) < 5) {
@@ -59,7 +63,6 @@ export default function BinanceDepositDialog({ trigger, prefilledAmount }: Binan
 
     setIsSubmitting(true);
     try {
-      // Get current wallet balance
       const { data: wallet, error: walletError } = await supabase
         .from("wallets")
         .select("balance, total_deposited")
@@ -72,7 +75,6 @@ export default function BinanceDepositDialog({ trigger, prefilledAmount }: Binan
       const newBalance = (wallet?.balance || 0) + depositAmount;
       const newTotalDeposited = (wallet?.total_deposited || 0) + depositAmount;
 
-      // Update wallet balance
       const { error: updateWalletError } = await supabase
         .from("wallets")
         .update({
@@ -84,16 +86,17 @@ export default function BinanceDepositDialog({ trigger, prefilledAmount }: Binan
 
       if (updateWalletError) throw updateWalletError;
 
-      // Create completed transaction record
       const { error: txError } = await supabase.from("transactions").insert({
         user_id: user.id,
         type: "deposit",
         amount: depositAmount,
         balance_after: newBalance,
-        payment_method: "binance_tid",
-        payment_reference: orderId.trim(),
+        payment_method: paymentMethod === "binance" ? "binance_pay" : "usdt_bep20",
+        payment_reference: txId.trim(),
         status: "completed",
-        description: `Binance Pay deposit - Order: ${orderId.trim()}`,
+        description: paymentMethod === "binance" 
+          ? `Binance Pay deposit - Order: ${txId.trim()}`
+          : `USDT BEP20 deposit - TxHash: ${txId.trim()}`,
       });
 
       if (txError) throw txError;
@@ -102,24 +105,24 @@ export default function BinanceDepositDialog({ trigger, prefilledAmount }: Binan
       queryClient.invalidateQueries({ queryKey: ["wallet"] });
       queryClient.invalidateQueries({ queryKey: ["transactions"] });
       setOpen(false);
-      setStep("info");
-      setOrderId("");
-      setAmount("");
+      resetForm();
     } catch (error) {
       console.error("Error submitting deposit:", error);
-      toast.error("Failed to submit deposit request");
+      toast.error("Failed to process deposit");
     } finally {
       setIsSubmitting(false);
     }
   };
 
+  const resetForm = () => {
+    setStep("info");
+    setTxId("");
+    if (!prefilledAmount) setAmount("");
+  };
+
   const handleOpenChange = (isOpen: boolean) => {
     setOpen(isOpen);
-    if (!isOpen) {
-      setStep("info");
-      setOrderId("");
-      if (!prefilledAmount) setAmount("");
-    }
+    if (!isOpen) resetForm();
   };
 
   const quickAmounts = [10, 25, 50, 100];
@@ -127,50 +130,97 @@ export default function BinanceDepositDialog({ trigger, prefilledAmount }: Binan
   return (
     <Dialog open={open} onOpenChange={handleOpenChange}>
       <DialogTrigger asChild>{trigger}</DialogTrigger>
-      <DialogContent className="sm:max-w-md">
+      <DialogContent className="sm:max-w-md max-h-[90vh] overflow-y-auto">
         <DialogHeader>
           <DialogTitle className="flex items-center gap-2">
-            <QrCode className="w-5 h-5 text-primary" />
-            Binance Pay Deposit
+            <Wallet className="w-5 h-5 text-primary" />
+            Deposit Funds
           </DialogTitle>
           <DialogDescription>
             {step === "info" 
-              ? "Scan the QR code or use Pay ID to send USDT"
-              : "Enter the transaction details for verification"
+              ? "Choose your preferred payment method"
+              : "Enter transaction details to verify"
             }
           </DialogDescription>
         </DialogHeader>
 
         {step === "info" ? (
           <div className="space-y-4">
-            {/* QR Code */}
-            <div className="flex flex-col items-center p-4 bg-white rounded-xl">
-              <img 
-                src={binanceQR} 
-                alt="Binance Pay QR Code" 
-                className="w-48 h-48 rounded-lg object-cover"
-              />
-              <p className="mt-2 text-xs text-gray-500">Scan with Binance App</p>
-            </div>
+            <Tabs value={paymentMethod} onValueChange={(v) => setPaymentMethod(v as "binance" | "usdt")}>
+              <TabsList className="grid w-full grid-cols-2">
+                <TabsTrigger value="binance" className="text-xs sm:text-sm">
+                  <QrCode className="w-4 h-4 mr-1.5" />
+                  Binance Pay
+                </TabsTrigger>
+                <TabsTrigger value="usdt" className="text-xs sm:text-sm">
+                  <Wallet className="w-4 h-4 mr-1.5" />
+                  USDT BEP20
+                </TabsTrigger>
+              </TabsList>
 
-            {/* Pay ID */}
-            <div className="space-y-2">
-              <Label className="text-sm text-muted-foreground">Or use Binance Pay ID</Label>
-              <div className="flex items-center gap-2">
-                <div className="flex-1 p-3 bg-secondary rounded-lg font-mono text-sm">
-                  {BINANCE_PAY_ID}
+              <TabsContent value="binance" className="space-y-4 mt-4">
+                {/* Binance Pay QR */}
+                <div className="flex flex-col items-center p-4 bg-white rounded-xl">
+                  <img 
+                    src={binanceQR} 
+                    alt="Binance Pay QR" 
+                    className="w-40 h-40 rounded-lg object-cover"
+                  />
+                  <p className="mt-2 text-xs text-gray-500">Scan with Binance App</p>
                 </div>
-                <Button 
-                  variant="outline" 
-                  size="icon"
-                  onClick={handleCopyId}
-                >
-                  {copied ? <CheckCircle2 className="w-4 h-4 text-green-500" /> : <Copy className="w-4 h-4" />}
-                </Button>
-              </div>
-            </div>
 
-            {/* Quick Amount Buttons */}
+                {/* Pay ID */}
+                <div className="space-y-2">
+                  <Label className="text-sm text-muted-foreground">Or use Pay ID</Label>
+                  <div className="flex items-center gap-2">
+                    <div className="flex-1 p-3 bg-secondary rounded-lg font-mono text-sm truncate">
+                      {BINANCE_PAY_ID}
+                    </div>
+                    <Button 
+                      variant="outline" 
+                      size="icon"
+                      onClick={() => handleCopy(BINANCE_PAY_ID, "Pay ID")}
+                    >
+                      {copied ? <CheckCircle2 className="w-4 h-4 text-green-500" /> : <Copy className="w-4 h-4" />}
+                    </Button>
+                  </div>
+                </div>
+              </TabsContent>
+
+              <TabsContent value="usdt" className="space-y-4 mt-4">
+                {/* USDT BEP20 QR */}
+                <div className="flex flex-col items-center p-4 bg-white rounded-xl">
+                  <img 
+                    src={usdtBep20QR} 
+                    alt="USDT BEP20 QR" 
+                    className="w-40 h-40 rounded-lg object-contain"
+                  />
+                  <p className="mt-2 text-xs text-gray-500">BNB Smart Chain (BEP20)</p>
+                </div>
+
+                {/* Wallet Address */}
+                <div className="space-y-2">
+                  <Label className="text-sm text-muted-foreground">Wallet Address</Label>
+                  <div className="flex items-center gap-2">
+                    <div className="flex-1 p-3 bg-secondary rounded-lg font-mono text-xs break-all">
+                      {USDT_BEP20_ADDRESS}
+                    </div>
+                    <Button 
+                      variant="outline" 
+                      size="icon"
+                      onClick={() => handleCopy(USDT_BEP20_ADDRESS, "Address")}
+                    >
+                      {copied ? <CheckCircle2 className="w-4 h-4 text-green-500" /> : <Copy className="w-4 h-4" />}
+                    </Button>
+                  </div>
+                  <p className="text-xs text-destructive font-medium">
+                    ⚠️ Only send USDT on BNB Smart Chain. Other assets will be lost!
+                  </p>
+                </div>
+              </TabsContent>
+            </Tabs>
+
+            {/* Quick Amounts */}
             <div className="space-y-2">
               <Label className="text-sm text-muted-foreground">Quick Select</Label>
               <div className="grid grid-cols-4 gap-2">
@@ -209,10 +259,21 @@ export default function BinanceDepositDialog({ trigger, prefilledAmount }: Binan
             <div className="p-3 bg-primary/5 rounded-lg border border-primary/20">
               <p className="text-sm font-medium text-primary mb-1">Instructions:</p>
               <ol className="text-xs text-muted-foreground space-y-1 list-decimal list-inside">
-                <li>Open Binance App → Pay → Send</li>
-                <li>Scan QR or enter Pay ID: <strong>{BINANCE_PAY_ID}</strong></li>
-                <li>Enter amount in USDT and complete payment</li>
-                <li>Note down the Order ID after payment</li>
+                {paymentMethod === "binance" ? (
+                  <>
+                    <li>Open Binance App → Pay → Send</li>
+                    <li>Scan QR or enter Pay ID</li>
+                    <li>Send the exact amount</li>
+                    <li>Note the Order ID after payment</li>
+                  </>
+                ) : (
+                  <>
+                    <li>Copy the wallet address above</li>
+                    <li>Send USDT via BNB Smart Chain (BEP20)</li>
+                    <li>Wait for confirmation</li>
+                    <li>Note the Transaction Hash</li>
+                  </>
+                )}
               </ol>
             </div>
 
@@ -227,21 +288,26 @@ export default function BinanceDepositDialog({ trigger, prefilledAmount }: Binan
           </div>
         ) : (
           <div className="space-y-4">
-            {/* Order ID Input */}
+            {/* Transaction ID Input */}
             <div className="space-y-2">
-              <Label htmlFor="order-id">Binance Order ID</Label>
+              <Label htmlFor="tx-id">
+                {paymentMethod === "binance" ? "Binance Order ID" : "Transaction Hash"}
+              </Label>
               <Input
-                id="order-id"
-                placeholder="Enter Order ID from Binance"
-                value={orderId}
-                onChange={(e) => setOrderId(e.target.value)}
+                id="tx-id"
+                placeholder={paymentMethod === "binance" ? "Enter Order ID" : "Enter TxHash (0x...)"}
+                value={txId}
+                onChange={(e) => setTxId(e.target.value)}
               />
               <p className="text-xs text-muted-foreground">
-                Find this in Binance Pay → Transaction History
+                {paymentMethod === "binance" 
+                  ? "Find in Binance Pay → Transaction History"
+                  : "Find in your wallet's transaction history"
+                }
               </p>
             </div>
 
-            {/* Amount Confirmation */}
+            {/* Amount */}
             <div className="space-y-2">
               <Label htmlFor="confirm-amount">Amount Sent (USDT)</Label>
               <div className="relative">
@@ -268,7 +334,7 @@ export default function BinanceDepositDialog({ trigger, prefilledAmount }: Binan
               <Button 
                 className="flex-1"
                 onClick={handleSubmitVerification}
-                disabled={isSubmitting || !orderId.trim() || !amount}
+                disabled={isSubmitting || !txId.trim() || !amount}
               >
                 {isSubmitting ? (
                   <>
@@ -285,7 +351,7 @@ export default function BinanceDepositDialog({ trigger, prefilledAmount }: Binan
             </div>
 
             <p className="text-xs text-center text-muted-foreground">
-              Balance will be added instantly after verification
+              Balance will be added instantly
             </p>
           </div>
         )}
