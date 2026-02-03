@@ -14,6 +14,7 @@ import {
   Clock,
   XCircle,
   Loader2,
+  QrCode,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { useWallet } from "@/hooks/useWallet";
@@ -21,11 +22,11 @@ import { useTransactions } from "@/hooks/useTransactions";
 import { format } from "date-fns";
 import { toast } from "sonner";
 import WithdrawDialog from "@/components/wallet/WithdrawDialog";
-import { useBinanceDeposit } from "@/hooks/useBinanceDeposit";
+import BinanceDepositDialog from "@/components/wallet/BinanceDepositDialog";
 import { useQueryClient } from "@tanstack/react-query";
 
 const paymentMethods = [
-  { id: "binance", name: "Binance Pay", icon: <Bitcoin className="w-5 h-5" />, fee: "0%", available: true },
+  { id: "binance_tid", name: "Binance Pay (T-ID)", icon: <QrCode className="w-5 h-5" />, fee: "0%", available: true, description: "Scan QR & verify with Order ID" },
 ];
 
 const quickAmounts = [10, 25, 50, 100, 250, 500];
@@ -38,15 +39,14 @@ const statusIcons = {
 
 const Wallet = () => {
   const [amount, setAmount] = useState("");
-  const [selectedMethod, setSelectedMethod] = useState("binance");
+  const [selectedMethod, setSelectedMethod] = useState("binance_tid");
   const [searchParams] = useSearchParams();
   const queryClient = useQueryClient();
   
   const { data: wallet, isLoading: walletLoading } = useWallet();
   const { data: transactions = [], isLoading: transactionsLoading } = useTransactions(10);
-  const { isLoading: depositLoading, initiateDeposit } = useBinanceDeposit();
 
-  // Handle return from Binance Pay
+  // Handle return from payment
   useEffect(() => {
     const status = searchParams.get("status");
     if (status === "success") {
@@ -57,14 +57,6 @@ const Wallet = () => {
       toast.info("Payment was cancelled");
     }
   }, [searchParams, queryClient]);
-
-  const handleAddFunds = async () => {
-    if (!amount || parseFloat(amount) < 5) {
-      toast.error("Minimum deposit is $5");
-      return;
-    }
-    await initiateDeposit(parseFloat(amount));
-  };
 
   return (
     <DashboardLayout>
@@ -117,15 +109,18 @@ const Wallet = () => {
                       </Button>
                     }
                   />
-                  <Button
-                    variant="secondary"
-                    size="sm"
-                    className="flex-1 bg-white text-purple hover:bg-white/90 border-0 h-9 text-xs sm:text-sm touch-manipulation font-semibold"
-                    onClick={handleAddFunds}
-                  >
-                    <Plus className="w-4 h-4 mr-1" />
-                    Add Funds
-                  </Button>
+                  <BinanceDepositDialog
+                    trigger={
+                      <Button
+                        variant="secondary"
+                        size="sm"
+                        className="flex-1 bg-white text-purple hover:bg-white/90 border-0 h-9 text-xs sm:text-sm touch-manipulation font-semibold"
+                      >
+                        <Plus className="w-4 h-4 mr-1" />
+                        Add Funds
+                      </Button>
+                    }
+                  />
                 </div>
               </div>
             </div>
@@ -214,7 +209,7 @@ const Wallet = () => {
                               {method.name}
                             </span>
                             <p className="text-xs text-muted-foreground">
-                              Pay with USDT (BEP20/TRC20)
+                              {method.description}
                             </p>
                           </div>
                         </div>
@@ -227,28 +222,23 @@ const Wallet = () => {
                 </div>
               </div>
 
-              <Button 
-                variant="gradient" 
-                size="lg" 
-                className="w-full h-11 sm:h-12 touch-manipulation" 
-                onClick={handleAddFunds}
-                disabled={depositLoading || !amount || parseFloat(amount) < 5}
-              >
-                {depositLoading ? (
-                  <>
-                    <Loader2 className="w-5 h-5 mr-2 animate-spin" />
-                    Processing...
-                  </>
-                ) : (
-                  <>
+              <BinanceDepositDialog
+                trigger={
+                  <Button 
+                    variant="gradient" 
+                    size="lg" 
+                    className="w-full h-11 sm:h-12 touch-manipulation" 
+                    disabled={!amount || parseFloat(amount) < 5}
+                  >
                     <Plus className="w-5 h-5 mr-2" />
-                    Add ${amount || "0.00"} via Binance Pay
-                  </>
-                )}
-              </Button>
+                    Deposit ${amount || "0.00"} via Binance Pay
+                  </Button>
+                }
+                prefilledAmount={amount}
+              />
               
               <p className="text-xs text-muted-foreground text-center">
-                Minimum deposit: $5 • Instant credit after payment confirmation
+                Minimum deposit: $5 • Balance credited after admin verification
               </p>
             </div>
           </div>
