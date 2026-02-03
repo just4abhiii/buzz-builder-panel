@@ -566,7 +566,7 @@ const NewOrder = () => {
         </form>
 
         {/* Bottom Order Bar */}
-        <div className="flex items-center justify-between h-16 px-6 rounded-2xl mt-5 bg-primary shadow-lg shadow-primary/25">
+        <div className="flex items-center justify-between h-16 px-6 rounded-2xl mt-5 mb-20 lg:mb-0 bg-primary shadow-lg shadow-primary/25">
           {/* Total Section */}
           <div className="flex-shrink-0">
             <p className="text-[10px] text-white/70 font-medium uppercase tracking-wider">TOTAL</p>
@@ -577,6 +577,15 @@ const NewOrder = () => {
           <div className="flex items-center gap-3 flex-shrink-0">
             <span className="text-white/40">—</span>
             <Button 
+              type="button"
+              onPointerDown={(e) => {
+                // Prevent mobile "ghost taps" where the fixed bottom-nav receives the click on touchend.
+                try {
+                  (e.currentTarget as HTMLElement).setPointerCapture(e.pointerId);
+                } catch {
+                  // ignore
+                }
+              }}
               onClick={() => handleSubmit()}
               disabled={createOrder.isPending || !hasSufficientFunds || !service || !link || !quantity}
               className="bg-white/20 hover:bg-white/30 text-white font-medium px-6 h-10 rounded-full text-sm gap-2 disabled:opacity-50 min-w-[140px] border border-white/30"
