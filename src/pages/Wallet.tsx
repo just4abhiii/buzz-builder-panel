@@ -85,36 +85,6 @@ const Wallet = () => {
   return (
     <DashboardLayout>
       <div className="space-y-6">
-        {/* Balance Card - Lavender Style */}
-        <Card className="rounded-2xl border-0 shadow-lg overflow-hidden bg-gradient-to-br from-primary/5 via-purple/5 to-primary/10">
-          <CardContent className="p-6 sm:p-8">
-            <div className="flex items-center gap-3 mb-4">
-              <div className="p-2.5 rounded-xl bg-primary/15 border border-primary/20">
-                <WalletIcon className="w-5 h-5 text-primary" />
-              </div>
-              <span className="text-muted-foreground font-medium">Available Balance</span>
-            </div>
-            
-            {walletLoading ? (
-              <Skeleton className="h-12 w-40 mb-6" />
-            ) : (
-              <p className="text-4xl sm:text-5xl font-bold text-foreground mb-6">
-                ${wallet?.balance?.toFixed(2) || "0.00"}
-              </p>
-            )}
-            
-            <div className="flex items-center gap-3">
-              <Button 
-                className="h-11 px-6 rounded-full bg-primary hover:bg-primary/90 font-medium gap-2 shadow-lg shadow-primary/25"
-                onClick={() => document.getElementById('deposit-section')?.scrollIntoView({ behavior: 'smooth' })}
-              >
-                <span>+</span>
-                Add Funds
-              </Button>
-            </div>
-          </CardContent>
-        </Card>
-
         {/* Inline Deposit Card */}
         <div id="deposit-section">
           <InlineDepositCard />
