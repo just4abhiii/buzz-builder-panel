@@ -1,3 +1,4 @@
+import { forwardRef } from "react";
 import { Link, useLocation } from "react-router-dom";
 import { ShoppingCart, History, Wallet, Package, Gift } from "lucide-react";
 import { cn } from "@/lib/utils";
@@ -10,7 +11,7 @@ const navItems = [
   { href: "/wallet", label: "Wallet", icon: Wallet },
 ];
 
-const MobileBottomNav = () => {
+const MobileBottomNav = forwardRef<HTMLElement>((_, ref) => {
   const location = useLocation();
   
   const isActive = (href: string) => {
@@ -18,7 +19,7 @@ const MobileBottomNav = () => {
   };
 
   return (
-    <nav className="fixed bottom-0 left-0 right-0 z-50 bg-card/95 backdrop-blur-lg border-t border-border lg:hidden safe-area-bottom shadow-lg">
+    <nav ref={ref} className="fixed bottom-0 left-0 right-0 z-50 bg-card/95 backdrop-blur-lg border-t border-border lg:hidden safe-area-bottom shadow-lg">
       <div className="flex items-center justify-around h-16 px-2">
         {navItems.map((item) => {
           const active = isActive(item.href);
@@ -65,6 +66,8 @@ const MobileBottomNav = () => {
       </div>
     </nav>
   );
-};
+});
+
+MobileBottomNav.displayName = "MobileBottomNav";
 
 export default MobileBottomNav;
