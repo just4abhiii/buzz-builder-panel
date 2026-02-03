@@ -57,10 +57,10 @@ const DashboardLayout = ({ children }: DashboardLayoutProps) => {
             {/* Left: Mobile Menu + Chips */}
             <div className="flex items-center gap-1.5 sm:gap-3 min-w-0 flex-1">
               <button
-                className="lg:hidden shrink-0 p-2.5 sm:p-3 rounded-xl bg-gradient-to-br from-primary/15 to-purple/10 hover:from-primary/20 hover:to-purple/15 border border-primary/25 transition-all duration-300 touch-manipulation min-w-[44px] min-h-[44px] flex items-center justify-center shadow-lg shadow-primary/10"
+                className="lg:hidden shrink-0 p-2.5 rounded-xl bg-primary/20 hover:bg-primary/30 border-2 border-primary/40 transition-all duration-300 touch-manipulation min-w-[44px] min-h-[44px] flex items-center justify-center shadow-md"
                 onClick={() => setSidebarOpen(true)}
               >
-                <Menu className="w-5 h-5 sm:w-6 sm:h-6 text-primary" />
+                <Menu className="w-6 h-6 text-primary" strokeWidth={2.5} />
               </button>
               
               {/* Info Chips - All devices, single row */}
