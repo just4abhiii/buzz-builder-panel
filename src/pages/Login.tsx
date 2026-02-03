@@ -71,7 +71,12 @@ const Login = () => {
         <div className="bg-card border border-border rounded-2xl shadow-lg p-6 sm:p-8">
           {/* Logo */}
           <Link to="/" className="flex items-center justify-center gap-3 mb-8">
-            <img src="/favicon.png" alt={BRAND_NAME} className="w-14 h-14 rounded-xl shadow-md" />
+            <img 
+              src="/favicon.png?v=4" 
+              alt={BRAND_NAME} 
+              className="w-14 h-14 rounded-xl shadow-md object-contain" 
+              loading="eager"
+            />
           </Link>
 
           <div className="text-center mb-8">
