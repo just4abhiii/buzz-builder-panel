@@ -1,8 +1,13 @@
 import { Service } from "@/hooks/useServices";
-import { Clock, Zap, RefreshCw, XCircle, Shield, Star, AlertCircle } from "lucide-react";
+import { Clock, Zap, RefreshCw, XCircle, Shield, Star, AlertCircle, TrendingDown } from "lucide-react";
 
 interface ServiceDetailsProps {
-  service: Service;
+  service: Service & {
+    start_time?: string | null;
+    refill?: string | null;
+    cancel_allowed?: string | null;
+    drop_type?: string | null;
+  };
 }
 
 const ServiceDetails = ({ service }: ServiceDetailsProps) => {
@@ -13,13 +18,51 @@ const ServiceDetails = ({ service }: ServiceDetailsProps) => {
     slow: "10K/HR",
   };
 
+  const qualityMap: Record<string, string> = {
+    ultra: "ULTRA",
+    premium: "PREMIUM",
+    high: "HIGH",
+    standard: "REAL",
+    low: "LOW",
+  };
+
   const stats = [
-    { icon: Clock, label: "Start Time", value: service.speed === "instant" ? "INSTANT" : "0-1 HR", color: "text-primary" },
-    { icon: Zap, label: "Speed", value: speedMap[service.speed] || "FAST", color: "text-warning" },
-    { icon: RefreshCw, label: "Refill", value: "LIFETIME", color: "text-success" },
-    { icon: XCircle, label: "Cancel", value: "YES", color: "text-accent" },
-    { icon: Shield, label: "Drop", value: "NON-DROP", color: "text-primary" },
-    { icon: Star, label: "Quality", value: "REAL", color: "text-warning" },
+    { 
+      icon: Clock, 
+      label: "Start Time", 
+      value: service.start_time || (service.speed === "instant" ? "INSTANT" : "0-1 HR"), 
+      color: "text-cyan" 
+    },
+    { 
+      icon: Zap, 
+      label: "Speed", 
+      value: speedMap[service.speed] || "100K/HR", 
+      color: "text-warning" 
+    },
+    { 
+      icon: RefreshCw, 
+      label: "Refill", 
+      value: service.refill || "No Refill", 
+      color: "text-success" 
+    },
+    { 
+      icon: XCircle, 
+      label: "Cancel", 
+      value: service.cancel_allowed || "No", 
+      color: "text-blue" 
+    },
+    { 
+      icon: TrendingDown, 
+      label: "Drop", 
+      value: service.drop_type || "Non-Drop", 
+      color: "text-purple" 
+    },
+    { 
+      icon: Star, 
+      label: "Quality", 
+      value: qualityMap[service.quality] || "REAL", 
+      color: "text-warning" 
+    },
   ];
 
   return (
@@ -40,7 +83,7 @@ const ServiceDetails = ({ service }: ServiceDetailsProps) => {
               <stat.icon className={`w-3 h-3 sm:w-4 sm:h-4 ${stat.color}`} />
             </div>
             <span className="text-[8px] sm:text-[10px] text-muted-foreground font-medium leading-tight">{stat.label}</span>
-            <p className="text-[9px] sm:text-xs font-bold text-foreground mt-0.5">{stat.value}</p>
+            <p className="text-[9px] sm:text-xs font-bold text-foreground mt-0.5 uppercase">{stat.value}</p>
           </div>
         ))}
       </div>
