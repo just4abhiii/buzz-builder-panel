@@ -34,10 +34,9 @@ export const CurrencySelector = () => {
   return (
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
-        <Button variant="ghost" size="icon" className="gap-1.5 px-2 sm:px-3 w-auto h-9 sm:h-10 rounded-xl hover:bg-secondary/80 min-w-[40px]">
-          <span className="text-sm sm:text-base font-semibold">{selectedCurrency?.symbol || "$"}</span>
-          <span className="hidden sm:inline text-sm font-medium">{selectedCode}</span>
-          <ChevronDown className="w-3 h-3 opacity-50 hidden sm:block" />
+        <Button variant="ghost" size="sm" className="gap-1 px-2 h-8 rounded-lg hover:bg-secondary/80 min-w-[36px]">
+          <span className="text-xs font-bold text-foreground">{selectedCurrency?.symbol || "$"}</span>
+          <ChevronDown className="w-3 h-3 opacity-60" />
         </Button>
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end" className="w-60 max-h-80 overflow-auto p-2 rounded-xl shadow-xl border-2 border-border/50">
