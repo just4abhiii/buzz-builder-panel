@@ -1,12 +1,22 @@
-import { Link, useLocation } from "react-router-dom";
+import { Link, useLocation, useNavigate } from "react-router-dom";
 import { Button } from "@/components/ui/button";
-import { Menu, X, ChevronRight } from "lucide-react";
+import { Menu, X, ChevronRight, MoreVertical, User, LogOut, Settings, Wallet } from "lucide-react";
 import { useState, useEffect } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { BRAND_NAME } from "@/lib/brand";
 import logoIcon from "@/assets/logo-icon.png";
+import { useAuth } from "@/contexts/AuthContext";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
 
 const Navbar = () => {
+  const { user, signOut } = useAuth();
+  const navigate = useNavigate();
   const [isOpen, setIsOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
   const location = useLocation();
@@ -17,6 +27,11 @@ const Navbar = () => {
     { href: "/api-docs", label: "API" },
     { href: "/contact", label: "Contact" },
   ];
+
+  const handleSignOut = async () => {
+    await signOut();
+    navigate("/");
+  };
 
   const isActive = (href: string) => location.pathname === href;
 
@@ -77,15 +92,54 @@ const Navbar = () => {
 
           {/* Desktop Actions */}
           <div className="hidden md:flex items-center gap-5 shrink-0">
-            <Link to="/login" className="text-[15px] font-semibold text-foreground/80 hover:text-primary transition-colors">
-              Sign In
-            </Link>
-            <Button size="default" asChild className="rounded-full px-6 h-11 shadow-lg shadow-primary/25 bg-gradient-to-r from-primary to-purple hover:opacity-90">
-              <Link to="/register" className="gap-2 font-semibold text-[15px]">
-                Get Started
-                <ChevronRight className="w-4 h-4" />
-              </Link>
-            </Button>
+            {user ? (
+              <>
+                <Button size="default" asChild className="rounded-full px-6 h-11 shadow-lg shadow-primary/25 bg-gradient-to-r from-primary to-purple hover:opacity-90">
+                  <Link to="/order" className="gap-2 font-semibold text-[15px]">
+                    Dashboard
+                    <ChevronRight className="w-4 h-4" />
+                  </Link>
+                </Button>
+                <DropdownMenu>
+                  <DropdownMenuTrigger asChild>
+                    <Button variant="ghost" size="icon" className="h-10 w-10 rounded-full border border-primary/20 hover:bg-primary/10">
+                      <MoreVertical className="w-5 h-5 text-foreground" />
+                    </Button>
+                  </DropdownMenuTrigger>
+                  <DropdownMenuContent align="end" className="w-56">
+                    <div className="px-3 py-2">
+                      <p className="text-sm font-medium truncate">{user?.email}</p>
+                    </div>
+                    <DropdownMenuSeparator />
+                    <DropdownMenuItem onClick={() => navigate("/wallet")}>
+                      <Wallet className="w-4 h-4 mr-2" />
+                      Wallet
+                    </DropdownMenuItem>
+                    <DropdownMenuItem onClick={() => navigate("/settings")}>
+                      <Settings className="w-4 h-4 mr-2" />
+                      Settings
+                    </DropdownMenuItem>
+                    <DropdownMenuSeparator />
+                    <DropdownMenuItem onClick={handleSignOut} className="text-destructive focus:text-destructive">
+                      <LogOut className="w-4 h-4 mr-2" />
+                      Sign Out
+                    </DropdownMenuItem>
+                  </DropdownMenuContent>
+                </DropdownMenu>
+              </>
+            ) : (
+              <>
+                <Link to="/login" className="text-[15px] font-semibold text-foreground/80 hover:text-primary transition-colors">
+                  Sign In
+                </Link>
+                <Button size="default" asChild className="rounded-full px-6 h-11 shadow-lg shadow-primary/25 bg-gradient-to-r from-primary to-purple hover:opacity-90">
+                  <Link to="/register" className="gap-2 font-semibold text-[15px]">
+                    Get Started
+                    <ChevronRight className="w-4 h-4" />
+                  </Link>
+                </Button>
+              </>
+            )}
           </div>
 
           {/* Mobile Menu Button - Enhanced */}
@@ -98,7 +152,7 @@ const Navbar = () => {
               animate={{ rotate: isOpen ? 90 : 0 }}
               transition={{ duration: 0.2 }}
             >
-              {isOpen ? <X className="w-7 h-7 text-primary" /> : <Menu className="w-7 h-7 text-primary" />}
+              {isOpen ? <X className="w-7 h-7 text-primary" /> : <MoreVertical className="w-7 h-7 text-primary" />}
             </motion.div>
           </button>
         </div>
@@ -137,15 +191,48 @@ const Navbar = () => {
                 ))}
                 
                 <div className="pt-5 mt-3 border-t border-primary/10 space-y-3 px-1">
-                  <Button variant="outline" className="w-full h-13 text-base justify-center border border-primary/20 rounded-xl hover:bg-primary/5" asChild>
-                    <Link to="/login">Sign In</Link>
-                  </Button>
-                  <Button className="w-full h-13 text-base justify-center shadow-xl rounded-xl bg-gradient-to-r from-primary to-purple" asChild>
-                    <Link to="/register" className="gap-2">
-                      Get Started Free
-                      <ChevronRight className="w-4 h-4" />
-                    </Link>
-                  </Button>
+                  {user ? (
+                    <>
+                      <Button className="w-full h-13 text-base justify-center shadow-xl rounded-xl bg-gradient-to-r from-primary to-purple" asChild>
+                        <Link to="/order" className="gap-2">
+                          Dashboard
+                          <ChevronRight className="w-4 h-4" />
+                        </Link>
+                      </Button>
+                      <Button variant="outline" className="w-full h-13 text-base justify-center border border-primary/20 rounded-xl hover:bg-primary/5" asChild>
+                        <Link to="/wallet">
+                          <Wallet className="w-4 h-4 mr-2" />
+                          Wallet
+                        </Link>
+                      </Button>
+                      <Button variant="outline" className="w-full h-13 text-base justify-center border border-primary/20 rounded-xl hover:bg-primary/5" asChild>
+                        <Link to="/settings">
+                          <Settings className="w-4 h-4 mr-2" />
+                          Settings
+                        </Link>
+                      </Button>
+                      <Button 
+                        variant="outline" 
+                        className="w-full h-13 text-base justify-center border border-destructive/20 rounded-xl text-destructive hover:bg-destructive/5"
+                        onClick={handleSignOut}
+                      >
+                        <LogOut className="w-4 h-4 mr-2" />
+                        Sign Out
+                      </Button>
+                    </>
+                  ) : (
+                    <>
+                      <Button variant="outline" className="w-full h-13 text-base justify-center border border-primary/20 rounded-xl hover:bg-primary/5" asChild>
+                        <Link to="/login">Sign In</Link>
+                      </Button>
+                      <Button className="w-full h-13 text-base justify-center shadow-xl rounded-xl bg-gradient-to-r from-primary to-purple" asChild>
+                        <Link to="/register" className="gap-2">
+                          Get Started Free
+                          <ChevronRight className="w-4 h-4" />
+                        </Link>
+                      </Button>
+                    </>
+                  )}
                 </div>
               </div>
             </motion.div>
