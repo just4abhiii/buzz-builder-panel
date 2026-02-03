@@ -76,11 +76,12 @@ const ServiceCard = ({
     <div
       onClick={handleCardClick}
       className={cn(
-        "group relative bg-card rounded-2xl border-2 border-border/50 p-4 sm:p-5 cursor-pointer transition-all duration-300 touch-manipulation overflow-hidden",
-        "hover:border-primary/50 hover:shadow-xl hover:-translate-y-1",
+        "group relative bg-card rounded-2xl border-2 border-primary/30 p-4 sm:p-5 cursor-pointer transition-all duration-300 touch-manipulation overflow-hidden",
+        "hover:border-primary/60 hover:shadow-xl hover:-translate-y-1",
         "bg-gradient-to-b from-card to-secondary/20",
-        quality === "premium" && "border-amber-500/30 hover:border-amber-500/50",
-        quality === "ultra" && "border-violet-500/30 hover:border-violet-500/50"
+        "shadow-[0_2px_12px_hsl(var(--primary)/0.08)]",
+        quality === "premium" && "border-amber-500/40 hover:border-amber-500/60",
+        quality === "ultra" && "border-violet-500/40 hover:border-violet-500/60"
       )}
     >
       {/* Premium/Ultra Glow Effect */}
