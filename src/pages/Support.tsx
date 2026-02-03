@@ -139,7 +139,7 @@ const TicketViewDialog = ({
           {ticket.orders && (
             <div className="p-3 rounded-lg bg-secondary/50 text-sm">
               <span className="text-muted-foreground">Related Order:</span>{" "}
-              <span className="font-mono">{ticket.orders.id.slice(0, 8)}</span> - {ticket.orders.services?.name}
+              <span className="font-mono font-bold text-primary">{(ticket.orders as any).order_number || ticket.orders.id.slice(0, 8)}</span> - {ticket.orders.services?.name}
             </div>
           )}
 
@@ -296,10 +296,15 @@ const Support = () => {
       return;
     }
 
+    // Convert order_number to order UUID
+    const matchingOrder = formData.orderId 
+      ? orders?.find(o => o.order_number?.toString() === formData.orderId)
+      : null;
+
     await createTicket.mutateAsync({
       subject: formData.subject,
       category: formData.category,
-      order_id: formData.orderId || null,
+      order_id: matchingOrder?.id || null,
       message: formData.message,
       priority: formData.priority,
       attachments: attachments,
@@ -494,22 +499,35 @@ const Support = () => {
 
               <div className="space-y-2">
                 <Label htmlFor="orderId">Related Order (Optional)</Label>
-                <Select
-                  value={formData.orderId || "none"}
-                  onValueChange={(value) => setFormData({ ...formData, orderId: value === "none" ? "" : value })}
-                >
-                  <SelectTrigger>
-                    <SelectValue placeholder="Select an order" />
-                  </SelectTrigger>
-                  <SelectContent>
-                    <SelectItem value="none">No specific order</SelectItem>
-                    {orders?.map((order) => (
-                      <SelectItem key={order.id} value={order.id}>
-                        #{order.id.slice(0, 8)} - {(order as any).services?.name || "Order"}
-                      </SelectItem>
-                    ))}
-                  </SelectContent>
-                </Select>
+                <div className="relative">
+                  <Input
+                    id="orderId"
+                    placeholder="Type order ID (e.g., 145)"
+                    value={formData.orderId}
+                    onChange={(e) => {
+                      const value = e.target.value.replace(/[^0-9]/g, ''); // Only allow numbers
+                      setFormData({ ...formData, orderId: value });
+                    }}
+                    className="pr-24"
+                  />
+                  {formData.orderId && orders?.find(o => o.order_number?.toString() === formData.orderId) && (
+                    <div className="absolute right-2 top-1/2 -translate-y-1/2">
+                      <Badge variant="outline" className="text-xs bg-success/10 text-success border-success/30">
+                        Found
+                      </Badge>
+                    </div>
+                  )}
+                </div>
+                {formData.orderId && !orders?.find(o => o.order_number?.toString() === formData.orderId) && (
+                  <p className="text-xs text-muted-foreground">
+                    No order found with ID {formData.orderId}
+                  </p>
+                )}
+                {formData.orderId && orders?.find(o => o.order_number?.toString() === formData.orderId) && (
+                  <p className="text-xs text-muted-foreground truncate">
+                    {orders.find(o => o.order_number?.toString() === formData.orderId)?.services?.name || "Order"}
+                  </p>
+                )}
               </div>
 
               <div className="grid grid-cols-2 gap-4">
