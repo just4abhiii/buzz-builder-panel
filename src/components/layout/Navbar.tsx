@@ -53,12 +53,12 @@ const Navbar = () => {
           </Link>
 
           {/* Desktop Navigation - Centered */}
-          <div className="hidden md:flex items-center justify-center flex-1 gap-10">
+          <div className="hidden md:flex items-center justify-center flex-1 gap-14">
             {navLinks.map((link) => (
               <Link
                 key={link.href}
                 to={link.href}
-                className={`relative py-2 text-[15px] font-semibold transition-all duration-300 ${
+                className={`relative py-2 text-base font-semibold transition-all duration-300 ${
                   isActive(link.href) 
                     ? "text-primary" 
                     : "text-foreground/70 hover:text-primary"
