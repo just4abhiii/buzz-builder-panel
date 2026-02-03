@@ -1,9 +1,10 @@
 import { Link, Navigate } from "react-router-dom";
 import { Button } from "@/components/ui/button";
-import { ArrowRight, Check, Sparkles, Globe, Layers } from "lucide-react";
+import { ArrowRight, Check, Sparkles } from "lucide-react";
 import { BRAND_NAME } from "@/lib/brand";
 import { useAuth } from "@/contexts/AuthContext";
 import Navbar from "@/components/layout/Navbar";
+import PlatformIcon from "@/components/landing/PlatformIcon";
 
 const Landing = () => {
   const { user, loading } = useAuth();
@@ -126,16 +127,10 @@ const Landing = () => {
                 className="flex items-center gap-2.5 px-3 py-2.5 rounded-lg bg-white border border-gray-100 shadow-sm hover:shadow-md hover:border-gray-200 transition-all"
               >
                 <div 
-                  className="w-6 h-6 rounded-md flex items-center justify-center text-white text-[10px] font-bold shrink-0"
+                  className="w-7 h-7 rounded-full flex items-center justify-center text-white shrink-0"
                   style={{ backgroundColor: p.color }}
                 >
-                  {p.name === "Website Traffic" ? (
-                    <Globe className="w-3.5 h-3.5" />
-                  ) : p.name === "Everything" ? (
-                    <Layers className="w-3.5 h-3.5" />
-                  ) : (
-                    p.name.charAt(0)
-                  )}
+                  <PlatformIcon name={p.name} className="w-3.5 h-3.5" />
                 </div>
                 <span className="text-xs sm:text-sm font-medium truncate" style={{ color: '#0F1225' }}>{p.name}</span>
               </div>
