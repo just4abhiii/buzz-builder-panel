@@ -195,42 +195,6 @@ const Landing = () => {
         </div>
       </section>
 
-      {/* Pricing */}
-      <section className="py-20 px-4">
-        <div className="max-w-lg mx-auto">
-          <div className="p-8 rounded-2xl bg-gradient-to-br from-primary/5 via-primary/8 to-purple/10 border-2 border-primary/20 text-center relative overflow-hidden shadow-xl">
-            {/* Decorative glow */}
-            <div className="absolute -top-20 -right-20 w-40 h-40 bg-primary/15 rounded-full blur-3xl" />
-            
-            <div className="relative z-10">
-              <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-primary/15 border border-primary/20 text-primary text-sm font-medium mb-4">
-                <Clock className="w-4 h-4" /> Limited Time Offer
-              </div>
-              
-              <p className="text-muted-foreground text-sm mb-2">Starting from</p>
-              <p className="text-5xl font-bold text-primary mb-1">
-                ₹0.01<span className="text-lg font-normal text-muted-foreground">/1000</span>
-              </p>
-              <p className="text-sm text-muted-foreground mb-6">Best prices in the market</p>
-              
-              <div className="space-y-3 mb-6 text-left">
-                {["Instant order processing", "Real & active engagement", "24/7 customer support", "Money-back guarantee"].map((item) => (
-                  <div key={item} className="flex items-center gap-3">
-                    <CheckCircle2 className="w-5 h-5 text-success flex-shrink-0" />
-                    <span className="text-foreground text-sm">{item}</span>
-                  </div>
-                ))}
-              </div>
-              
-              <Button asChild className="w-full h-12 rounded-full bg-primary hover:bg-primary/90 shadow-lg shadow-primary/20">
-                <Link to={user ? "/order" : "/register"} className="gap-2">
-                  Get Started Free <ArrowRight className="w-4 h-4" />
-                </Link>
-              </Button>
-            </div>
-          </div>
-        </div>
-      </section>
 
       {/* CTA */}
       {!user && (
