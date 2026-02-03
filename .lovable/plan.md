@@ -1,222 +1,242 @@
 
-# Fix Google Search Appearance & Branding for Digital Fame
+# Performance Optimization Plan for Digital Fame
 
-## Current State Analysis
+## Problem Analysis
 
-After reviewing the codebase, I found:
+After analyzing the codebase, console logs, and network requests, I've identified several key performance issues causing the website to feel slow:
 
-**What's Already Good:**
-- `index.html` has proper SEO meta tags with Digital Fame branding
-- Organization schema markup is in place with correct brand name
-- Open Graph tags are configured
-- `robots.txt` allows all crawlers
-- Brand configuration exists in `src/lib/brand.ts`
+### Issue 1: forwardRef Warnings (Console Errors)
+**Location:** `NewOrder.tsx` and `CurrencySelector.tsx`
 
-**Issues Identified:**
+The console shows React warnings:
+```
+Warning: Function components cannot be given refs.
+Check the render method of `NewOrder` (at Select)
+Check the render method of `CurrencySelector` (at DropdownMenu)
+```
 
-1. **Missing Web App Manifest** - No `manifest.json` file exists for PWA and better browser/search integration
-2. **Favicon Format Gaps** - Only PNG favicon exists; missing `.ico` for legacy browsers and multiple sizes for different devices
-3. **OG Image Too Small** - Using `favicon.png` as `og:image` which is too small (should be 1200x630px for optimal social sharing)
-4. **Missing Shortcut Icon Link** - No `rel="shortcut icon"` for older browsers
-5. **No Sitemap** - Missing `sitemap.xml` for better Google indexing
+**Root Cause:** The `Select` component (from Radix UI) is being used directly without proper ref forwarding. While Radix's `Select.Root` doesn't need a ref, the component exports don't use `forwardRef` for the root wrapper, causing React to throw warnings that consume CPU cycles.
+
+---
+
+### Issue 2: Multiple Parallel API Calls on Page Load
+**Location:** `DashboardLayout.tsx` and various hooks
+
+Every time a dashboard page loads, these queries run in parallel:
+- `useWallet()` - wallet balance
+- `useOrdersCount()` - orders count  
+- `useProfile()` - user profile
+- `useCurrencies()` - currency settings
+- `useIsAdmin()` - admin role check
+- Page-specific data (e.g., `useServices()` on NewOrder)
+
+While queries are cached, the initial waterfall of 6-8 parallel requests creates network congestion.
+
+---
+
+### Issue 3: Heavy Select Dropdown with All Services
+**Location:** `NewOrder.tsx` lines 294-312
+
+The service selector renders ALL filtered services (potentially hundreds) in a single dropdown:
+```jsx
+{filteredServices.map((s) => (
+  <SelectItem key={s.id} value={s.id}>...</SelectItem>
+))}
+```
+
+This causes:
+- Slow dropdown opening (DOM creating hundreds of elements)
+- Janky scrolling inside the dropdown
+- Memory pressure on mobile devices
+
+---
+
+### Issue 4: No Virtualization for Large Lists
+**Location:** `Services.tsx`, `NewOrder.tsx`, `PublicServices.tsx`
+
+Service lists with 50-500+ items render all items to DOM at once, causing:
+- Long initial paint time
+- Scroll jank
+- High memory usage
+
+---
+
+### Issue 5: Unnecessary Re-renders from useMemo Dependencies
+**Location:** `NewOrder.tsx`
+
+Multiple useMemo hooks with cascading dependencies:
+```jsx
+const normalizedQuery = useMemo(() => ..., [searchQuery]);
+const filteredServices = useMemo(() => ..., [services, selectedCategory, normalizedQuery]);
+const searchResults = useMemo(() => ..., [filteredServices, normalizedQuery]);
+```
+
+When `searchQuery` changes, it triggers 3 consecutive recalculations.
 
 ---
 
 ## Implementation Plan
 
-### Step 1: Create Web App Manifest (`public/manifest.json`)
+### Step 1: Fix forwardRef Warnings
 
-Add a new manifest file that defines the brand for browsers and search engines:
+**File:** `src/components/CurrencySelector.tsx`
 
-```json
-{
-  "name": "Digital Fame",
-  "short_name": "Digital Fame",
-  "description": "The most trusted SMM panel for social media growth",
-  "start_url": "/",
-  "display": "standalone",
-  "background_color": "#0F1225",
-  "theme_color": "#0d6efd",
-  "orientation": "portrait-primary",
-  "icons": [
-    {
-      "src": "/favicon.png",
-      "sizes": "192x192",
-      "type": "image/png",
-      "purpose": "any maskable"
-    },
-    {
-      "src": "/favicon.png",
-      "sizes": "512x512",
-      "type": "image/png",
-      "purpose": "any maskable"
-    }
-  ]
-}
+The component already uses forwardRef but the warning comes from how DropdownMenu.Root is used. Need to ensure the ref is properly passed to the outer wrapper div, not the DropdownMenu primitive.
+
+**File:** `src/pages/NewOrder.tsx`
+
+Wrap the Select component usage with forwardRef-compatible pattern or ensure the ref isn't passed where it shouldn't be.
+
+---
+
+### Step 2: Virtualize Service Dropdown in NewOrder
+
+Replace the current Select dropdown with a virtualized list using `react-window` or implement a simple pagination/search-first approach:
+
+**Option A - Search-First Approach (Recommended - No new dependencies):**
+```jsx
+// Only show services when user types 2+ characters OR selects a category
+const filteredServices = useMemo(() => {
+  // Don't show any services initially - require search or category selection
+  if (selectedCategory === "all" && normalizedQuery.length < 2) {
+    return [];
+  }
+  // ... existing filter logic but limit to 50 results max
+  return filtered.slice(0, 50);
+}, [services, selectedCategory, normalizedQuery]);
+```
+
+**Option B - Replace with Combobox:**
+Use a Command/Combobox pattern (already have `cmdk` installed) instead of Select for searchable service selection.
+
+---
+
+### Step 3: Optimize Query Waterfall
+
+**File:** `src/hooks/useProfile.ts`
+
+Combine profile + currencies into a single prefetched query or use React Query's `useQueries` for better batching:
+
+```jsx
+// In a new useInitialData hook
+export const useInitialDashboardData = () => {
+  return useQueries({
+    queries: [
+      { queryKey: ["profile", user?.id], queryFn: fetchProfile },
+      { queryKey: ["wallet", user?.id], queryFn: fetchWallet },
+      { queryKey: ["currencies"], queryFn: fetchCurrencies },
+    ],
+  });
+};
 ```
 
 ---
 
-### Step 2: Create OG Image for Social Sharing
+### Step 4: Add Loading Skeleton States
 
-Create a dedicated social preview image at `public/og-image.png` (1200x630px) featuring:
-- Digital Fame logo prominently
-- Brand colors (purple gradient)
-- Tagline: "Your Gateway to Social Success"
+**File:** `src/components/layout/DashboardLayout.tsx`
 
-**Note:** You'll need to provide or create a 1200x630px branded image. I can generate a placeholder, but for best results, upload a custom-designed OG image.
+Show skeleton placeholders while data loads instead of empty states:
 
----
-
-### Step 3: Update `index.html` with Enhanced SEO
-
-Add these improvements:
-
-```html
-<!-- Enhanced Favicon Setup -->
-<link rel="icon" type="image/x-icon" href="/favicon.ico" />
-<link rel="icon" type="image/png" sizes="192x192" href="/favicon.png" />
-<link rel="icon" type="image/png" sizes="512x512" href="/favicon.png" />
-<link rel="apple-touch-icon" sizes="180x180" href="/favicon.png" />
-<link rel="manifest" href="/manifest.json" />
-
-<!-- Updated OG Image (larger) -->
-<meta property="og:image" content="https://digitalfame.store/og-image.png" />
-<meta property="og:image:width" content="1200" />
-<meta property="og:image:height" content="630" />
-<meta property="og:image:alt" content="Digital Fame - Your Gateway to Social Success" />
-
-<!-- Updated Twitter Image -->
-<meta name="twitter:image" content="https://digitalfame.store/og-image.png" />
-<meta name="twitter:image:alt" content="Digital Fame - Your Gateway to Social Success" />
-
-<!-- Additional Branding Meta -->
-<meta name="application-name" content="Digital Fame" />
-<meta name="apple-mobile-web-app-title" content="Digital Fame" />
-<meta name="apple-mobile-web-app-capable" content="yes" />
-<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-<meta name="mobile-web-app-capable" content="yes" />
+```jsx
+{!wallet ? (
+  <Skeleton className="h-8 w-20" />
+) : (
+  <span>{formatCurrency(wallet.balance)}</span>
+)}
 ```
 
 ---
 
-### Step 4: Create Sitemap (`public/sitemap.xml`)
+### Step 5: Implement Service List Virtualization
 
-Add a sitemap for better Google indexing:
+For the Services page, implement windowed rendering:
 
-```xml
-<?xml version="1.0" encoding="UTF-8"?>
-<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-  <url>
-    <loc>https://digitalfame.store/</loc>
-    <priority>1.0</priority>
-  </url>
-  <url>
-    <loc>https://digitalfame.store/public-services</loc>
-    <priority>0.9</priority>
-  </url>
-  <url>
-    <loc>https://digitalfame.store/api-docs</loc>
-    <priority>0.7</priority>
-  </url>
-  <url>
-    <loc>https://digitalfame.store/contact</loc>
-    <priority>0.6</priority>
-  </url>
-  <url>
-    <loc>https://digitalfame.store/login</loc>
-    <priority>0.5</priority>
-  </url>
-  <url>
-    <loc>https://digitalfame.store/register</loc>
-    <priority>0.5</priority>
-  </url>
-</urlset>
+**Option A - CSS Content-Visibility:**
+```jsx
+<div className="content-visibility-auto contain-intrinsic-size-500px">
+  <ServiceCard ... />
+</div>
+```
+
+**Option B - Intersection Observer Lazy Rendering:**
+Only render ServiceCards that are in/near viewport.
+
+---
+
+### Step 6: Debounce Search Input
+
+**File:** `src/pages/NewOrder.tsx`
+
+Add debounce to prevent rapid recalculations during typing:
+
+```jsx
+const [searchQuery, setSearchQuery] = useState("");
+const [debouncedQuery, setDebouncedQuery] = useState("");
+
+useEffect(() => {
+  const timer = setTimeout(() => setDebouncedQuery(searchQuery), 150);
+  return () => clearTimeout(timer);
+}, [searchQuery]);
 ```
 
 ---
 
-### Step 5: Update `robots.txt` with Sitemap Reference
+## Files to Modify
 
-```txt
-User-agent: Googlebot
-Allow: /
-
-User-agent: Bingbot
-Allow: /
-
-User-agent: Twitterbot
-Allow: /
-
-User-agent: facebookexternalhit
-Allow: /
-
-User-agent: *
-Allow: /
-
-Sitemap: https://digitalfame.store/sitemap.xml
-```
-
----
-
-### Step 6: Enhanced Schema.org Structured Data
-
-Update the Organization schema in `index.html` with additional properties:
-
-```json
-{
-  "@context": "https://schema.org",
-  "@type": "Organization",
-  "name": "Digital Fame",
-  "alternateName": "DigitalFame",
-  "url": "https://digitalfame.store/",
-  "logo": {
-    "@type": "ImageObject",
-    "url": "https://digitalfame.store/favicon.png",
-    "width": 512,
-    "height": 512
-  },
-  "image": "https://digitalfame.store/og-image.png",
-  "description": "Digital Fame is the most trusted SMM panel offering real social media growth services.",
-  "contactPoint": {
-    "@type": "ContactPoint",
-    "email": "support@digitalfame.store",
-    "contactType": "customer service",
-    "availableLanguage": ["English", "Hindi"]
-  },
-  "sameAs": []
-}
-```
-
----
-
-## Files to Create/Modify
-
-| File | Action | Purpose |
-|------|--------|---------|
-| `public/manifest.json` | Create | Web app manifest for brand identity |
-| `public/sitemap.xml` | Create | Improve Google indexing |
-| `public/og-image.png` | Create | 1200x630px social preview image |
-| `public/robots.txt` | Modify | Add sitemap reference |
-| `index.html` | Modify | Enhanced meta tags & favicon links |
-
----
-
-## Post-Implementation Steps (Manual)
-
-After these changes are deployed:
-
-1. **Request Google Re-index**: Go to [Google Search Console](https://search.google.com/search-console) and request indexing of your updated pages
-2. **Validate Rich Results**: Use [Google Rich Results Test](https://search.google.com/test/rich-results) to verify schema markup
-3. **Test Social Previews**: Use [Facebook Sharing Debugger](https://developers.facebook.com/tools/debug/) and [Twitter Card Validator](https://cards-dev.twitter.com/validator) to validate OG tags
-4. **Clear Cache**: Social platforms cache images; use their debug tools to force refresh
+| File | Changes |
+|------|---------|
+| `src/pages/NewOrder.tsx` | Virtualize service dropdown, debounce search, limit rendered items |
+| `src/components/CurrencySelector.tsx` | Fix forwardRef warning by restructuring DropdownMenu usage |
+| `src/pages/Services.tsx` | Add content-visibility CSS for virtualization |
+| `src/components/layout/DashboardLayout.tsx` | Add skeleton loading states |
+| `src/index.css` | Add content-visibility utility classes |
 
 ---
 
 ## Expected Results
 
-After implementation and Google re-crawls (may take 1-2 weeks):
-- Google search results will show Digital Fame branding
-- Browser tabs will display Digital Fame favicon
-- Social media shares will show branded preview image
-- No Lovable references will appear in search results
+After implementation:
+- No console warnings (cleaner, faster React reconciliation)
+- Instant dropdown opening (max 50 items rendered)
+- Smoother scrolling on service pages
+- Faster initial page load (reduced DOM nodes)
+- Better mobile performance
+
+---
+
+## Technical Details
+
+### New Utility: Debounce Hook
+```typescript
+// src/hooks/useDebounce.ts
+import { useState, useEffect } from "react";
+
+export function useDebounce<T>(value: T, delay: number): T {
+  const [debouncedValue, setDebouncedValue] = useState<T>(value);
+
+  useEffect(() => {
+    const timer = setTimeout(() => setDebouncedValue(value), delay);
+    return () => clearTimeout(timer);
+  }, [value, delay]);
+
+  return debouncedValue;
+}
+```
+
+### CSS Virtualization Classes
+```css
+.virtualize-item {
+  content-visibility: auto;
+  contain-intrinsic-size: 0 120px;
+}
+```
+
+---
+
+## Priority Order
+
+1. **High Impact, Low Effort:** Debounce search + limit dropdown items (Step 2A, Step 6)
+2. **High Impact, Medium Effort:** Fix forwardRef warnings (Step 1)
+3. **Medium Impact:** Add loading skeletons (Step 4)
+4. **Future Optimization:** Full virtualization with react-window (if needed after above fixes)
