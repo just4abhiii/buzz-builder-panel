@@ -42,7 +42,17 @@ import Privacy from "./pages/Privacy";
 import Contact from "./pages/Contact";
 import Refund from "./pages/Refund";
 
-const queryClient = new QueryClient();
+const queryClient = new QueryClient({
+  defaultOptions: {
+    queries: {
+      retry: 1,
+      staleTime: 60_000, // 1 minute default
+      gcTime: 300_000, // 5 minutes cache
+      refetchOnWindowFocus: false,
+      refetchOnReconnect: false,
+    },
+  },
+});
 
 const App = () => (
   <QueryClientProvider client={queryClient}>

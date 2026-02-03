@@ -39,7 +39,7 @@ export const CurrencySelector = () => {
           <ChevronDown className="w-3 h-3 opacity-60" />
         </Button>
       </DropdownMenuTrigger>
-      <DropdownMenuContent align="end" className="w-60 max-h-80 overflow-auto p-2 rounded-xl shadow-xl border-2 border-border/50">
+      <DropdownMenuContent align="end" className="w-60 max-h-80 overflow-auto p-2 rounded-xl shadow-xl border-2 border-border/50 bg-popover z-50">
         {currencies.map((currency) => (
           <DropdownMenuItem
             key={currency.code}
