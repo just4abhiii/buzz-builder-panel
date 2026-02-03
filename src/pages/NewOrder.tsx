@@ -462,11 +462,11 @@ const NewOrder = () => {
 
           {/* Want Natural Delivery Banner */}
           <div 
-            className="rounded-2xl p-4 flex items-center justify-between cursor-pointer bg-gradient-to-r from-[#6366f1] via-[#8b5cf6] to-[#ec4899] shadow-lg shadow-purple-500/25 hover:shadow-xl hover:shadow-purple-500/30 transition-all duration-300"
+            className="rounded-2xl p-4 flex items-center justify-between cursor-pointer bg-primary shadow-lg shadow-primary/25"
             onClick={() => navigate("/quick-drip")}
           >
             <div className="flex items-center gap-3">
-              <div className="w-10 h-10 rounded-full bg-white/20 backdrop-blur-sm flex items-center justify-center">
+              <div className="w-10 h-10 rounded-full bg-white/20 flex items-center justify-center">
                 <Zap className="w-5 h-5 text-white" />
               </div>
               <div>
@@ -478,10 +478,8 @@ const NewOrder = () => {
           </div>
         </form>
 
-        {/* Bottom Order Bar - Scrolls with content */}
-        <div 
-          className="flex items-center justify-between h-16 px-6 rounded-2xl mt-5 bg-gradient-to-r from-[#6366f1] via-[#8b5cf6] to-[#ec4899] shadow-lg shadow-purple-500/25"
-        >
+        {/* Bottom Order Bar */}
+        <div className="flex items-center justify-between h-16 px-6 rounded-2xl mt-5 bg-primary shadow-lg shadow-primary/25">
           {/* Total Section */}
           <div className="flex-shrink-0">
             <p className="text-[10px] text-white/70 font-medium uppercase tracking-wider">TOTAL</p>
@@ -494,7 +492,7 @@ const NewOrder = () => {
             <Button 
               onClick={() => handleSubmit()}
               disabled={createOrder.isPending || !hasSufficientFunds || !service || !link || !quantity}
-              className="bg-white/20 hover:bg-white/30 text-white font-medium px-6 h-10 rounded-full text-sm gap-2 disabled:opacity-50 min-w-[140px] border border-white/30 backdrop-blur-sm shadow-lg"
+              className="bg-white/20 hover:bg-white/30 text-white font-medium px-6 h-10 rounded-full text-sm gap-2 disabled:opacity-50 min-w-[140px] border border-white/30"
             >
               {createOrder.isPending ? (
                 <Loader2 className="w-4 h-4 animate-spin" />
