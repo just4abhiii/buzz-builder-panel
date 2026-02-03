@@ -2,6 +2,7 @@ import { createContext, useContext, useEffect, useState, ReactNode } from "react
 import { User, Session } from "@supabase/supabase-js";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
+import { useQueryClient } from "@tanstack/react-query";
 
 interface AuthContextType {
   user: User | null;
@@ -30,14 +31,28 @@ export const AuthProvider = ({ children }: AuthProviderProps) => {
   const [user, setUser] = useState<User | null>(null);
   const [session, setSession] = useState<Session | null>(null);
   const [loading, setLoading] = useState(true);
+  const queryClient = useQueryClient();
 
   useEffect(() => {
     let isMounted = true;
+    let previousUserId: string | null = null;
 
     // Listener for ONGOING auth changes (does NOT control loading)
     const { data: { subscription } } = supabase.auth.onAuthStateChange(
       (event, session) => {
         if (!isMounted) return;
+        
+        const currentUserId = session?.user?.id ?? null;
+        
+        // Clear all cache when user changes (login/logout/switch account)
+        if (previousUserId !== currentUserId) {
+          // Use setTimeout to avoid Supabase auth deadlock
+          setTimeout(() => {
+            queryClient.clear(); // Clear all cached data
+          }, 0);
+          previousUserId = currentUserId;
+        }
+        
         setSession(session);
         setUser(session?.user ?? null);
         // Don't set loading false here - initial load handles that
@@ -50,6 +65,7 @@ export const AuthProvider = ({ children }: AuthProviderProps) => {
         const { data: { session } } = await supabase.auth.getSession();
         if (!isMounted) return;
 
+        previousUserId = session?.user?.id ?? null;
         setSession(session);
         setUser(session?.user ?? null);
       } finally {
@@ -63,7 +79,7 @@ export const AuthProvider = ({ children }: AuthProviderProps) => {
       isMounted = false;
       subscription.unsubscribe();
     };
-  }, []);
+  }, [queryClient]);
 
   const signUp = async (email: string, password: string, name: string, referrerCode?: string) => {
     try {
