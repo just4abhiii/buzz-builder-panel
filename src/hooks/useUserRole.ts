@@ -9,17 +9,15 @@ export const useUserRole = () => {
 
   return useQuery({
     queryKey: ["user-roles", user?.id],
-    queryFn: async ({ signal }) => {
+    queryFn: async () => {
       if (!user) return [];
 
       const { data, error } = await supabase
         .from("user_roles")
         .select("role")
-        .eq("user_id", user.id)
-        .abortSignal(signal);
+        .eq("user_id", user.id);
 
       if (error) {
-        // Don't throw on abort - return empty array
         if (error.message?.includes("aborted")) {
           return [];
         }
@@ -28,11 +26,13 @@ export const useUserRole = () => {
       return data.map((r) => r.role as AppRole);
     },
     enabled: !!user,
-    staleTime: 120_000, // 2 minutes - roles don't change often
-    gcTime: 300_000, // 5 minutes cache
-    refetchOnWindowFocus: false, // Don't refetch on focus - causes loops
-    refetchOnMount: false, // Use cached data on mount
+    staleTime: 300_000, // 5 minutes - roles don't change often
+    gcTime: 600_000, // 10 minutes cache
+    refetchOnWindowFocus: false,
+    refetchOnMount: false,
+    refetchOnReconnect: false,
     retry: 1,
+    placeholderData: (prev) => prev, // Keep previous data
   });
 };
 

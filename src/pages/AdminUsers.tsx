@@ -62,6 +62,8 @@ export default function AdminUsers() {
       if (error) throw error;
       return data as UserProfile[];
     },
+    staleTime: 300_000, // 5 minutes
+    gcTime: 600_000, // 10 minutes
   });
 
   const { data: wallets } = useQuery({
@@ -74,6 +76,8 @@ export default function AdminUsers() {
       if (error) throw error;
       return data as UserWallet[];
     },
+    staleTime: 300_000,
+    gcTime: 600_000,
   });
 
   const { data: userRoles } = useQuery({
@@ -86,6 +90,8 @@ export default function AdminUsers() {
       if (error) throw error;
       return data as UserRole[];
     },
+    staleTime: 300_000,
+    gcTime: 600_000,
   });
 
   const getWalletBalance = (userId: string) => {
