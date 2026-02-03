@@ -50,8 +50,7 @@ const Landing = () => {
 
           {/* Headline - Bold & Short */}
           <h1 className="text-[2.5rem] sm:text-5xl lg:text-6xl font-bold leading-[1.1] mb-6" style={{ color: '#0F1225' }}>
-            Grow Your Social
-            <br />
+            Grow Your Social{" "}
             <span className="bg-gradient-to-r from-[#5B4BFF] to-[#7B6CFF] bg-clip-text text-transparent">
               Media Presence
             </span>
