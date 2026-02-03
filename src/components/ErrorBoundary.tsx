@@ -11,19 +11,38 @@ interface State {
   error?: Error;
 }
 
+// Known errors to ignore (don't crash the app)
+const IGNORED_ERRORS = [
+  "Failed to execute 'removeChild' on 'Node'",
+  "Failed to execute 'insertBefore' on 'Node'",
+  "The node to be removed is not a child of this node",
+];
+
+const shouldIgnoreError = (error: Error): boolean => {
+  const message = error.message || "";
+  return IGNORED_ERRORS.some((ignored) => message.includes(ignored));
+};
+
 class ErrorBoundary extends Component<Props, State> {
   constructor(props: Props) {
     super(props);
     this.state = { hasError: false };
   }
 
-  static getDerivedStateFromError(error: Error): State {
+  static getDerivedStateFromError(error: Error): State | null {
+    // Check if this is a known Radix portal issue - don't crash the app
+    if (shouldIgnoreError(error)) {
+      console.warn("Suppressed non-fatal Radix portal error:", error.message);
+      return null; // Don't update state, don't show error screen
+    }
     return { hasError: true, error };
   }
 
   componentDidCatch(error: Error, errorInfo: React.ErrorInfo) {
-    // Log error to console in production
-    console.error("Error caught by boundary:", error, errorInfo);
+    // Only log non-suppressed errors
+    if (!shouldIgnoreError(error)) {
+      console.error("Error caught by boundary:", error, errorInfo);
+    }
   }
 
   handleReload = () => {
