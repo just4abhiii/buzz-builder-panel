@@ -154,9 +154,9 @@ const ServiceCard = ({
           onClick={handleButtonClick}
           className={cn(
             "flex items-center gap-1.5 font-bold text-[11px] sm:text-xs px-3 sm:px-4 py-2 sm:py-2.5 rounded-xl shadow-lg transition-all duration-300 touch-manipulation min-h-[36px] sm:min-h-[40px]",
-            "bg-gradient-to-r from-primary to-primary/90 text-primary-foreground",
+            "gradient-indigo-purple text-white",
             "hover:shadow-xl hover:scale-105 hover:-translate-y-0.5",
-            "shadow-primary/30"
+            "shadow-[0_4px_14px_hsl(250_85%_48%/0.35)]"
           )}
         >
           <ShoppingCart className="w-4 h-4" />

@@ -462,8 +462,7 @@ const NewOrder = () => {
 
           {/* Want Natural Delivery Banner */}
           <div 
-            className="rounded-xl p-4 flex items-center justify-between cursor-pointer"
-            style={{ background: "linear-gradient(90deg, #38bdf8 0%, #6366f1 100%)" }}
+            className="rounded-xl p-4 flex items-center justify-between cursor-pointer gradient-indigo-purple"
             onClick={() => navigate("/quick-drip")}
           >
             <div className="flex items-center gap-3">
@@ -481,8 +480,7 @@ const NewOrder = () => {
 
         {/* Bottom Order Bar - Scrolls with content */}
         <div 
-          className="flex items-center justify-between h-14 px-6 rounded-xl mt-5"
-          style={{ background: "linear-gradient(90deg, #6366f1 0%, #38bdf8 100%)" }}
+          className="flex items-center justify-between h-14 px-6 rounded-xl mt-5 gradient-indigo-purple"
         >
           {/* Total Section */}
           <div className="flex-shrink-0">
@@ -496,7 +494,7 @@ const NewOrder = () => {
             <Button 
               onClick={() => handleSubmit()}
               disabled={createOrder.isPending || !hasSufficientFunds || !service || !link || !quantity}
-              className="bg-indigo-900/50 hover:bg-indigo-900/70 text-white font-semibold px-5 h-9 rounded-lg text-sm gap-1.5 disabled:opacity-50 min-w-[130px]"
+              className="bg-white/15 hover:bg-white/25 text-white font-semibold px-5 h-9 rounded-lg text-sm gap-1.5 disabled:opacity-50 min-w-[130px] border border-white/20"
             >
               {createOrder.isPending ? (
                 <Loader2 className="w-4 h-4 animate-spin" />
