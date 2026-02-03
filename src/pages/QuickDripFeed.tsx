@@ -551,36 +551,41 @@ const QuickDripFeed = () => {
               </div>
             )}
 
-            {/* Order Button */}
-            <Button
-              size="lg"
-              className="w-full h-14 text-lg font-bold relative overflow-hidden group"
-              style={{ background: canOrder ? 'var(--gradient-primary)' : undefined }}
-              disabled={!canOrder || createOrder.isPending}
-              onClick={handlePlaceOrder}
-            >
-              <div className="absolute inset-0 bg-gradient-to-r from-transparent via-white/20 to-transparent -translate-x-full group-hover:translate-x-full transition-transform duration-700" />
-              {createOrder.isPending ? (
-                <span className="flex items-center gap-2">
-                  <div className="w-5 h-5 border-2 border-white/30 border-t-white rounded-full animate-spin" />
-                  Processing...
-                </span>
-              ) : (
-                <span className="flex items-center gap-2 relative z-10">
-                  <span className="uppercase tracking-wider">Total</span>
-                  <span className="px-2">—</span>
-                  <span className="font-extrabold">{formatCurrency(totalPrice)}</span>
-                  <span className="bg-white/20 px-3 py-1 rounded-full text-sm">ORDER NOW</span>
-                  <ChevronDown className="w-5 h-5 rotate-[-90deg]" />
-                </span>
+            {/* Order Button - Always visible */}
+            <div className="sticky bottom-0 pt-4 pb-2 bg-card -mx-4 sm:-mx-6 px-4 sm:px-6 -mb-4 sm:-mb-6 mt-4 border-t border-border">
+              <Button
+                size="lg"
+                className={cn(
+                  "w-full h-14 text-lg font-bold relative overflow-hidden group",
+                  canOrder 
+                    ? "bg-gradient-to-r from-primary to-accent text-white shadow-lg" 
+                    : "bg-muted text-muted-foreground"
+                )}
+                disabled={!canOrder || createOrder.isPending}
+                onClick={handlePlaceOrder}
+              >
+                {createOrder.isPending ? (
+                  <span className="flex items-center gap-2">
+                    <div className="w-5 h-5 border-2 border-white/30 border-t-white rounded-full animate-spin" />
+                    Processing...
+                  </span>
+                ) : (
+                  <span className="flex items-center gap-2">
+                    <Rocket className="w-5 h-5" />
+                    <span>Place Order</span>
+                    <span className="mx-2">•</span>
+                    <span className="font-extrabold">{formatCurrency(totalPrice)}</span>
+                  </span>
+                )}
+              </Button>
+              
+              {!hasFunds && totalPrice > 0 && (
+                <p className="text-center text-sm text-destructive font-medium mt-2">
+                  ⚠️ Insufficient balance - Add funds first
+                </p>
               )}
-            </Button>
+            </div>
 
-            {!hasFunds && totalPrice > 0 && (
-              <p className="text-center text-sm text-destructive font-medium">
-                ⚠️ Insufficient balance
-              </p>
-            )}
           </CardContent>
         </Card>
 
