@@ -303,44 +303,62 @@ const Landing = () => {
 
       {/* Premium CTA Section */}
       {!user && (
-        <section className="relative py-20 sm:py-28 lg:py-32 px-5 overflow-hidden bg-gradient-to-b from-[#EDEEFF] to-[#E5E8FF]">
+        <section className="relative py-16 sm:py-20 px-5 overflow-hidden bg-gradient-to-b from-[#EDEEFF] to-[#E5E8FF]">
           {/* Floating decorative circles */}
-          <div className="absolute top-10 left-[10%] w-20 h-20 rounded-full bg-gradient-to-br from-[#5B4BFF]/20 to-[#7B6CFF]/10 blur-sm" />
-          <div className="absolute bottom-16 right-[15%] w-28 h-28 rounded-full bg-gradient-to-br from-[#7B6CFF]/15 to-[#5B4BFF]/8 blur-sm" />
-          <div className="absolute top-1/3 right-[8%] w-12 h-12 rounded-full bg-[#5B4BFF]/15" />
-          <div className="absolute bottom-1/4 left-[12%] w-16 h-16 rounded-full bg-[#7B6CFF]/12" />
+          <div className="absolute top-8 left-[5%] w-16 h-16 rounded-full bg-[#5B4BFF]/10" />
+          <div className="absolute bottom-12 right-[8%] w-24 h-24 rounded-full bg-[#7B6CFF]/8" />
+          <div className="absolute top-1/2 right-[3%] w-10 h-10 rounded-full bg-[#5B4BFF]/12" />
+          <div className="absolute bottom-8 left-[10%] w-14 h-14 rounded-full bg-[#7B6CFF]/10" />
           
-          {/* Main card */}
-          <div className="relative max-w-lg mx-auto">
-            {/* Card shadow/glow layer */}
-            <div className="absolute inset-0 bg-gradient-to-br from-[#5B4BFF] to-[#7B6CFF] rounded-[2rem] blur-xl opacity-30 scale-105" />
+          {/* Full width card */}
+          <div className="relative max-w-5xl mx-auto">
+            {/* Card glow */}
+            <div className="absolute inset-0 bg-gradient-to-br from-[#5B4BFF] to-[#7B6CFF] rounded-[2rem] blur-2xl opacity-20 scale-105" />
             
             {/* Card */}
-            <div className="relative bg-gradient-to-br from-[#5B4BFF] via-[#6358FF] to-[#7B6CFF] rounded-[2rem] p-10 sm:p-14 text-center overflow-hidden">
+            <div className="relative bg-gradient-to-br from-[#5B4BFF] via-[#6358FF] to-[#7B6CFF] rounded-[2rem] p-10 sm:p-12 lg:p-14 overflow-hidden">
               {/* Decorative inner elements */}
-              <div className="absolute top-0 right-0 w-40 h-40 bg-white/5 rounded-full -translate-y-1/2 translate-x-1/3" />
-              <div className="absolute bottom-0 left-0 w-32 h-32 bg-white/5 rounded-full translate-y-1/2 -translate-x-1/3" />
+              <div className="absolute top-0 right-0 w-64 h-64 bg-white/5 rounded-full -translate-y-1/2 translate-x-1/4" />
+              <div className="absolute bottom-0 left-0 w-48 h-48 bg-white/5 rounded-full translate-y-1/2 -translate-x-1/4" />
+              <div className="absolute top-1/2 left-1/4 w-32 h-32 bg-white/3 rounded-full" />
               
-              {/* Content */}
-              <div className="relative">
-                <h2 className="text-2xl sm:text-3xl lg:text-4xl font-bold text-white mb-4 leading-tight tracking-tight">
-                  Your Growth Journey<br />Starts Here
-                </h2>
+              {/* Content - Flex layout */}
+              <div className="relative flex flex-col lg:flex-row items-center justify-between gap-8 lg:gap-12">
+                {/* Left content */}
+                <div className="text-center lg:text-left flex-1">
+                  <h2 className="text-2xl sm:text-3xl lg:text-4xl font-bold text-white mb-3 leading-tight tracking-tight">
+                    Transform Your Social Presence Today
+                  </h2>
+                  <p className="text-white/65 text-sm sm:text-base max-w-md">
+                    The #1 trusted platform for creators, influencers & brands. Real growth, real results.
+                  </p>
+                </div>
                 
-                <p className="text-white/65 text-sm sm:text-base mb-8 max-w-xs mx-auto">
-                  Join thousands of creators who trust us to grow their presence
-                </p>
-                
-                <Button 
-                  asChild 
-                  size="lg" 
-                  className="h-12 sm:h-13 px-8 sm:px-10 text-sm sm:text-base font-semibold rounded-full bg-white text-[#5B4BFF] hover:bg-white/95 shadow-lg shadow-black/10 active:scale-[0.98] transition-transform duration-150"
-                >
-                  <Link to="/register" className="gap-2">
-                    Get Started Free
-                    <ArrowRight className="w-4 h-4" />
-                  </Link>
-                </Button>
+                {/* Right - Stats & CTA */}
+                <div className="flex flex-col items-center lg:items-end gap-5">
+                  {/* Mini stats */}
+                  <div className="flex items-center gap-6 text-white/80 text-sm">
+                    <div className="flex items-center gap-2">
+                      <div className="w-2 h-2 rounded-full bg-green-400" />
+                      <span>Instant Start</span>
+                    </div>
+                    <div className="flex items-center gap-2">
+                      <div className="w-2 h-2 rounded-full bg-green-400" />
+                      <span>24/7 Support</span>
+                    </div>
+                  </div>
+                  
+                  <Button 
+                    asChild 
+                    size="lg" 
+                    className="h-12 sm:h-13 px-8 sm:px-10 text-sm sm:text-base font-semibold rounded-full bg-white text-[#5B4BFF] hover:bg-white/95 shadow-lg shadow-black/10 active:scale-[0.98] transition-transform duration-150"
+                  >
+                    <Link to="/register" className="gap-2">
+                      Start Growing Now
+                      <ArrowRight className="w-4 h-4" />
+                    </Link>
+                  </Button>
+                </div>
               </div>
             </div>
           </div>
