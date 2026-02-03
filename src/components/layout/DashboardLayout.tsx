@@ -3,7 +3,7 @@ import { useNavigate } from "react-router-dom";
 import DashboardSidebar from "./DashboardSidebar";
 import MobileBottomNav from "./MobileBottomNav";
 import GlobalSearch from "./GlobalSearch";
-import { Search, User, Menu, LogOut, Wallet, Settings, Send } from "lucide-react";
+import { Search, User, Menu, LogOut, Wallet, Settings } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useAuth } from "@/contexts/AuthContext";
 import { useWallet } from "@/hooks/useWallet";
@@ -90,17 +90,8 @@ const DashboardLayout = ({ children }: DashboardLayoutProps) => {
               </div>
             </div>
 
-            {/* Right: Balance + Actions */}
+            {/* Right: Actions + Balance + Profile */}
             <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
-              {/* Mobile: Balance with Currency */}
-              <button
-                onClick={() => navigate("/wallet")}
-                className="sm:hidden inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-card border border-border text-xs font-semibold"
-              >
-                <Wallet className="w-4 h-4 text-primary" />
-                <span className="text-foreground">{formatCurrency(wallet?.balance || 0)}</span>
-              </button>
-
               {/* Global Search */}
               <div className="hidden lg:block">
                 <GlobalSearch />
@@ -111,26 +102,17 @@ const DashboardLayout = ({ children }: DashboardLayoutProps) => {
                 <Search className="w-4 h-4" />
               </Button>
 
-              {/* Settings - Desktop Only */}
-              <Button 
-                variant="ghost" 
-                size="icon" 
-                className="hidden sm:flex h-9 w-9"
-                onClick={() => navigate("/settings")}
-              >
-                <Settings className="w-4 h-4" />
-              </Button>
-
-              {/* Telegram - Desktop Only */}
-              <Button variant="ghost" size="icon" className="hidden sm:flex h-9 w-9">
-                <Send className="w-4 h-4" />
-              </Button>
-
               {/* Theme */}
               <ThemeToggle />
 
-              {/* Currency - Visible on all devices */}
-              <CurrencySelector />
+              {/* Balance with Currency - All devices, right before profile */}
+              <button
+                onClick={() => navigate("/wallet")}
+                className="inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-lg bg-card border border-border hover:border-primary/50 text-xs sm:text-sm font-semibold transition-colors"
+              >
+                <Wallet className="w-4 h-4 text-primary" />
+                <span className="text-foreground">{formatCurrency(wallet?.balance || 0)}</span>
+              </button>
 
               {/* User Menu / Logout */}
               <DropdownMenu>
@@ -151,6 +133,12 @@ const DashboardLayout = ({ children }: DashboardLayoutProps) => {
                     <Settings className="w-4 h-4 mr-2" />
                     Settings
                   </DropdownMenuItem>
+                  {/* Currency Change Option */}
+                  <DropdownMenuSeparator />
+                  <div className="px-2 py-1.5">
+                    <CurrencySelector />
+                  </div>
+                  <DropdownMenuSeparator />
                   <DropdownMenuItem onClick={handleSignOut} className="text-destructive focus:text-destructive">
                     <LogOut className="w-4 h-4 mr-2" />
                     Sign Out
