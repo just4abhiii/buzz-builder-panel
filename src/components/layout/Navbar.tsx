@@ -152,39 +152,35 @@ const Navbar = () => {
               )}
             </div>
 
-            {/* Mobile Menu Button - Premium Stylish Design */}
+            {/* Mobile Menu Button - Clean Circle Design */}
             <button
-              className={`md:hidden relative p-3 rounded-2xl transition-all duration-300 active:scale-90 min-w-[48px] min-h-[48px] flex flex-col items-center justify-center gap-[6px] overflow-hidden ${
+              className={`md:hidden relative w-12 h-12 rounded-full flex flex-col items-center justify-center gap-[5px] transition-all duration-300 active:scale-95 ${
                 isOpen 
-                  ? 'bg-gradient-to-br from-[#5B4BFF] to-[#7B6CFF] shadow-lg shadow-[#5B4BFF]/30' 
-                  : 'bg-gradient-to-br from-white to-gray-50 border-2 border-gray-100 shadow-md hover:shadow-lg hover:border-[#5B4BFF]/30'
+                  ? 'bg-gradient-to-br from-[#5B4BFF] to-[#7B6CFF] shadow-lg shadow-[#5B4BFF]/40' 
+                  : 'bg-white border border-gray-200 shadow-lg hover:shadow-xl'
               }`}
               onClick={() => setIsOpen(!isOpen)}
               aria-label="Toggle menu"
             >
-              {/* Animated background glow */}
-              <span className={`absolute inset-0 bg-gradient-to-r from-[#5B4BFF]/20 via-[#7B6CFF]/20 to-[#5B4BFF]/20 opacity-0 transition-opacity duration-300 ${!isOpen && 'group-hover:opacity-100'}`} />
-              
-              {/* Hamburger lines with premium animation */}
               <span 
-                className={`block w-5 h-[2.5px] rounded-full transition-all duration-300 ease-out ${
+                className={`block h-[3px] rounded-full transition-all duration-300 ${
                   isOpen 
-                    ? 'bg-white rotate-45 translate-y-[8.5px]' 
-                    : 'bg-gradient-to-r from-[#5B4BFF] to-[#7B6CFF]'
+                    ? 'w-5 bg-white rotate-45 translate-y-2' 
+                    : 'w-5 bg-gradient-to-r from-[#5B4BFF] to-[#7B6CFF]'
                 }`}
               />
               <span 
-                className={`block h-[2.5px] rounded-full transition-all duration-300 ease-out ${
+                className={`block h-[3px] rounded-full transition-all duration-300 ${
                   isOpen 
-                    ? 'w-0 opacity-0 bg-white' 
-                    : 'w-3.5 opacity-100 bg-gradient-to-r from-[#7B6CFF] to-[#5B4BFF]'
+                    ? 'w-0 opacity-0' 
+                    : 'w-4 bg-gradient-to-r from-[#6B5CFF] to-[#8B7CFF]'
                 }`}
               />
               <span 
-                className={`block w-5 h-[2.5px] rounded-full transition-all duration-300 ease-out ${
+                className={`block h-[3px] rounded-full transition-all duration-300 ${
                   isOpen 
-                    ? 'bg-white -rotate-45 -translate-y-[8.5px]' 
-                    : 'bg-gradient-to-r from-[#5B4BFF] to-[#7B6CFF]'
+                    ? 'w-5 bg-white -rotate-45 -translate-y-2' 
+                    : 'w-5 bg-gradient-to-r from-[#5B4BFF] to-[#7B6CFF]'
                 }`}
               />
             </button>
