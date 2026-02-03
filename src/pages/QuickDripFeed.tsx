@@ -21,7 +21,7 @@ import { useCreateOrder } from "@/hooks/useOrders";
 import { useWallet } from "@/hooks/useWallet";
 import { useSelectedCurrency } from "@/hooks/useProfile";
 import CreateSpeedTemplateDialog from "@/components/settings/CreateSpeedTemplateDialog";
-import { useNavigate } from "react-router-dom";
+import OrderSuccessCard, { OrderSuccessData } from "@/components/orders/OrderSuccessCard";
 import { cn } from "@/lib/utils";
 
 const iconMap: Record<string, React.ComponentType<{ className?: string }>> = {
@@ -48,13 +48,13 @@ const defaultPresets = [
 ];
 
 const QuickDripFeed = () => {
-  const navigate = useNavigate();
   const [link, setLink] = useState("");
   const [selectedServiceId, setSelectedServiceId] = useState<string>("");
   const [quantity, setQuantity] = useState<string>("");
   const [dripEnabled, setDripEnabled] = useState(true);
   const [selectedPresetId, setSelectedPresetId] = useState<string>("");
   const [createTemplateOpen, setCreateTemplateOpen] = useState(false);
+  const [orderSuccess, setOrderSuccess] = useState<OrderSuccessData | null>(null);
   
   // Custom settings
   const [customQtyPerInterval, setCustomQtyPerInterval] = useState<string>("100");
@@ -182,26 +182,39 @@ const QuickDripFeed = () => {
   const canOrder = link.trim() && selectedServiceId && parsedQty > 0 && hasFunds && !quantityError && 
     (!dripEnabled || (deliveryInfo && deliveryInfo.runs >= 1));
 
-  const handlePlaceOrder = () => {
+  const handlePlaceOrder = async () => {
     if (!canOrder || !selectedService) return;
 
-    // Instant navigation - fire and forget the order
-    navigate("/orders");
+    try {
+      const result = await createOrder.mutateAsync({
+        service_id: selectedServiceId,
+        link: link.trim(),
+        quantity: actualQty,
+        price: totalPrice,
+        is_drip_feed: dripEnabled,
+        drip_runs: dripEnabled && deliveryInfo ? deliveryInfo.runs : undefined,
+        drip_interval: dripEnabled ? parsedInterval : undefined,
+        drip_interval_unit: dripEnabled ? customIntervalUnit : undefined,
+        drip_quantity_per_run: dripEnabled ? parsedQtyPerInterval : undefined,
+      });
 
-    // Order submission happens in background
-    createOrder.mutateAsync({
-      service_id: selectedServiceId,
-      link: link.trim(),
-      quantity: actualQty,
-      price: totalPrice,
-      is_drip_feed: dripEnabled,
-      drip_runs: dripEnabled && deliveryInfo ? deliveryInfo.runs : undefined,
-      drip_interval: dripEnabled ? parsedInterval : undefined,
-      drip_interval_unit: dripEnabled ? customIntervalUnit : undefined,
-      drip_quantity_per_run: dripEnabled ? parsedQtyPerInterval : undefined,
-    }).catch(() => {
+      // Show inline success card instead of redirect
+      setOrderSuccess({
+        orderId: result.id,
+        orderNumber: result.order_number,
+        serviceName: selectedService.name,
+        link: link.trim(),
+        quantity: actualQty,
+        charge: totalPrice,
+        balanceAfter: (wallet?.balance || 0) - totalPrice,
+      });
+
+      // Clear link + quantity for next order (keep service selected!)
+      setLink("");
+      setQuantity("");
+    } catch {
       // Error already handled in mutation onError
-    });
+    }
   };
 
   // dripServices is now computed at line 71 via useMemo
@@ -215,6 +228,17 @@ const QuickDripFeed = () => {
   return (
     <DashboardLayout>
       <div className="max-w-2xl mx-auto space-y-4 pb-6">
+        {/* Order Success Card - Inline */}
+        {orderSuccess && (
+          <div className="mb-2">
+            <OrderSuccessCard
+              data={orderSuccess}
+              onDismiss={() => setOrderSuccess(null)}
+              formatCurrency={formatCurrency}
+            />
+          </div>
+        )}
+
         {/* Hero Header - Soft Lavender */}
         <div 
           className="relative overflow-hidden rounded-2xl p-5 sm:p-8 text-center bg-gradient-to-br from-primary/15 via-primary/10 to-purple/10 border border-primary/20"
