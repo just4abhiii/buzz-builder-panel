@@ -9,30 +9,37 @@ export const useUserRole = () => {
 
   return useQuery({
     queryKey: ["user-roles", user?.id],
-    queryFn: async () => {
+    queryFn: async ({ signal }) => {
       if (!user) return [];
 
       const { data, error } = await supabase
         .from("user_roles")
         .select("role")
-        .eq("user_id", user.id);
+        .eq("user_id", user.id)
+        .abortSignal(signal);
 
-      if (error) throw error;
+      if (error) {
+        // Don't throw on abort - return empty array
+        if (error.message?.includes("aborted")) {
+          return [];
+        }
+        throw error;
+      }
       return data.map((r) => r.role as AppRole);
     },
     enabled: !!user,
-    staleTime: 60_000, // 1 minute - check more frequently
-    gcTime: 300_000, // 5 minutes cache
-    refetchOnWindowFocus: true, // Refetch when tab gets focus
-    refetchOnMount: true, // Always refetch on mount to get fresh data
+    staleTime: 0, // Always fetch fresh data - roles are critical
+    gcTime: 60_000, // 1 minute cache
+    refetchOnWindowFocus: true,
+    refetchOnMount: "always", // Always refetch when component mounts
     retry: 2,
   });
 };
 
 export const useIsAdmin = () => {
-  const { data: roles, isLoading } = useUserRole();
+  const { data: roles, isLoading, isFetching } = useUserRole();
   return {
     isAdmin: roles?.includes("admin") ?? false,
-    isLoading,
+    isLoading: isLoading || isFetching,
   };
 };
