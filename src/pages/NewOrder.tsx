@@ -464,7 +464,7 @@ const NewOrder = () => {
           <div 
             className="rounded-xl p-4 flex items-center justify-between cursor-pointer"
             style={{ background: "linear-gradient(90deg, #38bdf8 0%, #6366f1 100%)" }}
-            onClick={() => navigate("/drip-feed")}
+            onClick={() => navigate("/quick-drip")}
           >
             <div className="flex items-center gap-3">
               <div className="w-10 h-10 rounded-full bg-white/20 flex items-center justify-center">
