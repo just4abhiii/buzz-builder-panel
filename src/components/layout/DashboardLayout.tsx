@@ -83,7 +83,6 @@ const DashboardLayout = ({ children }: DashboardLayoutProps) => {
                   className="inline-flex items-center gap-2 px-3 py-1.5 rounded-lg bg-card border border-border hover:border-primary/50 text-sm transition-colors"
                 >
                   <Wallet className="w-4 h-4 text-primary" />
-                  <span className="text-muted-foreground font-normal">Balance:</span>
                   <span className="font-semibold text-foreground">{formatCurrency(wallet?.balance || 0)}</span>
                 </button>
               </div>
