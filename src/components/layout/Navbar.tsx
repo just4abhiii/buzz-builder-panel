@@ -53,18 +53,18 @@ const Navbar = () => {
     <nav 
       className={`fixed top-0 left-0 right-0 z-50 transition-all duration-300 ${
         scrolled 
-          ? 'bg-card/95 backdrop-blur-xl border-b border-primary/10 shadow-lg shadow-primary/5' 
+          ? 'bg-white/95 backdrop-blur-md border-b border-border/50 shadow-sm' 
           : 'bg-transparent'
       }`}
     >
       <div className="container mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="flex items-center h-16 sm:h-18">
-          {/* Logo - Fixed width */}
+        <div className="flex items-center justify-between h-16 sm:h-18">
+          {/* Logo */}
           <Link to="/" className="flex items-center gap-2.5 group shrink-0">
-            <div className="w-9 h-9 sm:w-10 sm:h-10 rounded-xl overflow-hidden shadow-lg group-hover:shadow-xl transition-all duration-300 group-hover:scale-105 ring-2 ring-primary/20">
+            <div className="w-9 h-9 sm:w-10 sm:h-10 rounded-xl overflow-hidden shadow-md group-hover:shadow-lg transition-shadow ring-1 ring-border/50">
               <img src={logoIcon} alt={BRAND_NAME} className="w-full h-full object-cover" />
             </div>
-            <span className="text-lg sm:text-xl font-bold bg-gradient-to-r from-primary via-purple to-pink bg-clip-text text-transparent">{BRAND_NAME}</span>
+            <span className="text-lg sm:text-xl font-bold" style={{ color: '#0F1225' }}>{BRAND_NAME}</span>
           </Link>
 
           {/* Desktop Navigation - Centered */}
@@ -142,42 +142,27 @@ const Navbar = () => {
             )}
           </div>
 
-          {/* Mobile Menu Button - Premium Hamburger - High Visibility */}
+          {/* Mobile Menu Button - Clean & Premium */}
           <button
-            className="md:hidden ml-auto group relative p-4 rounded-2xl bg-primary/20 hover:bg-primary/30 border-[3px] border-primary shadow-xl shadow-primary/30 hover:shadow-2xl hover:shadow-primary/40 transition-all duration-300 touch-manipulation min-w-[64px] min-h-[64px] flex items-center justify-center active:scale-95"
+            className="md:hidden p-3.5 rounded-2xl bg-white border-2 border-border hover:border-primary/30 shadow-md hover:shadow-lg transition-all duration-200 active:scale-95 min-w-[56px] min-h-[56px] flex flex-col items-center justify-center gap-[6px]"
             onClick={() => setIsOpen(!isOpen)}
             aria-label="Toggle menu"
           >
-            {/* Custom Hamburger Icon with 3 Bold Lines */}
-            <motion.div
-              className="flex flex-col items-center justify-center gap-[7px] w-8 h-8"
-              animate={isOpen ? "open" : "closed"}
-            >
-              <motion.span
-                className="block w-8 h-[4px] bg-primary rounded-full origin-center shadow-sm"
-                variants={{
-                  closed: { rotate: 0, y: 0 },
-                  open: { rotate: 45, y: 11 }
-                }}
-                transition={{ duration: 0.3, ease: "easeInOut" }}
-              />
-              <motion.span
-                className="block w-6 h-[4px] bg-primary rounded-full group-hover:w-8 transition-all duration-300 shadow-sm"
-                variants={{
-                  closed: { opacity: 1, x: 0 },
-                  open: { opacity: 0, x: 20 }
-                }}
-                transition={{ duration: 0.2 }}
-              />
-              <motion.span
-                className="block w-8 h-[4px] bg-primary rounded-full origin-center shadow-sm"
-                variants={{
-                  closed: { rotate: 0, y: 0 },
-                  open: { rotate: -45, y: -11 }
-                }}
-                transition={{ duration: 0.3, ease: "easeInOut" }}
-              />
-            </motion.div>
+            <motion.span
+              className="block w-6 h-[3px] bg-[#0F1225] rounded-full origin-center"
+              animate={isOpen ? { rotate: 45, y: 9 } : { rotate: 0, y: 0 }}
+              transition={{ duration: 0.2 }}
+            />
+            <motion.span
+              className="block w-6 h-[3px] bg-[#0F1225] rounded-full"
+              animate={isOpen ? { opacity: 0, x: 10 } : { opacity: 1, x: 0 }}
+              transition={{ duration: 0.15 }}
+            />
+            <motion.span
+              className="block w-6 h-[3px] bg-[#0F1225] rounded-full origin-center"
+              animate={isOpen ? { rotate: -45, y: -9 } : { rotate: 0, y: 0 }}
+              transition={{ duration: 0.2 }}
+            />
           </button>
         </div>
 
