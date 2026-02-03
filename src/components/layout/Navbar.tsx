@@ -76,12 +76,12 @@ const Navbar = () => {
           </div>
 
           {/* Desktop Actions */}
-          <div className="hidden md:flex items-center gap-4 shrink-0">
-            <Button variant="ghost" size="default" asChild className="font-semibold text-base text-foreground/80 hover:text-primary hover:bg-primary/5 px-5">
-              <Link to="/login">Sign In</Link>
-            </Button>
+          <div className="hidden md:flex items-center gap-5 shrink-0">
+            <Link to="/login" className="text-[15px] font-semibold text-foreground/80 hover:text-primary transition-colors">
+              Sign In
+            </Link>
             <Button size="default" asChild className="rounded-full px-6 h-11 shadow-lg shadow-primary/25 bg-gradient-to-r from-primary to-purple hover:opacity-90">
-              <Link to="/register" className="gap-2 font-semibold text-base">
+              <Link to="/register" className="gap-2 font-semibold text-[15px]">
                 Get Started
                 <ChevronRight className="w-4 h-4" />
               </Link>
