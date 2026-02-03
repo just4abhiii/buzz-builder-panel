@@ -127,13 +127,27 @@ const Landing = () => {
       </section>
 
       {/* Stats */}
-      <section className="py-12 border-y border-primary/10 bg-gradient-to-r from-primary/5 via-purple/5 to-primary/5">
-        <div className="max-w-5xl mx-auto px-4">
-          <div className="grid grid-cols-2 md:grid-cols-4 gap-8">
-            {stats.map((stat) => (
-              <div key={stat.label} className="text-center">
-                <p className="text-3xl font-bold text-primary mb-1">{stat.value}</p>
-                <p className="text-sm text-muted-foreground">{stat.label}</p>
+      <section className="py-16 px-4">
+        <div className="max-w-6xl mx-auto">
+          <div className="grid grid-cols-2 md:grid-cols-4 gap-4 md:gap-6">
+            {stats.map((stat, i) => (
+              <div 
+                key={stat.label} 
+                className="relative p-6 rounded-2xl bg-card border border-border text-center group hover:border-primary/30 hover:shadow-lg transition-all duration-300"
+              >
+                <div className={`absolute top-0 left-1/2 -translate-x-1/2 w-12 h-1 rounded-b-full ${
+                  i === 0 ? 'bg-primary' : 
+                  i === 1 ? 'bg-success' : 
+                  i === 2 ? 'bg-warning' : 
+                  'bg-cyan'
+                }`} />
+                <p className={`text-3xl md:text-4xl font-bold mb-2 ${
+                  i === 0 ? 'text-primary' : 
+                  i === 1 ? 'text-success' : 
+                  i === 2 ? 'text-warning' : 
+                  'text-cyan'
+                }`}>{stat.value}</p>
+                <p className="text-sm font-medium text-muted-foreground">{stat.label}</p>
               </div>
             ))}
           </div>
