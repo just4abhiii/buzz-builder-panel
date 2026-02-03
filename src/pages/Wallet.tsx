@@ -85,24 +85,53 @@ const Wallet = () => {
   return (
     <DashboardLayout>
       <div className="space-y-6">
-        {/* Premium Header */}
-        <div className="flex items-center gap-3">
-          <div className="p-2.5 rounded-xl bg-gradient-to-br from-primary/20 to-purple-500/20 border border-primary/20">
-            <WalletIcon className="w-5 h-5 text-primary" />
-          </div>
-          <div>
-            <h1 className="text-2xl font-bold text-foreground">Wallet</h1>
-            <p className="text-sm text-muted-foreground">Manage your funds securely</p>
-          </div>
+        {/* Balance Card - Lavender Style */}
+        <Card className="rounded-2xl border-0 shadow-lg overflow-hidden bg-gradient-to-br from-primary/5 via-purple/5 to-primary/10">
+          <CardContent className="p-6 sm:p-8">
+            <div className="flex items-center gap-3 mb-4">
+              <div className="p-2.5 rounded-xl bg-primary/15 border border-primary/20">
+                <WalletIcon className="w-5 h-5 text-primary" />
+              </div>
+              <span className="text-muted-foreground font-medium">Available Balance</span>
+            </div>
+            
+            {walletLoading ? (
+              <Skeleton className="h-12 w-40 mb-6" />
+            ) : (
+              <p className="text-4xl sm:text-5xl font-bold text-foreground mb-6">
+                ${wallet?.balance?.toFixed(2) || "0.00"}
+              </p>
+            )}
+            
+            <div className="flex items-center gap-3">
+              <WithdrawDialog availableBalance={wallet?.balance || 0}>
+                <Button 
+                  variant="outline" 
+                  className="h-11 px-6 rounded-full border-2 border-border bg-card hover:bg-muted font-medium gap-2"
+                >
+                  <span className="text-muted-foreground">—</span>
+                  Withdraw
+                </Button>
+              </WithdrawDialog>
+              
+              <Button 
+                className="h-11 px-6 rounded-full bg-primary hover:bg-primary/90 font-medium gap-2 shadow-lg shadow-primary/25"
+                onClick={() => document.getElementById('deposit-section')?.scrollIntoView({ behavior: 'smooth' })}
+              >
+                <span>+</span>
+                Add Funds
+              </Button>
+            </div>
+          </CardContent>
+        </Card>
+
+        {/* Inline Deposit Card */}
+        <div id="deposit-section">
+          <InlineDepositCard />
         </div>
 
-        {/* Full Width Content */}
-        <div className="space-y-6">
-          {/* Inline Deposit Card */}
-          <InlineDepositCard />
-
-          {/* Premium Transactions */}
-          <Card className="rounded-2xl border-2 shadow-xl shadow-black/5">
+        {/* Premium Transactions */}
+        <Card className="rounded-2xl border-2 shadow-xl shadow-black/5">
             <CardHeader className="pb-0">
               <CardTitle className="text-xl font-bold mb-4">Transactions</CardTitle>
               <Tabs value={txFilter} onValueChange={(v) => setTxFilter(v as typeof txFilter)}>
@@ -174,7 +203,6 @@ const Wallet = () => {
               )}
             </CardContent>
           </Card>
-        </div>
       </div>
     </DashboardLayout>
   );
