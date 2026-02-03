@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useMemo } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -18,9 +18,9 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import { AdminService } from "@/hooks/useAdminServices";
+import { AdminService, useAdminServices } from "@/hooks/useAdminServices";
 import { Provider } from "@/hooks/useProviders";
-import { Loader2 } from "lucide-react";
+import { Loader2, Plus } from "lucide-react";
 
 interface ServiceFormProps {
   open: boolean;
@@ -48,7 +48,7 @@ interface ServiceFormProps {
   isLoading?: boolean;
 }
 
-const categories = [
+const defaultCategories = [
   "Instagram Followers",
   "Instagram Likes",
   "Instagram Views",
@@ -75,6 +75,17 @@ export function ServiceForm({
   onSubmit,
   isLoading,
 }: ServiceFormProps) {
+  const { data: allServices = [] } = useAdminServices();
+  const [showNewCategory, setShowNewCategory] = useState(false);
+  const [newCategoryName, setNewCategoryName] = useState("");
+  
+  // Merge default categories with existing categories from database
+  const categories = useMemo(() => {
+    const existingCategories = [...new Set(allServices.map(s => s.category).filter(Boolean))];
+    const merged = [...new Set([...defaultCategories, ...existingCategories])];
+    return merged.sort();
+  }, [allServices]);
+
   const [formData, setFormData] = useState({
     name: "",
     category: "",
@@ -174,23 +185,70 @@ export function ServiceForm({
 
             <div className="space-y-2">
               <Label htmlFor="category">Category</Label>
-              <Select
-                value={formData.category}
-                onValueChange={(value) =>
-                  setFormData({ ...formData, category: value })
-                }
-              >
-                <SelectTrigger>
-                  <SelectValue placeholder="Select category" />
-                </SelectTrigger>
-                <SelectContent>
-                  {categories.map((cat) => (
-                    <SelectItem key={cat} value={cat}>
-                      {cat}
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
+              {showNewCategory ? (
+                <div className="flex gap-2">
+                  <Input
+                    placeholder="Enter new category name"
+                    value={newCategoryName}
+                    onChange={(e) => setNewCategoryName(e.target.value)}
+                    className="flex-1"
+                  />
+                  <Button
+                    type="button"
+                    size="sm"
+                    onClick={() => {
+                      if (newCategoryName.trim()) {
+                        setFormData({ ...formData, category: newCategoryName.trim() });
+                        setShowNewCategory(false);
+                        setNewCategoryName("");
+                      }
+                    }}
+                  >
+                    Add
+                  </Button>
+                  <Button
+                    type="button"
+                    size="sm"
+                    variant="outline"
+                    onClick={() => {
+                      setShowNewCategory(false);
+                      setNewCategoryName("");
+                    }}
+                  >
+                    Cancel
+                  </Button>
+                </div>
+              ) : (
+                <div className="flex gap-2">
+                  <Select
+                    value={formData.category}
+                    onValueChange={(value) => {
+                      if (value === "__new__") {
+                        setShowNewCategory(true);
+                      } else {
+                        setFormData({ ...formData, category: value });
+                      }
+                    }}
+                  >
+                    <SelectTrigger className="flex-1">
+                      <SelectValue placeholder="Select category" />
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="__new__" className="text-primary font-medium">
+                        <span className="flex items-center gap-1">
+                          <Plus className="w-3 h-3" />
+                          Add New Category
+                        </span>
+                      </SelectItem>
+                      {categories.map((cat) => (
+                        <SelectItem key={cat} value={cat}>
+                          {cat}
+                        </SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                </div>
+              )}
             </div>
           </div>
 
