@@ -30,9 +30,11 @@ export const useWallet = () => {
       return data as Wallet | null;
     },
     enabled: !!user,
-    staleTime: 30_000, // 30 seconds
-    gcTime: 120_000, // 2 minutes cache
+    staleTime: 60_000, // 1 minute - reduce refetching
+    gcTime: 300_000, // 5 minutes cache
     refetchOnWindowFocus: false,
     refetchOnMount: false,
+    refetchOnReconnect: false,
+    retry: 1,
   });
 };
