@@ -29,7 +29,7 @@ const paymentMethods = [
   { id: "binance_tid", name: "Binance Pay (T-ID)", icon: <QrCode className="w-5 h-5" />, fee: "0%", available: true, description: "Scan QR & verify with Order ID" },
 ];
 
-const quickAmounts = [10, 25, 50, 100, 250, 500];
+const quickAmounts = [1, 5, 10, 25, 50, 100, 250, 500];
 
 const statusIcons = {
   completed: <CheckCircle className="w-4 h-4 text-success" />,
