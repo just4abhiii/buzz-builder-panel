@@ -271,9 +271,9 @@ const Landing = () => {
       </section>
 
       {/* Why Choose Us */}
-      <section className="py-12 sm:py-20 px-5">
+      <section className="py-16 sm:py-24 px-5 bg-gradient-to-b from-[#F7F8FF] to-[#F0F1FF]">
         <div className="max-w-5xl mx-auto">
-          <div className="text-center mb-8 sm:mb-12">
+          <div className="text-center mb-10 sm:mb-14">
             <h2 className="text-2xl sm:text-3xl lg:text-4xl font-bold mb-3" style={{ color: '#0F1225' }}>
               Why Choose{" "}
               <span className="bg-gradient-to-r from-[#5B4BFF] to-[#7B6CFF] bg-clip-text text-transparent">
@@ -285,16 +285,16 @@ const Landing = () => {
               Everything you need to grow your social presence
             </p>
           </div>
-          <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-6">
             {features.map((feature, i) => (
               <div 
                 key={i} 
-                className="flex flex-col items-center text-center gap-3 p-5 sm:p-6 rounded-2xl bg-white border border-gray-100 shadow-sm"
+                className="flex flex-col items-center text-center gap-4 p-6 sm:p-8 rounded-2xl bg-white border border-gray-100/80 shadow-sm hover:shadow-lg transition-all duration-300"
               >
-                <div className="w-12 h-12 rounded-xl bg-gradient-to-br from-[#5B4BFF] to-[#7B6CFF] flex items-center justify-center shadow-md shadow-[#5B4BFF]/20">
-                  <Check className="w-5 h-5 text-white" />
+                <div className="w-14 h-14 rounded-2xl bg-gradient-to-br from-[#5B4BFF] to-[#7B6CFF] flex items-center justify-center shadow-lg shadow-[#5B4BFF]/25">
+                  <Check className="w-6 h-6 text-white" />
                 </div>
-                <p className="text-xs sm:text-sm font-medium leading-snug" style={{ color: '#0F1225' }}>{feature}</p>
+                <p className="text-sm sm:text-base font-medium leading-relaxed" style={{ color: '#0F1225' }}>{feature}</p>
               </div>
             ))}
           </div>
@@ -303,19 +303,19 @@ const Landing = () => {
 
       {/* CTA Section */}
       {!user && (
-        <section className="py-10 sm:py-20 px-5">
-          <div className="max-w-4xl mx-auto">
-            <div className="bg-gradient-to-br from-[#5B4BFF] to-[#7B6CFF] rounded-2xl sm:rounded-3xl p-8 sm:p-14 text-center shadow-xl shadow-[#5B4BFF]/20">
-              <h2 className="text-2xl sm:text-3xl lg:text-4xl font-bold text-white mb-3 sm:mb-4">
+        <section className="py-16 sm:py-24 px-5 bg-[#F0F1FF]">
+          <div className="max-w-3xl mx-auto">
+            <div className="bg-gradient-to-br from-[#5B4BFF] via-[#6B5CFF] to-[#8B7CFF] rounded-3xl p-10 sm:p-16 text-center shadow-2xl shadow-[#5B4BFF]/30">
+              <h2 className="text-2xl sm:text-3xl lg:text-4xl font-bold text-white mb-4">
                 Ready to Grow?
               </h2>
-              <p className="text-white/80 text-sm sm:text-lg mb-6 sm:mb-8 max-w-md mx-auto">
+              <p className="text-white/80 text-base sm:text-lg mb-8 max-w-md mx-auto">
                 Join 100,000+ creators using {BRAND_NAME}
               </p>
               <Button 
                 asChild 
                 size="lg" 
-                className="h-12 sm:h-14 px-8 sm:px-12 text-sm sm:text-base font-bold rounded-xl bg-white text-[#5B4BFF] hover:bg-white/95 shadow-lg"
+                className="h-12 sm:h-14 px-10 sm:px-14 text-base font-semibold rounded-full bg-white text-[#5B4BFF] hover:bg-white/95 shadow-xl hover:shadow-2xl transition-all duration-300"
               >
                 <Link to="/register" className="gap-2">
                   Get Started Free
@@ -328,28 +328,28 @@ const Landing = () => {
       )}
 
       {/* Footer */}
-      <footer className="py-8 sm:py-12 px-5 border-t border-gray-200/50">
-        <div className="max-w-5xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-5 sm:gap-6">
-          <div className="flex items-center gap-2.5">
+      <footer className="py-10 sm:py-14 px-5 bg-[#F7F8FF] border-t border-gray-200/60">
+        <div className="max-w-5xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-6 sm:gap-8">
+          <div className="flex items-center gap-3">
             <img 
               src="/favicon.png" 
               alt={`${BRAND_NAME} logo`} 
-              width={36}
-              height={36}
-              className="w-8 h-8 sm:w-9 sm:h-9" 
+              width={40}
+              height={40}
+              className="w-9 h-9 sm:w-10 sm:h-10" 
               loading="lazy"
             />
-            <span className="font-bold text-lg" style={{ color: '#0F1225' }}>{BRAND_NAME}</span>
+            <span className="font-bold text-lg sm:text-xl" style={{ color: '#0F1225' }}>{BRAND_NAME}</span>
           </div>
           
-          <nav className="flex items-center gap-5 sm:gap-8 text-xs sm:text-sm font-medium" style={{ color: '#6B6F8D' }}>
-            <Link to="/terms" className="hover:text-[#5B4BFF]">Terms</Link>
-            <Link to="/privacy" className="hover:text-[#5B4BFF]">Privacy</Link>
-            <Link to="/refund" className="hover:text-[#5B4BFF]">Refund</Link>
-            <Link to="/contact" className="hover:text-[#5B4BFF]">Contact</Link>
+          <nav className="flex items-center gap-6 sm:gap-10 text-sm font-medium" style={{ color: '#6B6F8D' }}>
+            <Link to="/terms" className="hover:text-[#5B4BFF] transition-colors">Terms</Link>
+            <Link to="/privacy" className="hover:text-[#5B4BFF] transition-colors">Privacy</Link>
+            <Link to="/refund" className="hover:text-[#5B4BFF] transition-colors">Refund</Link>
+            <Link to="/contact" className="hover:text-[#5B4BFF] transition-colors">Contact</Link>
           </nav>
           
-          <p className="text-xs sm:text-sm" style={{ color: '#6B6F8D' }}>© 2025 {BRAND_NAME}</p>
+          <p className="text-sm" style={{ color: '#6B6F8D' }}>© 2025 {BRAND_NAME}</p>
         </div>
       </footer>
     </main>
