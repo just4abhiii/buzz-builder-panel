@@ -87,7 +87,7 @@ const DashboardLayout = ({ children }: DashboardLayoutProps) => {
                     </div>
                     <span className="font-bold text-foreground text-[11px] leading-tight whitespace-nowrap">{formatCurrency(wallet?.balance || 0)}</span>
                   </button>
-                  <div className="border-l border-emerald-500/20">
+                  <div className="border-l border-emerald-500/30 flex items-center px-1.5 bg-emerald-500/5">
                     <CurrencySelector />
                   </div>
                 </div>
@@ -148,11 +148,6 @@ const DashboardLayout = ({ children }: DashboardLayoutProps) => {
                   <DropdownMenuItem onClick={() => navigate("/settings")}>
                     <Settings className="w-4 h-4 mr-2" />
                     Settings
-                  </DropdownMenuItem>
-                  <DropdownMenuItem onClick={() => navigate("/settings")}>
-                    <span className="w-4 h-4 mr-2 flex items-center justify-center text-sm font-bold">
-                      {formatCurrency(0).charAt(0)}
-                    </span>
                   </DropdownMenuItem>
                   <DropdownMenuSeparator />
                   <DropdownMenuItem onClick={handleSignOut} className="text-destructive focus:text-destructive">
