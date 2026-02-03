@@ -3,7 +3,7 @@ import { useNavigate } from "react-router-dom";
 import DashboardSidebar from "./DashboardSidebar";
 import MobileBottomNav from "./MobileBottomNav";
 import GlobalSearch from "./GlobalSearch";
-import { Search, User, Menu, LogOut, Wallet, Settings, Sparkles, ShoppingBag } from "lucide-react";
+import { User, Menu, LogOut, Wallet, Settings, Sparkles, ShoppingBag } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useAuth } from "@/contexts/AuthContext";
 import { useWallet } from "@/hooks/useWallet";
