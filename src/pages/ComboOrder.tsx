@@ -455,54 +455,106 @@ const ComboOrder = () => {
             <div className="max-w-screen-xl mx-auto">
               <Card className="border-2 bg-gradient-to-r from-primary/5 via-purple-500/5 to-pink-500/5 shadow-xl">
                 <CardContent className="p-4 md:p-5">
-                  {/* Summary Row */}
-                  <div className="flex items-center justify-between mb-4">
-                    <div className="flex items-center gap-4 md:gap-6">
+                  {/* Desktop Layout - Horizontal */}
+                  <div className="hidden md:flex items-center justify-between gap-6">
+                    <div className="flex items-center gap-6">
                       <div className="text-center">
                         <p className="text-2xl font-bold">{ordersCount}</p>
                         <p className="text-xs text-muted-foreground">Orders</p>
                       </div>
-                      <div className="h-8 w-px bg-border" />
+                      <div className="h-10 w-px bg-border" />
                       <div className="text-center">
                         <p className="text-2xl font-bold">{totalQuantity.toLocaleString()}</p>
                         <p className="text-xs text-muted-foreground">Total Qty</p>
                       </div>
+                      <div className="h-10 w-px bg-border" />
+                      <div className="text-center">
+                        <p className="text-2xl font-bold bg-gradient-to-r from-primary to-purple-500 bg-clip-text text-transparent">
+                          ${totalPrice.toFixed(4)}
+                        </p>
+                        <p className="text-xs text-muted-foreground">Total Price</p>
+                      </div>
                     </div>
-                    <div className="text-right">
-                      <p className="text-2xl md:text-3xl font-bold bg-gradient-to-r from-primary to-purple-500 bg-clip-text text-transparent">
-                        ${totalPrice.toFixed(4)}
-                      </p>
+                    
+                    <div className="flex items-center gap-4">
                       {wallet && wallet.balance < totalPrice && (
-                        <p className="text-xs text-destructive font-medium">Insufficient balance</p>
+                        <p className="text-sm text-destructive font-medium">Insufficient balance</p>
                       )}
+                      <Button
+                        size="lg"
+                        onClick={handlePlaceOrder}
+                        disabled={!canPlaceOrder || createOrder.isPending}
+                        className={cn(
+                          "h-12 px-8 text-base font-bold rounded-xl",
+                          "bg-gradient-to-r from-primary via-purple-500 to-pink-500",
+                          "shadow-lg shadow-primary/25 hover:shadow-xl hover:shadow-primary/30",
+                          "hover:brightness-110 transition-all duration-300",
+                          "disabled:opacity-50 disabled:cursor-not-allowed disabled:shadow-none"
+                        )}
+                      >
+                        {createOrder.isPending ? (
+                          <>
+                            <Loader2 className="h-5 w-5 animate-spin" />
+                            Placing...
+                          </>
+                        ) : (
+                          <>
+                            <Rocket className="h-5 w-5" />
+                            Place {ordersCount} Orders • ${totalPrice.toFixed(4)}
+                          </>
+                        )}
+                      </Button>
                     </div>
                   </div>
+                  
+                  {/* Mobile Layout - Stacked */}
+                  <div className="md:hidden space-y-4">
+                    <div className="flex items-center justify-between">
+                      <div className="flex items-center gap-4">
+                        <div className="text-center">
+                          <p className="text-xl font-bold">{ordersCount}</p>
+                          <p className="text-[10px] text-muted-foreground">Orders</p>
+                        </div>
+                        <div className="h-8 w-px bg-border" />
+                        <div className="text-center">
+                          <p className="text-xl font-bold">{totalQuantity.toLocaleString()}</p>
+                          <p className="text-[10px] text-muted-foreground">Total Qty</p>
+                        </div>
+                      </div>
+                      <div className="text-right">
+                        <p className="text-xl font-bold bg-gradient-to-r from-primary to-purple-500 bg-clip-text text-transparent">
+                          ${totalPrice.toFixed(4)}
+                        </p>
+                        {wallet && wallet.balance < totalPrice && (
+                          <p className="text-[10px] text-destructive font-medium">Insufficient</p>
+                        )}
+                      </div>
+                    </div>
 
-                  {/* Order Button */}
-                  <Button
-                    size="lg"
-                    onClick={handlePlaceOrder}
-                    disabled={!canPlaceOrder || createOrder.isPending}
-                    className={cn(
-                      "w-full h-14 text-lg font-bold rounded-xl",
-                      "bg-gradient-to-r from-primary via-purple-500 to-pink-500",
-                      "shadow-xl shadow-primary/25 hover:shadow-2xl hover:shadow-primary/30",
-                      "hover:brightness-110 transition-all duration-300",
-                      "disabled:opacity-50 disabled:cursor-not-allowed disabled:shadow-none"
-                    )}
-                  >
-                    {createOrder.isPending ? (
-                      <>
-                        <Loader2 className="h-5 w-5 animate-spin" />
-                        Placing Orders...
-                      </>
-                    ) : (
-                      <>
-                        <Rocket className="h-5 w-5" />
-                        Place {ordersCount} Orders • ${totalPrice.toFixed(4)}
-                      </>
-                    )}
-                  </Button>
+                    <Button
+                      size="lg"
+                      onClick={handlePlaceOrder}
+                      disabled={!canPlaceOrder || createOrder.isPending}
+                      className={cn(
+                        "w-full h-12 text-base font-bold rounded-xl",
+                        "bg-gradient-to-r from-primary via-purple-500 to-pink-500",
+                        "shadow-lg shadow-primary/25",
+                        "disabled:opacity-50 disabled:cursor-not-allowed disabled:shadow-none"
+                      )}
+                    >
+                      {createOrder.isPending ? (
+                        <>
+                          <Loader2 className="h-5 w-5 animate-spin" />
+                          Placing...
+                        </>
+                      ) : (
+                        <>
+                          <Rocket className="h-5 w-5" />
+                          Place {ordersCount} Orders
+                        </>
+                      )}
+                    </Button>
+                  </div>
                 </CardContent>
               </Card>
             </div>
