@@ -196,7 +196,7 @@ const ComboOrder = () => {
 
   return (
     <DashboardLayout>
-      <div className="space-y-6 pb-32 md:pb-8">
+      <div className="space-y-6 pb-48 md:pb-8">
         {/* Hero Header */}
         <div className="relative overflow-hidden rounded-2xl bg-gradient-to-br from-primary/10 via-purple-500/10 to-pink-500/10 p-6 border border-primary/20">
           <div className="absolute top-0 right-0 w-32 h-32 bg-gradient-to-br from-primary/20 to-purple-500/20 rounded-full blur-3xl" />
