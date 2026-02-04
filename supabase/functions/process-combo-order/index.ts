@@ -119,11 +119,45 @@ Deno.serve(async (req) => {
     const createdOrders: { order_id: string; engagement_type: string; quantity: number }[] = [];
     const failedItems: { engagement_type: string; error: string }[] = [];
 
+    // Fetch services to get min_quantity for each
+    const serviceIds = service_items.map(item => item.service_id);
+    const { data: servicesData } = await supabase
+      .from("services")
+      .select("id, min_quantity, drip_feed_enabled")
+      .in("id", serviceIds);
+
+    const serviceMap = new Map(servicesData?.map(s => [s.id, s]) || []);
+
     for (const item of service_items) {
       try {
-        // Calculate runs from quantity and per-run amount
-        const runs = Math.max(1, Math.floor(item.quantity / item.drip_qty_per_run));
-        const effectiveQty = runs * item.drip_qty_per_run;
+        const serviceInfo = serviceMap.get(item.service_id);
+        const minQuantity = serviceInfo?.min_quantity || 100;
+        const dripFeedEnabled = serviceInfo?.drip_feed_enabled ?? true;
+        
+        // SMART DRIP LOGIC:
+        // - If quantity <= minQuantity OR drip_qty_per_run <= minQuantity → Direct order
+        // - If quantity > minQuantity AND drip enabled → Drip-feed order
+        const shouldDrip = dripFeedEnabled && 
+          item.quantity > minQuantity && 
+          item.drip_qty_per_run >= minQuantity;
+
+        let runs = 1;
+        let effectiveQty = item.quantity;
+        let perRunQty = item.quantity;
+
+        if (shouldDrip) {
+          // Calculate runs from quantity and per-run amount
+          runs = Math.max(1, Math.floor(item.quantity / item.drip_qty_per_run));
+          effectiveQty = runs * item.drip_qty_per_run;
+          perRunQty = item.drip_qty_per_run;
+        } else {
+          // Direct order - ensure quantity meets minimum
+          effectiveQty = Math.max(item.quantity, minQuantity);
+          runs = 1;
+          perRunQty = effectiveQty;
+        }
+
+        console.log(`[process-combo-order] ${item.engagement_type}: qty=${item.quantity}, min=${minQuantity}, shouldDrip=${shouldDrip}, runs=${runs}, perRun=${perRunQty}`);
 
         // Create order in orders table
         const { data: order, error: orderError } = await supabase
@@ -136,11 +170,11 @@ Deno.serve(async (req) => {
             price: item.price,
             status: "processing",
             remains: effectiveQty,
-            is_drip_feed: true,
+            is_drip_feed: shouldDrip,
             drip_runs: runs,
-            drip_interval: item.drip_interval,
-            drip_interval_unit: item.drip_interval_unit,
-            drip_quantity_per_run: item.drip_qty_per_run,
+            drip_interval: shouldDrip ? item.drip_interval : null,
+            drip_interval_unit: shouldDrip ? item.drip_interval_unit : null,
+            drip_quantity_per_run: perRunQty,
           })
           .select()
           .single();
