@@ -18,7 +18,8 @@ import {
   Heart,
   MessageCircle,
   Bookmark,
-  Share2
+  Share2,
+  Zap
 } from "lucide-react";
 import { useComboServices, ComboService } from "@/hooks/useComboServices";
 import { useCreateComboOrder, ServiceOrderInput } from "@/hooks/useComboOrders";
@@ -42,6 +43,15 @@ const ENGAGEMENT_ICONS: Record<string, React.ReactNode> = {
   comments: <MessageCircle className="h-3.5 w-3.5" />,
   saves: <Bookmark className="h-3.5 w-3.5" />,
   shares: <Share2 className="h-3.5 w-3.5" />,
+};
+
+// Engagement badge colors for combo card
+const ENGAGEMENT_BADGES: Record<string, string> = {
+  views: "bg-blue-500",
+  likes: "bg-rose-500",
+  comments: "bg-amber-500",
+  saves: "bg-emerald-500",
+  shares: "bg-purple-500",
 };
 
 interface OrderResult {
@@ -176,21 +186,29 @@ const ComboOrder = () => {
 
   return (
     <DashboardLayout>
-      <div className="space-y-4 pb-32 md:pb-8">
-        {/* Header - Compact on Mobile */}
-        <div className="flex items-center gap-3">
-          <div className="h-10 w-10 rounded-xl bg-gradient-to-br from-primary to-purple-500 flex items-center justify-center shadow-lg">
-            <Package className="h-5 w-5 text-white" />
-          </div>
-          <div>
-            <h1 className="text-xl md:text-2xl font-bold">Combo Packs</h1>
-            <p className="text-xs md:text-sm text-muted-foreground">
-              One link → Complete engagement bundle
-            </p>
+      <div className="space-y-6 pb-32 md:pb-8">
+        {/* Hero Header */}
+        <div className="relative overflow-hidden rounded-2xl bg-gradient-to-br from-primary/10 via-purple-500/10 to-pink-500/10 p-6 border border-primary/20">
+          <div className="absolute top-0 right-0 w-32 h-32 bg-gradient-to-br from-primary/20 to-purple-500/20 rounded-full blur-3xl" />
+          <div className="absolute bottom-0 left-0 w-24 h-24 bg-gradient-to-tr from-pink-500/20 to-primary/20 rounded-full blur-2xl" />
+          
+          <div className="relative flex items-center gap-4">
+            <div className="h-14 w-14 rounded-2xl bg-gradient-to-br from-primary via-purple-500 to-pink-500 flex items-center justify-center shadow-lg shadow-primary/25">
+              <Package className="h-7 w-7 text-white" />
+            </div>
+            <div>
+              <h1 className="text-2xl md:text-3xl font-bold bg-gradient-to-r from-foreground to-foreground/70 bg-clip-text">
+                Combo Packs
+              </h1>
+              <p className="text-sm text-muted-foreground flex items-center gap-1.5 mt-0.5">
+                <Zap className="h-3.5 w-3.5 text-primary" />
+                One link → Complete engagement bundle
+              </p>
+            </div>
           </div>
         </div>
 
-        {/* Platform Selection - Horizontal Scroll on Mobile */}
+        {/* Platform Selection */}
         <div className="flex gap-2 overflow-x-auto pb-2 -mx-4 px-4 md:mx-0 md:px-0 md:flex-wrap scrollbar-hide">
           {(Object.keys(PLATFORMS) as Platform[]).map((platform) => {
             const config = PLATFORMS[platform];
@@ -199,7 +217,7 @@ const ComboOrder = () => {
               <Button
                 key={platform}
                 variant={isSelected ? "default" : "outline"}
-                size="default"
+                size="lg"
                 onClick={() => {
                   setSelectedPlatform(platform);
                   setSelectedCombo(null);
@@ -208,12 +226,14 @@ const ComboOrder = () => {
                   setOrderError(null);
                 }}
                 className={cn(
-                  "gap-2 flex-shrink-0",
-                  isSelected && `bg-gradient-to-r ${config.color} border-0`
+                  "gap-2 flex-shrink-0 h-11 px-5 rounded-xl font-semibold transition-all",
+                  isSelected 
+                    ? `bg-gradient-to-r ${config.color} border-0 shadow-lg` 
+                    : "hover:border-primary/50"
                 )}
               >
-                <span className="text-base">{config.icon}</span>
-                <span className="text-sm">{config.name}</span>
+                <span className="text-lg">{config.icon}</span>
+                <span>{config.name}</span>
               </Button>
             );
           })}
@@ -221,21 +241,24 @@ const ComboOrder = () => {
 
         {/* Combo Selection */}
         {combosLoading ? (
-          <div className="flex items-center justify-center py-12">
-            <Loader2 className="h-8 w-8 animate-spin text-muted-foreground" />
+          <div className="flex items-center justify-center py-16">
+            <div className="text-center">
+              <Loader2 className="h-10 w-10 animate-spin text-primary mx-auto" />
+              <p className="text-sm text-muted-foreground mt-3">Loading bundles...</p>
+            </div>
           </div>
         ) : combos && combos.length > 0 ? (
-          <div className="grid gap-3 grid-cols-1 sm:grid-cols-2 lg:grid-cols-3">
+          <div className="grid gap-4 grid-cols-1 sm:grid-cols-2 lg:grid-cols-3">
             {combos.map((combo) => {
               const isSelected = selectedCombo?.id === combo.id;
               return (
                 <Card
                   key={combo.id}
                   className={cn(
-                    "cursor-pointer transition-all duration-200 border-2 active:scale-[0.98]",
+                    "cursor-pointer transition-all duration-300 overflow-hidden group",
                     isSelected 
-                      ? "border-primary bg-primary/5 shadow-lg" 
-                      : "border-border hover:border-primary/40"
+                      ? "ring-2 ring-primary shadow-xl shadow-primary/10 bg-gradient-to-br from-primary/5 to-purple-500/5" 
+                      : "hover:shadow-lg hover:border-primary/30 border-2"
                   )}
                   onClick={() => {
                     setSelectedCombo(combo);
@@ -244,37 +267,54 @@ const ComboOrder = () => {
                     setOrderError(null);
                   }}
                 >
-                  <CardContent className="p-4">
-                    <div className="flex items-start gap-3">
+                  <CardContent className="p-5">
+                    <div className="flex items-start gap-4">
+                      {/* Icon */}
                       <div className={cn(
-                        "h-10 w-10 rounded-xl flex items-center justify-center flex-shrink-0",
-                        isSelected ? "bg-primary text-white" : "bg-muted"
+                        "h-12 w-12 rounded-xl flex items-center justify-center flex-shrink-0 transition-all",
+                        isSelected 
+                          ? "bg-gradient-to-br from-primary to-purple-500 shadow-lg" 
+                          : "bg-gradient-to-br from-muted to-muted/50 group-hover:from-primary/20 group-hover:to-purple-500/20"
                       )}>
-                        <Sparkles className="h-5 w-5" />
+                        <Sparkles className={cn(
+                          "h-6 w-6 transition-colors",
+                          isSelected ? "text-white" : "text-muted-foreground group-hover:text-primary"
+                        )} />
                       </div>
+                      
+                      {/* Content */}
                       <div className="min-w-0 flex-1">
-                        <h3 className="font-semibold text-sm truncate">{combo.name}</h3>
-                        <p className="text-xs text-muted-foreground line-clamp-1 mt-0.5">
-                          {combo.description || "Complete engagement bundle"}
+                        <h3 className={cn(
+                          "font-bold text-base transition-colors",
+                          isSelected && "text-primary"
+                        )}>
+                          {combo.name}
+                        </h3>
+                        <p className="text-xs text-muted-foreground line-clamp-2 mt-1 leading-relaxed">
+                          {combo.description || "Complete engagement package with Views, Likes, Comments and more..."}
                         </p>
-                        <div className="flex flex-wrap gap-1 mt-2">
-                          {combo.combo_service_items?.slice(0, 4).map((item) => {
-                            const config = getEngagementConfig(item.engagement_type);
-                            return (
-                              <span
-                                key={item.id}
-                                className={cn(
-                                  "text-[10px] px-1.5 py-0.5 rounded-md font-medium",
-                                  config.bgColor, config.textColor
-                                )}
-                              >
-                                {config.icon}
-                              </span>
-                            );
-                          })}
-                          {(combo.combo_service_items?.length || 0) > 4 && (
-                            <span className="text-[10px] px-1.5 py-0.5 rounded-md bg-muted text-muted-foreground">
-                              +{(combo.combo_service_items?.length || 0) - 4}
+                        
+                        {/* Engagement Badges */}
+                        <div className="flex items-center gap-1.5 mt-3">
+                          {combo.combo_service_items?.slice(0, 5).map((item) => (
+                            <div
+                              key={item.id}
+                              className={cn(
+                                "h-6 w-6 rounded-full flex items-center justify-center text-white text-xs shadow-sm",
+                                ENGAGEMENT_BADGES[item.engagement_type] || "bg-gray-500"
+                              )}
+                              title={item.engagement_type}
+                            >
+                              {item.engagement_type === "views" && "👁"}
+                              {item.engagement_type === "likes" && "❤️"}
+                              {item.engagement_type === "comments" && "💬"}
+                              {item.engagement_type === "saves" && "📥"}
+                              {item.engagement_type === "shares" && "🔄"}
+                            </div>
+                          ))}
+                          {(combo.combo_service_items?.length || 0) > 5 && (
+                            <span className="text-xs text-muted-foreground font-medium">
+                              +{(combo.combo_service_items?.length || 0) - 5}
                             </span>
                           )}
                         </div>
@@ -286,57 +326,60 @@ const ComboOrder = () => {
             })}
           </div>
         ) : (
-          <Card className="py-12">
-            <CardContent className="text-center text-muted-foreground">
-              <Package className="h-12 w-12 mx-auto mb-4 opacity-50" />
-              <p className="text-sm">No combo packs for {PLATFORMS[selectedPlatform].name}</p>
+          <Card className="py-16 border-dashed border-2">
+            <CardContent className="text-center">
+              <div className="h-16 w-16 rounded-2xl bg-muted flex items-center justify-center mx-auto mb-4">
+                <Package className="h-8 w-8 text-muted-foreground" />
+              </div>
+              <p className="text-muted-foreground font-medium">No combo packs for {PLATFORMS[selectedPlatform].name}</p>
+              <p className="text-xs text-muted-foreground mt-1">Check back later or try another platform</p>
             </CardContent>
           </Card>
         )}
 
         {/* Selected Combo Configuration */}
         {selectedCombo && (
-          <div className="space-y-4">
+          <div className="space-y-5">
             {/* Order Success Card */}
             {orderResult && (
-              <Card className="border-2 border-green-500/50 bg-gradient-to-br from-green-500/10 to-emerald-500/5 overflow-hidden">
-                <CardContent className="p-4">
-                  <div className="flex items-start gap-3">
-                    <div className="h-10 w-10 rounded-full bg-green-500 flex items-center justify-center flex-shrink-0">
-                      <CheckCircle2 className="h-5 w-5 text-white" />
+              <Card className="border-2 border-green-500/50 bg-gradient-to-br from-green-500/10 via-emerald-500/5 to-teal-500/5 overflow-hidden">
+                <CardContent className="p-5">
+                  <div className="flex items-start gap-4">
+                    <div className="h-12 w-12 rounded-full bg-gradient-to-br from-green-500 to-emerald-500 flex items-center justify-center flex-shrink-0 shadow-lg shadow-green-500/25">
+                      <CheckCircle2 className="h-6 w-6 text-white" />
                     </div>
                     <div className="min-w-0 flex-1">
-                      <p className="font-bold text-green-600 dark:text-green-400">
+                      <p className="font-bold text-lg text-green-600 dark:text-green-400">
                         Order #{orderResult.combo_order_number} Placed! ✨
                       </p>
-                      <p className="text-xs text-muted-foreground mt-0.5">
+                      <p className="text-sm text-muted-foreground mt-0.5">
                         {orderResult.orders_count} orders sent to provider
                       </p>
                       
                       {/* Order Details */}
-                      <div className="mt-3 space-y-1.5">
+                      <div className="mt-4 grid gap-2 sm:grid-cols-2">
                         {orderResult.items.map((item, idx) => {
                           const config = getEngagementConfig(item.engagement_type);
                           return (
                             <div 
                               key={idx}
-                              className="flex items-center justify-between bg-background/80 rounded-lg px-2.5 py-1.5"
+                              className="flex items-center justify-between bg-background/80 backdrop-blur rounded-xl px-3 py-2 border"
                             >
                               <div className="flex items-center gap-2">
                                 <span className={cn("text-sm", config.textColor)}>
                                   {ENGAGEMENT_ICONS[item.engagement_type] || config.icon}
                                 </span>
-                                <span className="text-xs font-medium capitalize">
+                                <span className="text-sm font-medium capitalize">
                                   {item.engagement_type}
                                 </span>
                               </div>
-                              <div className="flex items-center gap-3">
+                              <div className="flex items-center gap-2">
                                 <span className="text-xs text-muted-foreground">
                                   {item.quantity.toLocaleString()}
                                 </span>
-                                <span className="text-xs font-semibold text-primary">
+                                <Badge variant="secondary" className="text-xs">
                                   ${item.price.toFixed(4)}
-                                </span>
+                                </Badge>
                               </div>
                             </div>
                           );
@@ -351,38 +394,45 @@ const ComboOrder = () => {
             {/* Order Error Card */}
             {orderError && (
               <Card className="border-2 border-destructive/50 bg-destructive/5">
-                <CardContent className="py-3 px-4 flex items-center gap-3">
+                <CardContent className="py-4 px-5 flex items-center gap-3">
                   <AlertCircle className="h-5 w-5 text-destructive flex-shrink-0" />
-                  <p className="text-sm text-destructive">{orderError}</p>
+                  <p className="text-sm text-destructive font-medium">{orderError}</p>
                 </CardContent>
               </Card>
             )}
 
             {/* Link Input Card */}
-            <Card className="border-2">
-              <CardContent className="p-4 space-y-4">
+            <Card className="border-2 overflow-hidden">
+              <CardContent className="p-5 space-y-5">
+                {/* Link Input */}
                 <div className="space-y-2">
                   <Label className="flex items-center gap-2 text-sm font-semibold">
-                    <LinkIcon className="h-4 w-4 text-primary" />
+                    <div className="h-6 w-6 rounded-lg bg-primary/10 flex items-center justify-center">
+                      <LinkIcon className="h-3.5 w-3.5 text-primary" />
+                    </div>
                     Video/Post Link
                   </Label>
                   <Input
                     value={link}
                     onChange={(e) => setLink(e.target.value)}
                     placeholder={`Paste ${PLATFORMS[selectedPlatform].name} link here...`}
-                    className="h-12 text-base font-mono"
+                    className="h-12 text-base bg-muted/50 border-2 focus:border-primary"
                   />
                 </div>
 
-                <div className="space-y-2">
+                {/* Base Quantity */}
+                <div className="space-y-3">
                   <Label className="text-sm font-semibold">Base Views Quantity</Label>
                   <div className="grid grid-cols-4 gap-2">
                     {[1000, 5000, 10000, 50000].map((qty) => (
                       <Button
                         key={qty}
                         variant={baseQuantity === qty ? "default" : "outline"}
-                        size="sm"
-                        className="text-xs"
+                        size="lg"
+                        className={cn(
+                          "h-11 text-sm font-semibold rounded-xl transition-all",
+                          baseQuantity === qty && "shadow-lg"
+                        )}
                         onClick={() => setBaseQuantity(qty)}
                       >
                         {qty >= 1000 ? `${qty/1000}K` : qty}
@@ -394,7 +444,7 @@ const ComboOrder = () => {
                     value={baseQuantity}
                     onChange={(e) => setBaseQuantity(parseInt(e.target.value) || 100)}
                     min={100}
-                    className="h-10 text-base"
+                    className="h-11 text-base bg-muted/50 border-2"
                   />
                 </div>
               </CardContent>
@@ -410,7 +460,7 @@ const ComboOrder = () => {
                       key={template.id}
                       variant="outline"
                       size="sm"
-                      className="text-xs h-8"
+                      className="text-xs h-8 rounded-lg"
                       onClick={() => applyUserTemplate(template)}
                     >
                       {template.name}
@@ -420,28 +470,27 @@ const ComboOrder = () => {
               </div>
             )}
 
-            {/* Service Cards */}
-            {/* Service Cards */}
+            {/* Service Cards Section */}
             <div className="space-y-4">
               <div className="flex items-center justify-between">
-                <h2 className="text-sm font-semibold flex items-center gap-2">
-                  📊 Order Breakdown
-                  <Badge variant="secondary" className="text-xs">
+                <div className="flex items-center gap-3">
+                  <h2 className="text-lg font-bold">📊 Order Breakdown</h2>
+                  <Badge className="bg-primary/10 text-primary border-0 font-semibold">
                     {selectedCombo.combo_service_items?.length || 0} Services
                   </Badge>
-                </h2>
+                </div>
                 <Button
                   variant="ghost"
                   size="sm"
-                  className="text-xs h-7"
+                  className="text-xs h-8 gap-1.5"
                   onClick={() => setSaveDialogOpen(true)}
                 >
-                  <Save className="h-3 w-3 mr-1" />
-                  Save
+                  <Save className="h-3.5 w-3.5" />
+                  Save Template
                 </Button>
               </div>
 
-              {/* Responsive Grid: 1 col mobile, 2 cols tablet, 3 cols desktop */}
+              {/* Responsive Grid */}
               <div className="grid gap-4 grid-cols-1 md:grid-cols-2 xl:grid-cols-3">
                 {selectedCombo.combo_service_items
                   ?.sort((a, b) => a.sort_order - b.sort_order)
@@ -465,30 +514,31 @@ const ComboOrder = () => {
           </div>
         )}
 
-        {/* Sticky Bottom Action Bar - Mobile Optimized */}
+        {/* Sticky Bottom Action Bar */}
         {selectedCombo && (
-          <div className="fixed bottom-16 md:bottom-0 left-0 right-0 p-3 bg-background/95 backdrop-blur-lg border-t-2 border-border z-40 md:relative md:bg-transparent md:border-0 md:p-0 md:mt-4">
+          <div className="fixed bottom-16 md:bottom-0 left-0 right-0 p-4 bg-background/95 backdrop-blur-xl border-t-2 border-border z-40 md:relative md:bg-transparent md:border-0 md:p-0 md:mt-6">
             <div className="max-w-screen-xl mx-auto">
-              <Card className="border-2 bg-gradient-to-r from-primary/5 via-purple-500/5 to-pink-500/5">
-                <CardContent className="p-3 md:p-4">
+              <Card className="border-2 bg-gradient-to-r from-primary/5 via-purple-500/5 to-pink-500/5 shadow-xl">
+                <CardContent className="p-4 md:p-5">
                   {/* Summary Row */}
-                  <div className="flex items-center justify-between mb-3">
-                    <div className="flex items-center gap-4 text-xs">
-                      <div>
-                        <span className="text-muted-foreground">Orders:</span>
-                        <span className="font-bold ml-1">{ordersCount}</span>
+                  <div className="flex items-center justify-between mb-4">
+                    <div className="flex items-center gap-4 md:gap-6">
+                      <div className="text-center">
+                        <p className="text-2xl font-bold">{ordersCount}</p>
+                        <p className="text-xs text-muted-foreground">Orders</p>
                       </div>
-                      <div>
-                        <span className="text-muted-foreground">Qty:</span>
-                        <span className="font-bold ml-1">{totalQuantity.toLocaleString()}</span>
+                      <div className="h-8 w-px bg-border" />
+                      <div className="text-center">
+                        <p className="text-2xl font-bold">{totalQuantity.toLocaleString()}</p>
+                        <p className="text-xs text-muted-foreground">Total Qty</p>
                       </div>
                     </div>
                     <div className="text-right">
-                      <p className="text-lg md:text-xl font-bold text-primary">
+                      <p className="text-2xl md:text-3xl font-bold bg-gradient-to-r from-primary to-purple-500 bg-clip-text text-transparent">
                         ${totalPrice.toFixed(4)}
                       </p>
                       {wallet && wallet.balance < totalPrice && (
-                        <p className="text-[10px] text-destructive">Insufficient balance</p>
+                        <p className="text-xs text-destructive font-medium">Insufficient balance</p>
                       )}
                     </div>
                   </div>
@@ -499,10 +549,11 @@ const ComboOrder = () => {
                     onClick={handlePlaceOrder}
                     disabled={!canPlaceOrder || createOrder.isPending}
                     className={cn(
-                      "w-full h-12 text-base font-bold shadow-xl",
+                      "w-full h-14 text-lg font-bold rounded-xl",
                       "bg-gradient-to-r from-primary via-purple-500 to-pink-500",
-                      "hover:shadow-2xl hover:brightness-110 transition-all",
-                      "disabled:opacity-50 disabled:cursor-not-allowed"
+                      "shadow-xl shadow-primary/25 hover:shadow-2xl hover:shadow-primary/30",
+                      "hover:brightness-110 transition-all duration-300",
+                      "disabled:opacity-50 disabled:cursor-not-allowed disabled:shadow-none"
                     )}
                   >
                     {createOrder.isPending ? (
@@ -527,7 +578,10 @@ const ComboOrder = () => {
         <Dialog open={saveDialogOpen} onOpenChange={setSaveDialogOpen}>
           <DialogContent className="sm:max-w-md">
             <DialogHeader>
-              <DialogTitle>Save as Template</DialogTitle>
+              <DialogTitle className="flex items-center gap-2">
+                <Save className="h-5 w-5 text-primary" />
+                Save as Template
+              </DialogTitle>
             </DialogHeader>
             <div className="space-y-4 py-4">
               <div className="space-y-2">
@@ -536,7 +590,7 @@ const ComboOrder = () => {
                   value={templateName}
                   onChange={(e) => setTemplateName(e.target.value)}
                   placeholder="My Viral Settings"
-                  className="h-11"
+                  className="h-12"
                 />
               </div>
             </div>
@@ -547,6 +601,7 @@ const ComboOrder = () => {
               <Button
                 onClick={handleSaveTemplate}
                 disabled={!templateName.trim() || saveTemplate.isPending}
+                className="bg-gradient-to-r from-primary to-purple-500"
               >
                 {saveTemplate.isPending && <Loader2 className="h-4 w-4 animate-spin mr-2" />}
                 Save Template
