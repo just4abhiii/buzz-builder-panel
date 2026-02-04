@@ -530,44 +530,40 @@ const ComboOrder = () => {
                     </div>
                   </div>
                   
-                  {/* Mobile Layout - Stacked */}
-                  <div className="md:hidden space-y-4">
-                    <div className="flex items-center justify-between">
-                      <div className="flex items-center gap-4">
-                        <div className="text-center">
-                          <p className="text-xl font-bold">{ordersCount}</p>
-                          <p className="text-[10px] text-muted-foreground">Orders</p>
-                        </div>
-                        <div className="h-8 w-px bg-border" />
-                        <div className="text-center">
-                          <p className="text-xl font-bold">{totalQuantity.toLocaleString()}</p>
-                          <p className="text-[10px] text-muted-foreground">Total Qty</p>
-                        </div>
-                      </div>
+                  {/* Mobile Layout - Compact Single Row */}
+                  <div className="md:hidden flex items-center gap-3">
+                    {/* Stats - Compact inline */}
+                    <div className="flex items-center gap-2 text-sm">
+                      <span className="font-bold text-primary">{ordersCount}</span>
+                      <span className="text-muted-foreground text-xs">orders</span>
+                      <span className="text-muted-foreground">•</span>
+                      <span className="font-bold">{totalQuantity.toLocaleString()}</span>
+                      <span className="text-muted-foreground text-xs">qty</span>
+                    </div>
+                    
+                    {/* Price + Button */}
+                    <div className="flex-1 flex items-center justify-end gap-2">
                       <div className="text-right">
-                        <p className="text-xl font-bold bg-gradient-to-r from-primary to-purple-500 bg-clip-text text-transparent">
-                          ${totalPrice.toFixed(4)}
-                        </p>
+                        <p className="text-lg font-bold text-primary">${totalPrice.toFixed(2)}</p>
                         {wallet && wallet.balance < totalPrice && (
-                          <p className="text-[10px] text-destructive font-medium">Insufficient</p>
+                          <p className="text-[9px] text-destructive font-medium leading-none">Low balance</p>
                         )}
                       </div>
+                      <Button
+                        size="sm"
+                        onClick={handlePlaceOrder}
+                        disabled={!canPlaceOrder}
+                        className={cn(
+                          "h-10 px-4 text-sm font-bold rounded-lg whitespace-nowrap",
+                          "bg-gradient-to-r from-primary via-purple-500 to-pink-500",
+                          "shadow-md shadow-primary/20",
+                          "disabled:opacity-50 disabled:cursor-not-allowed disabled:shadow-none"
+                        )}
+                      >
+                        <Rocket className="h-4 w-4" />
+                        Order
+                      </Button>
                     </div>
-
-                    <Button
-                      size="lg"
-                      onClick={handlePlaceOrder}
-                      disabled={!canPlaceOrder}
-                      className={cn(
-                        "w-full h-12 text-base font-bold rounded-xl",
-                        "bg-gradient-to-r from-primary via-purple-500 to-pink-500",
-                        "shadow-lg shadow-primary/25",
-                        "disabled:opacity-50 disabled:cursor-not-allowed disabled:shadow-none"
-                      )}
-                    >
-                      <Rocket className="h-5 w-5" />
-                      Place {ordersCount} Orders
-                    </Button>
                   </div>
                 </CardContent>
               </Card>
