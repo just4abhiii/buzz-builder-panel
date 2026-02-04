@@ -11,7 +11,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import { Check, X, Zap, TrendingUp, Shield, Settings2 } from "lucide-react";
+import { Check, X, Zap, TrendingUp, Shield, Settings2, Ban } from "lucide-react";
 import { getEngagementConfig, calculateDripSettings } from "@/lib/engagementTypes";
 import { cn } from "@/lib/utils";
 
@@ -46,13 +46,14 @@ interface ComboServiceCardProps {
   ) => void;
 }
 
-type SpeedPreset = "fast" | "natural" | "safe" | "custom";
+type SpeedPreset = "fast" | "natural" | "safe" | "custom" | "none";
 
 const SPEED_PRESETS: Record<SpeedPreset, { label: string; icon: React.ReactNode; multiplier: number }> = {
   fast: { label: "Fast", icon: <Zap className="h-3.5 w-3.5" />, multiplier: 2 },
   natural: { label: "Natural", icon: <TrendingUp className="h-3.5 w-3.5" />, multiplier: 1 },
   safe: { label: "Safe", icon: <Shield className="h-3.5 w-3.5" />, multiplier: 0.5 },
   custom: { label: "Custom", icon: <Settings2 className="h-3.5 w-3.5" />, multiplier: 1 },
+  none: { label: "None", icon: <Ban className="h-3.5 w-3.5" />, multiplier: 0 },
 };
 
 export const ComboServiceCard = ({
@@ -108,9 +109,24 @@ export const ComboServiceCard = ({
   // Apply speed preset
   const applySpeedPreset = (preset: SpeedPreset) => {
     setSpeedPreset(preset);
+    
+    // None preset - disable this service
+    if (preset === "none") {
+      setQuantity(0);
+      setDripQtyPerRun(0);
+      return;
+    }
+    
+    // Restore quantity if it was 0
+    if (quantity === 0) {
+      const newQty = calculateQuantity();
+      setQuantity(newQty);
+    }
+    
     if (preset === "custom") return;
 
-    const baseQtyPerRun = Math.max(Math.floor(quantity / 10), minQty);
+    const currentQty = quantity === 0 ? calculateQuantity() : quantity;
+    const baseQtyPerRun = Math.max(Math.floor(currentQty / 10), minQty);
     const multiplier = SPEED_PRESETS[preset].multiplier;
     setDripQtyPerRun(Math.max(Math.floor(baseQtyPerRun * multiplier), minQty));
     
@@ -126,6 +142,8 @@ export const ComboServiceCard = ({
     }
   };
 
+  const isDisabled = speedPreset === "none" || quantity === 0;
+
   if (!service) {
     return (
       <Card className="border-destructive/50 bg-destructive/5">
@@ -138,9 +156,16 @@ export const ComboServiceCard = ({
 
   return (
     <Card className={cn(
-      "overflow-hidden border-2 transition-all",
-      isBase ? "border-primary/30 bg-primary/5" : "border-border"
+      "overflow-hidden transition-all relative",
+      isDisabled 
+        ? "opacity-50 border-2 border-dashed border-muted-foreground/30" 
+        : "border-l-4 border-2 border-primary/30 shadow-sm hover:shadow-md"
     )}>
+      {/* Left accent bar - only when not disabled */}
+      {!isDisabled && (
+        <div className="absolute left-0 top-0 bottom-0 w-1 bg-gradient-to-b from-primary via-purple-500 to-pink-500" />
+      )}
+      
       {/* Header */}
       <CardHeader className="pb-3 pt-4 px-4">
         <div className="flex items-center justify-between">
@@ -152,7 +177,7 @@ export const ComboServiceCard = ({
               {config.icon}
             </span>
             <div className="flex items-center gap-1.5 flex-wrap">
-              <span className={cn("font-semibold text-sm", config.textColor)}>
+              <span className={cn("font-semibold text-sm", isDisabled ? "text-muted-foreground" : config.textColor)}>
                 {config.label}
               </span>
               {isBase && (
@@ -160,8 +185,10 @@ export const ComboServiceCard = ({
                   BASE
                 </Badge>
               )}
-              {meetsMinimum ? (
-                <Check className="h-4 w-4 text-green-500 flex-shrink-0" />
+              {isDisabled ? (
+                <Badge variant="secondary" className="text-[10px] h-4 px-1.5">OFF</Badge>
+              ) : meetsMinimum ? (
+                <Check className="h-4 w-4 text-success flex-shrink-0" />
               ) : (
                 <X className="h-4 w-4 text-destructive flex-shrink-0" />
               )}
@@ -169,7 +196,9 @@ export const ComboServiceCard = ({
           </div>
           
           <div className="text-right flex-shrink-0">
-            <p className="font-bold text-sm text-primary">${price.toFixed(4)}</p>
+            <p className={cn("font-bold text-sm", isDisabled ? "text-muted-foreground" : "text-primary")}>
+              ${price.toFixed(4)}
+            </p>
             <p className="text-[11px] text-muted-foreground">
               {quantity.toLocaleString()} qty • {dripSettings.drip_runs} runs
             </p>
@@ -178,105 +207,133 @@ export const ComboServiceCard = ({
       </CardHeader>
       
       <CardContent className="space-y-4 pt-0 px-4 pb-4">
-        {/* Service Info */}
-        <p className="text-xs text-muted-foreground">
-          ID: {service.provider_service_id} • Min: {minQty}
-        </p>
+        {/* Service Info with clear Min display */}
+        <div className="flex items-center gap-2 flex-wrap text-xs">
+          <span className="text-muted-foreground">ID: {service.provider_service_id}</span>
+          <span className="text-muted-foreground">•</span>
+          <Badge variant="outline" className="text-[10px] h-5 font-semibold border-primary/30 bg-primary/5">
+            Min: {minQty.toLocaleString()}
+          </Badge>
+        </div>
 
         {/* Quantity Input */}
         <div className="space-y-1.5">
-          <Label className="text-xs font-medium">Quantity</Label>
+          <Label className="text-xs font-medium flex items-center justify-between">
+            <span>Quantity</span>
+            {!meetsMinimum && !isDisabled && (
+              <span className="text-destructive font-normal">Must be ≥ {minQty}</span>
+            )}
+          </Label>
           <Input
             type="number"
             value={quantity}
-            onChange={(e) => setQuantity(Math.max(minQty, parseInt(e.target.value) || minQty))}
-            min={minQty}
+            onChange={(e) => {
+              const val = parseInt(e.target.value) || 0;
+              setQuantity(val);
+              if (val > 0 && speedPreset === "none") {
+                setSpeedPreset("natural");
+              }
+            }}
+            min={0}
             max={service.max_quantity}
             className="h-10 text-base"
+            disabled={isDisabled}
           />
         </div>
 
-        {/* Speed Presets */}
+        {/* Speed Presets - 5 buttons in a row */}
         <div className="space-y-1.5">
           <Label className="text-xs font-medium">Speed</Label>
-          <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
-            {(Object.keys(SPEED_PRESETS) as SpeedPreset[]).map((preset) => (
+          <div className="grid grid-cols-5 gap-1.5">
+            {(["fast", "natural", "safe", "custom", "none"] as SpeedPreset[]).map((preset) => (
               <Button
                 key={preset}
-                variant={speedPreset === preset ? "default" : "outline"}
+                variant={speedPreset === preset ? (preset === "none" ? "destructive" : "default") : "outline"}
                 size="sm"
                 className={cn(
-                  "h-9 text-xs gap-1",
-                  speedPreset === preset && "shadow-md"
+                  "h-9 text-xs gap-1 px-2",
+                  speedPreset === preset && preset !== "none" && "shadow-md",
+                  preset === "none" && speedPreset === preset && "bg-muted-foreground"
                 )}
                 onClick={() => applySpeedPreset(preset)}
               >
                 {SPEED_PRESETS[preset].icon}
-                {SPEED_PRESETS[preset].label}
+                <span className="hidden sm:inline">{SPEED_PRESETS[preset].label}</span>
               </Button>
             ))}
           </div>
         </div>
 
-        {/* Drip Settings */}
-        <div className="space-y-1.5">
-          <Label className="text-xs font-medium">Drip Settings</Label>
-          <div className="grid grid-cols-3 gap-2">
-            <div>
-              <p className="text-[11px] text-muted-foreground mb-1">Per Run</p>
-              <Input
-                type="number"
-                value={dripQtyPerRun}
-                onChange={(e) => {
-                  setDripQtyPerRun(parseInt(e.target.value) || minQty);
-                  setSpeedPreset("custom");
-                }}
-                min={minQty}
-                className="h-10 text-sm"
-              />
-            </div>
-            <div>
-              <p className="text-[11px] text-muted-foreground mb-1">Every</p>
-              <Input
-                type="number"
-                value={dripInterval}
-                onChange={(e) => {
-                  setDripInterval(parseInt(e.target.value) || 1);
-                  setSpeedPreset("custom");
-                }}
-                min={1}
-                className="h-10 text-sm"
-              />
-            </div>
-            <div>
-              <p className="text-[11px] text-muted-foreground mb-1">Unit</p>
-              <Select
-                value={dripIntervalUnit}
-                onValueChange={(v) => {
-                  setDripIntervalUnit(v);
-                  setSpeedPreset("custom");
-                }}
-              >
-                <SelectTrigger className="h-10 text-sm">
-                  <SelectValue />
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectItem value="minutes">min</SelectItem>
-                  <SelectItem value="hours">hr</SelectItem>
-                  <SelectItem value="days">day</SelectItem>
-                </SelectContent>
-              </Select>
+        {/* Drip Settings - only show when not disabled */}
+        {!isDisabled && (
+          <div className="space-y-1.5">
+            <Label className="text-xs font-medium">Drip Settings</Label>
+            <div className="grid grid-cols-3 gap-2">
+              <div>
+                <p className="text-[11px] text-muted-foreground mb-1">Per Run</p>
+                <Input
+                  type="number"
+                  value={dripQtyPerRun}
+                  onChange={(e) => {
+                    setDripQtyPerRun(parseInt(e.target.value) || minQty);
+                    setSpeedPreset("custom");
+                  }}
+                  min={minQty}
+                  className="h-10 text-sm"
+                />
+              </div>
+              <div>
+                <p className="text-[11px] text-muted-foreground mb-1">Every</p>
+                <Input
+                  type="number"
+                  value={dripInterval}
+                  onChange={(e) => {
+                    setDripInterval(parseInt(e.target.value) || 1);
+                    setSpeedPreset("custom");
+                  }}
+                  min={1}
+                  className="h-10 text-sm"
+                />
+              </div>
+              <div>
+                <p className="text-[11px] text-muted-foreground mb-1">Unit</p>
+                <Select
+                  value={dripIntervalUnit}
+                  onValueChange={(v) => {
+                    setDripIntervalUnit(v);
+                    setSpeedPreset("custom");
+                  }}
+                >
+                  <SelectTrigger className="h-10 text-sm">
+                    <SelectValue />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="minutes">min</SelectItem>
+                    <SelectItem value="hours">hr</SelectItem>
+                    <SelectItem value="days">day</SelectItem>
+                  </SelectContent>
+                </Select>
+              </div>
             </div>
           </div>
-        </div>
+        )}
 
         {/* Total Delivery Summary */}
-        <div className="flex items-center justify-between pt-2 border-t border-border">
-          <span className="text-xs text-muted-foreground">Total Delivery:</span>
-          <span className="text-sm font-semibold">
-            {dripSettings.drip_runs} runs × {dripSettings.drip_quantity_per_run} = {dripSettings.effective_quantity.toLocaleString()}
-          </span>
-        </div>
+        {!isDisabled && (
+          <div className="flex items-center justify-between pt-2 border-t border-border">
+            <span className="text-xs text-muted-foreground">Total Delivery:</span>
+            <span className="text-sm font-semibold">
+              {dripSettings.drip_runs} runs × {dripSettings.drip_quantity_per_run} = {dripSettings.effective_quantity.toLocaleString()}
+            </span>
+          </div>
+        )}
+        
+        {/* Disabled message */}
+        {isDisabled && (
+          <div className="text-center py-2 border-t border-dashed border-muted-foreground/20">
+            <p className="text-xs text-muted-foreground">This service won't be ordered</p>
+          </div>
+        )}
       </CardContent>
     </Card>
   );
