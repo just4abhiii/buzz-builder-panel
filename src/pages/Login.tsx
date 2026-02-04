@@ -7,6 +7,7 @@ import { Mail, Lock, Eye, EyeOff, Loader2 } from "lucide-react";
 import { useAuth } from "@/contexts/AuthContext";
 import { BRAND_NAME } from "@/lib/brand";
 import logoIcon from "@/assets/logo-icon.png";
+import { supabase } from "@/integrations/supabase/client";
 import { z } from "zod";
 
 const loginSchema = z.object({
@@ -27,11 +28,31 @@ const Login = () => {
   
   const from = (location.state as { from?: { pathname: string } })?.from?.pathname || "/order";
 
-  useEffect(() => {
-    if (!loading && user) {
+  // Check admin status and redirect appropriately
+  const checkAdminAndRedirect = async (userId: string) => {
+    try {
+      const { data: roles } = await supabase
+        .from("user_roles")
+        .select("role")
+        .eq("user_id", userId);
+      
+      const isAdmin = roles?.some(r => r.role === "admin");
+      
+      if (isAdmin) {
+        navigate("/admin", { replace: true });
+      } else {
+        navigate(from, { replace: true });
+      }
+    } catch {
       navigate(from, { replace: true });
     }
-  }, [user, loading, navigate, from]);
+  };
+
+  useEffect(() => {
+    if (!loading && user) {
+      checkAdminAndRedirect(user.id);
+    }
+  }, [user, loading]);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -50,19 +71,27 @@ const Login = () => {
 
     setIsLoading(true);
     const { error } = await signIn(email, password);
-    setIsLoading(false);
-
+    
     if (!error) {
-      navigate(from, { replace: true });
+      // Get user after login and check admin
+      const { data: { user: loggedInUser } } = await supabase.auth.getUser();
+      if (loggedInUser) {
+        await checkAdminAndRedirect(loggedInUser.id);
+      }
     }
+    setIsLoading(false);
   };
 
   if (loading) {
-    return (
-      <div className="min-h-screen flex items-center justify-center bg-background">
-        <Loader2 className="w-8 h-8 animate-spin text-primary" />
-      </div>
-    );
+    // Check if we have a session in localStorage for instant render
+    const hasStoredSession = localStorage.getItem('sb-ktqocmffxzgkpdgckbfc-auth-token');
+    if (!hasStoredSession) {
+      return (
+        <div className="min-h-screen flex items-center justify-center bg-background">
+          <Loader2 className="w-8 h-8 animate-spin text-primary" />
+        </div>
+      );
+    }
   }
 
   return (
