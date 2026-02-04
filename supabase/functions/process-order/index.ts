@@ -102,16 +102,43 @@ Deno.serve(async (req) => {
     console.log(`Order details: quantity=${order.quantity}, is_drip_feed=${order.is_drip_feed}, drip_runs=${order.drip_runs}, drip_interval=${order.drip_interval}, drip_interval_unit=${order.drip_interval_unit}`)
 
     // Validate drip-feed order against service capability
-    if (order.is_drip_feed && !service.drip_feed_enabled) {
-      await supabase
-        .from('orders')
-        .update({ 
-          status: 'failed', 
-          error_message: 'This service does not support drip-feed delivery' 
-        })
-        .eq('id', order_id)
+    // SMART CHECK: Only validate if order is actually drip-feed AND has multiple runs
+    const isActualDripFeed = order.is_drip_feed && order.drip_runs && order.drip_runs > 1
+    
+    if (isActualDripFeed && !service.drip_feed_enabled) {
+      // Check if we can convert to direct order
+      console.log(`Service ${service.provider_service_id} does not support drip-feed, checking if can convert to direct order...`)
+      
+      // If quantity is reasonable, convert to direct order
+      const canConvertToDirect = order.quantity >= (service.min_quantity || 100)
+      
+      if (canConvertToDirect) {
+        console.log(`Converting drip-feed order to direct order: quantity=${order.quantity}`)
+        // Update order to be non-drip
+        await supabase
+          .from('orders')
+          .update({ 
+            is_drip_feed: false,
+            drip_runs: 1,
+            drip_interval: null,
+            drip_interval_unit: null,
+          })
+          .eq('id', order_id)
+        
+        // Update local variable
+        order.is_drip_feed = false
+        order.drip_runs = 1
+      } else {
+        await supabase
+          .from('orders')
+          .update({ 
+            status: 'failed', 
+            error_message: 'This service does not support drip-feed delivery' 
+          })
+          .eq('id', order_id)
 
-      return okError('This service does not support drip-feed delivery')
+        return okError('This service does not support drip-feed delivery')
+      }
     }
 
     // Helper function to convert interval to minutes (provider APIs expect minutes)
@@ -128,10 +155,11 @@ Deno.serve(async (req) => {
     }
 
     // Determine if this is a drip-feed order with valid parameters
+    // SMART CHECK: Only use drip-feed if is_drip_feed=true AND runs > 1
     const isDripFeed =
-      order.is_drip_feed &&
+      order.is_drip_feed === true &&
       order.drip_runs &&
-      order.drip_runs >= 1 &&
+      order.drip_runs > 1 &&
       order.drip_interval &&
       order.drip_interval >= 1
 
