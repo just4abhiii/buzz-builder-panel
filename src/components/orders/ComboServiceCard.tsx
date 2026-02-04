@@ -159,8 +159,12 @@ export const ComboServiceCard = ({
       "overflow-hidden relative",
       isDisabled 
         ? "opacity-50 border-2 border-dashed border-muted-foreground/30 bg-muted/30" 
-        : cn("border-l-4 border-2 border-border shadow-sm hover:shadow-md bg-violet-50 dark:bg-violet-500/10", config.borderColor)
+        : cn("border-2 border-border shadow-sm hover:shadow-md bg-violet-50 dark:bg-violet-500/10")
     )}>
+      {/* Top gradient border - same as bottom bar */}
+      {!isDisabled && (
+        <div className="h-1 w-full bg-gradient-to-r from-primary via-purple-500 to-pink-500" />
+      )}
       
       {/* Header */}
       <CardHeader className="pb-3 pt-4 px-4">
