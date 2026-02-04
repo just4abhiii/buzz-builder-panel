@@ -111,10 +111,27 @@ export const useSelectedCurrency = () => {
     sort_order: 1,
   };
 
-  // Format amount in selected currency
-  const formatCurrency = (amountInUSD: number, decimals = 2) => {
+  // Format amount in selected currency with smart precision
+  const formatCurrency = (amountInUSD: number, decimals?: number) => {
     const converted = amountInUSD * selectedCurrency.rate_to_usd;
-    return `${selectedCurrency.symbol}${converted.toFixed(decimals)}`;
+    
+    // Smart precision: show more decimals for very small amounts
+    let actualDecimals = decimals;
+    if (actualDecimals === undefined) {
+      if (converted === 0) {
+        actualDecimals = 2;
+      } else if (Math.abs(converted) < 0.0001) {
+        actualDecimals = 6;
+      } else if (Math.abs(converted) < 0.01) {
+        actualDecimals = 4;
+      } else if (Math.abs(converted) < 1) {
+        actualDecimals = 3;
+      } else {
+        actualDecimals = 2;
+      }
+    }
+    
+    return `${selectedCurrency.symbol}${converted.toFixed(actualDecimals)}`;
   };
 
   // Convert from USD to selected currency
