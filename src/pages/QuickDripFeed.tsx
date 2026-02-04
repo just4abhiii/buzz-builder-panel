@@ -656,19 +656,12 @@ const QuickDripFeed = () => {
                 onClick={handlePlaceOrder}
               >
                 <div className="absolute inset-0 bg-gradient-to-r from-transparent via-white/20 to-transparent -translate-x-full group-hover:translate-x-full transition-transform duration-700" />
-                {createOrder.isPending ? (
-                  <span className="flex items-center gap-2 relative z-10">
-                    <div className="w-5 h-5 border-2 border-white/30 border-t-white rounded-full animate-spin" />
-                    Processing...
-                  </span>
-                ) : (
-                  <span className="flex items-center gap-2 relative z-10">
-                    <Rocket className="w-5 h-5" />
-                    <span className="font-semibold">Place Order</span>
-                    <span className="mx-1 opacity-60">•</span>
-                    <span className="font-extrabold text-xl">{formatCurrency(totalPrice)}</span>
-                  </span>
-                )}
+                <span className="flex items-center gap-2 relative z-10">
+                  <Rocket className="w-5 h-5" />
+                  <span className="font-semibold">Place Order</span>
+                  <span className="mx-1 opacity-60">•</span>
+                  <span className="font-extrabold text-xl">{formatCurrency(totalPrice)}</span>
+                </span>
               </Button>
               
               {!hasFunds && totalPrice > 0 && (
