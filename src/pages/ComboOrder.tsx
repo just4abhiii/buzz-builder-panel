@@ -69,6 +69,8 @@ const ComboOrder = () => {
   const [selectedCombo, setSelectedCombo] = useState<ComboService | null>(null);
   const [link, setLink] = useState("");
   const [baseQuantity, setBaseQuantity] = useState(1000);
+  const [baseQuantityInput, setBaseQuantityInput] = useState("1000");
+  const [isEditingBaseQuantity, setIsEditingBaseQuantity] = useState(false);
   const [serviceSettings, setServiceSettings] = useState<Record<string, {
     quantity: number;
     drip_qty_per_run: number;
@@ -103,6 +105,13 @@ const ComboOrder = () => {
       setSelectedCombo(combos[0]);
     }
   }, [combos, selectedCombo]);
+
+  // Keep base quantity input in sync unless the user is actively typing
+  useEffect(() => {
+    if (!isEditingBaseQuantity) {
+      setBaseQuantityInput(String(baseQuantity));
+    }
+  }, [baseQuantity, isEditingBaseQuantity]);
 
   // Active combo is either selected or first available
   const activeCombo = selectedCombo || (combos && combos.length > 0 ? combos[0] : null);
@@ -380,17 +389,35 @@ const ComboOrder = () => {
                           "h-11 text-sm font-semibold rounded-xl",
                           baseQuantity === qty && "shadow-lg bg-gradient-to-r from-primary via-purple-500 to-pink-500"
                         )}
-                        onClick={() => setBaseQuantity(qty)}
+                        onClick={() => {
+                          setIsEditingBaseQuantity(false);
+                          setBaseQuantity(qty);
+                          setBaseQuantityInput(String(qty));
+                        }}
                       >
                         {qty >= 1000 ? `${qty/1000}K` : qty}
                       </Button>
                     ))}
                   </div>
                   <Input
-                    type="number"
-                    value={baseQuantity}
-                    onChange={(e) => setBaseQuantity(parseInt(e.target.value) || 100)}
-                    min={100}
+                    type="text"
+                    inputMode="numeric"
+                    value={baseQuantityInput}
+                    onFocus={() => setIsEditingBaseQuantity(true)}
+                    onBlur={() => {
+                      setIsEditingBaseQuantity(false);
+                      const val = parseInt(baseQuantityInput) || 0;
+                      setBaseQuantity(val);
+                      setBaseQuantityInput(String(val));
+                    }}
+                    onChange={(e) => {
+                      const raw = e.target.value;
+                      // allow empty while typing; digits only
+                      if (raw === "" || /^\d*$/.test(raw)) {
+                        setBaseQuantityInput(raw);
+                        setBaseQuantity(parseInt(raw) || 0);
+                      }
+                    }}
                     className="h-12 text-base font-medium bg-background border-2 border-violet-300 dark:border-violet-500/50 focus:border-primary shadow-sm"
                   />
                 </div>
