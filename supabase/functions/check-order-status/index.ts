@@ -19,6 +19,8 @@ interface ProviderStatusResponse {
   remains?: number;
   charge?: number;
   error?: string;
+  runs?: string;           // Drip-feed completed runs count
+  orders?: string[];       // Individual run order IDs
 }
 
 Deno.serve(async (req) => {
@@ -134,6 +136,7 @@ Deno.serve(async (req) => {
             'Pending': 'pending',
             'In progress': 'processing',
             'Processing': 'processing',
+            'Active': 'processing',      // Drip-feed orders use "Active"
             'Completed': 'completed',
             'Partial': 'partial',
             'Canceled': 'cancelled',
@@ -149,11 +152,28 @@ Deno.serve(async (req) => {
           status: newStatus,
         }
 
-        if (providerData.start_count !== undefined) {
-          updateData.start_count = providerData.start_count
-        }
-        if (providerData.remains !== undefined) {
-          updateData.remains = providerData.remains
+        // Handle drip-feed orders specially - calculate progress from runs
+        if (order.is_drip_feed && providerData.runs) {
+          const completedRuns = parseInt(providerData.runs) || 0;
+          const deliveredQty = completedRuns * (order.drip_quantity_per_run || 0);
+          
+          updateData.start_count = deliveredQty;
+          updateData.remains = order.quantity - deliveredQty;
+          
+          // If all runs completed, mark as completed
+          if (completedRuns >= (order.drip_runs || 0)) {
+            updateData.status = 'completed';
+          }
+          
+          console.log(`Drip order ${order.id}: ${completedRuns}/${order.drip_runs} runs, delivered: ${deliveredQty}`)
+        } else {
+          // Standard order - use provider's start_count and remains
+          if (providerData.start_count !== undefined) {
+            updateData.start_count = providerData.start_count
+          }
+          if (providerData.remains !== undefined) {
+            updateData.remains = providerData.remains
+          }
         }
 
         await supabase
