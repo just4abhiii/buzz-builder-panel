@@ -158,8 +158,8 @@ export const ComboServiceCard = ({
     <Card className={cn(
       "overflow-hidden relative",
       isDisabled 
-        ? "opacity-50 border-2 border-dashed border-muted-foreground/30" 
-        : cn("border-l-4 border-2 border-border shadow-sm hover:shadow-md", config.borderColor)
+        ? "opacity-50 border-2 border-dashed border-muted-foreground/30 bg-muted/30" 
+        : cn("border-l-4 border-2 border-border shadow-sm hover:shadow-md bg-violet-50 dark:bg-violet-500/10", config.borderColor)
     )}>
       
       {/* Header */}
