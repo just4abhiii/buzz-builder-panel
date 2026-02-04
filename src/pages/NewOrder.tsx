@@ -601,17 +601,11 @@ const NewOrder = () => {
                 }
               }}
               onClick={() => handleSubmit()}
-              disabled={createOrder.isPending || !hasSufficientFunds || !service || !link || !quantity}
+              disabled={!hasSufficientFunds || !service || !link || !quantity}
               className="bg-white/20 hover:bg-white/30 text-white font-medium px-6 h-10 rounded-full text-sm gap-2 disabled:opacity-50 min-w-[140px] border border-white/30"
             >
-              {createOrder.isPending ? (
-                <Loader2 className="w-4 h-4 animate-spin" />
-              ) : (
-                <>
-                  ORDER NOW
-                  <ChevronRight className="w-4 h-4" />
-                </>
-              )}
+              ORDER NOW
+              <ChevronRight className="w-4 h-4" />
             </Button>
           </div>
         </div>
