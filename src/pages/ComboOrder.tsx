@@ -461,7 +461,7 @@ const ComboOrder = () => {
                   {/* Desktop Layout - Full Width Horizontal */}
                   <div className="hidden md:grid md:grid-cols-4 gap-4 items-center">
                     {/* Orders Stat */}
-                    <div className="flex items-center gap-3 bg-primary/15 border border-primary/20 rounded-xl px-4 py-3">
+                    <div className="flex items-center gap-3 bg-violet-100 dark:bg-violet-500/15 rounded-xl px-4 py-3">
                       <div className="w-10 h-10 rounded-full bg-gradient-to-br from-primary to-purple-500 flex items-center justify-center text-white font-bold flex-shrink-0">
                         {ordersCount}
                       </div>
@@ -472,7 +472,7 @@ const ComboOrder = () => {
                     </div>
                     
                     {/* Quantity Stat */}
-                    <div className="flex items-center gap-3 bg-purple-500/15 border border-purple-500/20 rounded-xl px-4 py-3">
+                    <div className="flex items-center gap-3 bg-violet-100 dark:bg-violet-500/15 rounded-xl px-4 py-3">
                       <div className="w-10 h-10 rounded-full bg-gradient-to-br from-purple-500 to-pink-500 flex items-center justify-center text-white flex-shrink-0">
                         📊
                       </div>
@@ -483,7 +483,7 @@ const ComboOrder = () => {
                     </div>
                     
                     {/* Price Stat */}
-                    <div className="flex items-center gap-3 bg-pink-500/15 border border-pink-500/20 rounded-xl px-4 py-3">
+                    <div className="flex items-center gap-3 bg-violet-100 dark:bg-violet-500/15 rounded-xl px-4 py-3">
                       <div className="w-10 h-10 rounded-full bg-gradient-to-br from-pink-500 to-rose-500 flex items-center justify-center text-white flex-shrink-0">
                         💰
                       </div>
