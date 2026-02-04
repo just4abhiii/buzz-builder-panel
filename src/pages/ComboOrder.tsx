@@ -117,7 +117,7 @@ const ComboOrder = () => {
     }));
   };
 
-  // Place combo order - Instant feedback
+  // Place combo order - Instant Optimistic UI
   const handlePlaceOrder = async () => {
     if (!activeCombo || !canPlaceOrder) return;
 
@@ -143,24 +143,33 @@ const ComboOrder = () => {
       price: item.price,
     }));
 
-    try {
-      const result = await createOrder.mutateAsync({
-        combo_service_id: activeCombo.id,
-        link,
-        base_quantity: baseQuantity,
-        total_price: totalPrice,
-        service_items: serviceItems,
-      });
+    // INSTANT SUCCESS - Show immediately before API call
+    const tempOrderNumber = Date.now();
+    setOrderResult({
+      combo_order_number: tempOrderNumber,
+      orders_count: serviceItems.length,
+      items: optimisticItems,
+    });
+    setLink("");
 
+    // Fire and forget - execute in background
+    createOrder.mutateAsync({
+      combo_service_id: activeCombo.id,
+      link,
+      base_quantity: baseQuantity,
+      total_price: totalPrice,
+      service_items: serviceItems,
+    }).then((result) => {
+      // Update with real order number
       setOrderResult({
         combo_order_number: result.combo_order_number,
         orders_count: result.orders_count,
         items: optimisticItems,
       });
-      setLink("");
-    } catch (error) {
+    }).catch((error) => {
+      setOrderResult(null);
       setOrderError(error instanceof Error ? error.message : "Failed to place order");
-    }
+    });
   };
 
   // Save as template
@@ -461,35 +470,35 @@ const ComboOrder = () => {
                   {/* Desktop Layout - Full Width Horizontal */}
                   <div className="hidden md:grid md:grid-cols-4 gap-4 items-center">
                     {/* Orders Stat */}
-                    <div className="flex items-center gap-3 bg-violet-100 dark:bg-violet-500/15 rounded-xl px-4 py-3">
+                    <div className="flex items-center gap-3 bg-violet-100 dark:bg-violet-500/15 border border-violet-200 dark:border-violet-500/30 rounded-xl px-4 py-3">
                       <div className="w-10 h-10 rounded-full bg-gradient-to-br from-primary to-purple-500 flex items-center justify-center text-white font-bold flex-shrink-0">
                         {ordersCount}
                       </div>
                       <div className="min-w-0">
                         <p className="text-[10px] text-muted-foreground uppercase tracking-wide">Orders</p>
-                        <p className="text-base font-bold text-primary truncate">{ordersCount} Services</p>
+                        <p className="text-base font-bold text-primary">{ordersCount} Services</p>
                       </div>
                     </div>
                     
                     {/* Quantity Stat */}
-                    <div className="flex items-center gap-3 bg-violet-100 dark:bg-violet-500/15 rounded-xl px-4 py-3">
+                    <div className="flex items-center gap-3 bg-violet-100 dark:bg-violet-500/15 border border-violet-200 dark:border-violet-500/30 rounded-xl px-4 py-3">
                       <div className="w-10 h-10 rounded-full bg-gradient-to-br from-purple-500 to-pink-500 flex items-center justify-center text-white flex-shrink-0">
                         📊
                       </div>
                       <div className="min-w-0">
                         <p className="text-[10px] text-muted-foreground uppercase tracking-wide">Total Quantity</p>
-                        <p className="text-base font-bold text-purple-600 dark:text-purple-400 truncate">{totalQuantity.toLocaleString()}</p>
+                        <p className="text-base font-bold text-purple-600 dark:text-purple-400">{totalQuantity.toLocaleString()}</p>
                       </div>
                     </div>
                     
                     {/* Price Stat */}
-                    <div className="flex items-center gap-3 bg-violet-100 dark:bg-violet-500/15 rounded-xl px-4 py-3">
+                    <div className="flex items-center gap-3 bg-violet-100 dark:bg-violet-500/15 border border-violet-200 dark:border-violet-500/30 rounded-xl px-4 py-3">
                       <div className="w-10 h-10 rounded-full bg-gradient-to-br from-pink-500 to-rose-500 flex items-center justify-center text-white flex-shrink-0">
                         💰
                       </div>
-                      <div className="min-w-0">
+                      <div className="min-w-0 flex-1">
                         <p className="text-[10px] text-muted-foreground uppercase tracking-wide">Total Price</p>
-                        <p className="text-base font-bold bg-gradient-to-r from-primary via-purple-500 to-pink-500 bg-clip-text text-transparent truncate">
+                        <p className="text-base font-bold text-pink-600 dark:text-pink-400">
                           ${totalPrice.toFixed(4)}
                         </p>
                       </div>
@@ -503,7 +512,7 @@ const ComboOrder = () => {
                       <Button
                         size="lg"
                         onClick={handlePlaceOrder}
-                        disabled={!canPlaceOrder || createOrder.isPending}
+                        disabled={!canPlaceOrder}
                         className={cn(
                           "h-14 text-sm font-bold rounded-xl w-full",
                           "bg-gradient-to-r from-primary via-purple-500 to-pink-500 text-white",
@@ -512,17 +521,8 @@ const ComboOrder = () => {
                           "disabled:opacity-50 disabled:cursor-not-allowed disabled:shadow-none"
                         )}
                       >
-                        {createOrder.isPending ? (
-                          <>
-                            <Loader2 className="h-5 w-5 animate-spin" />
-                            Placing...
-                          </>
-                        ) : (
-                          <>
-                            <Rocket className="h-5 w-5" />
-                            Place {ordersCount} Orders • ${totalPrice.toFixed(4)}
-                          </>
-                        )}
+                        <Rocket className="h-5 w-5" />
+                        Place {ordersCount} Orders • ${totalPrice.toFixed(4)}
                       </Button>
                     </div>
                   </div>
