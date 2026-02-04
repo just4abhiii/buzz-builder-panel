@@ -111,27 +111,46 @@ export const useSelectedCurrency = () => {
     sort_order: 1,
   };
 
-  // Format amount in selected currency with smart precision
+  // Format amount in selected currency with smart precision for very small amounts
   const formatCurrency = (amountInUSD: number, decimals?: number) => {
     const converted = amountInUSD * selectedCurrency.rate_to_usd;
+    const absConverted = Math.abs(converted);
     
     // Smart precision: show more decimals for very small amounts
     let actualDecimals = decimals;
     if (actualDecimals === undefined) {
       if (converted === 0) {
         actualDecimals = 2;
-      } else if (Math.abs(converted) < 0.0001) {
-        actualDecimals = 6;
-      } else if (Math.abs(converted) < 0.01) {
-        actualDecimals = 4;
-      } else if (Math.abs(converted) < 1) {
-        actualDecimals = 3;
+      } else if (absConverted < 0.0000001) {
+        actualDecimals = 10; // For extremely tiny amounts like 0.00000001
+      } else if (absConverted < 0.000001) {
+        actualDecimals = 8; // For very tiny amounts like 0.0000001
+      } else if (absConverted < 0.00001) {
+        actualDecimals = 7; // For tiny amounts like 0.000001
+      } else if (absConverted < 0.0001) {
+        actualDecimals = 6; // For small amounts like 0.00001
+      } else if (absConverted < 0.001) {
+        actualDecimals = 5; // For amounts like 0.0001
+      } else if (absConverted < 0.01) {
+        actualDecimals = 4; // For amounts like 0.001
+      } else if (absConverted < 1) {
+        actualDecimals = 3; // For amounts like 0.01
       } else {
-        actualDecimals = 2;
+        actualDecimals = 2; // For normal amounts
       }
     }
     
-    return `${selectedCurrency.symbol}${converted.toFixed(actualDecimals)}`;
+    // Remove trailing zeros but keep minimum 2 decimals for readability
+    const formatted = converted.toFixed(actualDecimals);
+    const trimmed = parseFloat(formatted).toString();
+    
+    // If it's a very small non-zero number, show full precision
+    if (absConverted > 0 && absConverted < 0.01) {
+      return `${selectedCurrency.symbol}${formatted}`;
+    }
+    
+    // For larger amounts, use standard 2 decimal formatting
+    return `${selectedCurrency.symbol}${converted.toFixed(Math.max(2, actualDecimals))}`;
   };
 
   // Convert from USD to selected currency
