@@ -260,8 +260,8 @@ const ComboOrder = () => {
 
         {/* Loading State */}
         {combosLoading && (
-          <div className="flex items-center justify-center py-16">
-            <div className="text-center">
+          <div className="flex items-center justify-center py-12">
+            <div className="text-center space-y-3">
               <Loader2 className="h-10 w-10 animate-spin text-primary mx-auto" />
               <p className="text-sm text-muted-foreground mt-3">Loading bundles...</p>
             </div>
@@ -557,7 +557,7 @@ const ComboOrder = () => {
                     <Button
                       size="lg"
                       onClick={handlePlaceOrder}
-                      disabled={!canPlaceOrder || createOrder.isPending}
+                      disabled={!canPlaceOrder}
                       className={cn(
                         "w-full h-12 text-base font-bold rounded-xl",
                         "bg-gradient-to-r from-primary via-purple-500 to-pink-500",
@@ -565,17 +565,8 @@ const ComboOrder = () => {
                         "disabled:opacity-50 disabled:cursor-not-allowed disabled:shadow-none"
                       )}
                     >
-                      {createOrder.isPending ? (
-                        <>
-                          <Loader2 className="h-5 w-5 animate-spin" />
-                          Placing...
-                        </>
-                      ) : (
-                        <>
-                          <Rocket className="h-5 w-5" />
-                          Place {ordersCount} Orders
-                        </>
-                      )}
+                      <Rocket className="h-5 w-5" />
+                      Place {ordersCount} Orders
                     </Button>
                   </div>
                 </CardContent>
