@@ -9,6 +9,9 @@ import ErrorBoundary from "@/components/ErrorBoundary";
 import ProtectedRoute from "@/components/auth/ProtectedRoute";
 import { AdminRoute } from "@/components/auth/AdminRoute";
 
+// Preload logo for instant display across all pages
+import "@/assets/logo-icon.png";
+
 // All pages - loaded immediately for instant navigation
 import Landing from "./pages/Landing";
 import Login from "./pages/Login";
