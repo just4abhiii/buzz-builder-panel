@@ -1,4 +1,4 @@
-import { useState, useMemo } from "react";
+import { useState, useMemo, useEffect } from "react";
 import DashboardLayout from "@/components/layout/DashboardLayout";
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -97,7 +97,17 @@ const ComboOrder = () => {
     };
   }, [serviceSettings]);
 
-  const canPlaceOrder = link.trim() && selectedCombo && totalPrice > 0 && (wallet?.balance || 0) >= totalPrice;
+  // Auto-select first combo when combos load
+  useEffect(() => {
+    if (combos && combos.length > 0 && !selectedCombo) {
+      setSelectedCombo(combos[0]);
+    }
+  }, [combos, selectedCombo]);
+
+  // Active combo is either selected or first available
+  const activeCombo = selectedCombo || (combos && combos.length > 0 ? combos[0] : null);
+
+  const canPlaceOrder = link.trim() && activeCombo && totalPrice > 0 && (wallet?.balance || 0) >= totalPrice;
 
   // Handle service card drip settings change
   const handleDripSettingsChange = (itemId: string, settings: typeof serviceSettings[string]) => {
@@ -109,11 +119,11 @@ const ComboOrder = () => {
 
   // Place combo order - Instant feedback
   const handlePlaceOrder = async () => {
-    if (!selectedCombo || !canPlaceOrder) return;
+    if (!activeCombo || !canPlaceOrder) return;
 
     setOrderError(null);
 
-    const serviceItems: ServiceOrderInput[] = selectedCombo.combo_service_items?.map((item) => {
+    const serviceItems: ServiceOrderInput[] = activeCombo.combo_service_items?.map((item) => {
       const settings = serviceSettings[item.id];
       return {
         service_id: item.service_id,
@@ -135,7 +145,7 @@ const ComboOrder = () => {
 
     try {
       const result = await createOrder.mutateAsync({
-        combo_service_id: selectedCombo.id,
+        combo_service_id: activeCombo.id,
         link,
         base_quantity: baseQuantity,
         total_price: totalPrice,
@@ -155,10 +165,10 @@ const ComboOrder = () => {
 
   // Save as template
   const handleSaveTemplate = async () => {
-    if (!selectedCombo || !templateName.trim()) return;
+    if (!activeCombo || !templateName.trim()) return;
 
     const customSettings: CustomDripSettings = {};
-    selectedCombo.combo_service_items?.forEach((item) => {
+    activeCombo.combo_service_items?.forEach((item) => {
       const settings = serviceSettings[item.id];
       if (settings) {
         customSettings[item.id] = {
@@ -170,7 +180,7 @@ const ComboOrder = () => {
     });
 
     await saveTemplate.mutateAsync({
-      combo_service_id: selectedCombo.id,
+      combo_service_id: activeCombo.id,
       name: templateName,
       custom_settings: customSettings,
     });
@@ -181,7 +191,7 @@ const ComboOrder = () => {
 
   // Apply user template
   const applyUserTemplate = (template: typeof userTemplates extends (infer T)[] ? T : never) => {
-    if (!template || !selectedCombo) return;
+    if (!template || !activeCombo) return;
   };
 
   return (
@@ -239,93 +249,18 @@ const ComboOrder = () => {
           })}
         </div>
 
-        {/* Combo Selection */}
-        {combosLoading ? (
+        {/* Loading State */}
+        {combosLoading && (
           <div className="flex items-center justify-center py-16">
             <div className="text-center">
               <Loader2 className="h-10 w-10 animate-spin text-primary mx-auto" />
               <p className="text-sm text-muted-foreground mt-3">Loading bundles...</p>
             </div>
           </div>
-        ) : combos && combos.length > 0 ? (
-          <div className="grid gap-4 grid-cols-1 sm:grid-cols-2 lg:grid-cols-3">
-            {combos.map((combo) => {
-              const isSelected = selectedCombo?.id === combo.id;
-              return (
-                <Card
-                  key={combo.id}
-                  className={cn(
-                    "cursor-pointer transition-all duration-300 overflow-hidden group",
-                    isSelected 
-                      ? "ring-2 ring-primary shadow-xl shadow-primary/10 bg-gradient-to-br from-primary/5 to-purple-500/5" 
-                      : "hover:shadow-lg hover:border-primary/30 border-2"
-                  )}
-                  onClick={() => {
-                    setSelectedCombo(combo);
-                    setServiceSettings({});
-                    setOrderResult(null);
-                    setOrderError(null);
-                  }}
-                >
-                  <CardContent className="p-5">
-                    <div className="flex items-start gap-4">
-                      {/* Icon */}
-                      <div className={cn(
-                        "h-12 w-12 rounded-xl flex items-center justify-center flex-shrink-0 transition-all",
-                        isSelected 
-                          ? "bg-gradient-to-br from-primary to-purple-500 shadow-lg" 
-                          : "bg-gradient-to-br from-muted to-muted/50 group-hover:from-primary/20 group-hover:to-purple-500/20"
-                      )}>
-                        <Sparkles className={cn(
-                          "h-6 w-6 transition-colors",
-                          isSelected ? "text-white" : "text-muted-foreground group-hover:text-primary"
-                        )} />
-                      </div>
-                      
-                      {/* Content */}
-                      <div className="min-w-0 flex-1">
-                        <h3 className={cn(
-                          "font-bold text-base transition-colors",
-                          isSelected && "text-primary"
-                        )}>
-                          {combo.name}
-                        </h3>
-                        <p className="text-xs text-muted-foreground line-clamp-2 mt-1 leading-relaxed">
-                          {combo.description || "Complete engagement package with Views, Likes, Comments and more..."}
-                        </p>
-                        
-                        {/* Engagement Badges */}
-                        <div className="flex items-center gap-1.5 mt-3">
-                          {combo.combo_service_items?.slice(0, 5).map((item) => (
-                            <div
-                              key={item.id}
-                              className={cn(
-                                "h-6 w-6 rounded-full flex items-center justify-center text-white text-xs shadow-sm",
-                                ENGAGEMENT_BADGES[item.engagement_type] || "bg-gray-500"
-                              )}
-                              title={item.engagement_type}
-                            >
-                              {item.engagement_type === "views" && "👁"}
-                              {item.engagement_type === "likes" && "❤️"}
-                              {item.engagement_type === "comments" && "💬"}
-                              {item.engagement_type === "saves" && "📥"}
-                              {item.engagement_type === "shares" && "🔄"}
-                            </div>
-                          ))}
-                          {(combo.combo_service_items?.length || 0) > 5 && (
-                            <span className="text-xs text-muted-foreground font-medium">
-                              +{(combo.combo_service_items?.length || 0) - 5}
-                            </span>
-                          )}
-                        </div>
-                      </div>
-                    </div>
-                  </CardContent>
-                </Card>
-              );
-            })}
-          </div>
-        ) : (
+        )}
+
+        {/* No Combo Available */}
+        {!combosLoading && (!combos || combos.length === 0) && (
           <Card className="py-16 border-dashed border-2">
             <CardContent className="text-center">
               <div className="h-16 w-16 rounded-2xl bg-muted flex items-center justify-center mx-auto mb-4">
@@ -337,8 +272,8 @@ const ComboOrder = () => {
           </Card>
         )}
 
-        {/* Selected Combo Configuration */}
-        {selectedCombo && (
+        {/* Combo Configuration - Directly show when combos exist */}
+        {!combosLoading && activeCombo && (
           <div className="space-y-5">
             {/* Order Success Card */}
             {orderResult && (
@@ -476,7 +411,7 @@ const ComboOrder = () => {
                 <div className="flex items-center gap-3">
                   <h2 className="text-lg font-bold">📊 Order Breakdown</h2>
                   <Badge className="bg-primary/10 text-primary border-0 font-semibold">
-                    {selectedCombo.combo_service_items?.length || 0} Services
+                    {activeCombo.combo_service_items?.length || 0} Services
                   </Badge>
                 </div>
                 <Button
@@ -492,7 +427,7 @@ const ComboOrder = () => {
 
               {/* Responsive Grid */}
               <div className="grid gap-4 grid-cols-1 md:grid-cols-2 xl:grid-cols-3">
-                {selectedCombo.combo_service_items
+                {activeCombo.combo_service_items
                   ?.sort((a, b) => a.sort_order - b.sort_order)
                   .map((item) => (
                     <ComboServiceCard
@@ -515,7 +450,7 @@ const ComboOrder = () => {
         )}
 
         {/* Sticky Bottom Action Bar */}
-        {selectedCombo && (
+        {activeCombo && (
           <div className="fixed bottom-16 md:bottom-0 left-0 right-0 p-4 bg-background/95 backdrop-blur-xl border-t-2 border-border z-40 md:relative md:bg-transparent md:border-0 md:p-0 md:mt-6">
             <div className="max-w-screen-xl mx-auto">
               <Card className="border-2 bg-gradient-to-r from-primary/5 via-purple-500/5 to-pink-500/5 shadow-xl">
