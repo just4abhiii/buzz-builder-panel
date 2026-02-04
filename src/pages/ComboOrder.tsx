@@ -391,7 +391,7 @@ const ComboOrder = () => {
                     value={baseQuantity}
                     onChange={(e) => setBaseQuantity(parseInt(e.target.value) || 100)}
                     min={100}
-                    className="h-11 text-base bg-background border-2"
+                    className="h-12 text-base font-medium bg-background border-2 border-violet-300 dark:border-violet-500/50 focus:border-primary shadow-sm"
                   />
                 </div>
               </CardContent>
