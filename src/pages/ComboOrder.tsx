@@ -363,7 +363,7 @@ const ComboOrder = () => {
                     value={link}
                     onChange={(e) => setLink(e.target.value)}
                     placeholder={`Paste ${PLATFORMS[selectedPlatform].name} link here...`}
-                    className="h-12 text-base bg-background border-2 focus:border-primary"
+                    className="h-12 text-base bg-background border-2 border-violet-300 dark:border-violet-500/50 focus:border-primary shadow-sm"
                   />
                 </div>
 
