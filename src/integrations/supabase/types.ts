@@ -14,6 +14,202 @@ export type Database = {
   }
   public: {
     Tables: {
+      combo_order_items: {
+        Row: {
+          combo_order_id: string
+          created_at: string
+          engagement_type: string
+          id: string
+          order_id: string
+          quantity: number
+        }
+        Insert: {
+          combo_order_id: string
+          created_at?: string
+          engagement_type: string
+          id?: string
+          order_id: string
+          quantity: number
+        }
+        Update: {
+          combo_order_id?: string
+          created_at?: string
+          engagement_type?: string
+          id?: string
+          order_id?: string
+          quantity?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "combo_order_items_combo_order_id_fkey"
+            columns: ["combo_order_id"]
+            isOneToOne: false
+            referencedRelation: "combo_orders"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "combo_order_items_order_id_fkey"
+            columns: ["order_id"]
+            isOneToOne: false
+            referencedRelation: "orders"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      combo_orders: {
+        Row: {
+          base_quantity: number
+          combo_order_number: number
+          combo_service_id: string
+          created_at: string
+          id: string
+          link: string
+          status: string | null
+          total_price: number
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          base_quantity: number
+          combo_order_number?: number
+          combo_service_id: string
+          created_at?: string
+          id?: string
+          link: string
+          status?: string | null
+          total_price: number
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          base_quantity?: number
+          combo_order_number?: number
+          combo_service_id?: string
+          created_at?: string
+          id?: string
+          link?: string
+          status?: string | null
+          total_price?: number
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "combo_orders_combo_service_id_fkey"
+            columns: ["combo_service_id"]
+            isOneToOne: false
+            referencedRelation: "combo_services"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      combo_service_items: {
+        Row: {
+          combo_id: string
+          created_at: string
+          default_drip_interval: number | null
+          default_drip_interval_unit: string | null
+          default_drip_qty_per_run: number | null
+          engagement_type: string
+          id: string
+          is_base: boolean | null
+          ratio_percent: number
+          service_id: string
+          sort_order: number | null
+        }
+        Insert: {
+          combo_id: string
+          created_at?: string
+          default_drip_interval?: number | null
+          default_drip_interval_unit?: string | null
+          default_drip_qty_per_run?: number | null
+          engagement_type: string
+          id?: string
+          is_base?: boolean | null
+          ratio_percent?: number
+          service_id: string
+          sort_order?: number | null
+        }
+        Update: {
+          combo_id?: string
+          created_at?: string
+          default_drip_interval?: number | null
+          default_drip_interval_unit?: string | null
+          default_drip_qty_per_run?: number | null
+          engagement_type?: string
+          id?: string
+          is_base?: boolean | null
+          ratio_percent?: number
+          service_id?: string
+          sort_order?: number | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "combo_service_items_combo_id_fkey"
+            columns: ["combo_id"]
+            isOneToOne: false
+            referencedRelation: "combo_services"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "combo_service_items_service_id_fkey"
+            columns: ["service_id"]
+            isOneToOne: false
+            referencedRelation: "services"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      combo_services: {
+        Row: {
+          color: string | null
+          created_at: string
+          description: string | null
+          icon: string | null
+          id: string
+          is_active: boolean | null
+          name: string
+          platform: string
+          provider_id: string | null
+          sort_order: number | null
+          updated_at: string
+        }
+        Insert: {
+          color?: string | null
+          created_at?: string
+          description?: string | null
+          icon?: string | null
+          id?: string
+          is_active?: boolean | null
+          name: string
+          platform: string
+          provider_id?: string | null
+          sort_order?: number | null
+          updated_at?: string
+        }
+        Update: {
+          color?: string | null
+          created_at?: string
+          description?: string | null
+          icon?: string | null
+          id?: string
+          is_active?: boolean | null
+          name?: string
+          platform?: string
+          provider_id?: string | null
+          sort_order?: number | null
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "combo_services_provider_id_fkey"
+            columns: ["provider_id"]
+            isOneToOne: false
+            referencedRelation: "providers"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       currency_settings: {
         Row: {
           code: string
@@ -787,6 +983,41 @@ export type Database = {
             columns: ["order_id"]
             isOneToOne: false
             referencedRelation: "orders"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      user_combo_templates: {
+        Row: {
+          combo_service_id: string
+          created_at: string
+          custom_settings: Json | null
+          id: string
+          name: string
+          user_id: string
+        }
+        Insert: {
+          combo_service_id: string
+          created_at?: string
+          custom_settings?: Json | null
+          id?: string
+          name: string
+          user_id: string
+        }
+        Update: {
+          combo_service_id?: string
+          created_at?: string
+          custom_settings?: Json | null
+          id?: string
+          name?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "user_combo_templates_combo_service_id_fkey"
+            columns: ["combo_service_id"]
+            isOneToOne: false
+            referencedRelation: "combo_services"
             referencedColumns: ["id"]
           },
         ]

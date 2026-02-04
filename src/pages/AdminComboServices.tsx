@@ -1,0 +1,541 @@
+import { useState } from "react";
+import DashboardLayout from "@/components/layout/DashboardLayout";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { Badge } from "@/components/ui/badge";
+import { Switch } from "@/components/ui/switch";
+import { Separator } from "@/components/ui/separator";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
+import {
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+  DialogFooter,
+} from "@/components/ui/dialog";
+import {
+  Package,
+  Plus,
+  Pencil,
+  Trash2,
+  Loader2,
+  Rocket,
+  X,
+} from "lucide-react";
+import {
+  useAdminComboServices,
+  useCreateComboService,
+  useUpdateComboService,
+  useToggleComboService,
+  useDeleteComboService,
+  ComboService,
+  CreateComboServiceInput,
+} from "@/hooks/useComboServices";
+import { useProviders } from "@/hooks/useProviders";
+import { useServices } from "@/hooks/useServices";
+import { PLATFORMS, Platform, ENGAGEMENT_TYPES, EngagementType, getEngagementConfig } from "@/lib/engagementTypes";
+
+interface ComboItemInput {
+  id: string;
+  service_id: string;
+  engagement_type: string;
+  ratio_percent: number;
+  is_base: boolean;
+  default_drip_qty_per_run: number;
+  default_drip_interval: number;
+  default_drip_interval_unit: string;
+  sort_order: number;
+}
+
+const AdminComboServices = () => {
+  const [dialogOpen, setDialogOpen] = useState(false);
+  const [editingCombo, setEditingCombo] = useState<ComboService | null>(null);
+
+  // Form state
+  const [name, setName] = useState("");
+  const [platform, setPlatform] = useState<Platform>("tiktok");
+  const [providerId, setProviderId] = useState("");
+  const [description, setDescription] = useState("");
+  const [items, setItems] = useState<ComboItemInput[]>([]);
+
+  const { data: combos, isLoading } = useAdminComboServices();
+  const { data: providers } = useProviders();
+  const { data: services } = useServices();
+  const createCombo = useCreateComboService();
+  const updateCombo = useUpdateComboService();
+  const toggleCombo = useToggleComboService();
+  const deleteCombo = useDeleteComboService();
+
+  // Filter services by selected provider
+  const filteredServices = services?.filter((s) => s.provider_id === providerId) || [];
+
+  // Get engagement types for selected platform
+  const platformEngagementTypes = PLATFORMS[platform]?.engagementTypes || [];
+
+  // Reset form
+  const resetForm = () => {
+    setName("");
+    setPlatform("tiktok");
+    setProviderId("");
+    setDescription("");
+    setItems([]);
+    setEditingCombo(null);
+  };
+
+  // Open create dialog
+  const openCreateDialog = () => {
+    resetForm();
+    setDialogOpen(true);
+  };
+
+  // Open edit dialog
+  const openEditDialog = (combo: ComboService) => {
+    setEditingCombo(combo);
+    setName(combo.name);
+    setPlatform(combo.platform as Platform);
+    setProviderId(combo.provider_id || "");
+    setDescription(combo.description || "");
+    setItems(
+      combo.combo_service_items?.map((item, idx) => ({
+        id: item.id,
+        service_id: item.service_id,
+        engagement_type: item.engagement_type,
+        ratio_percent: item.ratio_percent,
+        is_base: item.is_base,
+        default_drip_qty_per_run: item.default_drip_qty_per_run,
+        default_drip_interval: item.default_drip_interval,
+        default_drip_interval_unit: item.default_drip_interval_unit,
+        sort_order: idx,
+      })) || []
+    );
+    setDialogOpen(true);
+  };
+
+  // Add new item
+  const addItem = () => {
+    const newItem: ComboItemInput = {
+      id: `new-${Date.now()}`,
+      service_id: "",
+      engagement_type: platformEngagementTypes[0] || "views",
+      ratio_percent: items.length === 0 ? 100 : 2,
+      is_base: items.length === 0,
+      default_drip_qty_per_run: 100,
+      default_drip_interval: 30,
+      default_drip_interval_unit: "minutes",
+      sort_order: items.length,
+    };
+    setItems([...items, newItem]);
+  };
+
+  // Update item
+  const updateItem = (id: string, updates: Partial<ComboItemInput>) => {
+    setItems(items.map((item) => (item.id === id ? { ...item, ...updates } : item)));
+  };
+
+  // Remove item
+  const removeItem = (id: string) => {
+    setItems(items.filter((item) => item.id !== id));
+  };
+
+  // Save combo
+  const handleSave = async () => {
+    if (!name || !providerId || items.length === 0) return;
+
+    const input: CreateComboServiceInput = {
+      name,
+      platform,
+      provider_id: providerId,
+      description,
+      items: items.map((item, idx) => ({
+        service_id: item.service_id,
+        engagement_type: item.engagement_type,
+        ratio_percent: item.ratio_percent,
+        is_base: item.is_base,
+        default_drip_qty_per_run: item.default_drip_qty_per_run,
+        default_drip_interval: item.default_drip_interval,
+        default_drip_interval_unit: item.default_drip_interval_unit,
+        sort_order: idx,
+      })),
+    };
+
+    if (editingCombo) {
+      await updateCombo.mutateAsync({ id: editingCombo.id, ...input });
+    } else {
+      await createCombo.mutateAsync(input);
+    }
+
+    setDialogOpen(false);
+    resetForm();
+  };
+
+  return (
+    <DashboardLayout>
+      <div className="space-y-6">
+        {/* Header */}
+        <div className="flex items-center justify-between">
+          <div>
+            <h1 className="text-2xl font-bold flex items-center gap-2">
+              <Package className="h-6 w-6 text-primary" />
+              Combo Services
+            </h1>
+            <p className="text-muted-foreground">
+              Create and manage engagement combo bundles
+            </p>
+          </div>
+          <Button onClick={openCreateDialog}>
+            <Plus className="h-4 w-4 mr-2" />
+            Create Bundle
+          </Button>
+        </div>
+
+        {/* Combos List */}
+        {isLoading ? (
+          <div className="flex items-center justify-center py-12">
+            <Loader2 className="h-8 w-8 animate-spin text-muted-foreground" />
+          </div>
+        ) : combos && combos.length > 0 ? (
+          <div className="grid gap-4">
+            {combos.map((combo) => (
+              <Card key={combo.id}>
+                <CardHeader className="pb-2">
+                  <div className="flex items-center justify-between">
+                    <div className="flex items-center gap-3">
+                      <Rocket className="h-5 w-5 text-primary" />
+                      <div>
+                        <CardTitle className="text-lg">{combo.name}</CardTitle>
+                        <p className="text-sm text-muted-foreground">
+                          {PLATFORMS[combo.platform as Platform]?.icon} {PLATFORMS[combo.platform as Platform]?.name} •{" "}
+                          {combo.providers?.name || "No provider"}
+                        </p>
+                      </div>
+                    </div>
+                    <div className="flex items-center gap-2">
+                      <Switch
+                        checked={combo.is_active}
+                        onCheckedChange={(checked) =>
+                          toggleCombo.mutate({ id: combo.id, is_active: checked })
+                        }
+                      />
+                      <Button variant="ghost" size="icon" onClick={() => openEditDialog(combo)}>
+                        <Pencil className="h-4 w-4" />
+                      </Button>
+                      <Button
+                        variant="ghost"
+                        size="icon"
+                        onClick={() => {
+                          if (confirm("Delete this combo bundle?")) {
+                            deleteCombo.mutate(combo.id);
+                          }
+                        }}
+                      >
+                        <Trash2 className="h-4 w-4 text-destructive" />
+                      </Button>
+                    </div>
+                  </div>
+                </CardHeader>
+                <CardContent>
+                  <div className="flex flex-wrap gap-2">
+                    {combo.combo_service_items?.map((item) => {
+                      const config = getEngagementConfig(item.engagement_type);
+                      return (
+                        <div
+                          key={item.id}
+                          className={`text-xs px-2 py-1 rounded ${config.bgColor} ${config.textColor}`}
+                        >
+                          {config.icon} {config.label}
+                          {item.is_base ? " (Base)" : ` (${item.ratio_percent}%)`}
+                          <span className="opacity-70 ml-1">
+                            • {item.services?.provider_service_id || "?"}
+                          </span>
+                        </div>
+                      );
+                    })}
+                  </div>
+                </CardContent>
+              </Card>
+            ))}
+          </div>
+        ) : (
+          <Card className="py-12">
+            <CardContent className="text-center text-muted-foreground">
+              <Package className="h-12 w-12 mx-auto mb-4 opacity-50" />
+              <p>No combo bundles created yet</p>
+              <Button className="mt-4" onClick={openCreateDialog}>
+                <Plus className="h-4 w-4 mr-2" />
+                Create First Bundle
+              </Button>
+            </CardContent>
+          </Card>
+        )}
+
+        {/* Create/Edit Dialog */}
+        <Dialog open={dialogOpen} onOpenChange={setDialogOpen}>
+          <DialogContent className="max-w-3xl max-h-[90vh] overflow-y-auto">
+            <DialogHeader>
+              <DialogTitle>
+                {editingCombo ? "Edit Combo Bundle" : "Create Combo Bundle"}
+              </DialogTitle>
+            </DialogHeader>
+
+            <div className="space-y-6 py-4">
+              {/* Basic Info */}
+              <div className="grid gap-4 md:grid-cols-2">
+                <div className="space-y-2">
+                  <Label>Bundle Name</Label>
+                  <Input
+                    value={name}
+                    onChange={(e) => setName(e.target.value)}
+                    placeholder="TikTok Viral Bundle"
+                  />
+                </div>
+                <div className="space-y-2">
+                  <Label>Platform</Label>
+                  <Select value={platform} onValueChange={(v) => setPlatform(v as Platform)}>
+                    <SelectTrigger>
+                      <SelectValue />
+                    </SelectTrigger>
+                    <SelectContent>
+                      {(Object.keys(PLATFORMS) as Platform[]).map((p) => (
+                        <SelectItem key={p} value={p}>
+                          {PLATFORMS[p].icon} {PLATFORMS[p].name}
+                        </SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                </div>
+              </div>
+
+              <div className="grid gap-4 md:grid-cols-2">
+                <div className="space-y-2">
+                  <Label>Provider (All services from same provider)</Label>
+                  <Select value={providerId} onValueChange={setProviderId}>
+                    <SelectTrigger>
+                      <SelectValue placeholder="Select provider..." />
+                    </SelectTrigger>
+                    <SelectContent>
+                      {providers?.map((p) => (
+                        <SelectItem key={p.id} value={p.id}>
+                          {p.name}
+                        </SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                </div>
+                <div className="space-y-2">
+                  <Label>Description (Optional)</Label>
+                  <Input
+                    value={description}
+                    onChange={(e) => setDescription(e.target.value)}
+                    placeholder="Complete engagement package"
+                  />
+                </div>
+              </div>
+
+              <Separator />
+
+              {/* Bundle Components */}
+              <div>
+                <div className="flex items-center justify-between mb-4">
+                  <Label className="text-base">Bundle Components</Label>
+                  <Button variant="outline" size="sm" onClick={addItem} disabled={!providerId}>
+                    <Plus className="h-4 w-4 mr-1" />
+                    Add Service
+                  </Button>
+                </div>
+
+                {!providerId && (
+                  <p className="text-sm text-muted-foreground text-center py-4">
+                    Select a provider first to add services
+                  </p>
+                )}
+
+                <div className="space-y-3">
+                  {items.map((item, idx) => {
+                    const config = getEngagementConfig(item.engagement_type);
+                    return (
+                      <Card key={item.id} className="p-4">
+                        <div className="space-y-3">
+                          <div className="flex items-center justify-between">
+                            <Badge className={`${config.bgColor} ${config.textColor} border-0`}>
+                              {config.icon} {config.label}
+                              {item.is_base && " (Base)"}
+                            </Badge>
+                            <Button
+                              variant="ghost"
+                              size="icon"
+                              className="h-6 w-6"
+                              onClick={() => removeItem(item.id)}
+                            >
+                              <X className="h-4 w-4" />
+                            </Button>
+                          </div>
+
+                          <div className="grid gap-3 md:grid-cols-4">
+                            <div className="space-y-1">
+                              <Label className="text-xs">Engagement Type</Label>
+                              <Select
+                                value={item.engagement_type}
+                                onValueChange={(v) =>
+                                  updateItem(item.id, { engagement_type: v })
+                                }
+                              >
+                                <SelectTrigger className="h-8 text-xs">
+                                  <SelectValue />
+                                </SelectTrigger>
+                                <SelectContent>
+                                  {platformEngagementTypes.map((type) => (
+                                    <SelectItem key={type} value={type}>
+                                      {ENGAGEMENT_TYPES[type].icon} {ENGAGEMENT_TYPES[type].label}
+                                    </SelectItem>
+                                  ))}
+                                </SelectContent>
+                              </Select>
+                            </div>
+
+                            <div className="space-y-1">
+                              <Label className="text-xs">Service</Label>
+                              <Select
+                                value={item.service_id}
+                                onValueChange={(v) => updateItem(item.id, { service_id: v })}
+                              >
+                                <SelectTrigger className="h-8 text-xs">
+                                  <SelectValue placeholder="Select..." />
+                                </SelectTrigger>
+                                <SelectContent>
+                                  {filteredServices.map((s) => (
+                                    <SelectItem key={s.id} value={s.id}>
+                                      {s.provider_service_id} - {s.name.substring(0, 30)}
+                                    </SelectItem>
+                                  ))}
+                                </SelectContent>
+                              </Select>
+                            </div>
+
+                            <div className="space-y-1">
+                              <Label className="text-xs">Ratio %</Label>
+                              <Input
+                                type="number"
+                                value={item.ratio_percent}
+                                onChange={(e) =>
+                                  updateItem(item.id, {
+                                    ratio_percent: parseFloat(e.target.value) || 0,
+                                  })
+                                }
+                                className="h-8 text-xs"
+                                disabled={item.is_base}
+                              />
+                            </div>
+
+                            <div className="flex items-end gap-2">
+                              <div className="flex items-center gap-1.5">
+                                <Switch
+                                  checked={item.is_base}
+                                  onCheckedChange={(checked) => {
+                                    // Only one can be base
+                                    setItems(
+                                      items.map((i) => ({
+                                        ...i,
+                                        is_base: i.id === item.id ? checked : false,
+                                        ratio_percent:
+                                          i.id === item.id && checked ? 100 : i.ratio_percent,
+                                      }))
+                                    );
+                                  }}
+                                />
+                                <Label className="text-xs">Base</Label>
+                              </div>
+                            </div>
+                          </div>
+
+                          {/* Drip Defaults */}
+                          <div className="grid gap-2 md:grid-cols-3">
+                            <div className="space-y-1">
+                              <Label className="text-xs text-muted-foreground">Default Qty/Run</Label>
+                              <Input
+                                type="number"
+                                value={item.default_drip_qty_per_run}
+                                onChange={(e) =>
+                                  updateItem(item.id, {
+                                    default_drip_qty_per_run: parseInt(e.target.value) || 100,
+                                  })
+                                }
+                                className="h-7 text-xs"
+                              />
+                            </div>
+                            <div className="space-y-1">
+                              <Label className="text-xs text-muted-foreground">Default Interval</Label>
+                              <Input
+                                type="number"
+                                value={item.default_drip_interval}
+                                onChange={(e) =>
+                                  updateItem(item.id, {
+                                    default_drip_interval: parseInt(e.target.value) || 30,
+                                  })
+                                }
+                                className="h-7 text-xs"
+                              />
+                            </div>
+                            <div className="space-y-1">
+                              <Label className="text-xs text-muted-foreground">Unit</Label>
+                              <Select
+                                value={item.default_drip_interval_unit}
+                                onValueChange={(v) =>
+                                  updateItem(item.id, { default_drip_interval_unit: v })
+                                }
+                              >
+                                <SelectTrigger className="h-7 text-xs">
+                                  <SelectValue />
+                                </SelectTrigger>
+                                <SelectContent>
+                                  <SelectItem value="minutes">Minutes</SelectItem>
+                                  <SelectItem value="hours">Hours</SelectItem>
+                                  <SelectItem value="days">Days</SelectItem>
+                                </SelectContent>
+                              </Select>
+                            </div>
+                          </div>
+                        </div>
+                      </Card>
+                    );
+                  })}
+                </div>
+              </div>
+            </div>
+
+            <DialogFooter>
+              <Button variant="outline" onClick={() => setDialogOpen(false)}>
+                Cancel
+              </Button>
+              <Button
+                onClick={handleSave}
+                disabled={
+                  !name ||
+                  !providerId ||
+                  items.length === 0 ||
+                  items.some((i) => !i.service_id) ||
+                  createCombo.isPending ||
+                  updateCombo.isPending
+                }
+              >
+                {(createCombo.isPending || updateCombo.isPending) && (
+                  <Loader2 className="h-4 w-4 animate-spin mr-2" />
+                )}
+                {editingCombo ? "Update Bundle" : "Create Bundle"}
+              </Button>
+            </DialogFooter>
+          </DialogContent>
+        </Dialog>
+      </div>
+    </DashboardLayout>
+  );
+};
+
+export default AdminComboServices;

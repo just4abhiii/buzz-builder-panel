@@ -15,6 +15,7 @@ import {
   Zap,
   ArrowDownLeft,
   FileText,
+  Layers,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { BRAND_NAME } from "@/lib/brand";
@@ -39,6 +40,7 @@ const userSections: SidebarSection[] = [
     links: [
       { href: "/order", label: "New Order", icon: <ShoppingCart className="w-5 h-5" /> },
       { href: "/quick-drip", label: "Quick Drip", icon: <Zap className="w-5 h-5" /> },
+      { href: "/combo", label: "Combo Packs", icon: <Layers className="w-5 h-5" /> },
       { href: "/services", label: "Services", icon: <Package className="w-5 h-5" /> },
       { href: "/orders", label: "Orders", icon: <History className="w-5 h-5" /> },
       { href: "/wallet", label: "Add Funds", icon: <Wallet className="w-5 h-5" /> },
@@ -62,6 +64,7 @@ const adminSections: SidebarSection[] = [
       { href: "/admin", label: "Overview", icon: <BarChart3 className="w-5 h-5" /> },
       { href: "/admin/providers", label: "Providers", icon: <Database className="w-5 h-5" /> },
       { href: "/admin/services", label: "Services", icon: <Package className="w-5 h-5" /> },
+      { href: "/admin/combo-services", label: "Combo Bundles", icon: <Layers className="w-5 h-5" /> },
       { href: "/admin/users", label: "Users", icon: <Users className="w-5 h-5" /> },
       { href: "/admin/orders", label: "All Orders", icon: <History className="w-5 h-5" /> },
       { href: "/admin/transactions", label: "Transactions", icon: <Receipt className="w-5 h-5" /> },
