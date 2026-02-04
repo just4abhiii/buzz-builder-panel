@@ -11,6 +11,7 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
+import logoIcon from "@/assets/logo-icon.png";
 
 const Navbar = () => {
   const { user, signOut } = useAuth();
@@ -73,12 +74,11 @@ const Navbar = () => {
             {/* Logo */}
             <Link to="/" className="flex items-center gap-2.5 shrink-0" aria-label={`${BRAND_NAME} - Go to homepage`}>
               <img 
-                src="/favicon.png" 
+                src={logoIcon} 
                 alt={`${BRAND_NAME} logo`}
                 width={40}
                 height={40}
                 className="w-9 h-9 sm:w-10 sm:h-10" 
-                loading="eager"
               />
               <span className="text-lg sm:text-xl font-bold" style={{ color: '#0F1225' }}>{BRAND_NAME}</span>
             </Link>

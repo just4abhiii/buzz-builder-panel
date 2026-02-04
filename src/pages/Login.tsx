@@ -6,7 +6,7 @@ import { Label } from "@/components/ui/label";
 import { Mail, Lock, Eye, EyeOff, Loader2 } from "lucide-react";
 import { useAuth } from "@/contexts/AuthContext";
 import { BRAND_NAME } from "@/lib/brand";
-
+import logoIcon from "@/assets/logo-icon.png";
 import { z } from "zod";
 
 const loginSchema = z.object({
@@ -72,10 +72,9 @@ const Login = () => {
           {/* Logo */}
           <Link to="/" className="flex items-center justify-center gap-3 mb-8">
             <img 
-              src="/favicon.png?v=4" 
+              src={logoIcon} 
               alt={BRAND_NAME} 
               className="w-14 h-14 rounded-xl shadow-md object-contain" 
-              loading="eager"
             />
           </Link>
 

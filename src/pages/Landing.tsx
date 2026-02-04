@@ -5,6 +5,7 @@ import { BRAND_NAME } from "@/lib/brand";
 import { useAuth } from "@/contexts/AuthContext";
 import Navbar from "@/components/layout/Navbar";
 import PlatformIcon from "@/components/landing/PlatformIcon";
+import logoIcon from "@/assets/logo-icon.png";
 
 const Landing = () => {
   const { user, loading } = useAuth();
@@ -370,12 +371,11 @@ const Landing = () => {
         <div className="max-w-5xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-5">
           <div className="flex items-center gap-2.5">
             <img 
-              src="/favicon.png" 
+              src={logoIcon} 
               alt={`${BRAND_NAME} logo`} 
               width={36}
               height={36}
               className="w-8 h-8 sm:w-9 sm:h-9" 
-              loading="lazy"
             />
             <span className="font-bold text-base sm:text-lg" style={{ color: '#0F1225' }}>{BRAND_NAME}</span>
           </div>
