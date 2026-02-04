@@ -156,15 +156,11 @@ export const ComboServiceCard = ({
 
   return (
     <Card className={cn(
-      "overflow-hidden transition-all relative",
+      "overflow-hidden relative",
       isDisabled 
         ? "opacity-50 border-2 border-dashed border-muted-foreground/30" 
-        : "border-l-4 border-2 border-primary/30 shadow-sm hover:shadow-md"
+        : cn("border-l-4 border-2 border-border shadow-sm hover:shadow-md", config.borderColor)
     )}>
-      {/* Left accent bar - only when not disabled */}
-      {!isDisabled && (
-        <div className="absolute left-0 top-0 bottom-0 w-1 bg-gradient-to-b from-primary via-purple-500 to-pink-500" />
-      )}
       
       {/* Header */}
       <CardHeader className="pb-3 pt-4 px-4">

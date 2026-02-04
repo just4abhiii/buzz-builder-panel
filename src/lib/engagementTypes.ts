@@ -19,6 +19,7 @@ export interface EngagementConfig {
   icon: string;
   bgColor: string;
   textColor: string;
+  borderColor: string;
 }
 
 export const ENGAGEMENT_TYPES: Record<EngagementType, EngagementConfig> = {
@@ -28,6 +29,7 @@ export const ENGAGEMENT_TYPES: Record<EngagementType, EngagementConfig> = {
     icon: '👁️',
     bgColor: 'bg-blue-500/15',
     textColor: 'text-blue-600 dark:text-blue-400',
+    borderColor: 'border-l-blue-500',
   },
   likes: {
     type: 'likes',
@@ -35,6 +37,7 @@ export const ENGAGEMENT_TYPES: Record<EngagementType, EngagementConfig> = {
     icon: '❤️',
     bgColor: 'bg-red-500/15',
     textColor: 'text-red-600 dark:text-red-400',
+    borderColor: 'border-l-red-500',
   },
   comments: {
     type: 'comments',
@@ -42,6 +45,7 @@ export const ENGAGEMENT_TYPES: Record<EngagementType, EngagementConfig> = {
     icon: '💬',
     bgColor: 'bg-green-500/15',
     textColor: 'text-green-600 dark:text-green-400',
+    borderColor: 'border-l-green-500',
   },
   saves: {
     type: 'saves',
@@ -49,6 +53,7 @@ export const ENGAGEMENT_TYPES: Record<EngagementType, EngagementConfig> = {
     icon: '📥',
     bgColor: 'bg-purple-500/15',
     textColor: 'text-purple-600 dark:text-purple-400',
+    borderColor: 'border-l-purple-500',
   },
   shares: {
     type: 'shares',
@@ -56,6 +61,7 @@ export const ENGAGEMENT_TYPES: Record<EngagementType, EngagementConfig> = {
     icon: '🔄',
     bgColor: 'bg-cyan-500/15',
     textColor: 'text-cyan-600 dark:text-cyan-400',
+    borderColor: 'border-l-cyan-500',
   },
   reposts: {
     type: 'reposts',
@@ -63,6 +69,7 @@ export const ENGAGEMENT_TYPES: Record<EngagementType, EngagementConfig> = {
     icon: '🔁',
     bgColor: 'bg-orange-500/15',
     textColor: 'text-orange-600 dark:text-orange-400',
+    borderColor: 'border-l-orange-500',
   },
   followers: {
     type: 'followers',
@@ -70,6 +77,7 @@ export const ENGAGEMENT_TYPES: Record<EngagementType, EngagementConfig> = {
     icon: '👤',
     bgColor: 'bg-pink-500/15',
     textColor: 'text-pink-600 dark:text-pink-400',
+    borderColor: 'border-l-pink-500',
   },
   subscribers: {
     type: 'subscribers',
@@ -77,6 +85,7 @@ export const ENGAGEMENT_TYPES: Record<EngagementType, EngagementConfig> = {
     icon: '🔔',
     bgColor: 'bg-amber-500/15',
     textColor: 'text-amber-600 dark:text-amber-400',
+    borderColor: 'border-l-amber-500',
   },
   retweets: {
     type: 'retweets',
@@ -84,6 +93,7 @@ export const ENGAGEMENT_TYPES: Record<EngagementType, EngagementConfig> = {
     icon: '🔁',
     bgColor: 'bg-sky-500/15',
     textColor: 'text-sky-600 dark:text-sky-400',
+    borderColor: 'border-l-sky-500',
   },
   replies: {
     type: 'replies',
@@ -91,6 +101,7 @@ export const ENGAGEMENT_TYPES: Record<EngagementType, EngagementConfig> = {
     icon: '💬',
     bgColor: 'bg-emerald-500/15',
     textColor: 'text-emerald-600 dark:text-emerald-400',
+    borderColor: 'border-l-emerald-500',
   },
   bookmarks: {
     type: 'bookmarks',
@@ -98,6 +109,7 @@ export const ENGAGEMENT_TYPES: Record<EngagementType, EngagementConfig> = {
     icon: '🔖',
     bgColor: 'bg-indigo-500/15',
     textColor: 'text-indigo-600 dark:text-indigo-400',
+    borderColor: 'border-l-indigo-500',
   },
 };
 
