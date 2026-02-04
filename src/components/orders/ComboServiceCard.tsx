@@ -108,24 +108,24 @@ export const ComboServiceCard = ({
 
   // Apply speed preset
   const applySpeedPreset = (preset: SpeedPreset) => {
-    setSpeedPreset(preset);
-    
     // None preset - disable this service
     if (preset === "none") {
+      setSpeedPreset("none");
       setQuantity(0);
       setDripQtyPerRun(0);
       return;
     }
     
-    // Restore quantity if it was 0
+    // Re-enable: restore quantity first if it was 0
+    const currentQty = quantity === 0 ? calculateQuantity() : quantity;
     if (quantity === 0) {
-      const newQty = calculateQuantity();
-      setQuantity(newQty);
+      setQuantity(currentQty);
     }
+    
+    setSpeedPreset(preset);
     
     if (preset === "custom") return;
 
-    const currentQty = quantity === 0 ? calculateQuantity() : quantity;
     const baseQtyPerRun = Math.max(Math.floor(currentQty / 10), minQty);
     const multiplier = SPEED_PRESETS[preset].multiplier;
     setDripQtyPerRun(Math.max(Math.floor(baseQtyPerRun * multiplier), minQty));
@@ -142,7 +142,7 @@ export const ComboServiceCard = ({
     }
   };
 
-  const isDisabled = speedPreset === "none" || quantity === 0;
+  const isDisabled = speedPreset === "none";
 
   if (!service) {
     return (
