@@ -38,7 +38,12 @@ export const useProfile = () => {
         .eq("user_id", user.id)
         .maybeSingle();
 
-      if (error) throw error;
+      if (error) {
+        if (error.message?.includes("aborted")) {
+          return null;
+        }
+        throw error;
+      }
       return data as UserProfile | null;
     },
     enabled: !!user,
@@ -46,6 +51,9 @@ export const useProfile = () => {
     gcTime: 600_000, // 10 minutes cache
     refetchOnWindowFocus: false,
     refetchOnMount: false,
+    refetchOnReconnect: false,
+    retry: 1,
+    placeholderData: (prev) => prev, // Keep previous data - no loading flash
   });
 };
 
@@ -87,13 +95,21 @@ export const useCurrencies = () => {
         .eq("is_active", true)
         .order("sort_order", { ascending: true });
 
-      if (error) throw error;
+      if (error) {
+        if (error.message?.includes("aborted")) {
+          return [];
+        }
+        throw error;
+      }
       return data as Currency[];
     },
     staleTime: 600_000, // 10 minutes - currencies very rarely change
     gcTime: 1800_000, // 30 minutes cache
     refetchOnWindowFocus: false,
     refetchOnMount: false,
+    refetchOnReconnect: false,
+    retry: 1,
+    placeholderData: (prev) => prev ?? [], // Keep previous data - no loading flash
   });
 };
 

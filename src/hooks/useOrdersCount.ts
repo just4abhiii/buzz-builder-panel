@@ -15,7 +15,12 @@ export const useOrdersCount = () => {
         .select("id", { count: "exact", head: true })
         .eq("user_id", user.id);
 
-      if (error) throw error;
+      if (error) {
+        if (error.message?.includes("aborted")) {
+          return 0;
+        }
+        throw error;
+      }
       return count ?? 0;
     },
     enabled: !!user,
@@ -23,5 +28,8 @@ export const useOrdersCount = () => {
     gcTime: 300_000, // 5 minutes cache
     refetchOnWindowFocus: false,
     refetchOnMount: false,
+    refetchOnReconnect: false,
+    retry: 1,
+    placeholderData: (prev) => prev ?? 0, // Keep previous data - no loading flash
   });
 };

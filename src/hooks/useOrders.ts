@@ -65,7 +65,12 @@ export const useOrders = () => {
         .eq("user_id", user.id)
         .order("created_at", { ascending: false });
 
-      if (error) throw error;
+      if (error) {
+        if (error.message?.includes("aborted")) {
+          return [];
+        }
+        throw error;
+      }
       return data as Order[];
     },
     enabled: !!user,
@@ -73,6 +78,9 @@ export const useOrders = () => {
     gcTime: 300_000, // 5 minutes cache
     refetchOnWindowFocus: false,
     refetchOnMount: false,
+    refetchOnReconnect: false,
+    retry: 1,
+    placeholderData: (prev) => prev ?? [], // Keep previous data - no loading flash
   });
 };
 
