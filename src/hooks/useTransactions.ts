@@ -36,7 +36,12 @@ export const useTransactions = (limit?: number) => {
 
       const { data, error } = await query;
 
-      if (error) throw error;
+      if (error) {
+        if (error.message?.includes("aborted")) {
+          return [];
+        }
+        throw error;
+      }
       return data as Transaction[];
     },
     enabled: !!user,
@@ -46,5 +51,6 @@ export const useTransactions = (limit?: number) => {
     refetchOnMount: false,
     refetchOnReconnect: false,
     retry: 1,
+    placeholderData: (prev) => prev, // Keep previous data - no loading flash
   });
 };

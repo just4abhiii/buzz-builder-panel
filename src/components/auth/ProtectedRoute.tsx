@@ -1,6 +1,5 @@
 import { Navigate, useLocation } from "react-router-dom";
 import { useAuth } from "@/contexts/AuthContext";
-import { Loader2 } from "lucide-react";
 
 interface ProtectedRouteProps {
   children: React.ReactNode;
@@ -10,15 +9,17 @@ const ProtectedRoute = ({ children }: ProtectedRouteProps) => {
   const { user, loading } = useAuth();
   const location = useLocation();
 
+  // Only block on initial auth check - render children immediately if session exists
+  // This eliminates the loading flash between pages
   if (loading) {
-    return (
-      <div className="min-h-screen flex items-center justify-center bg-background">
-        <div className="flex flex-col items-center gap-4">
-          <Loader2 className="w-8 h-8 animate-spin text-primary" />
-          <p className="text-muted-foreground">Loading...</p>
-        </div>
-      </div>
-    );
+    // Check if we have a session in localStorage for instant render
+    const hasStoredSession = localStorage.getItem('sb-ktqocmffxzgkpdgckbfc-auth-token');
+    if (hasStoredSession) {
+      // Session exists, render children immediately while auth resolves
+      return <>{children}</>;
+    }
+    // No stored session, show minimal loading (just blank, no spinner)
+    return <div className="min-h-screen bg-background" />;
   }
 
   if (!user) {
