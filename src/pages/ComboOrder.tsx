@@ -346,7 +346,10 @@ const ComboOrder = () => {
             )}
 
             {/* Link Input Card */}
-            <Card className="border-2 overflow-hidden">
+            <Card className="border-2 border-border overflow-hidden bg-violet-50 dark:bg-violet-500/10">
+              {/* Top gradient border */}
+              <div className="h-1 w-full bg-gradient-to-r from-primary via-purple-500 to-pink-500" />
+              
               <CardContent className="p-5 space-y-5">
                 {/* Link Input */}
                 <div className="space-y-2">
@@ -360,7 +363,7 @@ const ComboOrder = () => {
                     value={link}
                     onChange={(e) => setLink(e.target.value)}
                     placeholder={`Paste ${PLATFORMS[selectedPlatform].name} link here...`}
-                    className="h-12 text-base bg-muted/50 border-2 focus:border-primary"
+                    className="h-12 text-base bg-background border-2 focus:border-primary"
                   />
                 </div>
 
@@ -374,8 +377,8 @@ const ComboOrder = () => {
                         variant={baseQuantity === qty ? "default" : "outline"}
                         size="lg"
                         className={cn(
-                          "h-11 text-sm font-semibold rounded-xl transition-all",
-                          baseQuantity === qty && "shadow-lg"
+                          "h-11 text-sm font-semibold rounded-xl",
+                          baseQuantity === qty && "shadow-lg bg-gradient-to-r from-primary via-purple-500 to-pink-500"
                         )}
                         onClick={() => setBaseQuantity(qty)}
                       >
@@ -388,7 +391,7 @@ const ComboOrder = () => {
                     value={baseQuantity}
                     onChange={(e) => setBaseQuantity(parseInt(e.target.value) || 100)}
                     min={100}
-                    className="h-11 text-base bg-muted/50 border-2"
+                    className="h-11 text-base bg-background border-2"
                   />
                 </div>
               </CardContent>
