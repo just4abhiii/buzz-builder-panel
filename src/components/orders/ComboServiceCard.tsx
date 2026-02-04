@@ -78,22 +78,27 @@ export const ComboServiceCard = ({
   };
 
   const [quantity, setQuantity] = useState(calculateQuantity());
+  const [quantityInput, setQuantityInput] = useState(String(calculateQuantity()));
+  const [isUserEditing, setIsUserEditing] = useState(false);
   const [dripQtyPerRun, setDripQtyPerRun] = useState(defaultDripQtyPerRun);
   const [dripInterval, setDripInterval] = useState(defaultDripInterval);
   const [dripIntervalUnit, setDripIntervalUnit] = useState(defaultDripIntervalUnit);
   const [speedPreset, setSpeedPreset] = useState<SpeedPreset>("natural");
 
-  // Recalculate quantity when base quantity changes
+  // Recalculate quantity when base quantity changes (only if user not actively editing)
   useEffect(() => {
-    const newQty = calculateQuantity();
-    setQuantity(newQty);
+    if (!isUserEditing) {
+      const newQty = calculateQuantity();
+      setQuantity(newQty);
+      setQuantityInput(String(newQty));
+    }
   }, [baseQuantity, ratioPercent, isBase]);
 
   // Calculate drip settings and price
   const minQty = service?.min_quantity || 1;
   const dripSettings = calculateDripSettings(quantity, dripQtyPerRun, minQty);
   const price = service ? (quantity / 1000) * service.price : 0;
-  const meetsMinimum = quantity >= minQty;
+  const meetsMinimum = quantity >= minQty || quantity === 0;
 
   // Notify parent of changes
   useEffect(() => {
@@ -220,22 +225,34 @@ export const ComboServiceCard = ({
         <div className="space-y-1.5">
           <Label className="text-xs font-medium flex items-center justify-between">
             <span>Quantity</span>
-            {!meetsMinimum && !isDisabled && (
+            {!meetsMinimum && !isDisabled && quantity > 0 && (
               <span className="text-destructive font-normal">Must be ≥ {minQty}</span>
             )}
           </Label>
           <Input
-            type="number"
-            value={quantity}
-            onChange={(e) => {
-              const val = parseInt(e.target.value) || 0;
+            type="text"
+            inputMode="numeric"
+            value={quantityInput}
+            onFocus={() => setIsUserEditing(true)}
+            onBlur={() => {
+              setIsUserEditing(false);
+              // On blur, ensure we have a valid number
+              const val = parseInt(quantityInput) || 0;
               setQuantity(val);
-              if (val > 0 && speedPreset === "none") {
-                setSpeedPreset("natural");
+              setQuantityInput(String(val));
+            }}
+            onChange={(e) => {
+              const rawValue = e.target.value;
+              // Allow empty string while typing
+              if (rawValue === "" || /^\d*$/.test(rawValue)) {
+                setQuantityInput(rawValue);
+                const val = parseInt(rawValue) || 0;
+                setQuantity(val);
+                if (val > 0 && speedPreset === "none") {
+                  setSpeedPreset("natural");
+                }
               }
             }}
-            min={0}
-            max={service.max_quantity}
             className="h-10 text-base"
             disabled={isDisabled}
           />
