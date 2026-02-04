@@ -451,44 +451,70 @@ const ComboOrder = () => {
 
         {/* Sticky Bottom Action Bar */}
         {activeCombo && (
-          <div className="fixed bottom-16 md:bottom-0 left-0 right-0 p-4 bg-background/95 backdrop-blur-xl border-t-2 border-border z-40 md:relative md:bg-transparent md:border-0 md:p-0 md:mt-6">
+          <div className="fixed bottom-16 md:bottom-0 left-0 right-0 p-4 bg-background/95 backdrop-blur-xl border-t-2 border-primary/20 z-40 md:relative md:bg-transparent md:border-0 md:p-0 md:mt-6">
             <div className="max-w-screen-xl mx-auto">
-              <Card className="border-2 bg-gradient-to-r from-primary/5 via-purple-500/5 to-pink-500/5 shadow-xl">
-                <CardContent className="p-4 md:p-5">
-                  {/* Desktop Layout - Horizontal */}
-                  <div className="hidden md:flex items-center justify-between gap-6">
-                    <div className="flex items-center gap-6">
-                      <div className="text-center">
-                        <p className="text-2xl font-bold">{ordersCount}</p>
-                        <p className="text-xs text-muted-foreground">Orders</p>
+              <Card className="border-2 border-primary/30 bg-gradient-to-r from-primary/10 via-purple-500/10 to-pink-500/10 shadow-xl overflow-hidden">
+                {/* Decorative top gradient line */}
+                <div className="h-1 w-full bg-gradient-to-r from-primary via-purple-500 to-pink-500" />
+                
+                <CardContent className="p-4 md:p-6">
+                  {/* Desktop Layout - Full Width Horizontal */}
+                  <div className="hidden md:flex items-center justify-between gap-8">
+                    {/* Stats Section */}
+                    <div className="flex items-center gap-8 flex-1">
+                      <div className="flex items-center gap-3 bg-primary/10 rounded-xl px-5 py-3">
+                        <div className="w-10 h-10 rounded-full bg-gradient-to-br from-primary to-purple-500 flex items-center justify-center text-white font-bold">
+                          {ordersCount}
+                        </div>
+                        <div>
+                          <p className="text-xs text-muted-foreground uppercase tracking-wide">Orders</p>
+                          <p className="text-lg font-bold text-primary">{ordersCount} Services</p>
+                        </div>
                       </div>
-                      <div className="h-10 w-px bg-border" />
-                      <div className="text-center">
-                        <p className="text-2xl font-bold">{totalQuantity.toLocaleString()}</p>
-                        <p className="text-xs text-muted-foreground">Total Qty</p>
+                      
+                      <div className="h-12 w-px bg-gradient-to-b from-transparent via-border to-transparent" />
+                      
+                      <div className="flex items-center gap-3 bg-purple-500/10 rounded-xl px-5 py-3">
+                        <div className="w-10 h-10 rounded-full bg-gradient-to-br from-purple-500 to-pink-500 flex items-center justify-center text-white">
+                          📊
+                        </div>
+                        <div>
+                          <p className="text-xs text-muted-foreground uppercase tracking-wide">Total Quantity</p>
+                          <p className="text-lg font-bold text-purple-600 dark:text-purple-400">{totalQuantity.toLocaleString()}</p>
+                        </div>
                       </div>
-                      <div className="h-10 w-px bg-border" />
-                      <div className="text-center">
-                        <p className="text-2xl font-bold bg-gradient-to-r from-primary to-purple-500 bg-clip-text text-transparent">
-                          ${totalPrice.toFixed(4)}
-                        </p>
-                        <p className="text-xs text-muted-foreground">Total Price</p>
+                      
+                      <div className="h-12 w-px bg-gradient-to-b from-transparent via-border to-transparent" />
+                      
+                      <div className="flex items-center gap-3 bg-pink-500/10 rounded-xl px-5 py-3">
+                        <div className="w-10 h-10 rounded-full bg-gradient-to-br from-pink-500 to-rose-500 flex items-center justify-center text-white">
+                          💰
+                        </div>
+                        <div>
+                          <p className="text-xs text-muted-foreground uppercase tracking-wide">Total Price</p>
+                          <p className="text-lg font-bold bg-gradient-to-r from-primary via-purple-500 to-pink-500 bg-clip-text text-transparent">
+                            ${totalPrice.toFixed(4)}
+                          </p>
+                        </div>
                       </div>
                     </div>
                     
+                    {/* Action Section */}
                     <div className="flex items-center gap-4">
                       {wallet && wallet.balance < totalPrice && (
-                        <p className="text-sm text-destructive font-medium">Insufficient balance</p>
+                        <div className="bg-destructive/10 text-destructive px-4 py-2 rounded-lg text-sm font-medium">
+                          ⚠️ Insufficient balance
+                        </div>
                       )}
                       <Button
                         size="lg"
                         onClick={handlePlaceOrder}
                         disabled={!canPlaceOrder || createOrder.isPending}
                         className={cn(
-                          "h-12 px-8 text-base font-bold rounded-xl",
-                          "bg-gradient-to-r from-primary via-purple-500 to-pink-500",
+                          "h-14 px-10 text-base font-bold rounded-xl",
+                          "bg-gradient-to-r from-primary via-purple-500 to-pink-500 text-white",
                           "shadow-lg shadow-primary/25 hover:shadow-xl hover:shadow-primary/30",
-                          "hover:brightness-110 transition-all duration-300",
+                          "hover:brightness-110",
                           "disabled:opacity-50 disabled:cursor-not-allowed disabled:shadow-none"
                         )}
                       >
