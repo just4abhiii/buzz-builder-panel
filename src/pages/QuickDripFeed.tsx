@@ -640,11 +640,12 @@ const QuickDripFeed = () => {
                 size="lg"
                 className={cn(
                   "w-full h-14 text-lg font-bold relative overflow-hidden group transition-all duration-300",
+                  "bg-gradient-to-r from-violet-600 via-purple-600 to-fuchsia-500 text-white shadow-xl shadow-purple-500/30",
                   canOrder 
-                    ? "bg-gradient-to-r from-violet-600 via-purple-600 to-fuchsia-500 text-white shadow-xl shadow-purple-500/30 hover:shadow-purple-500/50 hover:scale-[1.02]" 
-                    : "bg-gradient-to-r from-slate-200 to-slate-300 text-slate-500 dark:from-slate-700 dark:to-slate-600 dark:text-slate-400"
+                    ? "hover:shadow-purple-500/50 hover:scale-[1.02]" 
+                    : "opacity-70"
                 )}
-                disabled={!canOrder || createOrder.isPending}
+                disabled={!canOrder}
                 onPointerDown={(e) => {
                   // Prevent accidental taps landing on the fixed bottom-nav during fast state updates.
                   try {
