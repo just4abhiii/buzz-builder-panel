@@ -421,7 +421,8 @@ const ComboOrder = () => {
             )}
 
             {/* Service Cards */}
-            <div className="space-y-3">
+            {/* Service Cards */}
+            <div className="space-y-4">
               <div className="flex items-center justify-between">
                 <h2 className="text-sm font-semibold flex items-center gap-2">
                   📊 Order Breakdown
@@ -440,7 +441,8 @@ const ComboOrder = () => {
                 </Button>
               </div>
 
-              <div className="space-y-2">
+              {/* Responsive Grid: 1 col mobile, 2 cols tablet, 3 cols desktop */}
+              <div className="grid gap-4 grid-cols-1 md:grid-cols-2 xl:grid-cols-3">
                 {selectedCombo.combo_service_items
                   ?.sort((a, b) => a.sort_order - b.sort_order)
                   .map((item) => (

@@ -1,5 +1,5 @@
 import { useState, useEffect } from "react";
-import { Card, CardContent } from "@/components/ui/card";
+import { Card, CardContent, CardHeader } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Badge } from "@/components/ui/badge";
@@ -11,7 +11,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import { Check, X, Zap, TrendingUp, Shield, Settings2, ChevronDown, ChevronUp } from "lucide-react";
+import { Check, X, Zap, TrendingUp, Shield, Settings2 } from "lucide-react";
 import { getEngagementConfig, calculateDripSettings } from "@/lib/engagementTypes";
 import { cn } from "@/lib/utils";
 
@@ -49,10 +49,10 @@ interface ComboServiceCardProps {
 type SpeedPreset = "fast" | "natural" | "safe" | "custom";
 
 const SPEED_PRESETS: Record<SpeedPreset, { label: string; icon: React.ReactNode; multiplier: number }> = {
-  fast: { label: "Fast", icon: <Zap className="h-3 w-3" />, multiplier: 2 },
-  natural: { label: "Natural", icon: <TrendingUp className="h-3 w-3" />, multiplier: 1 },
-  safe: { label: "Safe", icon: <Shield className="h-3 w-3" />, multiplier: 0.5 },
-  custom: { label: "Custom", icon: <Settings2 className="h-3 w-3" />, multiplier: 1 },
+  fast: { label: "Fast", icon: <Zap className="h-3.5 w-3.5" />, multiplier: 2 },
+  natural: { label: "Natural", icon: <TrendingUp className="h-3.5 w-3.5" />, multiplier: 1 },
+  safe: { label: "Safe", icon: <Shield className="h-3.5 w-3.5" />, multiplier: 0.5 },
+  custom: { label: "Custom", icon: <Settings2 className="h-3.5 w-3.5" />, multiplier: 1 },
 };
 
 export const ComboServiceCard = ({
@@ -68,7 +68,6 @@ export const ComboServiceCard = ({
   onDripSettingsChange,
 }: ComboServiceCardProps) => {
   const config = getEngagementConfig(engagementType);
-  const [isExpanded, setIsExpanded] = useState(false);
   
   // Calculate initial quantity based on ratio
   const calculateQuantity = () => {
@@ -130,7 +129,7 @@ export const ComboServiceCard = ({
   if (!service) {
     return (
       <Card className="border-destructive/50 bg-destructive/5">
-        <CardContent className="p-3">
+        <CardContent className="p-4">
           <p className="text-sm text-destructive">Service not found for {config.label}</p>
         </CardContent>
       </Card>
@@ -139,167 +138,144 @@ export const ComboServiceCard = ({
 
   return (
     <Card className={cn(
-      "overflow-hidden transition-all duration-200 border-2",
-      isBase ? "border-primary/30 bg-primary/5" : "border-border hover:border-primary/20"
+      "overflow-hidden border-2 transition-all",
+      isBase ? "border-primary/30 bg-primary/5" : "border-border"
     )}>
-      <CardContent className="p-0">
-        {/* Compact Header - Always Visible */}
-        <div 
-          className="flex items-center justify-between p-3 cursor-pointer active:bg-muted/50 transition-colors"
-          onClick={() => setIsExpanded(!isExpanded)}
-        >
-          <div className="flex items-center gap-2 min-w-0 flex-1">
+      {/* Header */}
+      <CardHeader className="pb-3 pt-4 px-4">
+        <div className="flex items-center justify-between">
+          <div className="flex items-center gap-2 min-w-0">
             <span className={cn(
-              "flex-shrink-0 w-8 h-8 rounded-lg flex items-center justify-center text-lg",
+              "flex-shrink-0 w-8 h-8 rounded-full flex items-center justify-center text-base",
               config.bgColor
             )}>
               {config.icon}
             </span>
-            <div className="min-w-0 flex-1">
-              <div className="flex items-center gap-1.5 flex-wrap">
-                <span className={cn("font-semibold text-sm", config.textColor)}>
-                  {config.label}
-                </span>
-                {isBase && (
-                  <Badge className="text-[10px] h-4 px-1.5 bg-primary/20 text-primary border-0">
-                    BASE
-                  </Badge>
-                )}
-                {meetsMinimum ? (
-                  <Check className="h-3.5 w-3.5 text-green-500 flex-shrink-0" />
-                ) : (
-                  <X className="h-3.5 w-3.5 text-destructive flex-shrink-0" />
-                )}
-              </div>
-              <p className="text-[11px] text-muted-foreground truncate">
-                {quantity.toLocaleString()} qty • {dripSettings.drip_runs} runs
-              </p>
+            <div className="flex items-center gap-1.5 flex-wrap">
+              <span className={cn("font-semibold text-sm", config.textColor)}>
+                {config.label}
+              </span>
+              {isBase && (
+                <Badge className="text-[10px] h-4 px-1.5 bg-primary/20 text-primary border-0">
+                  BASE
+                </Badge>
+              )}
+              {meetsMinimum ? (
+                <Check className="h-4 w-4 text-green-500 flex-shrink-0" />
+              ) : (
+                <X className="h-4 w-4 text-destructive flex-shrink-0" />
+              )}
             </div>
           </div>
           
-          <div className="flex items-center gap-2 flex-shrink-0">
-            <div className="text-right">
-              <p className="font-bold text-sm text-primary">${price.toFixed(4)}</p>
-              <p className="text-[10px] text-muted-foreground">{ratioPercent}%</p>
-            </div>
-            {isExpanded ? (
-              <ChevronUp className="h-4 w-4 text-muted-foreground" />
-            ) : (
-              <ChevronDown className="h-4 w-4 text-muted-foreground" />
-            )}
+          <div className="text-right flex-shrink-0">
+            <p className="font-bold text-sm text-primary">${price.toFixed(4)}</p>
+            <p className="text-[11px] text-muted-foreground">
+              {quantity.toLocaleString()} qty • {dripSettings.drip_runs} runs
+            </p>
+          </div>
+        </div>
+      </CardHeader>
+      
+      <CardContent className="space-y-4 pt-0 px-4 pb-4">
+        {/* Service Info */}
+        <p className="text-xs text-muted-foreground">
+          ID: {service.provider_service_id} • Min: {minQty}
+        </p>
+
+        {/* Quantity Input */}
+        <div className="space-y-1.5">
+          <Label className="text-xs font-medium">Quantity</Label>
+          <Input
+            type="number"
+            value={quantity}
+            onChange={(e) => setQuantity(Math.max(minQty, parseInt(e.target.value) || minQty))}
+            min={minQty}
+            max={service.max_quantity}
+            className="h-10 text-base"
+          />
+        </div>
+
+        {/* Speed Presets */}
+        <div className="space-y-1.5">
+          <Label className="text-xs font-medium">Speed</Label>
+          <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
+            {(Object.keys(SPEED_PRESETS) as SpeedPreset[]).map((preset) => (
+              <Button
+                key={preset}
+                variant={speedPreset === preset ? "default" : "outline"}
+                size="sm"
+                className={cn(
+                  "h-9 text-xs gap-1",
+                  speedPreset === preset && "shadow-md"
+                )}
+                onClick={() => applySpeedPreset(preset)}
+              >
+                {SPEED_PRESETS[preset].icon}
+                {SPEED_PRESETS[preset].label}
+              </Button>
+            ))}
           </div>
         </div>
 
-        {/* Expandable Details */}
-        <div className={cn(
-          "grid transition-all duration-200 ease-in-out",
-          isExpanded ? "grid-rows-[1fr] opacity-100" : "grid-rows-[0fr] opacity-0"
-        )}>
-          <div className="overflow-hidden">
-            <div className="p-3 pt-0 space-y-3 border-t border-border/50">
-              {/* Service Info */}
-              <p className="text-[11px] text-muted-foreground bg-muted/50 px-2 py-1 rounded">
-                ID: {service.provider_service_id} • Min: {minQty}
-              </p>
-
-              {/* Quantity Input */}
-              <div className="space-y-1.5">
-                <Label className="text-xs font-medium">
-                  Quantity {!isBase && <span className="text-muted-foreground">({ratioPercent}% of views)</span>}
-                </Label>
-                <Input
-                  type="number"
-                  value={quantity}
-                  onChange={(e) => setQuantity(Math.max(minQty, parseInt(e.target.value) || minQty))}
-                  min={minQty}
-                  max={service.max_quantity}
-                  className="h-10 text-base font-medium"
-                />
-              </div>
-
-              {/* Speed Presets - Mobile Friendly */}
-              <div className="space-y-1.5">
-                <Label className="text-xs font-medium">Speed</Label>
-                <div className="grid grid-cols-4 gap-1.5">
-                  {(Object.keys(SPEED_PRESETS) as SpeedPreset[]).map((preset) => (
-                    <Button
-                      key={preset}
-                      variant={speedPreset === preset ? "default" : "outline"}
-                      size="sm"
-                      className={cn(
-                        "h-9 text-xs px-1.5 gap-0.5",
-                        speedPreset === preset && "shadow-md"
-                      )}
-                      onClick={() => applySpeedPreset(preset)}
-                    >
-                      {SPEED_PRESETS[preset].icon}
-                      <span className="hidden xs:inline ml-0.5">{SPEED_PRESETS[preset].label}</span>
-                    </Button>
-                  ))}
-                </div>
-              </div>
-
-              {/* Drip Settings - Compact Grid */}
-              <div className="space-y-1.5">
-                <Label className="text-xs font-medium">Drip Settings</Label>
-                <div className="grid grid-cols-3 gap-2">
-                  <div>
-                    <p className="text-[10px] text-muted-foreground mb-1">Per Run</p>
-                    <Input
-                      type="number"
-                      value={dripQtyPerRun}
-                      onChange={(e) => {
-                        setDripQtyPerRun(parseInt(e.target.value) || minQty);
-                        setSpeedPreset("custom");
-                      }}
-                      min={minQty}
-                      className="h-9 text-sm"
-                    />
-                  </div>
-                  <div>
-                    <p className="text-[10px] text-muted-foreground mb-1">Every</p>
-                    <Input
-                      type="number"
-                      value={dripInterval}
-                      onChange={(e) => {
-                        setDripInterval(parseInt(e.target.value) || 1);
-                        setSpeedPreset("custom");
-                      }}
-                      min={1}
-                      className="h-9 text-sm"
-                    />
-                  </div>
-                  <div>
-                    <p className="text-[10px] text-muted-foreground mb-1">Unit</p>
-                    <Select
-                      value={dripIntervalUnit}
-                      onValueChange={(v) => {
-                        setDripIntervalUnit(v);
-                        setSpeedPreset("custom");
-                      }}
-                    >
-                      <SelectTrigger className="h-9 text-sm">
-                        <SelectValue />
-                      </SelectTrigger>
-                      <SelectContent>
-                        <SelectItem value="minutes">min</SelectItem>
-                        <SelectItem value="hours">hr</SelectItem>
-                        <SelectItem value="days">day</SelectItem>
-                      </SelectContent>
-                    </Select>
-                  </div>
-                </div>
-                
-                {/* Runs Summary */}
-                <div className="flex items-center justify-between bg-muted/50 rounded-lg px-3 py-2 mt-2">
-                  <span className="text-xs text-muted-foreground">Total Delivery:</span>
-                  <span className="text-xs font-semibold">
-                    {dripSettings.drip_runs} runs × {dripSettings.drip_quantity_per_run} = {dripSettings.effective_quantity.toLocaleString()}
-                  </span>
-                </div>
-              </div>
+        {/* Drip Settings */}
+        <div className="space-y-1.5">
+          <Label className="text-xs font-medium">Drip Settings</Label>
+          <div className="grid grid-cols-3 gap-2">
+            <div>
+              <p className="text-[11px] text-muted-foreground mb-1">Per Run</p>
+              <Input
+                type="number"
+                value={dripQtyPerRun}
+                onChange={(e) => {
+                  setDripQtyPerRun(parseInt(e.target.value) || minQty);
+                  setSpeedPreset("custom");
+                }}
+                min={minQty}
+                className="h-10 text-sm"
+              />
+            </div>
+            <div>
+              <p className="text-[11px] text-muted-foreground mb-1">Every</p>
+              <Input
+                type="number"
+                value={dripInterval}
+                onChange={(e) => {
+                  setDripInterval(parseInt(e.target.value) || 1);
+                  setSpeedPreset("custom");
+                }}
+                min={1}
+                className="h-10 text-sm"
+              />
+            </div>
+            <div>
+              <p className="text-[11px] text-muted-foreground mb-1">Unit</p>
+              <Select
+                value={dripIntervalUnit}
+                onValueChange={(v) => {
+                  setDripIntervalUnit(v);
+                  setSpeedPreset("custom");
+                }}
+              >
+                <SelectTrigger className="h-10 text-sm">
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="minutes">min</SelectItem>
+                  <SelectItem value="hours">hr</SelectItem>
+                  <SelectItem value="days">day</SelectItem>
+                </SelectContent>
+              </Select>
             </div>
           </div>
+        </div>
+
+        {/* Total Delivery Summary */}
+        <div className="flex items-center justify-between pt-2 border-t border-border">
+          <span className="text-xs text-muted-foreground">Total Delivery:</span>
+          <span className="text-sm font-semibold">
+            {dripSettings.drip_runs} runs × {dripSettings.drip_quantity_per_run} = {dripSettings.effective_quantity.toLocaleString()}
+          </span>
         </div>
       </CardContent>
     </Card>
