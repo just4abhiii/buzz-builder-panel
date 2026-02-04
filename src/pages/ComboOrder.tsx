@@ -459,59 +459,53 @@ const ComboOrder = () => {
                 
                 <CardContent className="p-4 md:p-6">
                   {/* Desktop Layout - Full Width Horizontal */}
-                  <div className="hidden md:flex items-center justify-between gap-8">
-                    {/* Stats Section */}
-                    <div className="flex items-center gap-8 flex-1">
-                      <div className="flex items-center gap-3 bg-primary/10 rounded-xl px-5 py-3">
-                        <div className="w-10 h-10 rounded-full bg-gradient-to-br from-primary to-purple-500 flex items-center justify-center text-white font-bold">
-                          {ordersCount}
-                        </div>
-                        <div>
-                          <p className="text-xs text-muted-foreground uppercase tracking-wide">Orders</p>
-                          <p className="text-lg font-bold text-primary">{ordersCount} Services</p>
-                        </div>
+                  <div className="hidden md:grid md:grid-cols-4 gap-4 items-center">
+                    {/* Orders Stat */}
+                    <div className="flex items-center gap-3 bg-primary/10 rounded-xl px-4 py-3 flex-1">
+                      <div className="w-10 h-10 rounded-full bg-gradient-to-br from-primary to-purple-500 flex items-center justify-center text-white font-bold flex-shrink-0">
+                        {ordersCount}
                       </div>
-                      
-                      <div className="h-12 w-px bg-gradient-to-b from-transparent via-border to-transparent" />
-                      
-                      <div className="flex items-center gap-3 bg-purple-500/10 rounded-xl px-5 py-3">
-                        <div className="w-10 h-10 rounded-full bg-gradient-to-br from-purple-500 to-pink-500 flex items-center justify-center text-white">
-                          📊
-                        </div>
-                        <div>
-                          <p className="text-xs text-muted-foreground uppercase tracking-wide">Total Quantity</p>
-                          <p className="text-lg font-bold text-purple-600 dark:text-purple-400">{totalQuantity.toLocaleString()}</p>
-                        </div>
-                      </div>
-                      
-                      <div className="h-12 w-px bg-gradient-to-b from-transparent via-border to-transparent" />
-                      
-                      <div className="flex items-center gap-3 bg-pink-500/10 rounded-xl px-5 py-3">
-                        <div className="w-10 h-10 rounded-full bg-gradient-to-br from-pink-500 to-rose-500 flex items-center justify-center text-white">
-                          💰
-                        </div>
-                        <div>
-                          <p className="text-xs text-muted-foreground uppercase tracking-wide">Total Price</p>
-                          <p className="text-lg font-bold bg-gradient-to-r from-primary via-purple-500 to-pink-500 bg-clip-text text-transparent">
-                            ${totalPrice.toFixed(4)}
-                          </p>
-                        </div>
+                      <div className="min-w-0">
+                        <p className="text-[10px] text-muted-foreground uppercase tracking-wide">Orders</p>
+                        <p className="text-base font-bold text-primary truncate">{ordersCount} Services</p>
                       </div>
                     </div>
                     
-                    {/* Action Section */}
-                    <div className="flex items-center gap-4">
+                    {/* Quantity Stat */}
+                    <div className="flex items-center gap-3 bg-purple-500/10 rounded-xl px-4 py-3 flex-1">
+                      <div className="w-10 h-10 rounded-full bg-gradient-to-br from-purple-500 to-pink-500 flex items-center justify-center text-white flex-shrink-0">
+                        📊
+                      </div>
+                      <div className="min-w-0">
+                        <p className="text-[10px] text-muted-foreground uppercase tracking-wide">Total Quantity</p>
+                        <p className="text-base font-bold text-purple-600 dark:text-purple-400 truncate">{totalQuantity.toLocaleString()}</p>
+                      </div>
+                    </div>
+                    
+                    {/* Price Stat */}
+                    <div className="flex items-center gap-3 bg-pink-500/10 rounded-xl px-4 py-3 flex-1">
+                      <div className="w-10 h-10 rounded-full bg-gradient-to-br from-pink-500 to-rose-500 flex items-center justify-center text-white flex-shrink-0">
+                        💰
+                      </div>
+                      <div className="min-w-0">
+                        <p className="text-[10px] text-muted-foreground uppercase tracking-wide">Total Price</p>
+                        <p className="text-base font-bold bg-gradient-to-r from-primary via-purple-500 to-pink-500 bg-clip-text text-transparent truncate">
+                          ${totalPrice.toFixed(4)}
+                        </p>
+                      </div>
+                    </div>
+                    
+                    {/* Action Button */}
+                    <div className="flex flex-col gap-1 items-stretch">
                       {wallet && wallet.balance < totalPrice && (
-                        <div className="bg-destructive/10 text-destructive px-4 py-2 rounded-lg text-sm font-medium">
-                          ⚠️ Insufficient balance
-                        </div>
+                        <p className="text-[10px] text-destructive font-medium text-center">⚠️ Insufficient balance</p>
                       )}
                       <Button
                         size="lg"
                         onClick={handlePlaceOrder}
                         disabled={!canPlaceOrder || createOrder.isPending}
                         className={cn(
-                          "h-14 px-10 text-base font-bold rounded-xl",
+                          "h-14 text-sm font-bold rounded-xl w-full",
                           "bg-gradient-to-r from-primary via-purple-500 to-pink-500 text-white",
                           "shadow-lg shadow-primary/25 hover:shadow-xl hover:shadow-primary/30",
                           "hover:brightness-110",
