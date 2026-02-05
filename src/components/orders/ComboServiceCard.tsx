@@ -11,7 +11,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import { Check, X, Zap, TrendingUp, Shield, Settings2, Ban } from "lucide-react";
+import { Check, X, Zap, TrendingUp, Shield, Settings2, Ban, RefreshCw, ArrowRight } from "lucide-react";
 import { getEngagementConfig, calculateDripSettings } from "@/lib/engagementTypes";
 import { cn } from "@/lib/utils";
 
@@ -81,7 +81,9 @@ export const ComboServiceCard = ({
   const [quantityInput, setQuantityInput] = useState(String(calculateQuantity()));
   const [isUserEditing, setIsUserEditing] = useState(false);
   const [dripQtyPerRun, setDripQtyPerRun] = useState(defaultDripQtyPerRun);
+  const [dripQtyPerRunInput, setDripQtyPerRunInput] = useState(String(defaultDripQtyPerRun));
   const [dripInterval, setDripInterval] = useState(defaultDripInterval);
+  const [dripIntervalInput, setDripIntervalInput] = useState(String(defaultDripInterval));
   const [dripIntervalUnit, setDripIntervalUnit] = useState(defaultDripIntervalUnit);
   const [speedPreset, setSpeedPreset] = useState<SpeedPreset>("natural");
 
@@ -99,6 +101,9 @@ export const ComboServiceCard = ({
   const dripSettings = calculateDripSettings(quantity, dripQtyPerRun, minQty);
   const price = service ? (quantity / 1000) * service.price : 0;
   const meetsMinimum = quantity >= minQty || quantity === 0;
+  
+  // Smart drip logic - determines if order will be drip-feed or direct
+  const willBeDripFeed = quantity > minQty && dripQtyPerRun >= minQty && dripInterval > 0;
 
   // Notify parent of changes
   useEffect(() => {
@@ -137,14 +142,21 @@ export const ComboServiceCard = ({
     
     if (preset === "fast") {
       setDripInterval(30);
+      setDripIntervalInput("30");
       setDripIntervalUnit("minutes");
     } else if (preset === "natural") {
       setDripInterval(1);
+      setDripIntervalInput("1");
       setDripIntervalUnit("hours");
     } else if (preset === "safe") {
       setDripInterval(2);
+      setDripIntervalInput("2");
       setDripIntervalUnit("hours");
     }
+    
+    // Update drip qty input
+    const newDripQty = Math.max(Math.floor(baseQtyPerRun * multiplier), minQty);
+    setDripQtyPerRunInput(String(newDripQty));
   };
 
   const isDisabled = speedPreset === "none";
@@ -216,9 +228,22 @@ export const ComboServiceCard = ({
         <div className="flex items-center gap-2 flex-wrap text-xs">
           <span className="text-muted-foreground">ID: {service.provider_service_id}</span>
           <span className="text-muted-foreground">•</span>
-          <Badge variant="outline" className="text-[10px] h-5 font-semibold border-primary/30 bg-primary/5">
+          <Badge 
+            variant="outline" 
+            className={cn(
+              "text-[10px] h-5 font-bold px-2",
+              quantity > 0 && quantity < minQty 
+                ? "border-amber-500 bg-amber-500/10 text-amber-600 dark:text-amber-400" 
+                : "border-primary/30 bg-primary/5"
+            )}
+          >
             Min: {minQty.toLocaleString()}
           </Badge>
+          {quantity > 0 && quantity < minQty && (
+            <Badge variant="outline" className="text-[10px] h-5 border-amber-500 bg-amber-500/10 text-amber-600 dark:text-amber-400">
+              ⚡ Direct Order
+            </Badge>
+          )}
         </div>
 
         {/* Quantity Input */}
@@ -289,26 +314,44 @@ export const ComboServiceCard = ({
               <div>
                 <p className="text-[11px] text-muted-foreground mb-1">Per Run</p>
                 <Input
-                  type="number"
-                  value={dripQtyPerRun}
-                  onChange={(e) => {
-                    setDripQtyPerRun(parseInt(e.target.value) || minQty);
-                    setSpeedPreset("custom");
+                  type="text"
+                  inputMode="numeric"
+                  value={dripQtyPerRunInput}
+                  onBlur={() => {
+                    const val = parseInt(dripQtyPerRunInput) || 0;
+                    setDripQtyPerRun(val);
+                    setDripQtyPerRunInput(String(val));
                   }}
-                  min={minQty}
+                  onChange={(e) => {
+                    const raw = e.target.value;
+                    if (raw === "" || /^\d*$/.test(raw)) {
+                      setDripQtyPerRunInput(raw);
+                      setDripQtyPerRun(parseInt(raw) || 0);
+                      setSpeedPreset("custom");
+                    }
+                  }}
                   className="h-10 text-sm"
                 />
               </div>
               <div>
                 <p className="text-[11px] text-muted-foreground mb-1">Every</p>
                 <Input
-                  type="number"
-                  value={dripInterval}
-                  onChange={(e) => {
-                    setDripInterval(parseInt(e.target.value) || 1);
-                    setSpeedPreset("custom");
+                  type="text"
+                  inputMode="numeric"
+                  value={dripIntervalInput}
+                  onBlur={() => {
+                    const val = parseInt(dripIntervalInput) || 0;
+                    setDripInterval(val);
+                    setDripIntervalInput(String(val));
                   }}
-                  min={1}
+                  onChange={(e) => {
+                    const raw = e.target.value;
+                    if (raw === "" || /^\d*$/.test(raw)) {
+                      setDripIntervalInput(raw);
+                      setDripInterval(parseInt(raw) || 0);
+                      setSpeedPreset("custom");
+                    }
+                  }}
                   className="h-10 text-sm"
                 />
               </div>
@@ -336,11 +379,34 @@ export const ComboServiceCard = ({
         )}
 
         {/* Total Delivery Summary */}
-        {!isDisabled && (
-          <div className="flex items-center justify-between pt-2 border-t border-border">
-            <span className="text-xs text-muted-foreground">Total Delivery:</span>
-            <span className="text-sm font-semibold">
-              {dripSettings.drip_runs} runs × {dripSettings.drip_quantity_per_run} = {dripSettings.effective_quantity.toLocaleString()}
+        {!isDisabled && quantity > 0 && (
+          <div className="flex items-center justify-between gap-2 pt-2 border-t border-border flex-wrap">
+            <Badge 
+              variant="outline"
+              className={cn(
+                "text-[10px] h-5 font-semibold gap-1",
+                willBeDripFeed 
+                  ? "border-primary/50 bg-primary/10 text-primary" 
+                  : "border-amber-500 bg-amber-500/10 text-amber-600 dark:text-amber-400"
+              )}
+            >
+              {willBeDripFeed ? (
+                <>
+                  <RefreshCw className="h-3 w-3" />
+                  Drip-Feed
+                </>
+              ) : (
+                <>
+                  <ArrowRight className="h-3 w-3" />
+                  Direct Order
+                </>
+              )}
+            </Badge>
+            <span className="text-xs text-muted-foreground">
+              {willBeDripFeed 
+                ? `${dripSettings.drip_runs} runs × ${dripSettings.drip_quantity_per_run} = ${dripSettings.effective_quantity.toLocaleString()}`
+                : `Single batch of ${quantity.toLocaleString()}`
+              }
             </span>
           </div>
         )}
