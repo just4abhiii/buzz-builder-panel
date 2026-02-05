@@ -72,14 +72,12 @@ const Login = () => {
     setIsLoading(true);
     const { error } = await signIn(email, password);
     
-    if (!error) {
-      // Get user after login and check admin
-      const { data: { user: loggedInUser } } = await supabase.auth.getUser();
-      if (loggedInUser) {
-        await checkAdminAndRedirect(loggedInUser.id);
-      }
+    if (error) {
+      setIsLoading(false);
+      return;
     }
-    setIsLoading(false);
+    // Don't setIsLoading(false) - let useEffect handle redirect when user state updates
+    // This prevents UI flicker and relies on AuthContext's session management
   };
 
   if (loading) {
