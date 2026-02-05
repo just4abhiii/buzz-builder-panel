@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import DashboardLayout from "@/components/layout/DashboardLayout";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -29,6 +29,7 @@ import {
   Loader2,
   Rocket,
   X,
+  Download,
 } from "lucide-react";
 import {
   useAdminComboServices,
@@ -41,6 +42,8 @@ import {
 } from "@/hooks/useComboServices";
 import { useProviders } from "@/hooks/useProviders";
 import { useServices } from "@/hooks/useServices";
+import { useFetchProviderServices, useImportServices, ProviderServiceItem } from "@/hooks/useImportServices";
+import { ComboServicePicker, PendingImport } from "@/components/admin/ComboServicePicker";
 import { PLATFORMS, Platform, ENGAGEMENT_TYPES, EngagementType, getEngagementConfig } from "@/lib/engagementTypes";
 
 interface ComboItemInput {
@@ -53,6 +56,7 @@ interface ComboItemInput {
   default_drip_interval: number;
   default_drip_interval_unit: string;
   sort_order: number;
+  pending_import?: PendingImport;
 }
 
 const AdminComboServices = () => {
@@ -71,11 +75,37 @@ const AdminComboServices = () => {
   const { data: services } = useServices();
   const createCombo = useCreateComboService();
   const updateCombo = useUpdateComboService();
+  const fetchProviderServices = useFetchProviderServices();
+  const importServices = useImportServices();
+  
+  // Provider services state
+  const [providerServices, setProviderServices] = useState<ProviderServiceItem[]>([]);
+  const [isLoadingProviderServices, setIsLoadingProviderServices] = useState(false);
+
   const toggleCombo = useToggleComboService();
   const deleteCombo = useDeleteComboService();
 
   // Filter services by selected provider
   const filteredServices = services?.filter((s) => s.provider_id === providerId) || [];
+
+  // Fetch provider services when provider changes
+  useEffect(() => {
+    if (providerId && dialogOpen) {
+      setIsLoadingProviderServices(true);
+      fetchProviderServices.mutateAsync(providerId)
+        .then((result) => {
+          setProviderServices(result.services);
+        })
+        .catch(() => {
+          setProviderServices([]);
+        })
+        .finally(() => {
+          setIsLoadingProviderServices(false);
+        });
+    } else {
+      setProviderServices([]);
+    }
+  }, [providerId, dialogOpen]);
 
   // Get engagement types for selected platform
   const platformEngagementTypes = PLATFORMS[platform]?.engagementTypes || [];
@@ -145,17 +175,57 @@ const AdminComboServices = () => {
     setItems(items.filter((item) => item.id !== id));
   };
 
+  // Update pending import for an item
+  const updateItemPendingImport = (id: string, pending: PendingImport | undefined) => {
+    setItems(items.map((item) => 
+      item.id === id ? { ...item, pending_import: pending } : item
+    ));
+  };
+
   // Save combo
   const handleSave = async () => {
     if (!name || !providerId || items.length === 0) return;
 
-    const input: CreateComboServiceInput = {
-      name,
-      platform,
-      provider_id: providerId,
-      description,
-      items: items.map((item, idx) => ({
-        service_id: item.service_id,
+    // Step 1: Import any pending services first
+    const pendingImports = items
+      .filter((i) => i.pending_import)
+      .map((i) => ({
+        provider_id: providerId,
+        provider_service_id: i.pending_import!.provider_service_id,
+        name: i.pending_import!.name,
+        category: i.pending_import!.category,
+        price: i.pending_import!.price,
+        min_quantity: i.pending_import!.min_quantity,
+        max_quantity: i.pending_import!.max_quantity,
+        drip_feed_enabled: i.pending_import!.drip_feed_enabled,
+        markup_percent: i.pending_import!.markup_percent,
+        speed: i.pending_import!.speed,
+        quality: i.pending_import!.quality,
+      }));
+
+    let importedServiceIds: Record<string, string> = {};
+
+    if (pendingImports.length > 0) {
+      try {
+        const imported = await importServices.mutateAsync(pendingImports);
+        imported.forEach((s) => {
+          if (s.provider_service_id) {
+            importedServiceIds[s.provider_service_id] = s.id;
+          }
+        });
+      } catch (error) {
+        return;
+      }
+    }
+
+    // Step 2: Build final items with resolved service IDs
+    const finalItems = items.map((item, idx) => {
+      let serviceId = item.service_id;
+      if (item.pending_import) {
+        serviceId = importedServiceIds[item.pending_import.provider_service_id] || "";
+      }
+      return {
+        service_id: serviceId,
         engagement_type: item.engagement_type,
         ratio_percent: item.ratio_percent,
         is_base: item.is_base,
@@ -163,7 +233,15 @@ const AdminComboServices = () => {
         default_drip_interval: item.default_drip_interval,
         default_drip_interval_unit: item.default_drip_interval_unit,
         sort_order: idx,
-      })),
+      };
+    });
+
+    const input: CreateComboServiceInput = {
+      name,
+      platform,
+      provider_id: providerId,
+      description,
+      items: finalItems,
     };
 
     if (editingCombo) {
@@ -378,7 +456,8 @@ const AdminComboServices = () => {
                             </Button>
                           </div>
 
-                          <div className="grid gap-3 md:grid-cols-4">
+                          {/* Engagement Type & Settings Row */}
+                          <div className="grid gap-3 md:grid-cols-3">
                             <div className="space-y-1">
                               <Label className="text-xs">Engagement Type</Label>
                               <Select
@@ -394,25 +473,6 @@ const AdminComboServices = () => {
                                   {platformEngagementTypes.map((type) => (
                                     <SelectItem key={type} value={type}>
                                       {ENGAGEMENT_TYPES[type].icon} {ENGAGEMENT_TYPES[type].label}
-                                    </SelectItem>
-                                  ))}
-                                </SelectContent>
-                              </Select>
-                            </div>
-
-                            <div className="space-y-1">
-                              <Label className="text-xs">Service</Label>
-                              <Select
-                                value={item.service_id}
-                                onValueChange={(v) => updateItem(item.id, { service_id: v })}
-                              >
-                                <SelectTrigger className="h-8 text-xs">
-                                  <SelectValue placeholder="Select..." />
-                                </SelectTrigger>
-                                <SelectContent>
-                                  {filteredServices.map((s) => (
-                                    <SelectItem key={s.id} value={s.id}>
-                                      {s.provider_service_id} - {s.name.substring(0, 30)}
                                     </SelectItem>
                                   ))}
                                 </SelectContent>
@@ -439,7 +499,6 @@ const AdminComboServices = () => {
                                 <Switch
                                   checked={item.is_base}
                                   onCheckedChange={(checked) => {
-                                    // Only one can be base
                                     setItems(
                                       items.map((i) => ({
                                         ...i,
@@ -453,6 +512,29 @@ const AdminComboServices = () => {
                                 <Label className="text-xs">Base</Label>
                               </div>
                             </div>
+                          </div>
+
+                          {/* Service Picker - Direct Import or Imported */}
+                          <div className="space-y-1">
+                            <Label className="text-xs flex items-center gap-1">
+                              Service
+                              {item.pending_import && (
+                                <Badge variant="outline" className="text-[10px] px-1 h-4 ml-1">
+                                  <Download className="h-2.5 w-2.5 mr-0.5" />
+                                  New Import
+                                </Badge>
+                              )}
+                            </Label>
+                            <ComboServicePicker
+                              providerId={providerId}
+                              selectedServiceId={item.service_id}
+                              pendingImport={item.pending_import}
+                              onServiceSelect={(id) => updateItem(item.id, { service_id: id })}
+                              onPendingImportChange={(pending) => updateItemPendingImport(item.id, pending)}
+                              importedServices={filteredServices}
+                              providerServices={providerServices}
+                              isLoadingProvider={isLoadingProviderServices}
+                            />
                           </div>
 
                           {/* Drip Defaults */}
@@ -520,12 +602,13 @@ const AdminComboServices = () => {
                   !name ||
                   !providerId ||
                   items.length === 0 ||
-                  items.some((i) => !i.service_id) ||
+                  items.some((i) => !i.service_id && !i.pending_import) ||
                   createCombo.isPending ||
-                  updateCombo.isPending
+                  updateCombo.isPending ||
+                  importServices.isPending
                 }
               >
-                {(createCombo.isPending || updateCombo.isPending) && (
+                {(createCombo.isPending || updateCombo.isPending || importServices.isPending) && (
                   <Loader2 className="h-4 w-4 animate-spin mr-2" />
                 )}
                 {editingCombo ? "Update Bundle" : "Create Bundle"}
