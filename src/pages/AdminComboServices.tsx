@@ -7,6 +7,7 @@ import { Label } from "@/components/ui/label";
 import { Badge } from "@/components/ui/badge";
 import { Switch } from "@/components/ui/switch";
 import { Separator } from "@/components/ui/separator";
+import { ScrollArea } from "@/components/ui/scroll-area";
 import {
   Select,
   SelectContent,
@@ -30,6 +31,8 @@ import {
   Rocket,
   X,
   Download,
+  Sparkles,
+  Zap,
 } from "lucide-react";
 import {
   useAdminComboServices,
@@ -44,7 +47,7 @@ import { useProviders } from "@/hooks/useProviders";
 import { useServices } from "@/hooks/useServices";
 import { useFetchProviderServices, useImportServices, ProviderServiceItem } from "@/hooks/useImportServices";
 import { ComboServicePicker, PendingImport } from "@/components/admin/ComboServicePicker";
-import { PLATFORMS, Platform, ENGAGEMENT_TYPES, EngagementType, getEngagementConfig } from "@/lib/engagementTypes";
+import { PLATFORMS, AllPlatform, ENGAGEMENT_TYPES, EngagementType, getEngagementConfig } from "@/lib/engagementTypes";
 
 interface ComboItemInput {
   id: string;
@@ -65,7 +68,7 @@ const AdminComboServices = () => {
 
   // Form state
   const [name, setName] = useState("");
-  const [platform, setPlatform] = useState<Platform>("tiktok");
+  const [platform, setPlatform] = useState<AllPlatform>("tiktok");
   const [providerId, setProviderId] = useState("");
   const [description, setDescription] = useState("");
   const [items, setItems] = useState<ComboItemInput[]>([]);
@@ -130,7 +133,7 @@ const AdminComboServices = () => {
   const openEditDialog = (combo: ComboService) => {
     setEditingCombo(combo);
     setName(combo.name);
-    setPlatform(combo.platform as Platform);
+    setPlatform(combo.platform as AllPlatform);
     setProviderId(combo.provider_id || "");
     setDescription(combo.description || "");
     setItems(
@@ -150,11 +153,12 @@ const AdminComboServices = () => {
   };
 
   // Add new item
-  const addItem = () => {
+  const addItem = (engagementType?: EngagementType) => {
+    const typeToAdd = engagementType || platformEngagementTypes[0] || "views";
     const newItem: ComboItemInput = {
       id: `new-${Date.now()}`,
       service_id: "",
-      engagement_type: platformEngagementTypes[0] || "views",
+      engagement_type: typeToAdd,
       ratio_percent: items.length === 0 ? 100 : 2,
       is_base: items.length === 0,
       default_drip_qty_per_run: 100,
@@ -164,6 +168,11 @@ const AdminComboServices = () => {
     };
     setItems([...items, newItem]);
   };
+
+  // Get engagement types not yet added
+  const availableEngagementTypes = platformEngagementTypes.filter(
+    (type) => !items.some((item) => item.engagement_type === type)
+  );
 
   // Update item
   const updateItem = (id: string, updates: Partial<ComboItemInput>) => {
@@ -290,7 +299,7 @@ const AdminComboServices = () => {
                       <div>
                         <CardTitle className="text-lg">{combo.name}</CardTitle>
                         <p className="text-sm text-muted-foreground">
-                          {PLATFORMS[combo.platform as Platform]?.icon} {PLATFORMS[combo.platform as Platform]?.name} •{" "}
+                          {PLATFORMS[combo.platform as AllPlatform]?.icon} {PLATFORMS[combo.platform as AllPlatform]?.name} •{" "}
                           {combo.providers?.name || "No provider"}
                         </p>
                       </div>
@@ -376,12 +385,15 @@ const AdminComboServices = () => {
                 </div>
                 <div className="space-y-2">
                   <Label>Platform</Label>
-                  <Select value={platform} onValueChange={(v) => setPlatform(v as Platform)}>
+                  <Select value={platform} onValueChange={(v) => {
+                    setPlatform(v as AllPlatform);
+                    setItems([]);
+                  }}>
                     <SelectTrigger>
                       <SelectValue />
                     </SelectTrigger>
                     <SelectContent>
-                      {(Object.keys(PLATFORMS) as Platform[]).map((p) => (
+                      {(Object.keys(PLATFORMS) as AllPlatform[]).map((p) => (
                         <SelectItem key={p} value={p}>
                           {PLATFORMS[p].icon} {PLATFORMS[p].name}
                         </SelectItem>
@@ -421,25 +433,62 @@ const AdminComboServices = () => {
 
               {/* Bundle Components */}
               <div>
-                <div className="flex items-center justify-between mb-4">
-                  <Label className="text-base">Bundle Components</Label>
-                  <Button variant="outline" size="sm" onClick={addItem} disabled={!providerId}>
-                    <Plus className="h-4 w-4 mr-1" />
-                    Add Service
-                  </Button>
+                <div className="flex items-center justify-between mb-3">
+                  <div>
+                    <Label className="text-base flex items-center gap-2">
+                      <Sparkles className="h-4 w-4 text-primary" />
+                      Bundle Components
+                    </Label>
+                    <p className="text-xs text-muted-foreground mt-0.5">
+                      Add 2+ services. Click any engagement type below to add.
+                    </p>
+                  </div>
+                  {items.length > 0 && (
+                    <Badge variant="secondary" className="text-xs">
+                      {items.length} service{items.length !== 1 ? "s" : ""}
+                    </Badge>
+                  )}
                 </div>
 
-                {!providerId && (
-                  <p className="text-sm text-muted-foreground text-center py-4">
-                    Select a provider first to add services
-                  </p>
-                )}
+                {/* Quick Add Engagement Type Chips */}
+                <div className="flex flex-wrap gap-2 mb-4 p-3 bg-muted/30 rounded-lg border border-dashed">
+                  {!providerId ? (
+                    <p className="text-sm text-muted-foreground w-full text-center py-2">
+                      Select a provider first to add services
+                    </p>
+                  ) : availableEngagementTypes.length === 0 ? (
+                    <p className="text-sm text-muted-foreground w-full text-center py-2">
+                      All engagement types added ✓
+                    </p>
+                  ) : (
+                    <>
+                      <span className="text-xs text-muted-foreground flex items-center mr-2">
+                        <Plus className="h-3 w-3 mr-1" />
+                        Add:
+                      </span>
+                      {availableEngagementTypes.map((type) => {
+                        const config = getEngagementConfig(type);
+                        return (
+                          <Button
+                            key={type}
+                            variant="outline"
+                            size="sm"
+                            className={`h-7 text-xs gap-1 ${config.bgColor} hover:opacity-80 border-0`}
+                            onClick={() => addItem(type)}
+                          >
+                            {config.icon} {config.label}
+                          </Button>
+                        );
+                      })}
+                    </>
+                  )}
+                </div>
 
                 <div className="space-y-3">
                   {items.map((item, idx) => {
                     const config = getEngagementConfig(item.engagement_type);
                     return (
-                      <Card key={item.id} className="p-4">
+                      <Card key={item.id} className={`p-4 border-l-4 ${config.borderColor}`}>
                         <div className="space-y-3">
                           <div className="flex items-center justify-between">
                             <Badge className={`${config.bgColor} ${config.textColor} border-0`}>
@@ -456,31 +505,10 @@ const AdminComboServices = () => {
                             </Button>
                           </div>
 
-                          {/* Engagement Type & Settings Row */}
-                          <div className="grid gap-3 md:grid-cols-3">
-                            <div className="space-y-1">
-                              <Label className="text-xs">Engagement Type</Label>
-                              <Select
-                                value={item.engagement_type}
-                                onValueChange={(v) =>
-                                  updateItem(item.id, { engagement_type: v })
-                                }
-                              >
-                                <SelectTrigger className="h-8 text-xs">
-                                  <SelectValue />
-                                </SelectTrigger>
-                                <SelectContent>
-                                  {platformEngagementTypes.map((type) => (
-                                    <SelectItem key={type} value={type}>
-                                      {ENGAGEMENT_TYPES[type].icon} {ENGAGEMENT_TYPES[type].label}
-                                    </SelectItem>
-                                  ))}
-                                </SelectContent>
-                              </Select>
-                            </div>
-
-                            <div className="space-y-1">
-                              <Label className="text-xs">Ratio %</Label>
+                          {/* Ratio & Base Row - Compact */}
+                          <div className="flex items-center gap-4">
+                            <div className="flex items-center gap-2">
+                              <Label className="text-xs text-muted-foreground">Ratio:</Label>
                               <Input
                                 type="number"
                                 value={item.ratio_percent}
@@ -489,13 +517,13 @@ const AdminComboServices = () => {
                                     ratio_percent: parseFloat(e.target.value) || 0,
                                   })
                                 }
-                                className="h-8 text-xs"
+                                className="h-7 w-20 text-xs"
                                 disabled={item.is_base}
                               />
+                              <span className="text-xs text-muted-foreground">%</span>
                             </div>
 
-                            <div className="flex items-end gap-2">
-                              <div className="flex items-center gap-1.5">
+                            <div className="flex items-center gap-2 ml-auto">
                                 <Switch
                                   checked={item.is_base}
                                   onCheckedChange={(checked) => {
@@ -508,9 +536,9 @@ const AdminComboServices = () => {
                                       }))
                                     );
                                   }}
+                                className="scale-90"
                                 />
-                                <Label className="text-xs">Base</Label>
-                              </div>
+                              <Label className="text-xs text-muted-foreground">Base</Label>
                             </div>
                           </div>
 
@@ -519,7 +547,7 @@ const AdminComboServices = () => {
                             <Label className="text-xs flex items-center gap-1">
                               Service
                               {item.pending_import && (
-                                <Badge variant="outline" className="text-[10px] px-1 h-4 ml-1">
+                                <Badge variant="outline" className="text-[10px] px-1 h-4 ml-1 bg-primary/10">
                                   <Download className="h-2.5 w-2.5 mr-0.5" />
                                   New Import
                                 </Badge>
@@ -538,9 +566,10 @@ const AdminComboServices = () => {
                           </div>
 
                           {/* Drip Defaults */}
-                          <div className="grid gap-2 md:grid-cols-3">
-                            <div className="space-y-1">
-                              <Label className="text-xs text-muted-foreground">Default Qty/Run</Label>
+                          <div className="flex items-center gap-3 pt-2 border-t border-dashed">
+                            <Zap className="h-3.5 w-3.5 text-muted-foreground flex-shrink-0" />
+                            <div className="flex items-center gap-1.5">
+                              <Label className="text-[10px] text-muted-foreground">Qty/Run:</Label>
                               <Input
                                 type="number"
                                 value={item.default_drip_qty_per_run}
@@ -549,11 +578,11 @@ const AdminComboServices = () => {
                                     default_drip_qty_per_run: parseInt(e.target.value) || 100,
                                   })
                                 }
-                                className="h-7 text-xs"
+                                className="h-6 w-16 text-[10px]"
                               />
                             </div>
-                            <div className="space-y-1">
-                              <Label className="text-xs text-muted-foreground">Default Interval</Label>
+                            <div className="flex items-center gap-1.5">
+                              <Label className="text-[10px] text-muted-foreground">Every:</Label>
                               <Input
                                 type="number"
                                 value={item.default_drip_interval}
@@ -562,33 +591,37 @@ const AdminComboServices = () => {
                                     default_drip_interval: parseInt(e.target.value) || 30,
                                   })
                                 }
-                                className="h-7 text-xs"
+                                className="h-6 w-14 text-[10px]"
                               />
                             </div>
-                            <div className="space-y-1">
-                              <Label className="text-xs text-muted-foreground">Unit</Label>
                               <Select
                                 value={item.default_drip_interval_unit}
                                 onValueChange={(v) =>
                                   updateItem(item.id, { default_drip_interval_unit: v })
                                 }
                               >
-                                <SelectTrigger className="h-7 text-xs">
+                                <SelectTrigger className="h-6 w-20 text-[10px]">
                                   <SelectValue />
                                 </SelectTrigger>
                                 <SelectContent>
-                                  <SelectItem value="minutes">Minutes</SelectItem>
-                                  <SelectItem value="hours">Hours</SelectItem>
-                                  <SelectItem value="days">Days</SelectItem>
+                                  <SelectItem value="minutes">min</SelectItem>
+                                  <SelectItem value="hours">hr</SelectItem>
+                                  <SelectItem value="days">day</SelectItem>
                                 </SelectContent>
                               </Select>
-                            </div>
                           </div>
                         </div>
                       </Card>
                     );
                   })}
                 </div>
+
+                {/* Minimum services warning */}
+                {providerId && items.length > 0 && items.length < 2 && (
+                  <p className="text-xs text-amber-600 dark:text-amber-400 mt-3 flex items-center gap-1">
+                    ⚠️ Add at least 2 services to create a bundle
+                  </p>
+                )}
               </div>
             </div>
 
@@ -601,7 +634,7 @@ const AdminComboServices = () => {
                 disabled={
                   !name ||
                   !providerId ||
-                  items.length === 0 ||
+                  items.length < 2 ||
                   items.some((i) => !i.service_id && !i.pending_import) ||
                   createCombo.isPending ||
                   updateCombo.isPending ||
