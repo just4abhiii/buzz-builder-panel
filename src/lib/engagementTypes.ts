@@ -118,16 +118,19 @@ export const getEngagementConfig = (type: string): EngagementConfig => {
 };
 
 export type Platform = 'tiktok' | 'instagram' | 'youtube' | 'twitter';
+export type FacebookPlatform = 'facebook';
+export type SpotifyPlatform = 'spotify';
+export type AllPlatform = Platform | FacebookPlatform | SpotifyPlatform;
 
 export interface PlatformConfig {
-  id: Platform;
+  id: AllPlatform;
   name: string;
   icon: string;
   color: string;
   engagementTypes: EngagementType[];
 }
 
-export const PLATFORMS: Record<Platform, PlatformConfig> = {
+export const PLATFORMS: Record<AllPlatform, PlatformConfig> = {
   tiktok: {
     id: 'tiktok',
     name: 'TikTok',
@@ -140,14 +143,14 @@ export const PLATFORMS: Record<Platform, PlatformConfig> = {
     name: 'Instagram',
     icon: '📸',
     color: 'from-purple-500 to-pink-500',
-    engagementTypes: ['views', 'likes', 'comments', 'saves', 'shares'],
+    engagementTypes: ['views', 'likes', 'comments', 'saves', 'shares', 'reposts', 'followers'],
   },
   youtube: {
     id: 'youtube',
     name: 'YouTube',
     icon: '🎬',
     color: 'from-red-500 to-red-600',
-    engagementTypes: ['views', 'likes', 'comments', 'subscribers'],
+    engagementTypes: ['views', 'likes', 'comments', 'subscribers', 'shares'],
   },
   twitter: {
     id: 'twitter',
@@ -155,6 +158,20 @@ export const PLATFORMS: Record<Platform, PlatformConfig> = {
     icon: '𝕏',
     color: 'from-gray-700 to-gray-900',
     engagementTypes: ['views', 'likes', 'retweets', 'replies', 'bookmarks'],
+  },
+  facebook: {
+    id: 'facebook',
+    name: 'Facebook',
+    icon: '📘',
+    color: 'from-blue-600 to-blue-700',
+    engagementTypes: ['views', 'likes', 'comments', 'shares', 'followers'],
+  },
+  spotify: {
+    id: 'spotify',
+    name: 'Spotify',
+    icon: '🎧',
+    color: 'from-green-500 to-green-600',
+    engagementTypes: ['views', 'followers', 'saves'],
   },
 };
 
