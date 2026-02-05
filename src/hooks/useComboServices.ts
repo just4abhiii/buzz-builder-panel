@@ -89,6 +89,12 @@ export const useComboServices = (platform?: string) => {
       return data as ComboService[];
     },
     staleTime: 300_000, // 5 minutes
+    gcTime: 600_000, // 10 minutes
+    refetchOnWindowFocus: false,
+    refetchOnMount: false,
+    refetchOnReconnect: false,
+    retry: 1,
+    placeholderData: (prev) => prev,
   });
 };
 
@@ -113,6 +119,12 @@ export const useAdminComboServices = () => {
       return data as ComboService[];
     },
     staleTime: 60_000,
+    gcTime: 600_000,
+    refetchOnWindowFocus: false,
+    refetchOnMount: false,
+    refetchOnReconnect: false,
+    retry: 1,
+    placeholderData: (prev) => prev,
   });
 };
 
