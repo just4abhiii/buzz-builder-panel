@@ -53,35 +53,49 @@ export default function InlineDepositCard() {
       return;
     }
 
+    // 🚀 INSTANT: Show verifying state but don't block UI
     setIsSubmitting(true);
-    try {
-      const { data, error } = await supabase.functions.invoke("verify-usdt-deposit", {
-        body: { txHash: cleanTxHash, claimedAmount: parsedAmount },
-      });
-
+    
+    // Clear form immediately for better UX
+    const savedAmount = amount;
+    const savedTxHash = cleanTxHash;
+    setAmount("");
+    setTxHash("");
+    
+    // Process verification in background
+    supabase.functions.invoke("verify-usdt-deposit", {
+      body: { txHash: savedTxHash, claimedAmount: parsedAmount },
+    }).then(({ data, error }) => {
+      setIsSubmitting(false);
+      
       if (error) {
         console.error("Edge function error:", error);
         toast.error("Verification failed. Please try again.");
+        // Restore form values on error
+        setAmount(savedAmount);
+        setTxHash(savedTxHash);
         return;
       }
 
       if (!data.success) {
         toast.error(data.error || "Verification failed");
+        // Restore form values on error
+        setAmount(savedAmount);
+        setTxHash(savedTxHash);
         return;
       }
 
       toast.success(data.message || `$${data.amount?.toFixed(2)} added to your wallet!`);
       queryClient.invalidateQueries({ queryKey: ["wallet"] });
       queryClient.invalidateQueries({ queryKey: ["transactions"] });
-      
-      setAmount("");
-      setTxHash("");
-    } catch (error) {
+    }).catch((error) => {
+      setIsSubmitting(false);
       console.error("Error verifying USDT deposit:", error);
       toast.error("Failed to verify deposit");
-    } finally {
-      setIsSubmitting(false);
-    }
+      // Restore form values on error
+      setAmount(savedAmount);
+      setTxHash(savedTxHash);
+    });
   };
 
   return (

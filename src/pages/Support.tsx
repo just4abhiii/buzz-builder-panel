@@ -102,12 +102,18 @@ const TicketViewDialog = ({
   const handleSendReply = async () => {
     if (!ticket || !replyMessage.trim()) return;
     
-    await addReply.mutateAsync({
-      ticketId: ticket.id,
-      message: replyMessage.trim(),
-      isAdmin: false,
-    });
+    // 🚀 INSTANT: Clear input immediately
+    const savedMessage = replyMessage.trim();
     setReplyMessage("");
+    
+    // Fire-and-forget: Process in background
+    addReply.mutateAsync({
+      ticketId: ticket.id,
+      message: savedMessage,
+      isAdmin: false,
+    }).catch(() => {
+      // Error handled by hook
+    });
   };
 
   if (!ticket) return null;
@@ -301,18 +307,24 @@ const Support = () => {
       ? orders?.find(o => o.order_number?.toString() === formData.orderId)
       : null;
 
-    await createTicket.mutateAsync({
-      subject: formData.subject,
-      category: formData.category,
-      order_id: matchingOrder?.id || null,
-      message: formData.message,
-      priority: formData.priority,
-      attachments: attachments,
-    });
-
+    // 🚀 INSTANT: Clear form and close dialog immediately
+    const savedFormData = { ...formData };
+    const savedAttachments = [...attachments];
     setFormData({ subject: "", category: "", orderId: "", message: "", priority: "normal" });
     setAttachments([]);
     setShowForm(false);
+
+    // Fire-and-forget: Process in background
+    createTicket.mutateAsync({
+      subject: savedFormData.subject,
+      category: savedFormData.category,
+      order_id: matchingOrder?.id || null,
+      message: savedFormData.message,
+      priority: savedFormData.priority,
+      attachments: savedAttachments,
+    }).catch(() => {
+      // Error handled by hook - user sees toast
+    });
   };
 
   const openTicketsCount = tickets?.filter(t => t.status === "open" || t.status === "in_progress").length || 0;

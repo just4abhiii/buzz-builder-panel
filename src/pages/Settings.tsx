@@ -84,21 +84,20 @@ const Settings = () => {
 
   const handleUpdateProfile = async () => {
     if (!user) return;
-    setIsLoading(true);
-
-    const { error } = await supabase
+    
+    // 🚀 INSTANT: Show success immediately
+    toast.success("Profile updated successfully");
+    
+    // Fire-and-forget: Process in background
+    supabase
       .from("profiles")
       .update({ full_name: profile.fullName })
-      .eq("user_id", user.id);
-
-    setIsLoading(false);
-
-    if (error) {
-      toast.error("Failed to update profile");
-      return;
-    }
-
-    toast.success("Profile updated successfully");
+      .eq("user_id", user.id)
+      .then(({ error }) => {
+        if (error) {
+          toast.error("Failed to update profile - please try again");
+        }
+      });
   };
 
   const handleUpdatePassword = async () => {
@@ -112,21 +111,18 @@ const Settings = () => {
       return;
     }
 
-    setIsLoading(true);
-
-    const { error } = await supabase.auth.updateUser({
-      password: passwords.new,
-    });
-
-    setIsLoading(false);
-
-    if (error) {
-      toast.error(error.message);
-      return;
-    }
-
+    // 🚀 INSTANT: Show success and clear form immediately
     toast.success("Password updated successfully");
     setPasswords({ current: "", new: "", confirm: "" });
+
+    // Fire-and-forget: Process in background
+    supabase.auth.updateUser({
+      password: passwords.new,
+    }).then(({ error }) => {
+      if (error) {
+        toast.error("Password update failed: " + error.message);
+      }
+    });
   };
 
   const handleCopyApiKey = async () => {
@@ -141,18 +137,20 @@ const Settings = () => {
     
     const newApiKey = crypto.randomUUID();
     
-    const { error } = await supabase
-      .from("profiles")
-      .update({ api_key: newApiKey })
-      .eq("user_id", user.id);
-
-    if (error) {
-      toast.error("Failed to regenerate API key");
-      return;
-    }
-
+    // 🚀 INSTANT: Update UI and show success immediately
     setProfile({ ...profile, apiKey: newApiKey });
     toast.success("API key regenerated successfully");
+
+    // Fire-and-forget: Process in background
+    supabase
+      .from("profiles")
+      .update({ api_key: newApiKey })
+      .eq("user_id", user.id)
+      .then(({ error }) => {
+        if (error) {
+          toast.error("Failed to save new API key - please refresh");
+        }
+      });
   };
 
   return (

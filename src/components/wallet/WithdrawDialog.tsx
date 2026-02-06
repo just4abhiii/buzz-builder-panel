@@ -75,6 +75,11 @@ const WithdrawDialog = ({ availableBalance, trigger, children }: WithdrawDialogP
       };
     }
 
+    // 🚀 INSTANT: Close dialog immediately
+    setOpen(false);
+    resetForm();
+    
+    // Fire-and-forget: Process in background
     createWithdrawal(
       { 
         amount: requestedAmount, 
@@ -82,9 +87,8 @@ const WithdrawDialog = ({ availableBalance, trigger, children }: WithdrawDialogP
         paymentDetails 
       },
       {
-        onSuccess: () => {
-          setOpen(false);
-          resetForm();
+        onError: () => {
+          // Error toast already shown by hook
         }
       }
     );
