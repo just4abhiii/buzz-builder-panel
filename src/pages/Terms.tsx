@@ -1,6 +1,5 @@
 import { Link } from "react-router-dom";
 import Navbar from "@/components/layout/Navbar";
-import { motion } from "framer-motion";
 import { BRAND_NAME } from "@/lib/brand";
 
 const Terms = () => {
@@ -10,11 +9,7 @@ const Terms = () => {
 
       <section className="pt-32 pb-20">
         <div className="container mx-auto px-4">
-          <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            className="max-w-4xl mx-auto"
-          >
+          <div className="max-w-4xl mx-auto">
             <h1 className="text-4xl md:text-5xl font-display font-bold text-foreground mb-6">
               Terms of Service
             </h1>
@@ -89,7 +84,7 @@ const Terms = () => {
                 </section>
               </div>
             </div>
-          </motion.div>
+          </div>
         </div>
       </section>
 

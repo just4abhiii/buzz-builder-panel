@@ -25,7 +25,7 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
-import { motion } from "framer-motion";
+
 import {
   Ticket,
   Search,
@@ -327,56 +327,37 @@ const AdminSupport = () => {
 
         {/* Stats */}
         <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-          <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            className="p-4 rounded-xl bg-card border"
-          >
+          <div className="p-4 rounded-xl bg-card border">
             <div className="flex items-center gap-2 mb-2">
-              <div className="w-3 h-3 rounded-full bg-blue-500" />
+              <div className="w-3 h-3 rounded-full bg-primary" />
               <span className="text-sm text-muted-foreground">Open</span>
             </div>
             <p className="text-2xl font-bold">{ticketStats.open}</p>
-          </motion.div>
+          </div>
 
-          <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ delay: 0.1 }}
-            className="p-4 rounded-xl bg-card border"
-          >
+          <div className="p-4 rounded-xl bg-card border">
             <div className="flex items-center gap-2 mb-2">
-              <div className="w-3 h-3 rounded-full bg-yellow-500" />
+              <div className="w-3 h-3 rounded-full bg-warning" />
               <span className="text-sm text-muted-foreground">In Progress</span>
             </div>
             <p className="text-2xl font-bold">{ticketStats.inProgress}</p>
-          </motion.div>
+          </div>
 
-          <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ delay: 0.2 }}
-            className="p-4 rounded-xl bg-card border"
-          >
+          <div className="p-4 rounded-xl bg-card border">
             <div className="flex items-center gap-2 mb-2">
-              <div className="w-3 h-3 rounded-full bg-orange-500" />
+              <div className="w-3 h-3 rounded-full bg-destructive" />
               <span className="text-sm text-muted-foreground">Waiting</span>
             </div>
             <p className="text-2xl font-bold">{ticketStats.waiting}</p>
-          </motion.div>
+          </div>
 
-          <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ delay: 0.3 }}
-            className="p-4 rounded-xl bg-card border"
-          >
+          <div className="p-4 rounded-xl bg-card border">
             <div className="flex items-center gap-2 mb-2">
-              <div className="w-3 h-3 rounded-full bg-green-500" />
+              <div className="w-3 h-3 rounded-full bg-success" />
               <span className="text-sm text-muted-foreground">Resolved</span>
             </div>
             <p className="text-2xl font-bold">{ticketStats.resolved}</p>
-          </motion.div>
+          </div>
         </div>
 
         {/* Filters */}
@@ -407,11 +388,7 @@ const AdminSupport = () => {
         </div>
 
         {/* Tickets Table */}
-        <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-          className="rounded-xl bg-card border overflow-hidden"
-        >
+        <div className="rounded-xl bg-card border overflow-hidden">
           {isLoading ? (
             <div className="flex justify-center py-12">
               <Loader2 className="w-8 h-8 animate-spin" />
@@ -492,7 +469,7 @@ const AdminSupport = () => {
               </TableBody>
             </Table>
           )}
-        </motion.div>
+        </div>
 
         {/* Ticket Management Dialog */}
         <TicketManageDialog

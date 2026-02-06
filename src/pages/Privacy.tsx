@@ -1,6 +1,5 @@
 import { Link } from "react-router-dom";
 import Navbar from "@/components/layout/Navbar";
-import { motion } from "framer-motion";
 import { BRAND_NAME } from "@/lib/brand";
 import { Shield } from "lucide-react";
 
@@ -11,11 +10,7 @@ const Privacy = () => {
 
       <section className="pt-32 pb-20">
         <div className="container mx-auto px-4">
-          <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            className="max-w-4xl mx-auto"
-          >
+          <div className="max-w-4xl mx-auto">
             <div className="flex items-center gap-3 mb-6">
               <div className="w-12 h-12 rounded-xl bg-primary/10 flex items-center justify-center">
                 <Shield className="w-6 h-6 text-primary" />
@@ -106,7 +101,7 @@ const Privacy = () => {
                 </section>
               </div>
             </div>
-          </motion.div>
+          </div>
         </div>
       </section>
 

@@ -12,7 +12,7 @@ import {
   CardHeader,
   CardTitle,
 } from "@/components/ui/card";
-import { motion } from "framer-motion";
+
 import {
   User,
   Mail,
@@ -167,11 +167,7 @@ const Settings = () => {
         </div>
 
         {/* Profile Settings */}
-        <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-        >
-          <Card>
+        <Card>
             <CardHeader className="px-4 sm:px-6">
               <CardTitle className="flex items-center gap-2 text-base sm:text-lg">
                 <User className="w-4 h-4 sm:w-5 sm:h-5" />
@@ -218,18 +214,12 @@ const Settings = () => {
               </Button>
             </CardContent>
           </Card>
-        </motion.div>
 
         {/* Speed Templates Section */}
         <SpeedTemplatesSection />
 
         {/* API Access */}
-        <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ delay: 0.1 }}
-        >
-          <Card>
+        <Card>
             <CardHeader className="px-4 sm:px-6">
               <CardTitle className="flex items-center gap-2 text-base sm:text-lg">
                 <Key className="w-4 h-4 sm:w-5 sm:h-5" />
@@ -281,15 +271,9 @@ const Settings = () => {
               </div>
             </CardContent>
           </Card>
-        </motion.div>
 
         {/* Password */}
-        <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ delay: 0.2 }}
-        >
-          <Card>
+        <Card>
             <CardHeader className="px-4 sm:px-6">
               <CardTitle className="flex items-center gap-2 text-base sm:text-lg">
                 <Lock className="w-4 h-4 sm:w-5 sm:h-5" />
@@ -351,15 +335,9 @@ const Settings = () => {
               </Button>
             </CardContent>
           </Card>
-        </motion.div>
 
         {/* Notifications */}
-        <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ delay: 0.3 }}
-        >
-          <Card>
+        <Card>
             <CardHeader className="px-4 sm:px-6">
               <CardTitle className="flex items-center gap-2 text-base sm:text-lg">
                 <Bell className="w-4 h-4 sm:w-5 sm:h-5" />
@@ -433,7 +411,6 @@ const Settings = () => {
               </div>
             </CardContent>
           </Card>
-        </motion.div>
       </div>
     </DashboardLayout>
   );
