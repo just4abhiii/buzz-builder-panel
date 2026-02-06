@@ -19,15 +19,8 @@ import {
 } from "@/components/ui/select";
 import { Loader2, Save } from "lucide-react";
 import { EmailTemplate, CreateTemplateInput } from "@/hooks/useEmailTemplates";
-
-const ICONS = ["🚀", "🔧", "⭐", "📢", "🎁", "🔐", "💎", "🔥", "✨", "📧", "🎉", "💰"];
-
-const EMAIL_TYPES = [
-  { value: "announcement", label: "🚀 Announcement" },
-  { value: "maintenance", label: "🔧 Maintenance" },
-  { value: "service_launch", label: "⭐ Service Launch" },
-  { value: "general", label: "📢 General" },
-];
+import { useEmailTypes } from "@/hooks/useEmailTypes";
+import IconPicker from "./IconPicker";
 
 interface EmailTemplateDialogProps {
   open: boolean;
@@ -44,6 +37,9 @@ const EmailTemplateDialog = ({
   onSave,
   isLoading,
 }: EmailTemplateDialogProps) => {
+  // Fetch email types from database
+  const { data: emailTypes = [] } = useEmailTypes();
+  
   const [form, setForm] = useState<CreateTemplateInput>({
     name: "",
     icon: "📧",
@@ -106,33 +102,22 @@ const EmailTemplateDialog = ({
 
         <form onSubmit={handleSubmit} className="space-y-4">
           {/* Name and Icon */}
-          <div className="grid grid-cols-3 gap-3">
-            <div className="col-span-2 space-y-2">
-              <Label>Template Name</Label>
-              <Input
-                placeholder="e.g., New Feature"
-                value={form.name}
-                onChange={(e) => setForm((f) => ({ ...f, name: e.target.value }))}
-              />
-            </div>
-            <div className="space-y-2">
-              <Label>Icon</Label>
-              <Select
-                value={form.icon}
-                onValueChange={(value) => setForm((f) => ({ ...f, icon: value }))}
-              >
-                <SelectTrigger>
-                  <SelectValue />
-                </SelectTrigger>
-                <SelectContent>
-                  {ICONS.map((icon) => (
-                    <SelectItem key={icon} value={icon}>
-                      <span className="text-lg">{icon}</span>
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
-            </div>
+          <div className="space-y-2">
+            <Label>Template Name</Label>
+            <Input
+              placeholder="e.g., New Feature"
+              value={form.name}
+              onChange={(e) => setForm((f) => ({ ...f, name: e.target.value }))}
+            />
+          </div>
+          
+          {/* Icon Picker */}
+          <div className="space-y-2">
+            <Label>Icon</Label>
+            <IconPicker
+              value={form.icon}
+              onChange={(icon) => setForm((f) => ({ ...f, icon }))}
+            />
           </div>
 
           {/* Email Type */}
@@ -146,9 +131,12 @@ const EmailTemplateDialog = ({
                 <SelectValue />
               </SelectTrigger>
               <SelectContent>
-                {EMAIL_TYPES.map((type) => (
+                {emailTypes.map((type) => (
                   <SelectItem key={type.value} value={type.value}>
-                    {type.label}
+                    <span className="flex items-center gap-2">
+                      <span>{type.icon}</span>
+                      <span>{type.name}</span>
+                    </span>
                   </SelectItem>
                 ))}
               </SelectContent>

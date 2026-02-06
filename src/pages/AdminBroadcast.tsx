@@ -54,9 +54,9 @@ import {
 } from "lucide-react";
 import { format } from "date-fns";
 import EmailTemplateManager from "@/components/admin/EmailTemplateManager";
+import EmailTypeManager from "@/components/admin/EmailTypeManager";
 import { useEmailTemplates, EmailTemplate } from "@/hooks/useEmailTemplates";
-
-type EmailType = "announcement" | "maintenance" | "service_launch" | "general";
+import { useEmailTypes, EmailType as EmailTypeData } from "@/hooks/useEmailTypes";
 
 interface MediaItem {
   url: string;
@@ -68,19 +68,17 @@ interface BroadcastForm {
   subject: string;
   heading: string;
   content: string;
-  emailType: EmailType;
+  emailType: string;
   ctaText: string;
   ctaUrl: string;
   hasCta: boolean;
   media: MediaItem[];
 }
 
-const EMAIL_TYPES = [
-  { value: "announcement", label: "🚀 New Feature", icon: Rocket, color: "bg-blue-500" },
-  { value: "maintenance", label: "🔧 Maintenance", icon: Wrench, color: "bg-amber-500" },
-  { value: "service_launch", label: "⭐ New Service", icon: Star, color: "bg-purple-500" },
-  { value: "general", label: "📢 General Update", icon: Megaphone, color: "bg-green-500" },
-] as const;
+// Fallback email types for loading state
+const FALLBACK_EMAIL_TYPES = [
+  { value: "general", name: "General Update", icon: "📢", color: "bg-green-500" },
+];
 
 interface BroadcastRecord {
   id: string;
@@ -100,6 +98,10 @@ const AdminBroadcast = () => {
   const fileInputRef = useRef<HTMLInputElement>(null);
   const [uploading, setUploading] = useState(false);
   const [selectedTemplateId, setSelectedTemplateId] = useState<string>("");
+  
+  // Fetch email types from database
+  const { data: emailTypes = FALLBACK_EMAIL_TYPES } = useEmailTypes();
+  
   const [form, setForm] = useState<BroadcastForm>({
     subject: "",
     heading: "",
@@ -128,7 +130,7 @@ const AdminBroadcast = () => {
         subject: template.subject,
         heading: template.heading,
         content: template.content,
-        emailType: template.email_type as EmailType,
+        emailType: template.email_type,
         ctaText: template.cta_text || "",
         ctaUrl: template.cta_url || "",
         hasCta: !!(template.cta_text && template.cta_url),
@@ -312,7 +314,8 @@ const AdminBroadcast = () => {
   });
 
   const getEmailTypeConfig = (type: string) => {
-    return EMAIL_TYPES.find((t) => t.value === type) || EMAIL_TYPES[3];
+    const found = emailTypes.find((t) => t.value === type);
+    return found || { value: "general", name: "General", icon: "📢", color: "bg-green-500" };
   };
 
   const isFormValid = form.subject.trim() && form.heading.trim() && form.content.trim();
@@ -386,7 +389,7 @@ const AdminBroadcast = () => {
                 <Label>Email Type</Label>
                 <Select
                   value={form.emailType}
-                  onValueChange={(value: EmailType) =>
+                  onValueChange={(value) =>
                     setForm((f) => ({ ...f, emailType: value }))
                   }
                 >
@@ -394,9 +397,12 @@ const AdminBroadcast = () => {
                     <SelectValue />
                   </SelectTrigger>
                   <SelectContent>
-                    {EMAIL_TYPES.map((type) => (
+                    {emailTypes.map((type) => (
                       <SelectItem key={type.value} value={type.value}>
-                        {type.label}
+                        <span className="flex items-center gap-2">
+                          <span>{type.icon}</span>
+                          <span>{type.name}</span>
+                        </span>
                       </SelectItem>
                     ))}
                   </SelectContent>
@@ -633,7 +639,7 @@ You can use emojis and multiple paragraphs!"
                       >
                         <div className="flex items-start gap-3">
                           <div className={`p-2 rounded-lg ${config.color}/10 group-hover:scale-110 transition-transform`}>
-                            <config.icon className={`h-4 w-4 ${config.color.replace('bg-', 'text-')}`} />
+                            <span className="text-lg">{config.icon}</span>
                           </div>
                           <div className="flex-1 min-w-0">
                             <p className="font-medium text-sm truncate group-hover:text-primary transition-colors">
@@ -659,6 +665,9 @@ You can use emojis and multiple paragraphs!"
 
         {/* Template Manager Section */}
         <EmailTemplateManager />
+        
+        {/* Email Type Manager Section */}
+        <EmailTypeManager />
       </div>
 
       {/* Preview Dialog */}
@@ -686,7 +695,7 @@ You can use emojis and multiple paragraphs!"
               <div className="bg-card rounded-2xl p-8 shadow-sm border">
                 <div className="text-center mb-6">
                   <span className="text-4xl">
-                    {getEmailTypeConfig(form.emailType).label.split(" ")[0]}
+                    {getEmailTypeConfig(form.emailType).icon}
                   </span>
                 </div>
                 <h2 className="text-2xl font-bold text-center text-foreground mb-6">
@@ -785,7 +794,7 @@ You can use emojis and multiple paragraphs!"
               {selectedBroadcast && (
                 <>
                   <span className="text-xl">
-                    {getEmailTypeConfig(selectedBroadcast.email_type).label.split(" ")[0]}
+                    {getEmailTypeConfig(selectedBroadcast.email_type).icon}
                   </span>
                   Broadcast Details
                 </>
@@ -805,7 +814,7 @@ You can use emojis and multiple paragraphs!"
                   Sent to {selectedBroadcast.total_sent} users
                 </Badge>
                 <Badge variant="outline" className="gap-1.5 px-3 py-1.5">
-                  {getEmailTypeConfig(selectedBroadcast.email_type).label}
+                  {getEmailTypeConfig(selectedBroadcast.email_type).icon} {getEmailTypeConfig(selectedBroadcast.email_type).name}
                 </Badge>
               </div>
 
@@ -825,7 +834,7 @@ You can use emojis and multiple paragraphs!"
                   <div className="bg-card rounded-2xl p-8 shadow-sm border">
                     <div className="text-center mb-6">
                       <span className="text-4xl">
-                        {getEmailTypeConfig(selectedBroadcast.email_type).label.split(" ")[0]}
+                        {getEmailTypeConfig(selectedBroadcast.email_type).icon}
                       </span>
                     </div>
                     <h2 className="text-2xl font-bold text-center text-foreground mb-6">
@@ -872,7 +881,7 @@ You can use emojis and multiple paragraphs!"
                   </div>
                   <div className="flex justify-between py-2 border-b">
                     <span className="text-muted-foreground">Email Type</span>
-                    <span className="font-medium">{getEmailTypeConfig(selectedBroadcast.email_type).label}</span>
+                    <span className="font-medium">{getEmailTypeConfig(selectedBroadcast.email_type).icon} {getEmailTypeConfig(selectedBroadcast.email_type).name}</span>
                   </div>
                   <div className="flex justify-between py-2 border-b">
                     <span className="text-muted-foreground">Recipients</span>
