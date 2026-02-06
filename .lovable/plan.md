@@ -1,70 +1,58 @@
 
-# Icon Picker Mein Custom Icon Add Feature
 
-## Samajh
-Aapko chahiye ki Icon Picker mein predefined emojis ke saath **apna custom emoji/icon bhi type kar sakein**. Abhi sirf categories mein se choose kar sakte ho, khud se add nahi kar sakte.
+# Admin Withdrawals Feature Removal Plan
 
----
-
-## Solution
-
-Icon Picker mein ek **"Custom"** tab add karunga jisme:
-1. **Text Input** - Admin apna emoji type kar sake
-2. **Recent Custom Icons** - Jo custom icons pehle use kiye, wo bhi dikhenge
-3. **Live Preview** - Type karte waqt instantly preview
+## Summary
+Admin Withdrawals page aur related files hatane hain kyuki users wallet balance se paisa withdraw nahi kar sakte.
 
 ---
 
-## UI Design
+## What Will Be Removed
 
-```text
-┌─────────────────────────────────────────────────┐
-│ 📧 General | 🎉 Celebrate | ... | ✏️ Custom    │
-├─────────────────────────────────────────────────┤
-│                                                 │
-│  ┌─────────────────────────────────────────┐   │
-│  │ Enter custom emoji...            🎨     │   │
-│  └─────────────────────────────────────────┘   │
-│                                                 │
-│  Preview: [ 🔮 ]                               │
-│                                                 │
-│  💡 Tip: Windows: Win+. | Mac: Ctrl+Cmd+Space  │
-│                                                 │
-└─────────────────────────────────────────────────┘
-│ Selected: 🔮                                    │
-└─────────────────────────────────────────────────┘
-```
+| File | Type | Reason |
+|------|------|--------|
+| `src/pages/AdminWithdrawals.tsx` | Delete | Admin page |
+| `src/components/wallet/WithdrawDialog.tsx` | Delete | User withdrawal dialog |
+| `src/hooks/useWalletWithdrawal.ts` | Delete | Related hooks |
 
 ---
 
-## Technical Changes
+## What Will Be Updated
 
-### File: `src/components/admin/IconPicker.tsx`
-
-**Changes:**
-1. **Add "custom" tab** in ICON_CATEGORIES structure
-2. **Input field** for typing custom emoji
-3. **Emoji keyboard hint** (Windows: Win+. | Mac: Ctrl+Cmd+Space)
-4. **Live preview** as user types
-5. **Apply button** to select custom icon
-
-**Code Structure:**
-```text
-- useState for customInput
-- New TabsTrigger for "✏️ Custom"
-- New TabsContent with:
-  - Input field
-  - Live preview
-  - Apply button
-  - Keyboard shortcut hint
-```
+| File | Change |
+|------|--------|
+| `src/App.tsx` | AdminWithdrawals import aur `/admin/withdrawals` route remove |
+| `src/components/layout/DashboardSidebar.tsx` | Admin menu se "Withdrawals" link remove |
+| `src/pages/Wallet.tsx` | WithdrawDialog import remove (unused) |
 
 ---
 
 ## Result
 
-Admin ab:
-- Predefined categories se icon choose kar sakta hai (like before)
-- **Custom tab** mein apna emoji type kar sakta hai
-- Emoji keyboard shortcut hint dikhega for easy input
-- Live preview dekhega type karte waqt
+- Admin sidebar se "Withdrawals" option gayab ho jayega
+- `/admin/withdrawals` URL ab 404 dega
+- Codebase cleaner aur smaller ho jayega
+- Users ke liye koi change nahi (wo pehle bhi withdraw nahi kar sakte the)
+
+---
+
+## Note
+
+**Affiliate Payouts** alag system hai - wo safe hai aur untouched rahega. Affiliate users apne earnings ka payout request kar sakte hain (jo `/affiliates` page pe hai).
+
+---
+
+## Technical Details
+
+```text
+Files to Delete (3):
+├── src/pages/AdminWithdrawals.tsx (364 lines)
+├── src/components/wallet/WithdrawDialog.tsx (347 lines)  
+└── src/hooks/useWalletWithdrawal.ts (165 lines)
+
+Files to Update (3):
+├── src/App.tsx (2 lines remove)
+├── src/components/layout/DashboardSidebar.tsx (1 line remove)
+└── src/pages/Wallet.tsx (1 import remove)
+```
+
