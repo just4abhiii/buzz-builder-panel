@@ -48,6 +48,7 @@ import AdminAffiliates from "./pages/AdminAffiliates";
 import AdminWithdrawals from "./pages/AdminWithdrawals";
 import AdminContent from "./pages/AdminContent";
 import AdminComboServices from "./pages/AdminComboServices";
+import AdminBroadcast from "./pages/AdminBroadcast";
 
 // User pages
 import ComboOrder from "./pages/ComboOrder";
@@ -118,6 +119,7 @@ const App = () => (
                 <Route path="/admin/affiliates" element={<ProtectedRoute><AdminRoute><AdminAffiliates /></AdminRoute></ProtectedRoute>} />
                 <Route path="/admin/withdrawals" element={<ProtectedRoute><AdminRoute><AdminWithdrawals /></AdminRoute></ProtectedRoute>} />
                 <Route path="/admin/content" element={<ProtectedRoute><AdminRoute><AdminContent /></AdminRoute></ProtectedRoute>} />
+                <Route path="/admin/broadcast" element={<ProtectedRoute><AdminRoute><AdminBroadcast /></AdminRoute></ProtectedRoute>} />
                 
                 <Route path="*" element={<NotFound />} />
               </Routes>

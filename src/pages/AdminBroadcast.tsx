@@ -1,0 +1,478 @@
+import { useState } from "react";
+import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
+import { supabase } from "@/integrations/supabase/client";
+import DashboardLayout from "@/components/layout/DashboardLayout";
+import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Textarea } from "@/components/ui/textarea";
+import { Label } from "@/components/ui/label";
+import { Checkbox } from "@/components/ui/checkbox";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
+import {
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+  DialogDescription,
+} from "@/components/ui/dialog";
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from "@/components/ui/alert-dialog";
+import { Badge } from "@/components/ui/badge";
+import { toast } from "@/components/ui/use-toast";
+import {
+  Mail,
+  Send,
+  Eye,
+  Rocket,
+  Wrench,
+  Star,
+  Megaphone,
+  Clock,
+  Users,
+  CheckCircle2,
+  Loader2,
+} from "lucide-react";
+import { format } from "date-fns";
+
+type EmailType = "announcement" | "maintenance" | "service_launch" | "general";
+
+interface BroadcastForm {
+  subject: string;
+  heading: string;
+  content: string;
+  emailType: EmailType;
+  ctaText: string;
+  ctaUrl: string;
+  hasCta: boolean;
+}
+
+const EMAIL_TYPES = [
+  { value: "announcement", label: "🚀 New Feature", icon: Rocket, color: "bg-blue-500" },
+  { value: "maintenance", label: "🔧 Maintenance", icon: Wrench, color: "bg-amber-500" },
+  { value: "service_launch", label: "⭐ New Service", icon: Star, color: "bg-purple-500" },
+  { value: "general", label: "📢 General Update", icon: Megaphone, color: "bg-green-500" },
+] as const;
+
+const AdminBroadcast = () => {
+  const queryClient = useQueryClient();
+  const [form, setForm] = useState<BroadcastForm>({
+    subject: "",
+    heading: "",
+    content: "",
+    emailType: "general",
+    ctaText: "",
+    ctaUrl: "",
+    hasCta: false,
+  });
+  const [previewOpen, setPreviewOpen] = useState(false);
+  const [confirmOpen, setConfirmOpen] = useState(false);
+
+  // Fetch broadcast history
+  const { data: broadcasts, isLoading: loadingHistory } = useQuery({
+    queryKey: ["broadcast-history"],
+    queryFn: async () => {
+      const { data, error } = await supabase
+        .from("broadcast_emails")
+        .select("*")
+        .order("sent_at", { ascending: false })
+        .limit(10);
+
+      if (error) throw error;
+      return data;
+    },
+  });
+
+  // Fetch user count
+  const { data: userCount } = useQuery({
+    queryKey: ["user-count"],
+    queryFn: async () => {
+      const { count, error } = await supabase
+        .from("profiles")
+        .select("*", { count: "exact", head: true })
+        .not("email", "is", null);
+
+      if (error) throw error;
+      return count || 0;
+    },
+  });
+
+  // Send broadcast mutation
+  const sendBroadcast = useMutation({
+    mutationFn: async () => {
+      const { data, error } = await supabase.functions.invoke("send-broadcast-email", {
+        body: {
+          subject: form.subject,
+          heading: form.heading,
+          content: form.content,
+          emailType: form.emailType,
+          ctaText: form.hasCta ? form.ctaText : undefined,
+          ctaUrl: form.hasCta ? form.ctaUrl : undefined,
+        },
+      });
+
+      if (error) throw error;
+      return data;
+    },
+    onSuccess: (data) => {
+      toast({
+        title: "Broadcast Started! 🚀",
+        description: `Sending emails to ${data?.totalUsers || userCount} users in background.`,
+      });
+      // Reset form
+      setForm({
+        subject: "",
+        heading: "",
+        content: "",
+        emailType: "general",
+        ctaText: "",
+        ctaUrl: "",
+        hasCta: false,
+      });
+      setConfirmOpen(false);
+      // Refresh history after a delay
+      setTimeout(() => {
+        queryClient.invalidateQueries({ queryKey: ["broadcast-history"] });
+      }, 3000);
+    },
+    onError: (error: any) => {
+      toast({
+        title: "Failed to send broadcast",
+        description: error.message,
+        variant: "destructive",
+      });
+    },
+  });
+
+  const getEmailTypeConfig = (type: string) => {
+    return EMAIL_TYPES.find((t) => t.value === type) || EMAIL_TYPES[3];
+  };
+
+  const isFormValid = form.subject.trim() && form.heading.trim() && form.content.trim();
+
+  return (
+    <DashboardLayout>
+      <div className="space-y-6">
+        {/* Header */}
+        <div className="flex items-center gap-3">
+          <div className="p-3 rounded-xl bg-primary/10">
+            <Mail className="h-6 w-6 text-primary" />
+          </div>
+          <div>
+            <h1 className="text-2xl font-bold">Email Broadcast</h1>
+            <p className="text-muted-foreground">Send announcements to all users</p>
+          </div>
+          {userCount !== undefined && (
+            <Badge variant="secondary" className="ml-auto gap-1">
+              <Users className="h-3.5 w-3.5" />
+              {userCount} users
+            </Badge>
+          )}
+        </div>
+
+        <div className="grid gap-6 lg:grid-cols-3">
+          {/* Composer Card */}
+          <Card className="lg:col-span-2">
+            <CardHeader>
+              <CardTitle className="flex items-center gap-2">
+                <Send className="h-5 w-5" />
+                Compose Email
+              </CardTitle>
+              <CardDescription>
+                Create a professional branded email to send to all users
+              </CardDescription>
+            </CardHeader>
+            <CardContent className="space-y-5">
+              {/* Email Type */}
+              <div className="space-y-2">
+                <Label>Email Type</Label>
+                <Select
+                  value={form.emailType}
+                  onValueChange={(value: EmailType) =>
+                    setForm((f) => ({ ...f, emailType: value }))
+                  }
+                >
+                  <SelectTrigger>
+                    <SelectValue />
+                  </SelectTrigger>
+                  <SelectContent>
+                    {EMAIL_TYPES.map((type) => (
+                      <SelectItem key={type.value} value={type.value}>
+                        {type.label}
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+              </div>
+
+              {/* Subject Line */}
+              <div className="space-y-2">
+                <Label htmlFor="subject">Subject Line</Label>
+                <Input
+                  id="subject"
+                  placeholder="e.g., Exciting New Feature Launch! 🚀"
+                  value={form.subject}
+                  onChange={(e) => setForm((f) => ({ ...f, subject: e.target.value }))}
+                />
+                <p className="text-xs text-muted-foreground">
+                  This appears in the inbox preview
+                </p>
+              </div>
+
+              {/* Heading */}
+              <div className="space-y-2">
+                <Label htmlFor="heading">Email Heading</Label>
+                <Input
+                  id="heading"
+                  placeholder="e.g., Introducing Quick Drip Feed!"
+                  value={form.heading}
+                  onChange={(e) => setForm((f) => ({ ...f, heading: e.target.value }))}
+                />
+                <p className="text-xs text-muted-foreground">
+                  Main title displayed in the email body
+                </p>
+              </div>
+
+              {/* Content */}
+              <div className="space-y-2">
+                <Label htmlFor="content">Email Content</Label>
+                <Textarea
+                  id="content"
+                  placeholder="Write your message here...
+
+🎉 Feature 1: Description
+⚡ Feature 2: Description
+
+You can use emojis and multiple paragraphs!"
+                  className="min-h-[200px] resize-y"
+                  value={form.content}
+                  onChange={(e) => setForm((f) => ({ ...f, content: e.target.value }))}
+                />
+                <p className="text-xs text-muted-foreground">
+                  Supports emojis, line breaks, and paragraphs
+                </p>
+              </div>
+
+              {/* CTA Section */}
+              <div className="space-y-4 p-4 rounded-lg border bg-muted/30">
+                <div className="flex items-center gap-3">
+                  <Checkbox
+                    id="hasCta"
+                    checked={form.hasCta}
+                    onCheckedChange={(checked) =>
+                      setForm((f) => ({ ...f, hasCta: checked === true }))
+                    }
+                  />
+                  <Label htmlFor="hasCta" className="cursor-pointer">
+                    Add Call-to-Action Button
+                  </Label>
+                </div>
+
+                {form.hasCta && (
+                  <div className="grid gap-4 sm:grid-cols-2">
+                    <div className="space-y-2">
+                      <Label htmlFor="ctaText">Button Text</Label>
+                      <Input
+                        id="ctaText"
+                        placeholder="e.g., Learn More"
+                        value={form.ctaText}
+                        onChange={(e) => setForm((f) => ({ ...f, ctaText: e.target.value }))}
+                      />
+                    </div>
+                    <div className="space-y-2">
+                      <Label htmlFor="ctaUrl">Button URL</Label>
+                      <Input
+                        id="ctaUrl"
+                        placeholder="https://digitalfame.store/..."
+                        value={form.ctaUrl}
+                        onChange={(e) => setForm((f) => ({ ...f, ctaUrl: e.target.value }))}
+                      />
+                    </div>
+                  </div>
+                )}
+              </div>
+
+              {/* Actions */}
+              <div className="flex gap-3 pt-2">
+                <Button
+                  variant="outline"
+                  className="flex-1"
+                  onClick={() => setPreviewOpen(true)}
+                  disabled={!isFormValid}
+                >
+                  <Eye className="h-4 w-4 mr-2" />
+                  Preview
+                </Button>
+                <Button
+                  className="flex-1"
+                  onClick={() => setConfirmOpen(true)}
+                  disabled={!isFormValid || sendBroadcast.isPending}
+                >
+                  {sendBroadcast.isPending ? (
+                    <Loader2 className="h-4 w-4 mr-2 animate-spin" />
+                  ) : (
+                    <Send className="h-4 w-4 mr-2" />
+                  )}
+                  Send to All Users
+                </Button>
+              </div>
+            </CardContent>
+          </Card>
+
+          {/* History Card */}
+          <Card>
+            <CardHeader>
+              <CardTitle className="flex items-center gap-2">
+                <Clock className="h-5 w-5" />
+                Recent Broadcasts
+              </CardTitle>
+            </CardHeader>
+            <CardContent>
+              {loadingHistory ? (
+                <div className="flex justify-center py-8">
+                  <Loader2 className="h-6 w-6 animate-spin text-muted-foreground" />
+                </div>
+              ) : broadcasts?.length === 0 ? (
+                <div className="text-center py-8 text-muted-foreground">
+                  <Mail className="h-10 w-10 mx-auto mb-3 opacity-50" />
+                  <p className="text-sm">No broadcasts yet</p>
+                </div>
+              ) : (
+                <div className="space-y-3">
+                  {broadcasts?.map((broadcast) => {
+                    const config = getEmailTypeConfig(broadcast.email_type);
+                    return (
+                      <div
+                        key={broadcast.id}
+                        className="p-3 rounded-lg border bg-card hover:bg-muted/50 transition-colors"
+                      >
+                        <div className="flex items-start gap-3">
+                          <div className={`p-2 rounded-lg ${config.color}/10`}>
+                            <config.icon className={`h-4 w-4 ${config.color.replace('bg-', 'text-')}`} />
+                          </div>
+                          <div className="flex-1 min-w-0">
+                            <p className="font-medium text-sm truncate">
+                              {broadcast.subject}
+                            </p>
+                            <p className="text-xs text-muted-foreground mt-0.5">
+                              {format(new Date(broadcast.sent_at), "MMM d, yyyy 'at' h:mm a")}
+                            </p>
+                          </div>
+                          <Badge variant="secondary" className="shrink-0 gap-1">
+                            <CheckCircle2 className="h-3 w-3" />
+                            {broadcast.total_sent}
+                          </Badge>
+                        </div>
+                      </div>
+                    );
+                  })}
+                </div>
+              )}
+            </CardContent>
+          </Card>
+        </div>
+      </div>
+
+      {/* Preview Dialog */}
+      <Dialog open={previewOpen} onOpenChange={setPreviewOpen}>
+        <DialogContent className="max-w-2xl max-h-[85vh] overflow-y-auto">
+          <DialogHeader>
+            <DialogTitle>Email Preview</DialogTitle>
+            <DialogDescription>
+              This is how your email will appear to recipients
+            </DialogDescription>
+          </DialogHeader>
+          <div className="rounded-lg border bg-muted p-6">
+            {/* Simulated Email Preview */}
+            <div className="max-w-md mx-auto">
+              {/* Header */}
+              <div className="text-center py-4">
+                <div className="w-14 h-14 rounded-2xl bg-gradient-to-br from-primary to-primary/60 mx-auto" />
+                <p className="mt-3 text-xl font-bold gradient-text">
+                  Digital Fame
+                </p>
+              </div>
+              {/* Gradient Bar */}
+              <div className="h-1 rounded bg-gradient-to-r from-primary via-primary/60 to-accent mb-6" />
+              {/* Card */}
+              <div className="bg-card rounded-2xl p-8 shadow-sm border">
+                <div className="text-center mb-6">
+                  <span className="text-4xl">
+                    {getEmailTypeConfig(form.emailType).label.split(" ")[0]}
+                  </span>
+                </div>
+                <h2 className="text-2xl font-bold text-center text-foreground mb-6">
+                  {form.heading || "Email Heading"}
+                </h2>
+                <div className="space-y-4 text-muted-foreground">
+                  {(form.content || "Your email content will appear here...")
+                    .split("\n")
+                    .filter((p) => p.trim())
+                    .map((paragraph, i) => (
+                      <p key={i}>{paragraph}</p>
+                    ))}
+                </div>
+                {form.hasCta && form.ctaText && (
+                  <div className="text-center mt-8">
+                    <span className="inline-block px-8 py-3 rounded-xl bg-gradient-to-r from-primary via-purple-500 to-cyan-500 text-white font-semibold">
+                      {form.ctaText}
+                    </span>
+                  </div>
+                )}
+              </div>
+              {/* Footer */}
+              <div className="text-center mt-6 text-sm text-muted-foreground">
+                <p className="text-primary mb-2">Grow your digital presence ✨</p>
+                <p>Instagram • Twitter • Website</p>
+                <p className="mt-2">© 2026 Digital Fame</p>
+              </div>
+            </div>
+          </div>
+        </DialogContent>
+      </Dialog>
+
+      {/* Confirm Dialog */}
+      <AlertDialog open={confirmOpen} onOpenChange={setConfirmOpen}>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>Send Broadcast Email?</AlertDialogTitle>
+            <AlertDialogDescription>
+              This will send "{form.subject}" to all {userCount} registered users.
+              This action cannot be undone.
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel>Cancel</AlertDialogCancel>
+            <AlertDialogAction
+              onClick={() => sendBroadcast.mutate()}
+              disabled={sendBroadcast.isPending}
+            >
+              {sendBroadcast.isPending ? (
+                <Loader2 className="h-4 w-4 mr-2 animate-spin" />
+              ) : (
+                <Send className="h-4 w-4 mr-2" />
+              )}
+              Send to All
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
+    </DashboardLayout>
+  );
+};
+
+export default AdminBroadcast;
