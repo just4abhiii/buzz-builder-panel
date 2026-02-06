@@ -8,6 +8,7 @@ import { useAuth } from "@/contexts/AuthContext";
 import { BRAND_NAME } from "@/lib/brand";
 import logoIcon from "@/assets/logo-icon.png";
 import { z } from "zod";
+import { GoogleSignInButton } from "@/components/auth/GoogleSignInButton";
 
 const loginSchema = z.object({
   email: z.string().email("Please enter a valid email address"),
@@ -83,9 +84,22 @@ const Login = () => {
             />
           </Link>
 
-          <div className="text-center mb-8">
+          <div className="text-center mb-6">
             <h1 className="text-2xl font-bold text-foreground mb-2">Welcome Back</h1>
             <p className="text-muted-foreground">Sign in to your account</p>
+          </div>
+
+          {/* Google Sign In Button */}
+          <GoogleSignInButton />
+
+          {/* Divider */}
+          <div className="relative my-5">
+            <div className="absolute inset-0 flex items-center">
+              <div className="w-full border-t border-border"></div>
+            </div>
+            <div className="relative flex justify-center text-xs">
+              <span className="bg-card px-3 text-muted-foreground">or</span>
+            </div>
           </div>
 
           <form onSubmit={handleSubmit} className="space-y-4">
