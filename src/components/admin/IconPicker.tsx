@@ -1,5 +1,7 @@
 import { useState } from "react";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { Input } from "@/components/ui/input";
+import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 
 const ICON_CATEGORIES = {
@@ -36,6 +38,14 @@ interface IconPickerProps {
 
 const IconPicker = ({ value, onChange }: IconPickerProps) => {
   const [activeTab, setActiveTab] = useState("general");
+  const [customInput, setCustomInput] = useState("");
+
+  const handleApplyCustom = () => {
+    if (customInput.trim()) {
+      onChange(customInput.trim());
+      setCustomInput("");
+    }
+  };
 
   return (
     <div className="border rounded-xl p-3 bg-muted/30">
@@ -50,6 +60,12 @@ const IconPicker = ({ value, onChange }: IconPickerProps) => {
               {label}
             </TabsTrigger>
           ))}
+          <TabsTrigger
+            value="custom"
+            className="text-xs px-2 py-1 data-[state=active]:bg-primary data-[state=active]:text-primary-foreground"
+          >
+            ✏️ Custom
+          </TabsTrigger>
         </TabsList>
 
         {Object.entries(ICON_CATEGORIES).map(([key, { icons }]) => (
@@ -71,6 +87,46 @@ const IconPicker = ({ value, onChange }: IconPickerProps) => {
             </div>
           </TabsContent>
         ))}
+
+        {/* Custom Tab Content */}
+        <TabsContent value="custom" className="mt-0 space-y-4">
+          <div className="space-y-3">
+            <div className="flex gap-2">
+              <Input
+                value={customInput}
+                onChange={(e) => setCustomInput(e.target.value)}
+                placeholder="Type or paste emoji... 🎨"
+                className="text-xl"
+              />
+              <Button 
+                type="button"
+                onClick={handleApplyCustom}
+                disabled={!customInput.trim()}
+                size="sm"
+              >
+                Apply
+              </Button>
+            </div>
+
+            {/* Live Preview */}
+            {customInput && (
+              <div className="flex items-center gap-2 p-3 bg-background rounded-lg border">
+                <span className="text-sm text-muted-foreground">Preview:</span>
+                <span className="text-3xl">{customInput}</span>
+              </div>
+            )}
+
+            {/* Keyboard Hint */}
+            <div className="flex items-start gap-2 p-3 bg-primary/5 rounded-lg border border-primary/20">
+              <span className="text-lg">💡</span>
+              <div className="text-xs text-muted-foreground">
+                <p className="font-medium text-foreground mb-1">Emoji Keyboard Shortcut:</p>
+                <p>Windows: <kbd className="px-1.5 py-0.5 bg-muted rounded text-[10px] font-mono">Win + .</kbd></p>
+                <p>Mac: <kbd className="px-1.5 py-0.5 bg-muted rounded text-[10px] font-mono">Ctrl + Cmd + Space</kbd></p>
+              </div>
+            </div>
+          </div>
+        </TabsContent>
       </Tabs>
 
       <div className="mt-3 pt-3 border-t flex items-center gap-2">
