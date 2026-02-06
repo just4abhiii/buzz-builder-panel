@@ -97,6 +97,69 @@ export const useProcessPayout = () => {
   });
 };
 
+// Fetch referral settings for admin
+export const useReferralSettingsAdmin = () => {
+  return useQuery({
+    queryKey: ["referral-settings-admin"],
+    queryFn: async () => {
+      const { data, error } = await supabase
+        .from("referral_settings")
+        .select("*")
+        .eq("is_active", true)
+        .single();
+
+      if (error) throw error;
+      return data;
+    },
+  });
+};
+
+// Update referral settings
+export const useUpdateReferralSettings = () => {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: async ({
+      commissionRate,
+      minimumPayout,
+    }: {
+      commissionRate: number;
+      minimumPayout: number;
+    }) => {
+      // Get the active settings ID first
+      const { data: settings } = await supabase
+        .from("referral_settings")
+        .select("id")
+        .eq("is_active", true)
+        .single();
+
+      if (!settings) throw new Error("No active settings found");
+
+      const { data, error } = await supabase
+        .from("referral_settings")
+        .update({
+          commission_rate: commissionRate,
+          minimum_payout: minimumPayout,
+          updated_at: new Date().toISOString(),
+        })
+        .eq("id", settings.id)
+        .select()
+        .single();
+
+      if (error) throw error;
+      return data;
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["referral-settings-admin"] });
+      queryClient.invalidateQueries({ queryKey: ["affiliate-stats"] });
+      toast.success("Settings updated successfully!");
+    },
+    onError: (error) => {
+      toast.error(`Failed to update settings: ${error.message}`);
+    },
+  });
+};
+
 // Stats for admin dashboard
 export const useAffiliateAdminStats = () => {
   return useQuery({

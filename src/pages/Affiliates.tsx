@@ -66,7 +66,10 @@ const Affiliates = () => {
 
         {/* FAQ and Notes */}
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-          <AffiliateFAQ />
+          <AffiliateFAQ 
+            commissionRate={stats?.commissionRate} 
+            minimumPayout={stats?.minimumPayout} 
+          />
           <ImportantNotes />
         </div>
       </div>

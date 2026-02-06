@@ -13,6 +13,7 @@ import { format } from "date-fns";
 import { useAdminPayouts, useProcessPayout } from "@/hooks/useAdminAffiliates";
 import { Skeleton } from "@/components/ui/skeleton";
 import { toast } from "sonner";
+import AffiliateSettingsCard from "@/components/admin/AffiliateSettingsCard";
 
 const AdminAffiliates = () => {
   const [searchTerm, setSearchTerm] = useState("");
@@ -105,12 +106,15 @@ const AdminAffiliates = () => {
         {/* Header */}
         <div>
           <h1 className="text-xl sm:text-2xl md:text-3xl font-display font-bold text-foreground">
-            Affiliate Payouts
+            Affiliate Management
           </h1>
           <p className="text-sm text-muted-foreground mt-1">
-            Manage affiliate payout requests
+            Configure settings and manage payout requests
           </p>
         </div>
+
+        {/* Settings Card */}
+        <AffiliateSettingsCard />
 
         {/* Stats Cards */}
         <div className="grid grid-cols-2 lg:grid-cols-4 gap-2 sm:gap-4">
