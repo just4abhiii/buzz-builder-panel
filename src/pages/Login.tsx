@@ -3,11 +3,10 @@ import { Link, useNavigate, useLocation } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { Mail, Lock, Eye, EyeOff, Loader2 } from "lucide-react";
+import { Mail, Lock, Eye, EyeOff } from "lucide-react";
 import { useAuth } from "@/contexts/AuthContext";
 import { BRAND_NAME } from "@/lib/brand";
 import logoIcon from "@/assets/logo-icon.png";
-import { supabase } from "@/integrations/supabase/client";
 import { z } from "zod";
 
 const loginSchema = z.object({
@@ -19,7 +18,6 @@ const Login = () => {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
-  const [isLoading, setIsLoading] = useState(false);
   const [errors, setErrors] = useState<{ email?: string; password?: string }>({});
   
   const { signIn, user, loading } = useAuth();
@@ -28,33 +26,13 @@ const Login = () => {
   
   const from = (location.state as { from?: { pathname: string } })?.from?.pathname || "/order";
 
-  // Check admin status and redirect appropriately
-  const checkAdminAndRedirect = async (userId: string) => {
-    try {
-      const { data: roles } = await supabase
-        .from("user_roles")
-        .select("role")
-        .eq("user_id", userId);
-      
-      const isAdmin = roles?.some(r => r.role === "admin");
-      
-      if (isAdmin) {
-        navigate("/admin", { replace: true });
-      } else {
-        navigate(from, { replace: true });
-      }
-    } catch {
-      navigate(from, { replace: true });
-    }
-  };
-
   useEffect(() => {
     if (!loading && user) {
-      checkAdminAndRedirect(user.id);
+      navigate(from, { replace: true });
     }
-  }, [user, loading]);
+  }, [user, loading, navigate, from]);
 
-  const handleSubmit = async (e: React.FormEvent) => {
+  const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     setErrors({});
 
@@ -69,15 +47,15 @@ const Login = () => {
       return;
     }
 
-    setIsLoading(true);
-    const { error } = await signIn(email, password);
-    
-    if (error) {
-      setIsLoading(false);
-      return;
-    }
-    // Don't setIsLoading(false) - let useEffect handle redirect when user state updates
-    // This prevents UI flicker and relies on AuthContext's session management
+    // Navigate immediately - optimistic UI
+    navigate(from, { replace: true });
+
+    // Fire signIn in background
+    signIn(email, password).then(({ error }) => {
+      if (error) {
+        navigate("/login", { replace: true });
+      }
+    });
   };
 
   if (loading) {
@@ -86,7 +64,7 @@ const Login = () => {
     if (!hasStoredSession) {
       return (
         <div className="min-h-screen flex items-center justify-center bg-background">
-          <Loader2 className="w-8 h-8 animate-spin text-primary" />
+          <div className="w-8 h-8 border-4 border-primary border-t-transparent rounded-full animate-spin" />
         </div>
       );
     }
@@ -122,7 +100,6 @@ const Login = () => {
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
                   className="pl-10"
-                  disabled={isLoading}
                   autoComplete="email"
                 />
               </div>
@@ -145,7 +122,6 @@ const Login = () => {
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
                   className="pl-10 pr-10"
-                  disabled={isLoading}
                   autoComplete="current-password"
                 />
                 <button
@@ -159,8 +135,8 @@ const Login = () => {
               {errors.password && <p className="text-xs text-destructive">{errors.password}</p>}
             </div>
 
-            <Button type="submit" className="w-full h-11 font-semibold" disabled={isLoading}>
-              {isLoading ? <Loader2 className="w-4 h-4 animate-spin" /> : "Sign In"}
+            <Button type="submit" className="w-full h-11 font-semibold">
+              Sign In
             </Button>
           </form>
 

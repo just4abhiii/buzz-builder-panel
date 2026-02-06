@@ -112,7 +112,6 @@ export const AuthProvider = ({ children }: AuthProviderProps) => {
         return { error, user: null };
       }
 
-      toast.success("Account created successfully! You can now sign in.");
       return { error: null, user: data.user };
     } catch (error) {
       const err = error as Error;
@@ -137,7 +136,6 @@ export const AuthProvider = ({ children }: AuthProviderProps) => {
         return { error };
       }
 
-      toast.success("Signed in successfully!");
       return { error: null };
     } catch (error) {
       const err = error as Error;
