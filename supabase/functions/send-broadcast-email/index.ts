@@ -84,51 +84,44 @@ async function sendBroadcastInBackground(
       })
     );
 
-    // Send emails in batches of 50
-    const BATCH_SIZE = 50;
+    // Send emails one by one with delay to respect Resend rate limit (2/sec)
     let successCount = 0;
     let failCount = 0;
 
-    for (let i = 0; i < emails.length; i += BATCH_SIZE) {
-      const batch = emails.slice(i, i + BATCH_SIZE);
+    for (let i = 0; i < emails.length; i++) {
+      const email = emails[i];
+      
+      try {
+        const response = await fetch("https://api.resend.com/emails", {
+          method: "POST",
+          headers: {
+            Authorization: `Bearer ${resendApiKey}`,
+            "Content-Type": "application/json",
+          },
+          body: JSON.stringify({
+            from: "Digital Fame <hello@digitalfame.store>",
+            to: [email],
+            subject: request.subject,
+            html,
+          }),
+        });
 
-      const batchPromises = batch.map(async (email) => {
-        try {
-          const response = await fetch("https://api.resend.com/emails", {
-            method: "POST",
-            headers: {
-              Authorization: `Bearer ${resendApiKey}`,
-              "Content-Type": "application/json",
-            },
-            body: JSON.stringify({
-              from: "Digital Fame <hello@digitalfame.store>",
-              to: [email],
-              subject: request.subject,
-              html,
-            }),
-          });
-
-          if (response.ok) {
-            successCount++;
-            return true;
-          } else {
-            const error = await response.json();
-            console.error(`Failed to send to ${email}:`, error);
-            failCount++;
-            return false;
-          }
-        } catch (error) {
-          console.error(`Error sending to ${email}:`, error);
+        if (response.ok) {
+          successCount++;
+          console.log(`✓ Sent to ${email} (${i + 1}/${emails.length})`);
+        } else {
+          const error = await response.json();
+          console.error(`Failed to send to ${email}:`, error);
           failCount++;
-          return false;
         }
-      });
+      } catch (error) {
+        console.error(`Error sending to ${email}:`, error);
+        failCount++;
+      }
 
-      await Promise.all(batchPromises);
-
-      // Small delay between batches to avoid rate limiting
-      if (i + BATCH_SIZE < emails.length) {
-        await new Promise((resolve) => setTimeout(resolve, 500));
+      // Wait 600ms between each email to stay under 2/sec rate limit
+      if (i < emails.length - 1) {
+        await new Promise((resolve) => setTimeout(resolve, 600));
       }
     }
 
