@@ -54,9 +54,7 @@ import {
   Plus,
 } from "lucide-react";
 import { format } from "date-fns";
-import EmailTemplateManager from "@/components/admin/EmailTemplateManager";
 import EmailTypeManager from "@/components/admin/EmailTypeManager";
-import { useEmailTemplates, EmailTemplate } from "@/hooks/useEmailTemplates";
 import { useEmailTypes, EmailType as EmailTypeData, CreateEmailTypeInput } from "@/hooks/useEmailTypes";
 import EmailTypeDialog from "@/components/admin/EmailTypeDialog";
 
@@ -99,7 +97,6 @@ const AdminBroadcast = () => {
   const queryClient = useQueryClient();
   const fileInputRef = useRef<HTMLInputElement>(null);
   const [uploading, setUploading] = useState(false);
-  const [selectedTemplateId, setSelectedTemplateId] = useState<string>("");
   const [addTypeDialogOpen, setAddTypeDialogOpen] = useState(false);
   
   // Fetch email types from database
@@ -143,28 +140,6 @@ const AdminBroadcast = () => {
       toast({ title: "Failed to create", description: error.message, variant: "destructive" });
     },
   });
-
-  // Fetch email templates
-  const { data: templates = [] } = useEmailTemplates();
-
-  // Apply template to form
-  const handleTemplateSelect = (templateId: string) => {
-    setSelectedTemplateId(templateId);
-    const template = templates.find((t) => t.id === templateId);
-    if (template) {
-      setForm((f) => ({
-        ...f,
-        subject: template.subject,
-        heading: template.heading,
-        content: template.content,
-        emailType: template.email_type,
-        ctaText: template.cta_text || "",
-        ctaUrl: template.cta_url || "",
-        hasCta: !!(template.cta_text && template.cta_url),
-      }));
-      toast({ title: `Template "${template.name}" applied!` });
-    }
-  };
 
   // Fetch broadcast history
   const { data: broadcasts, isLoading: loadingHistory } = useQuery({
@@ -380,36 +355,6 @@ const AdminBroadcast = () => {
               </CardDescription>
             </CardHeader>
             <CardContent className="space-y-5">
-              {/* Template Selector */}
-              {templates.length > 0 && (
-                <div className="space-y-2">
-                  <Label className="flex items-center gap-2">
-                    <FileText className="h-4 w-4" />
-                    Use Template
-                  </Label>
-                  <Select
-                    value={selectedTemplateId}
-                    onValueChange={handleTemplateSelect}
-                  >
-                    <SelectTrigger>
-                      <SelectValue placeholder="Select a template to auto-fill..." />
-                    </SelectTrigger>
-                    <SelectContent>
-                      {templates.map((template) => (
-                        <SelectItem key={template.id} value={template.id}>
-                          <span className="flex items-center gap-2">
-                            <span>{template.icon}</span>
-                            <span>{template.name}</span>
-                          </span>
-                        </SelectItem>
-                      ))}
-                    </SelectContent>
-                  </Select>
-                  <p className="text-xs text-muted-foreground">
-                    Select a template to auto-fill the form, then customize as needed
-                  </p>
-                </div>
-              )}
 
               {/* Email Type */}
               <div className="space-y-2">
@@ -710,8 +655,7 @@ You can use emojis and multiple paragraphs!"
           </Card>
         </div>
 
-        {/* Template Manager Section */}
-        <EmailTemplateManager />
+        {/* Email Type Manager Section */}
         
         {/* Email Type Manager Section */}
         <EmailTypeManager />
