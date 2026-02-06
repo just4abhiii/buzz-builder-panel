@@ -91,7 +91,7 @@ const handler = async (req: Request): Promise<Response> => {
         "Content-Type": "application/json",
       },
       body: JSON.stringify({
-        from: "Digital Fame <support@digitalfame.store>",
+        from: "Digital Fame <onboarding@resend.dev>",
         to: [email],
         subject: "Reset Your Password - Digital Fame",
         html,
