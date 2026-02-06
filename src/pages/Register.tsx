@@ -80,11 +80,15 @@ const Register = () => {
   };
 
   if (loading) {
-    return (
-      <div className="min-h-screen flex items-center justify-center bg-background">
-        <Loader2 className="w-8 h-8 animate-spin text-primary" />
-      </div>
-    );
+    // Check if we have a session in localStorage for instant render
+    const hasStoredSession = localStorage.getItem('sb-ktqocmffxzgkpdgckbfc-auth-token');
+    if (!hasStoredSession) {
+      return (
+        <div className="min-h-screen flex items-center justify-center bg-background">
+          <Loader2 className="w-8 h-8 animate-spin text-primary" />
+        </div>
+      );
+    }
   }
 
   return (

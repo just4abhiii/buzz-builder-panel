@@ -3,7 +3,6 @@ import { Link, useNavigate } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { motion } from "framer-motion";
 import { Lock, Eye, EyeOff, Loader2, CheckCircle } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
@@ -76,11 +75,7 @@ const ResetPassword = () => {
   if (isSuccess) {
     return (
       <div className="min-h-screen flex items-center justify-center bg-background p-8">
-        <motion.div
-          initial={{ opacity: 0, scale: 0.95 }}
-          animate={{ opacity: 1, scale: 1 }}
-          className="w-full max-w-md text-center"
-        >
+        <div className="w-full max-w-md text-center">
           <div className="w-16 h-16 rounded-full bg-success/10 flex items-center justify-center mx-auto mb-6">
             <CheckCircle className="w-8 h-8 text-success" />
           </div>
@@ -91,18 +86,14 @@ const ResetPassword = () => {
             Redirecting you to the dashboard...
           </p>
           <Loader2 className="w-6 h-6 animate-spin mx-auto text-primary" />
-        </motion.div>
+        </div>
       </div>
     );
   }
 
   return (
     <div className="min-h-screen flex items-center justify-center bg-background p-8">
-      <motion.div
-        initial={{ opacity: 0, y: 20 }}
-        animate={{ opacity: 1, y: 0 }}
-        className="w-full max-w-md"
-      >
+      <div className="w-full max-w-md">
         {/* Logo */}
         <Link to="/" className="flex items-center gap-2 mb-8 justify-center">
           <div className="w-10 h-10 rounded-xl overflow-hidden shadow-lg">
@@ -180,7 +171,7 @@ const ResetPassword = () => {
             )}
           </Button>
         </form>
-      </motion.div>
+      </div>
     </div>
   );
 };
