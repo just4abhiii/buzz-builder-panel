@@ -150,6 +150,22 @@ export const BroadcastEmail = ({
           {/* Footer */}
           <Section style={footer}>
             <Hr style={footerDivider} />
+
+            {/* Quick Links Row - Small Buttons */}
+            <Section style={quickLinksContainer}>
+              <Link href="https://digitalfame.store/order" style={quickLinkButton}>
+                Order Now
+              </Link>
+              <Link href="https://digitalfame.store/wallet" style={quickLinkButton}>
+                Add Funds
+              </Link>
+              <Link href="https://digitalfame.store/services" style={quickLinkButton}>
+                Services
+              </Link>
+              <Link href="https://digitalfame.store/register" style={quickLinkButton}>
+                Get Started
+              </Link>
+            </Section>
             
             <Text style={footerTagline}>
               Grow your digital presence ✨
@@ -344,6 +360,24 @@ const footer = {
 const footerDivider = {
   borderTop: '1px solid #e2e8f0',
   margin: '0 0 24px 0',
+}
+
+const quickLinksContainer = {
+  textAlign: 'center' as const,
+  marginBottom: '20px',
+}
+
+const quickLinkButton = {
+  display: 'inline-block',
+  backgroundColor: '#f1f5f9',
+  color: '#475569',
+  fontSize: '12px',
+  fontWeight: '500',
+  padding: '8px 14px',
+  borderRadius: '6px',
+  textDecoration: 'none',
+  margin: '0 4px 8px 4px',
+  border: '1px solid #e2e8f0',
 }
 
 const footerTagline = {
