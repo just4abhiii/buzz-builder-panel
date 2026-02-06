@@ -50,22 +50,38 @@ async function sendBroadcastInBackground(
       },
     });
 
-    // Fetch all user emails from profiles table
-    const { data: profiles, error: profilesError } = await supabase
-      .from("profiles")
-      .select("email")
-      .not("email", "is", null);
+    // Fetch ALL user emails using pagination (Supabase has 1000 row limit)
+    const emails: string[] = [];
+    const BATCH_SIZE = 1000;
+    let offset = 0;
+    let hasMore = true;
 
-    if (profilesError) {
-      console.error("Error fetching profiles:", profilesError);
-      return;
+    while (hasMore) {
+      const { data: profiles, error: profilesError } = await supabase
+        .from("profiles")
+        .select("email")
+        .not("email", "is", null)
+        .range(offset, offset + BATCH_SIZE - 1);
+
+      if (profilesError) {
+        console.error("Error fetching profiles:", profilesError);
+        return;
+      }
+
+      if (profiles && profiles.length > 0) {
+        const batchEmails = profiles
+          .map((p) => p.email)
+          .filter((email): email is string => !!email);
+        emails.push(...batchEmails);
+        offset += BATCH_SIZE;
+        hasMore = profiles.length === BATCH_SIZE;
+        console.log(`Fetched ${emails.length} emails so far...`);
+      } else {
+        hasMore = false;
+      }
     }
 
-    const emails = profiles
-      ?.map((p) => p.email)
-      .filter((email): email is string => !!email);
-
-    if (!emails || emails.length === 0) {
+    if (emails.length === 0) {
       console.log("No users to send emails to");
       return;
     }
