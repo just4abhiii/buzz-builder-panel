@@ -45,7 +45,7 @@ import AdminOrders from "./pages/AdminOrders";
 import AdminTransactions from "./pages/AdminTransactions";
 import AdminSupport from "./pages/AdminSupport";
 import AdminAffiliates from "./pages/AdminAffiliates";
-import AdminWithdrawals from "./pages/AdminWithdrawals";
+
 import AdminContent from "./pages/AdminContent";
 import AdminComboServices from "./pages/AdminComboServices";
 import AdminBroadcast from "./pages/AdminBroadcast";
@@ -117,7 +117,7 @@ const App = () => (
                 <Route path="/admin/transactions" element={<ProtectedRoute><AdminRoute><AdminTransactions /></AdminRoute></ProtectedRoute>} />
                 <Route path="/admin/support" element={<ProtectedRoute><AdminRoute><AdminSupport /></AdminRoute></ProtectedRoute>} />
                 <Route path="/admin/affiliates" element={<ProtectedRoute><AdminRoute><AdminAffiliates /></AdminRoute></ProtectedRoute>} />
-                <Route path="/admin/withdrawals" element={<ProtectedRoute><AdminRoute><AdminWithdrawals /></AdminRoute></ProtectedRoute>} />
+                
                 <Route path="/admin/content" element={<ProtectedRoute><AdminRoute><AdminContent /></AdminRoute></ProtectedRoute>} />
                 <Route path="/admin/broadcast" element={<ProtectedRoute><AdminRoute><AdminBroadcast /></AdminRoute></ProtectedRoute>} />
                 
