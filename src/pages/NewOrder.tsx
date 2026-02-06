@@ -140,15 +140,32 @@ const NewOrder = () => {
   const totalPrice = service ? (qty / 1000) * Number(service.price) : 0;
   const hasSufficientFunds = (wallet?.balance || 0) >= totalPrice;
 
+  // Auto-select first category and first service when page loads
   useEffect(() => {
-    if (preselectedServiceId && services.length > 0) {
+    if (services.length === 0) return;
+    
+    // If URL has preselected service, use that
+    if (preselectedServiceId) {
       const preService = services.find(s => s.id === preselectedServiceId);
       if (preService) {
         setSelectedService(preselectedServiceId);
         setSelectedCategory(preService.category);
+        return;
       }
     }
-  }, [preselectedServiceId, services]);
+    
+    // Otherwise, auto-select first category and first service
+    if (!selectedService && categories.length > 0) {
+      const firstCategory = categories[0];
+      setSelectedCategory(firstCategory);
+      
+      // Find first service in this category
+      const firstService = services.find(s => s.category === firstCategory);
+      if (firstService) {
+        setSelectedService(firstService.id);
+      }
+    }
+  }, [preselectedServiceId, services, categories, selectedService]);
 
   useEffect(() => {
     if (selectedCategory !== "all" && service && service.category !== selectedCategory) {
