@@ -1,4 +1,4 @@
-import { useState, useMemo } from "react";
+import { useState, useMemo, useEffect } from "react";
 import { Link2, Zap, Clock, DollarSign, ArrowRight, Sparkles, TrendingUp, Timer, Rocket, Target, Settings2, User, Plus, ChevronDown } from "lucide-react";
 import DashboardLayout from "@/components/layout/DashboardLayout";
 import { Card, CardContent } from "@/components/ui/card";
@@ -73,6 +73,13 @@ const QuickDripFeed = () => {
     services.filter(s => s.drip_feed_enabled && s.is_active),
     [services]
   );
+
+  // Auto-select first drip service when available
+  useEffect(() => {
+    if (dripServices.length > 0 && !selectedServiceId) {
+      setSelectedServiceId(dripServices[0].id);
+    }
+  }, [dripServices, selectedServiceId]);
 
   const selectedService = useMemo(() => 
     services.find(s => s.id === selectedServiceId),
