@@ -14,6 +14,45 @@ export type Database = {
   }
   public: {
     Tables: {
+      broadcast_emails: {
+        Row: {
+          content: string
+          cta_text: string | null
+          cta_url: string | null
+          email_type: string
+          heading: string
+          id: string
+          sent_at: string
+          sent_by: string
+          subject: string
+          total_sent: number
+        }
+        Insert: {
+          content: string
+          cta_text?: string | null
+          cta_url?: string | null
+          email_type?: string
+          heading: string
+          id?: string
+          sent_at?: string
+          sent_by: string
+          subject: string
+          total_sent?: number
+        }
+        Update: {
+          content?: string
+          cta_text?: string | null
+          cta_url?: string | null
+          email_type?: string
+          heading?: string
+          id?: string
+          sent_at?: string
+          sent_by?: string
+          subject?: string
+          total_sent?: number
+        }
+        Relationships: []
+      }
       combo_order_items: {
         Row: {
           combo_order_id: string

@@ -15,6 +15,7 @@ import {
   Zap,
   ArrowDownLeft,
   FileText,
+  Mail,
   Layers,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
@@ -71,6 +72,7 @@ const adminSections: SidebarSection[] = [
       { href: "/admin/affiliates", label: "Affiliates", icon: <Wallet className="w-5 h-5" /> },
       { href: "/admin/withdrawals", label: "Withdrawals", icon: <ArrowDownLeft className="w-5 h-5" /> },
       { href: "/admin/content", label: "Content", icon: <FileText className="w-5 h-5" /> },
+      { href: "/admin/broadcast", label: "Broadcast", icon: <Mail className="w-5 h-5" /> },
       { href: "/admin/support", label: "Support", icon: <HelpCircle className="w-5 h-5" /> },
     ],
   },

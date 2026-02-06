@@ -1,0 +1,247 @@
+import { serve } from "https://deno.land/std@0.190.0/http/server.ts";
+import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
+import React from "npm:react@18.3.1";
+import { renderAsync } from "npm:@react-email/components@0.0.22";
+import { BroadcastEmail } from "./_templates/broadcast.tsx";
+
+const corsHeaders = {
+  "Access-Control-Allow-Origin": "*",
+  "Access-Control-Allow-Headers":
+    "authorization, x-client-info, apikey, content-type, x-supabase-client-platform, x-supabase-client-platform-version, x-supabase-client-runtime, x-supabase-client-runtime-version",
+};
+
+interface BroadcastRequest {
+  subject: string;
+  heading: string;
+  content: string;
+  emailType: "announcement" | "maintenance" | "service_launch" | "general";
+  ctaText?: string;
+  ctaUrl?: string;
+}
+
+// Background task for sending emails in batches
+async function sendBroadcastInBackground(
+  request: BroadcastRequest,
+  adminUserId: string
+) {
+  const startTime = Date.now();
+  console.log("Starting broadcast email job...");
+
+  try {
+    const resendApiKey = Deno.env.get("RESEND_API_KEY");
+    if (!resendApiKey) {
+      console.error("RESEND_API_KEY not configured");
+      return;
+    }
+
+    const supabaseUrl = Deno.env.get("SUPABASE_URL")!;
+    const supabaseServiceKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
+    const supabase = createClient(supabaseUrl, supabaseServiceKey, {
+      auth: {
+        autoRefreshToken: false,
+        persistSession: false,
+      },
+    });
+
+    // Fetch all user emails from profiles table
+    const { data: profiles, error: profilesError } = await supabase
+      .from("profiles")
+      .select("email")
+      .not("email", "is", null);
+
+    if (profilesError) {
+      console.error("Error fetching profiles:", profilesError);
+      return;
+    }
+
+    const emails = profiles
+      ?.map((p) => p.email)
+      .filter((email): email is string => !!email);
+
+    if (!emails || emails.length === 0) {
+      console.log("No users to send emails to");
+      return;
+    }
+
+    console.log(`Preparing to send broadcast to ${emails.length} users`);
+
+    // Render the React Email template
+    const html = await renderAsync(
+      React.createElement(BroadcastEmail, {
+        heading: request.heading,
+        content: request.content,
+        emailType: request.emailType,
+        ctaText: request.ctaText,
+        ctaUrl: request.ctaUrl,
+      })
+    );
+
+    // Send emails in batches of 50
+    const BATCH_SIZE = 50;
+    let successCount = 0;
+    let failCount = 0;
+
+    for (let i = 0; i < emails.length; i += BATCH_SIZE) {
+      const batch = emails.slice(i, i + BATCH_SIZE);
+
+      const batchPromises = batch.map(async (email) => {
+        try {
+          const response = await fetch("https://api.resend.com/emails", {
+            method: "POST",
+            headers: {
+              Authorization: `Bearer ${resendApiKey}`,
+              "Content-Type": "application/json",
+            },
+            body: JSON.stringify({
+              from: "Digital Fame <hello@digitalfame.store>",
+              to: [email],
+              subject: request.subject,
+              html,
+            }),
+          });
+
+          if (response.ok) {
+            successCount++;
+            return true;
+          } else {
+            const error = await response.json();
+            console.error(`Failed to send to ${email}:`, error);
+            failCount++;
+            return false;
+          }
+        } catch (error) {
+          console.error(`Error sending to ${email}:`, error);
+          failCount++;
+          return false;
+        }
+      });
+
+      await Promise.all(batchPromises);
+
+      // Small delay between batches to avoid rate limiting
+      if (i + BATCH_SIZE < emails.length) {
+        await new Promise((resolve) => setTimeout(resolve, 500));
+      }
+    }
+
+    // Save broadcast record
+    await supabase.from("broadcast_emails").insert({
+      subject: request.subject,
+      heading: request.heading,
+      content: request.content,
+      email_type: request.emailType,
+      cta_text: request.ctaText || null,
+      cta_url: request.ctaUrl || null,
+      total_sent: successCount,
+      sent_by: adminUserId,
+    });
+
+    const duration = Date.now() - startTime;
+    console.log(
+      `Broadcast complete: ${successCount} sent, ${failCount} failed in ${duration}ms`
+    );
+  } catch (error) {
+    console.error("Background broadcast error:", error);
+  }
+}
+
+const handler = async (req: Request): Promise<Response> => {
+  // Handle CORS preflight requests
+  if (req.method === "OPTIONS") {
+    return new Response(null, { headers: corsHeaders });
+  }
+
+  try {
+    // Verify admin authentication
+    const authHeader = req.headers.get("Authorization");
+    if (!authHeader?.startsWith("Bearer ")) {
+      return new Response(
+        JSON.stringify({ success: false, error: "Unauthorized" }),
+        { status: 401, headers: { "Content-Type": "application/json", ...corsHeaders } }
+      );
+    }
+
+    const supabaseUrl = Deno.env.get("SUPABASE_URL")!;
+    const supabaseAnonKey = Deno.env.get("SUPABASE_ANON_KEY")!;
+    const supabase = createClient(supabaseUrl, supabaseAnonKey, {
+      global: { headers: { Authorization: authHeader } },
+    });
+
+    // Verify user token and get claims
+    const token = authHeader.replace("Bearer ", "");
+    const { data: claimsData, error: claimsError } = await supabase.auth.getClaims(token);
+
+    if (claimsError || !claimsData?.claims) {
+      return new Response(
+        JSON.stringify({ success: false, error: "Invalid token" }),
+        { status: 401, headers: { "Content-Type": "application/json", ...corsHeaders } }
+      );
+    }
+
+    const userId = claimsData.claims.sub;
+
+    // Verify admin role using service role
+    const supabaseServiceKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
+    const adminSupabase = createClient(supabaseUrl, supabaseServiceKey, {
+      auth: { autoRefreshToken: false, persistSession: false },
+    });
+
+    const { data: roleData, error: roleError } = await adminSupabase
+      .from("user_roles")
+      .select("role")
+      .eq("user_id", userId)
+      .eq("role", "admin")
+      .single();
+
+    if (roleError || !roleData) {
+      return new Response(
+        JSON.stringify({ success: false, error: "Admin access required" }),
+        { status: 403, headers: { "Content-Type": "application/json", ...corsHeaders } }
+      );
+    }
+
+    // Parse request body
+    const body: BroadcastRequest = await req.json();
+
+    if (!body.subject || !body.heading || !body.content || !body.emailType) {
+      return new Response(
+        JSON.stringify({ success: false, error: "Missing required fields" }),
+        { status: 400, headers: { "Content-Type": "application/json", ...corsHeaders } }
+      );
+    }
+
+    // Get user count for immediate response
+    const { count } = await adminSupabase
+      .from("profiles")
+      .select("*", { count: "exact", head: true })
+      .not("email", "is", null);
+
+    // Start background task
+    // @ts-ignore - EdgeRuntime is available in Supabase Edge Functions
+    EdgeRuntime.waitUntil(sendBroadcastInBackground(body, userId));
+
+    // Return immediately with estimated count
+    return new Response(
+      JSON.stringify({
+        success: true,
+        message: `Broadcasting to ${count || 0} users`,
+        totalUsers: count || 0,
+      }),
+      {
+        status: 200,
+        headers: { "Content-Type": "application/json", ...corsHeaders },
+      }
+    );
+  } catch (error: any) {
+    console.error("Error in send-broadcast-email function:", error);
+    return new Response(
+      JSON.stringify({ success: false, error: error.message }),
+      {
+        status: 500,
+        headers: { "Content-Type": "application/json", ...corsHeaders },
+      }
+    );
+  }
+};
+
+serve(handler);
