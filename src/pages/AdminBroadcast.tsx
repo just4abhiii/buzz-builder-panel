@@ -79,6 +79,19 @@ const EMAIL_TYPES = [
   { value: "general", label: "📢 General Update", icon: Megaphone, color: "bg-green-500" },
 ] as const;
 
+interface BroadcastRecord {
+  id: string;
+  subject: string;
+  heading: string;
+  content: string;
+  email_type: string;
+  cta_text: string | null;
+  cta_url: string | null;
+  total_sent: number;
+  sent_at: string;
+  sent_by: string;
+}
+
 const AdminBroadcast = () => {
   const queryClient = useQueryClient();
   const fileInputRef = useRef<HTMLInputElement>(null);
@@ -95,6 +108,8 @@ const AdminBroadcast = () => {
   });
   const [previewOpen, setPreviewOpen] = useState(false);
   const [confirmOpen, setConfirmOpen] = useState(false);
+  const [selectedBroadcast, setSelectedBroadcast] = useState<BroadcastRecord | null>(null);
+  const [historyDetailOpen, setHistoryDetailOpen] = useState(false);
 
   // Fetch broadcast history
   const { data: broadcasts, isLoading: loadingHistory } = useQuery({
@@ -551,16 +566,20 @@ You can use emojis and multiple paragraphs!"
                   {broadcasts?.map((broadcast) => {
                     const config = getEmailTypeConfig(broadcast.email_type);
                     return (
-                      <div
+                      <button
                         key={broadcast.id}
-                        className="p-3 rounded-lg border bg-card hover:bg-muted/50 transition-colors"
+                        onClick={() => {
+                          setSelectedBroadcast(broadcast);
+                          setHistoryDetailOpen(true);
+                        }}
+                        className="w-full p-3 rounded-lg border bg-card hover:bg-muted/50 hover:border-primary/30 transition-all cursor-pointer text-left group"
                       >
                         <div className="flex items-start gap-3">
-                          <div className={`p-2 rounded-lg ${config.color}/10`}>
+                          <div className={`p-2 rounded-lg ${config.color}/10 group-hover:scale-110 transition-transform`}>
                             <config.icon className={`h-4 w-4 ${config.color.replace('bg-', 'text-')}`} />
                           </div>
                           <div className="flex-1 min-w-0">
-                            <p className="font-medium text-sm truncate">
+                            <p className="font-medium text-sm truncate group-hover:text-primary transition-colors">
                               {broadcast.subject}
                             </p>
                             <p className="text-xs text-muted-foreground mt-0.5">
@@ -572,7 +591,7 @@ You can use emojis and multiple paragraphs!"
                             {broadcast.total_sent}
                           </Badge>
                         </div>
-                      </div>
+                      </button>
                     );
                   })}
                 </div>
@@ -697,6 +716,127 @@ You can use emojis and multiple paragraphs!"
           </AlertDialogFooter>
         </AlertDialogContent>
       </AlertDialog>
+
+      {/* History Detail Dialog */}
+      <Dialog open={historyDetailOpen} onOpenChange={setHistoryDetailOpen}>
+        <DialogContent className="max-w-2xl max-h-[85vh] overflow-y-auto">
+          <DialogHeader>
+            <DialogTitle className="flex items-center gap-2">
+              {selectedBroadcast && (
+                <>
+                  <span className="text-xl">
+                    {getEmailTypeConfig(selectedBroadcast.email_type).label.split(" ")[0]}
+                  </span>
+                  Broadcast Details
+                </>
+              )}
+            </DialogTitle>
+            <DialogDescription>
+              {selectedBroadcast && format(new Date(selectedBroadcast.sent_at), "EEEE, MMMM d, yyyy 'at' h:mm a")}
+            </DialogDescription>
+          </DialogHeader>
+
+          {selectedBroadcast && (
+            <div className="space-y-6">
+              {/* Stats Bar */}
+              <div className="flex gap-4 flex-wrap">
+                <Badge variant="secondary" className="gap-1.5 px-3 py-1.5">
+                  <Users className="h-3.5 w-3.5" />
+                  Sent to {selectedBroadcast.total_sent} users
+                </Badge>
+                <Badge variant="outline" className="gap-1.5 px-3 py-1.5">
+                  {getEmailTypeConfig(selectedBroadcast.email_type).label}
+                </Badge>
+              </div>
+
+              {/* Email Preview Card */}
+              <div className="rounded-xl border bg-muted/30 p-6">
+                <div className="max-w-md mx-auto">
+                  {/* Header */}
+                  <div className="text-center py-4">
+                    <div className="w-14 h-14 rounded-2xl bg-gradient-to-br from-primary to-primary/60 mx-auto" />
+                    <p className="mt-3 text-xl font-bold gradient-text">
+                      Digital Fame
+                    </p>
+                  </div>
+                  {/* Gradient Bar */}
+                  <div className="h-1 rounded bg-gradient-to-r from-primary via-primary/60 to-accent mb-6" />
+                  {/* Card */}
+                  <div className="bg-card rounded-2xl p-8 shadow-sm border">
+                    <div className="text-center mb-6">
+                      <span className="text-4xl">
+                        {getEmailTypeConfig(selectedBroadcast.email_type).label.split(" ")[0]}
+                      </span>
+                    </div>
+                    <h2 className="text-2xl font-bold text-center text-foreground mb-6">
+                      {selectedBroadcast.heading}
+                    </h2>
+                    <div className="space-y-4 text-muted-foreground">
+                      {selectedBroadcast.content
+                        .split("\n")
+                        .filter((p) => p.trim())
+                        .map((paragraph, i) => (
+                          <p key={i}>{paragraph}</p>
+                        ))}
+                    </div>
+
+                    {selectedBroadcast.cta_text && selectedBroadcast.cta_url && (
+                      <div className="text-center mt-8">
+                        <a
+                          href={selectedBroadcast.cta_url}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="inline-block px-8 py-3 rounded-xl bg-gradient-to-r from-primary via-purple-500 to-cyan-500 text-white font-semibold hover:opacity-90 transition-opacity"
+                        >
+                          {selectedBroadcast.cta_text}
+                        </a>
+                      </div>
+                    )}
+                  </div>
+                  {/* Footer */}
+                  <div className="text-center mt-6 text-sm text-muted-foreground">
+                    <p className="text-primary mb-2">Grow your digital presence ✨</p>
+                    <p>Instagram • Twitter • Website</p>
+                    <p className="mt-2">© 2026 Digital Fame</p>
+                  </div>
+                </div>
+              </div>
+
+              {/* Raw Data Section */}
+              <div className="space-y-3">
+                <h4 className="text-sm font-medium text-muted-foreground">Email Details</h4>
+                <div className="grid gap-3 text-sm">
+                  <div className="flex justify-between py-2 border-b">
+                    <span className="text-muted-foreground">Subject Line</span>
+                    <span className="font-medium">{selectedBroadcast.subject}</span>
+                  </div>
+                  <div className="flex justify-between py-2 border-b">
+                    <span className="text-muted-foreground">Email Type</span>
+                    <span className="font-medium">{getEmailTypeConfig(selectedBroadcast.email_type).label}</span>
+                  </div>
+                  <div className="flex justify-between py-2 border-b">
+                    <span className="text-muted-foreground">Recipients</span>
+                    <span className="font-medium">{selectedBroadcast.total_sent} users</span>
+                  </div>
+                  {selectedBroadcast.cta_url && (
+                    <div className="flex justify-between py-2 border-b">
+                      <span className="text-muted-foreground">CTA Link</span>
+                      <a 
+                        href={selectedBroadcast.cta_url} 
+                        target="_blank" 
+                        rel="noopener noreferrer"
+                        className="font-medium text-primary hover:underline truncate max-w-[200px]"
+                      >
+                        {selectedBroadcast.cta_url}
+                      </a>
+                    </div>
+                  )}
+                </div>
+              </div>
+            </div>
+          )}
+        </DialogContent>
+      </Dialog>
     </DashboardLayout>
   );
 };
