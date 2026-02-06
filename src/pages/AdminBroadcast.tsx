@@ -64,6 +64,11 @@ interface MediaItem {
   name: string;
 }
 
+interface QuickLink {
+  text: string;
+  url: string;
+}
+
 interface BroadcastForm {
   subject: string;
   heading: string;
@@ -73,6 +78,7 @@ interface BroadcastForm {
   ctaUrl: string;
   hasCta: boolean;
   media: MediaItem[];
+  quickLinks: QuickLink[];
 }
 
 // Fallback email types for loading state
@@ -111,6 +117,7 @@ const AdminBroadcast = () => {
     ctaUrl: "",
     hasCta: false,
     media: [],
+    quickLinks: [],
   });
   const [previewOpen, setPreviewOpen] = useState(false);
   const [confirmOpen, setConfirmOpen] = useState(false);
@@ -278,6 +285,7 @@ const AdminBroadcast = () => {
           ctaText: form.hasCta ? form.ctaText : undefined,
           ctaUrl: form.hasCta ? form.ctaUrl : undefined,
           media: form.media.length > 0 ? form.media : undefined,
+          quickLinks: form.quickLinks.length > 0 ? form.quickLinks : undefined,
         },
       });
 
@@ -299,6 +307,7 @@ const AdminBroadcast = () => {
         ctaUrl: "",
         hasCta: false,
         media: [],
+        quickLinks: [],
       });
       setConfirmOpen(false);
       // Refresh history after a delay
@@ -601,6 +610,94 @@ You can use emojis and multiple paragraphs!"
                     </div>
                   </div>
                 )}
+              </div>
+
+              {/* Footer Quick Links Section */}
+              <div className="space-y-2 p-3 rounded-lg border bg-muted/30">
+                <div className="flex items-center justify-between">
+                  <Label className="text-sm">Footer Quick Links</Label>
+                  <Button
+                    type="button"
+                    variant="ghost"
+                    size="sm"
+                    onClick={() => setForm((f) => ({ 
+                      ...f, 
+                      quickLinks: [...f.quickLinks, { text: "", url: "" }] 
+                    }))}
+                    className="h-7 text-xs gap-1"
+                  >
+                    <Plus className="h-3 w-3" />
+                    Add Link
+                  </Button>
+                </div>
+                
+                {form.quickLinks.length === 0 ? (
+                  <p className="text-xs text-muted-foreground">No quick links added. These appear in email footer.</p>
+                ) : (
+                  <div className="space-y-2">
+                    {form.quickLinks.map((link, index) => (
+                      <div key={index} className="flex gap-2 items-center">
+                        <Input
+                          placeholder="Text (e.g., Order Now)"
+                          value={link.text}
+                          onChange={(e) => {
+                            const newLinks = [...form.quickLinks];
+                            newLinks[index].text = e.target.value;
+                            setForm((f) => ({ ...f, quickLinks: newLinks }));
+                          }}
+                          className="h-8 text-xs flex-1"
+                        />
+                        <Input
+                          placeholder="URL"
+                          value={link.url}
+                          onChange={(e) => {
+                            const newLinks = [...form.quickLinks];
+                            newLinks[index].url = e.target.value;
+                            setForm((f) => ({ ...f, quickLinks: newLinks }));
+                          }}
+                          className="h-8 text-xs flex-[2]"
+                        />
+                        <Button
+                          type="button"
+                          variant="ghost"
+                          size="sm"
+                          onClick={() => {
+                            setForm((f) => ({
+                              ...f,
+                              quickLinks: f.quickLinks.filter((_, i) => i !== index),
+                            }));
+                          }}
+                          className="h-8 w-8 p-0 text-muted-foreground hover:text-destructive"
+                        >
+                          <X className="h-3.5 w-3.5" />
+                        </Button>
+                      </div>
+                    ))}
+                  </div>
+                )}
+                
+                {/* Quick Add Presets */}
+                <div className="flex flex-wrap gap-1 pt-1">
+                  {[
+                    { text: "Order Now", url: "https://digitalfame.store/order" },
+                    { text: "Add Funds", url: "https://digitalfame.store/wallet" },
+                    { text: "Services", url: "https://digitalfame.store/services" },
+                  ].map((preset) => (
+                    <button
+                      key={preset.text}
+                      type="button"
+                      onClick={() => {
+                        if (!form.quickLinks.find(l => l.text === preset.text)) {
+                          setForm((f) => ({ ...f, quickLinks: [...f.quickLinks, preset] }));
+                        }
+                      }}
+                      disabled={form.quickLinks.some(l => l.text === preset.text)}
+                      className="px-2 py-0.5 text-[10px] rounded border bg-background hover:bg-muted disabled:opacity-50 disabled:cursor-not-allowed"
+                    >
+                      + {preset.text}
+                    </button>
+                  ))}
+                </div>
               </div>
 
               {/* Actions */}
