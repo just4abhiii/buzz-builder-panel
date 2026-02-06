@@ -15,25 +15,15 @@ interface PasswordResetRequest {
   redirectTo: string;
 }
 
-const handler = async (req: Request): Promise<Response> => {
-  // Handle CORS preflight requests
-  if (req.method === "OPTIONS") {
-    return new Response(null, { headers: corsHeaders });
-  }
-
+// Background task for sending email - runs after response is sent
+async function sendEmailInBackground(email: string, redirectTo: string) {
   try {
-    const { email, redirectTo }: PasswordResetRequest = await req.json();
-
-    if (!email) {
-      throw new Error("Missing required field: email");
-    }
-
     const resendApiKey = Deno.env.get("RESEND_API_KEY");
     if (!resendApiKey) {
-      throw new Error("RESEND_API_KEY not configured");
+      console.error("RESEND_API_KEY not configured");
+      return;
     }
 
-    // Create Supabase admin client
     const supabaseUrl = Deno.env.get("SUPABASE_URL")!;
     const supabaseServiceKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
     const supabase = createClient(supabaseUrl, supabaseServiceKey, {
@@ -43,7 +33,7 @@ const handler = async (req: Request): Promise<Response> => {
       },
     });
 
-    // Generate password reset link using admin API
+    // Generate password reset link
     const { data: linkData, error: linkError } = await supabase.auth.admin.generateLink({
       type: "recovery",
       email,
@@ -54,11 +44,7 @@ const handler = async (req: Request): Promise<Response> => {
 
     if (linkError) {
       console.error("Error generating reset link:", linkError);
-      // Don't reveal if email exists or not for security
-      return new Response(JSON.stringify({ success: true }), {
-        status: 200,
-        headers: { "Content-Type": "application/json", ...corsHeaders },
-      });
+      return;
     }
 
     // Get user's name from profile
@@ -70,7 +56,7 @@ const handler = async (req: Request): Promise<Response> => {
       .single();
 
     if (profile?.full_name) {
-      userName = profile.full_name.split(" ")[0]; // Use first name
+      userName = profile.full_name.split(" ")[0];
     }
 
     console.log(`Sending password reset email to ${email}`);
@@ -102,11 +88,36 @@ const handler = async (req: Request): Promise<Response> => {
 
     if (!emailResponse.ok) {
       console.error("Resend API error:", emailResult);
-      throw new Error(emailResult.message || "Failed to send email");
+      return;
     }
 
     console.log("Password reset email sent successfully:", emailResult);
+  } catch (error) {
+    console.error("Background email error:", error);
+  }
+}
 
+const handler = async (req: Request): Promise<Response> => {
+  // Handle CORS preflight requests
+  if (req.method === "OPTIONS") {
+    return new Response(null, { headers: corsHeaders });
+  }
+
+  try {
+    const { email, redirectTo }: PasswordResetRequest = await req.json();
+
+    if (!email) {
+      return new Response(
+        JSON.stringify({ success: false, error: "Email required" }),
+        { status: 400, headers: { "Content-Type": "application/json", ...corsHeaders } }
+      );
+    }
+
+    // Start background task - email will be sent after response
+    // @ts-ignore - EdgeRuntime is available in Supabase Edge Functions
+    EdgeRuntime.waitUntil(sendEmailInBackground(email, redirectTo));
+
+    // Return immediately - don't wait for email to be sent
     return new Response(JSON.stringify({ success: true }), {
       status: 200,
       headers: {
@@ -116,7 +127,6 @@ const handler = async (req: Request): Promise<Response> => {
     });
   } catch (error: any) {
     console.error("Error in send-password-reset-email function:", error);
-    // Always return success to prevent email enumeration
     return new Response(
       JSON.stringify({ success: true }),
       {
