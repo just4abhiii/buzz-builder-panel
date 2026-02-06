@@ -19,6 +19,11 @@ interface MediaItem {
   name: string
 }
 
+interface QuickLink {
+  text: string
+  url: string
+}
+
 interface BroadcastEmailProps {
   heading: string
   content: string
@@ -26,6 +31,7 @@ interface BroadcastEmailProps {
   ctaText?: string
   ctaUrl?: string
   media?: MediaItem[]
+  quickLinks?: QuickLink[]
 }
 
 const EMAIL_TYPE_CONFIG = {
@@ -58,6 +64,7 @@ export const BroadcastEmail = ({
   ctaText,
   ctaUrl,
   media,
+  quickLinks,
 }: BroadcastEmailProps) => {
   const config = EMAIL_TYPE_CONFIG[emailType] || EMAIL_TYPE_CONFIG.general
 
@@ -151,21 +158,16 @@ export const BroadcastEmail = ({
           <Section style={footer}>
             <Hr style={footerDivider} />
 
-            {/* Quick Links Row - Small Buttons */}
-            <Section style={quickLinksContainer}>
-              <Link href="https://digitalfame.store/order" style={quickLinkButton}>
-                Order Now
-              </Link>
-              <Link href="https://digitalfame.store/wallet" style={quickLinkButton}>
-                Add Funds
-              </Link>
-              <Link href="https://digitalfame.store/services" style={quickLinkButton}>
-                Services
-              </Link>
-              <Link href="https://digitalfame.store/register" style={quickLinkButton}>
-                Get Started
-              </Link>
-            </Section>
+            {/* Quick Links Row - Dynamic from Admin */}
+            {quickLinks && quickLinks.length > 0 && (
+              <Section style={quickLinksContainer}>
+                {quickLinks.map((link, index) => (
+                  <Link key={index} href={link.url} style={quickLinkButton}>
+                    {link.text}
+                  </Link>
+                ))}
+              </Section>
+            )}
             
             <Text style={footerTagline}>
               Grow your digital presence ✨

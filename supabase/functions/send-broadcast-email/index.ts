@@ -16,6 +16,11 @@ interface MediaItem {
   name: string;
 }
 
+interface QuickLink {
+  text: string;
+  url: string;
+}
+
 interface BroadcastRequest {
   subject: string;
   heading: string;
@@ -24,6 +29,7 @@ interface BroadcastRequest {
   ctaText?: string;
   ctaUrl?: string;
   media?: MediaItem[];
+  quickLinks?: QuickLink[];
 }
 
 // Background task for sending emails in batches
@@ -97,6 +103,7 @@ async function sendBroadcastInBackground(
         ctaText: request.ctaText,
         ctaUrl: request.ctaUrl,
         media: request.media,
+        quickLinks: request.quickLinks,
       })
     );
 
