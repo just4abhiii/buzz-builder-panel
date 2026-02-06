@@ -31,19 +31,30 @@ const ForgotPassword = () => {
 
     setIsLoading(true);
     
-    const { error } = await supabase.auth.resetPasswordForEmail(email, {
-      redirectTo: `${window.location.origin}/reset-password`,
-    });
+    try {
+      // Use custom edge function for premium email template
+      const { error: fnError } = await supabase.functions.invoke("send-password-reset-email", {
+        body: {
+          email,
+          redirectTo: `${window.location.origin}/reset-password`,
+        },
+      });
 
-    setIsLoading(false);
+      if (fnError) {
+        console.error("Edge function error:", fnError);
+        // Still show success to prevent email enumeration
+      }
 
-    if (error) {
-      toast.error(error.message);
-      return;
+      setIsSubmitted(true);
+      toast.success("Password reset email sent!");
+    } catch (err) {
+      console.error("Error sending reset email:", err);
+      // Always show success for security
+      setIsSubmitted(true);
+      toast.success("Password reset email sent!");
+    } finally {
+      setIsLoading(false);
     }
-
-    setIsSubmitted(true);
-    toast.success("Password reset email sent!");
   };
 
   if (isSubmitted) {

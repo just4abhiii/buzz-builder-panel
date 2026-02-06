@@ -12,7 +12,7 @@ const corsHeaders = {
 
 interface PasswordResetRequest {
   email: string;
-  resetUrl: string;
+  redirectTo: string;
 }
 
 const handler = async (req: Request): Promise<Response> => {
@@ -22,10 +22,10 @@ const handler = async (req: Request): Promise<Response> => {
   }
 
   try {
-    const { email, resetUrl }: PasswordResetRequest = await req.json();
+    const { email, redirectTo }: PasswordResetRequest = await req.json();
 
-    if (!email || !resetUrl) {
-      throw new Error("Missing required fields: email and resetUrl");
+    if (!email) {
+      throw new Error("Missing required field: email");
     }
 
     const resendApiKey = Deno.env.get("RESEND_API_KEY");
@@ -33,12 +33,35 @@ const handler = async (req: Request): Promise<Response> => {
       throw new Error("RESEND_API_KEY not configured");
     }
 
-    // Create Supabase client to get user name
+    // Create Supabase admin client
     const supabaseUrl = Deno.env.get("SUPABASE_URL")!;
     const supabaseServiceKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
-    const supabase = createClient(supabaseUrl, supabaseServiceKey);
+    const supabase = createClient(supabaseUrl, supabaseServiceKey, {
+      auth: {
+        autoRefreshToken: false,
+        persistSession: false,
+      },
+    });
 
-    // Try to get user's name from profile
+    // Generate password reset link using admin API
+    const { data: linkData, error: linkError } = await supabase.auth.admin.generateLink({
+      type: "recovery",
+      email,
+      options: {
+        redirectTo: redirectTo || `${supabaseUrl.replace('.supabase.co', '.lovable.app')}/reset-password`,
+      },
+    });
+
+    if (linkError) {
+      console.error("Error generating reset link:", linkError);
+      // Don't reveal if email exists or not for security
+      return new Response(JSON.stringify({ success: true }), {
+        status: 200,
+        headers: { "Content-Type": "application/json", ...corsHeaders },
+      });
+    }
+
+    // Get user's name from profile
     let userName: string | undefined;
     const { data: profile } = await supabase
       .from("profiles")
@@ -55,7 +78,7 @@ const handler = async (req: Request): Promise<Response> => {
     // Render the React Email template
     const html = await renderAsync(
       React.createElement(PasswordResetEmail, {
-        resetUrl,
+        resetUrl: linkData.properties?.action_link || "",
         userName,
       })
     );
@@ -84,7 +107,7 @@ const handler = async (req: Request): Promise<Response> => {
 
     console.log("Password reset email sent successfully:", emailResult);
 
-    return new Response(JSON.stringify({ success: true, emailResponse: emailResult }), {
+    return new Response(JSON.stringify({ success: true }), {
       status: 200,
       headers: {
         "Content-Type": "application/json",
@@ -93,10 +116,11 @@ const handler = async (req: Request): Promise<Response> => {
     });
   } catch (error: any) {
     console.error("Error in send-password-reset-email function:", error);
+    // Always return success to prevent email enumeration
     return new Response(
-      JSON.stringify({ error: error.message }),
+      JSON.stringify({ success: true }),
       {
-        status: 500,
+        status: 200,
         headers: { "Content-Type": "application/json", ...corsHeaders },
       }
     );
