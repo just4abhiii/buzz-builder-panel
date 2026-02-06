@@ -68,75 +68,75 @@ interface CategoryConfig {
 
 // Platform configurations with brand colors and matching keywords
 const platformConfigs: CategoryConfig[] = [
-  { 
-    id: "all", 
-    name: "All", 
-    icon: <Globe className="w-4 h-4" />, 
+  {
+    id: "all",
+    name: "All",
+    icon: <Globe className="w-4 h-4" />,
     keywords: [],
-    color: "from-primary to-accent"
+    color: "from-primary to-accent",
   },
-  { 
-    id: "instagram", 
-    name: "Instagram", 
-    icon: <InstagramIcon className="w-4 h-4" />, 
+  {
+    id: "instagram",
+    name: "Instagram",
+    icon: <InstagramIcon className="w-4 h-4" />,
     keywords: ["instagram", "ig", "insta"],
-    color: "from-pink-500 via-purple-500 to-orange-400"
+    color: "from-pink via-purple to-orange",
   },
-  { 
-    id: "youtube", 
-    name: "YouTube", 
-    icon: <YouTubeIcon className="w-4 h-4" />, 
+  {
+    id: "youtube",
+    name: "YouTube",
+    icon: <YouTubeIcon className="w-4 h-4" />,
     keywords: ["youtube", "yt"],
-    color: "from-red-600 to-red-500"
+    color: "from-destructive to-pink",
   },
-  { 
-    id: "tiktok", 
-    name: "TikTok", 
-    icon: <TikTokIcon className="w-4 h-4" />, 
+  {
+    id: "tiktok",
+    name: "TikTok",
+    icon: <TikTokIcon className="w-4 h-4" />,
     keywords: ["tiktok", "tik tok", "tt"],
-    color: "from-cyan-400 via-black to-pink-500"
+    color: "from-cyan via-foreground to-pink",
   },
-  { 
-    id: "twitter", 
-    name: "Twitter/X", 
-    icon: <TwitterXIcon className="w-4 h-4" />, 
+  {
+    id: "twitter",
+    name: "Twitter/X",
+    icon: <TwitterXIcon className="w-4 h-4" />,
     keywords: ["twitter", "x.com", "tweet"],
-    color: "from-slate-900 to-slate-800"
+    color: "from-foreground to-muted-foreground",
   },
-  { 
-    id: "telegram", 
-    name: "Telegram", 
-    icon: <TelegramIcon className="w-4 h-4" />, 
+  {
+    id: "telegram",
+    name: "Telegram",
+    icon: <TelegramIcon className="w-4 h-4" />,
     keywords: ["telegram", "tg"],
-    color: "from-blue-500 to-blue-400"
+    color: "from-blue to-cyan",
   },
-  { 
-    id: "facebook", 
-    name: "Facebook", 
-    icon: <FacebookIcon className="w-4 h-4" />, 
+  {
+    id: "facebook",
+    name: "Facebook",
+    icon: <FacebookIcon className="w-4 h-4" />,
     keywords: ["facebook", "fb"],
-    color: "from-blue-600 to-blue-500"
+    color: "from-blue via-purple to-pink",
   },
-  { 
-    id: "twitch", 
-    name: "Twitch", 
-    icon: <TwitchIcon className="w-4 h-4" />, 
+  {
+    id: "twitch",
+    name: "Twitch",
+    icon: <TwitchIcon className="w-4 h-4" />,
     keywords: ["twitch"],
-    color: "from-purple-600 to-purple-500"
+    color: "from-purple to-pink",
   },
-  { 
-    id: "spotify", 
-    name: "Spotify", 
-    icon: <SpotifyIcon className="w-4 h-4" />, 
+  {
+    id: "spotify",
+    name: "Spotify",
+    icon: <SpotifyIcon className="w-4 h-4" />,
     keywords: ["spotify"],
-    color: "from-green-600 to-green-500"
+    color: "from-lime to-cyan",
   },
-  { 
-    id: "linkedin", 
-    name: "LinkedIn", 
-    icon: <LinkedInIcon className="w-4 h-4" />, 
+  {
+    id: "linkedin",
+    name: "LinkedIn",
+    icon: <LinkedInIcon className="w-4 h-4" />,
     keywords: ["linkedin"],
-    color: "from-blue-700 to-blue-600"
+    color: "from-blue to-cyan",
   },
 ];
 
@@ -171,7 +171,7 @@ const CategoryTabs = ({ activeCategory, onCategoryChange, serviceCounts }: Categ
             className={cn(
               "relative flex items-center gap-1.5 sm:gap-2 px-3 sm:px-4 py-2.5 sm:py-3 rounded-xl text-xs sm:text-sm font-semibold transition-all duration-300 shrink-0 touch-manipulation",
               isActive
-                ? "text-white border-transparent shadow-lg"
+                ? "text-primary-foreground border-transparent shadow-lg"
                 : "text-muted-foreground hover:bg-secondary/80 hover:text-foreground active:scale-[0.97] border-2 border-border/40 bg-card/80 backdrop-blur-sm"
             )}
           >
@@ -190,11 +190,13 @@ const CategoryTabs = ({ activeCategory, onCategoryChange, serviceCounts }: Categ
             )}
             <span className="relative z-10 flex items-center gap-1.5 sm:gap-2">
               {!isActive && (
-                <span className={cn(
-                  "w-7 h-7 rounded-lg flex items-center justify-center bg-gradient-to-r shadow-md",
-                  category.color
-                )}>
-                  <span className="text-white">{category.icon}</span>
+                <span
+                  className={cn(
+                    "w-7 h-7 rounded-lg flex items-center justify-center bg-gradient-to-r shadow-md",
+                    category.color
+                  )}
+                >
+                  <span className="text-primary-foreground">{category.icon}</span>
                 </span>
               )}
               {isActive && (
