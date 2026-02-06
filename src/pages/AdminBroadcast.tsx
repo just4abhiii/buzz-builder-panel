@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useRef } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import DashboardLayout from "@/components/layout/DashboardLayout";
@@ -46,10 +46,20 @@ import {
   Users,
   CheckCircle2,
   Loader2,
+  ImagePlus,
+  X,
+  Upload,
+  Image as ImageIcon,
 } from "lucide-react";
 import { format } from "date-fns";
 
 type EmailType = "announcement" | "maintenance" | "service_launch" | "general";
+
+interface MediaItem {
+  url: string;
+  type: "image" | "video";
+  name: string;
+}
 
 interface BroadcastForm {
   subject: string;
@@ -59,6 +69,7 @@ interface BroadcastForm {
   ctaText: string;
   ctaUrl: string;
   hasCta: boolean;
+  media: MediaItem[];
 }
 
 const EMAIL_TYPES = [
@@ -70,6 +81,8 @@ const EMAIL_TYPES = [
 
 const AdminBroadcast = () => {
   const queryClient = useQueryClient();
+  const fileInputRef = useRef<HTMLInputElement>(null);
+  const [uploading, setUploading] = useState(false);
   const [form, setForm] = useState<BroadcastForm>({
     subject: "",
     heading: "",
@@ -78,6 +91,7 @@ const AdminBroadcast = () => {
     ctaText: "",
     ctaUrl: "",
     hasCta: false,
+    media: [],
   });
   const [previewOpen, setPreviewOpen] = useState(false);
   const [confirmOpen, setConfirmOpen] = useState(false);
@@ -111,6 +125,102 @@ const AdminBroadcast = () => {
     },
   });
 
+  // Handle file upload
+  const handleFileUpload = async (event: React.ChangeEvent<HTMLInputElement>) => {
+    const files = event.target.files;
+    if (!files || files.length === 0) return;
+
+    setUploading(true);
+    const newMedia: MediaItem[] = [];
+
+    try {
+      for (const file of Array.from(files)) {
+        // Check file type
+        const isImage = file.type.startsWith("image/");
+        const isVideo = file.type.startsWith("video/");
+
+        if (!isImage && !isVideo) {
+          toast({
+            title: "Invalid file type",
+            description: `${file.name} is not an image or video`,
+            variant: "destructive",
+          });
+          continue;
+        }
+
+        // Check file size (max 10MB for images, 50MB for videos)
+        const maxSize = isImage ? 10 * 1024 * 1024 : 50 * 1024 * 1024;
+        if (file.size > maxSize) {
+          toast({
+            title: "File too large",
+            description: `${file.name} exceeds ${isImage ? "10MB" : "50MB"} limit`,
+            variant: "destructive",
+          });
+          continue;
+        }
+
+        // Generate unique filename
+        const ext = file.name.split(".").pop();
+        const filename = `${Date.now()}-${Math.random().toString(36).substring(7)}.${ext}`;
+
+        // Upload to Supabase storage
+        const { error: uploadError } = await supabase.storage
+          .from("broadcast-media")
+          .upload(filename, file);
+
+        if (uploadError) {
+          console.error("Upload error:", uploadError);
+          toast({
+            title: "Upload failed",
+            description: `Failed to upload ${file.name}`,
+            variant: "destructive",
+          });
+          continue;
+        }
+
+        // Get public URL
+        const { data: urlData } = supabase.storage
+          .from("broadcast-media")
+          .getPublicUrl(filename);
+
+        newMedia.push({
+          url: urlData.publicUrl,
+          type: isImage ? "image" : "video",
+          name: file.name,
+        });
+      }
+
+      if (newMedia.length > 0) {
+        setForm((f) => ({ ...f, media: [...f.media, ...newMedia] }));
+        toast({
+          title: "Upload successful",
+          description: `${newMedia.length} file(s) uploaded`,
+        });
+      }
+    } catch (error) {
+      console.error("Upload error:", error);
+      toast({
+        title: "Upload failed",
+        description: "Something went wrong",
+        variant: "destructive",
+      });
+    } finally {
+      setUploading(false);
+      // Reset file input
+      if (fileInputRef.current) {
+        fileInputRef.current.value = "";
+      }
+    }
+  };
+
+  // Remove media
+  const removeMedia = (index: number) => {
+    setForm((f) => ({
+      ...f,
+      media: f.media.filter((_, i) => i !== index),
+    }));
+  };
+
   // Send broadcast mutation
   const sendBroadcast = useMutation({
     mutationFn: async () => {
@@ -122,6 +232,7 @@ const AdminBroadcast = () => {
           emailType: form.emailType,
           ctaText: form.hasCta ? form.ctaText : undefined,
           ctaUrl: form.hasCta ? form.ctaUrl : undefined,
+          media: form.media.length > 0 ? form.media : undefined,
         },
       });
 
@@ -142,6 +253,7 @@ const AdminBroadcast = () => {
         ctaText: "",
         ctaUrl: "",
         hasCta: false,
+        media: [],
       });
       setConfirmOpen(false);
       // Refresh history after a delay
@@ -265,6 +377,89 @@ You can use emojis and multiple paragraphs!"
                 <p className="text-xs text-muted-foreground">
                   Supports emojis, line breaks, and paragraphs
                 </p>
+              </div>
+
+              {/* Media Upload Section */}
+              <div className="space-y-3">
+                <Label>Media Attachments</Label>
+                <div className="border-2 border-dashed rounded-xl p-4 bg-muted/20 hover:bg-muted/30 transition-colors">
+                  <input
+                    ref={fileInputRef}
+                    type="file"
+                    accept="image/*,video/*"
+                    multiple
+                    onChange={handleFileUpload}
+                    className="hidden"
+                  />
+                  <div className="flex flex-col items-center gap-3">
+                    {uploading ? (
+                      <>
+                        <Loader2 className="h-8 w-8 animate-spin text-primary" />
+                        <p className="text-sm text-muted-foreground">Uploading...</p>
+                      </>
+                    ) : (
+                      <>
+                        <div className="p-3 rounded-full bg-primary/10">
+                          <ImagePlus className="h-6 w-6 text-primary" />
+                        </div>
+                        <div className="text-center">
+                          <p className="font-medium text-sm">Add Images or Videos</p>
+                          <p className="text-xs text-muted-foreground mt-1">
+                            Images up to 10MB, Videos up to 50MB
+                          </p>
+                        </div>
+                        <Button
+                          variant="outline"
+                          size="sm"
+                          onClick={() => fileInputRef.current?.click()}
+                        >
+                          <Upload className="h-4 w-4 mr-2" />
+                          Choose Files
+                        </Button>
+                      </>
+                    )}
+                  </div>
+                </div>
+
+                {/* Media Preview Grid */}
+                {form.media.length > 0 && (
+                  <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
+                    {form.media.map((item, index) => (
+                      <div
+                        key={index}
+                        className="relative group rounded-xl overflow-hidden border bg-muted aspect-video"
+                      >
+                        {item.type === "image" ? (
+                          <img
+                            src={item.url}
+                            alt={item.name}
+                            className="w-full h-full object-cover"
+                          />
+                        ) : (
+                          <div className="w-full h-full flex items-center justify-center bg-gradient-to-br from-primary/10 to-accent/10">
+                            <div className="text-center">
+                              <ImageIcon className="h-8 w-8 mx-auto text-primary/60" />
+                              <p className="text-xs text-muted-foreground mt-1 truncate px-2">
+                                {item.name}
+                              </p>
+                            </div>
+                          </div>
+                        )}
+                        <button
+                          onClick={() => removeMedia(index)}
+                          className="absolute top-2 right-2 p-1.5 rounded-full bg-black/60 text-white opacity-0 group-hover:opacity-100 transition-opacity hover:bg-red-500"
+                        >
+                          <X className="h-3.5 w-3.5" />
+                        </button>
+                        <div className="absolute bottom-0 left-0 right-0 p-2 bg-gradient-to-t from-black/60 to-transparent">
+                          <Badge variant="secondary" className="text-xs">
+                            {item.type}
+                          </Badge>
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                )}
               </div>
 
               {/* CTA Section */}
@@ -426,6 +621,36 @@ You can use emojis and multiple paragraphs!"
                       <p key={i}>{paragraph}</p>
                     ))}
                 </div>
+
+                {/* Media Preview in Email */}
+                {form.media.length > 0 && (
+                  <div className="mt-6 space-y-4">
+                    {form.media.map((item, index) => (
+                      <div key={index} className="rounded-xl overflow-hidden border">
+                        {item.type === "image" ? (
+                          <img
+                            src={item.url}
+                            alt={item.name}
+                            className="w-full h-auto"
+                          />
+                        ) : (
+                          <div className="aspect-video bg-gradient-to-br from-primary/10 to-accent/10 flex items-center justify-center">
+                            <div className="text-center p-4">
+                              <ImageIcon className="h-10 w-10 mx-auto text-primary/60 mb-2" />
+                              <p className="text-sm text-muted-foreground">
+                                Video: {item.name}
+                              </p>
+                              <p className="text-xs text-muted-foreground mt-1">
+                                (Videos appear as links in email)
+                              </p>
+                            </div>
+                          </div>
+                        )}
+                      </div>
+                    ))}
+                  </div>
+                )}
+
                 {form.hasCta && form.ctaText && (
                   <div className="text-center mt-8">
                     <span className="inline-block px-8 py-3 rounded-xl bg-gradient-to-r from-primary via-purple-500 to-cyan-500 text-white font-semibold">
@@ -452,6 +677,7 @@ You can use emojis and multiple paragraphs!"
             <AlertDialogTitle>Send Broadcast Email?</AlertDialogTitle>
             <AlertDialogDescription>
               This will send "{form.subject}" to all {userCount} registered users.
+              {form.media.length > 0 && ` Includes ${form.media.length} media attachment(s).`}
               This action cannot be undone.
             </AlertDialogDescription>
           </AlertDialogHeader>

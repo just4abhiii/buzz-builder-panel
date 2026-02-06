@@ -13,12 +13,19 @@ import {
 } from 'npm:@react-email/components@0.0.22'
 import * as React from 'npm:react@18.3.1'
 
+interface MediaItem {
+  url: string
+  type: 'image' | 'video'
+  name: string
+}
+
 interface BroadcastEmailProps {
   heading: string
   content: string
   emailType: 'announcement' | 'maintenance' | 'service_launch' | 'general'
   ctaText?: string
   ctaUrl?: string
+  media?: MediaItem[]
 }
 
 const EMAIL_TYPE_CONFIG = {
@@ -50,6 +57,7 @@ export const BroadcastEmail = ({
   emailType,
   ctaText,
   ctaUrl,
+  media,
 }: BroadcastEmailProps) => {
   const config = EMAIL_TYPE_CONFIG[emailType] || EMAIL_TYPE_CONFIG.general
 
@@ -98,6 +106,30 @@ export const BroadcastEmail = ({
                 {paragraph}
               </Text>
             ))}
+
+            {/* Media Section */}
+            {media && media.length > 0 && (
+              <Section style={mediaSection}>
+                {media.map((item, index) => (
+                  <Section key={index} style={mediaItem}>
+                    {item.type === 'image' ? (
+                      <Img
+                        src={item.url}
+                        alt={item.name}
+                        style={mediaImage}
+                      />
+                    ) : (
+                      <Section style={videoPlaceholder}>
+                        <Text style={videoIcon}>🎬</Text>
+                        <Link href={item.url} style={videoLink}>
+                          ▶ Watch Video: {item.name}
+                        </Link>
+                      </Section>
+                    )}
+                  </Section>
+                ))}
+              </Section>
+            )}
 
             {/* CTA Button */}
             {ctaText && ctaUrl && (
@@ -226,6 +258,43 @@ const paragraphStyle = {
   lineHeight: '26px',
   color: '#4a5568',
   margin: '0 0 16px 0',
+}
+
+const mediaSection = {
+  marginTop: '24px',
+  marginBottom: '24px',
+}
+
+const mediaItem = {
+  marginBottom: '16px',
+}
+
+const mediaImage = {
+  width: '100%',
+  maxWidth: '520px',
+  height: 'auto',
+  borderRadius: '12px',
+  border: '1px solid #e2e8f0',
+}
+
+const videoPlaceholder = {
+  backgroundColor: '#f8fafc',
+  borderRadius: '12px',
+  padding: '24px',
+  textAlign: 'center' as const,
+  border: '1px solid #e2e8f0',
+}
+
+const videoIcon = {
+  fontSize: '32px',
+  margin: '0 0 12px 0',
+}
+
+const videoLink = {
+  color: '#6366f1',
+  fontSize: '14px',
+  fontWeight: '600',
+  textDecoration: 'none',
 }
 
 const buttonContainer = {

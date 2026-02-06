@@ -10,6 +10,12 @@ const corsHeaders = {
     "authorization, x-client-info, apikey, content-type, x-supabase-client-platform, x-supabase-client-platform-version, x-supabase-client-runtime, x-supabase-client-runtime-version",
 };
 
+interface MediaItem {
+  url: string;
+  type: "image" | "video";
+  name: string;
+}
+
 interface BroadcastRequest {
   subject: string;
   heading: string;
@@ -17,6 +23,7 @@ interface BroadcastRequest {
   emailType: "announcement" | "maintenance" | "service_launch" | "general";
   ctaText?: string;
   ctaUrl?: string;
+  media?: MediaItem[];
 }
 
 // Background task for sending emails in batches
@@ -73,6 +80,7 @@ async function sendBroadcastInBackground(
         emailType: request.emailType,
         ctaText: request.ctaText,
         ctaUrl: request.ctaUrl,
+        media: request.media,
       })
     );
 
@@ -167,18 +175,17 @@ const handler = async (req: Request): Promise<Response> => {
       global: { headers: { Authorization: authHeader } },
     });
 
-    // Verify user token and get claims
-    const token = authHeader.replace("Bearer ", "");
-    const { data: claimsData, error: claimsError } = await supabase.auth.getClaims(token);
+    // Get user from token
+    const { data: { user }, error: userError } = await supabase.auth.getUser();
 
-    if (claimsError || !claimsData?.claims) {
+    if (userError || !user) {
       return new Response(
         JSON.stringify({ success: false, error: "Invalid token" }),
         { status: 401, headers: { "Content-Type": "application/json", ...corsHeaders } }
       );
     }
 
-    const userId = claimsData.claims.sub;
+    const userId = user.id;
 
     // Verify admin role using service role
     const supabaseServiceKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
