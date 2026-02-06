@@ -532,9 +532,9 @@ You can use emojis and multiple paragraphs!"
                 )}
               </div>
 
-              {/* CTA Section */}
-              <div className="space-y-4 p-4 rounded-lg border bg-muted/30">
-                <div className="flex items-center gap-3">
+              {/* CTA Section - Compact */}
+              <div className="space-y-2 p-3 rounded-lg border bg-muted/30">
+                <div className="flex items-center gap-2">
                   <Checkbox
                     id="hasCta"
                     checked={form.hasCta}
@@ -542,68 +542,62 @@ You can use emojis and multiple paragraphs!"
                       setForm((f) => ({ ...f, hasCta: checked === true }))
                     }
                   />
-                  <Label htmlFor="hasCta" className="cursor-pointer">
-                    Add Call-to-Action Button
+                  <Label htmlFor="hasCta" className="cursor-pointer text-sm">
+                    Add CTA Button
                   </Label>
                 </div>
 
                 {form.hasCta && (
-                  <div className="space-y-4">
-                    {/* CTA Preset Selection */}
-                    <div className="space-y-2">
-                      <Label>Quick Select CTA</Label>
-                      <div className="flex flex-wrap gap-2">
-                        {[
-                          { text: "Order Now", url: "https://digitalfame.store/order" },
-                          { text: "Add Funds", url: "https://digitalfame.store/wallet" },
-                          { text: "View Services", url: "https://digitalfame.store/services" },
-                          { text: "Get Started", url: "https://digitalfame.store/register" },
-                          { text: "Contact Us", url: "https://digitalfame.store/contact" },
-                        ].map((preset) => (
-                          <Button
-                            key={preset.text}
-                            type="button"
-                            variant={form.ctaText === preset.text && form.ctaUrl === preset.url ? "default" : "outline"}
-                            size="sm"
-                            onClick={() => setForm((f) => ({ ...f, ctaText: preset.text, ctaUrl: preset.url }))}
-                            className="text-xs"
-                          >
-                            {preset.text}
-                          </Button>
-                        ))}
-                        <Button
+                  <div className="space-y-2 pt-1">
+                    {/* CTA Preset Chips */}
+                    <div className="flex flex-wrap gap-1.5">
+                      {[
+                        { text: "Order Now", url: "https://digitalfame.store/order" },
+                        { text: "Add Funds", url: "https://digitalfame.store/wallet" },
+                        { text: "Services", url: "https://digitalfame.store/services" },
+                        { text: "Get Started", url: "https://digitalfame.store/register" },
+                      ].map((preset) => (
+                        <button
+                          key={preset.text}
                           type="button"
-                          variant={form.ctaText && !["Order Now", "Add Funds", "View Services", "Get Started", "Contact Us"].includes(form.ctaText) ? "default" : "outline"}
-                          size="sm"
-                          onClick={() => setForm((f) => ({ ...f, ctaText: "", ctaUrl: "" }))}
-                          className="text-xs gap-1"
+                          onClick={() => setForm((f) => ({ ...f, ctaText: preset.text, ctaUrl: preset.url }))}
+                          className={`px-2 py-1 text-[11px] rounded-md border transition-colors ${
+                            form.ctaText === preset.text && form.ctaUrl === preset.url
+                              ? "bg-primary text-primary-foreground border-primary"
+                              : "bg-background hover:bg-muted border-border"
+                          }`}
                         >
-                          <Plus className="h-3 w-3" />
-                          Custom
-                        </Button>
-                      </div>
+                          {preset.text}
+                        </button>
+                      ))}
+                      <button
+                        type="button"
+                        onClick={() => setForm((f) => ({ ...f, ctaText: "", ctaUrl: "" }))}
+                        className={`px-2 py-1 text-[11px] rounded-md border transition-colors flex items-center gap-1 ${
+                          form.ctaText && !["Order Now", "Add Funds", "Services", "Get Started"].includes(form.ctaText)
+                            ? "bg-primary text-primary-foreground border-primary"
+                            : "bg-background hover:bg-muted border-border"
+                        }`}
+                      >
+                        <Plus className="h-2.5 w-2.5" />
+                        Custom
+                      </button>
                     </div>
 
-                    {/* Custom CTA Fields */}
-                    <div className="grid gap-4 sm:grid-cols-2">
-                      <div className="space-y-2">
-                        <Label htmlFor="ctaText">Button Text</Label>
-                        <Input
-                          id="ctaText"
-                          placeholder="e.g., Learn More"
-                          value={form.ctaText}
-                          onChange={(e) => setForm((f) => ({ ...f, ctaText: e.target.value }))}
-                        />
-                      </div>
-                      <div className="space-y-2">
-                        <Label htmlFor="ctaUrl">Button URL</Label>
-                        <Input
-                          id="ctaUrl"
-                          placeholder="https://digitalfame.store/..."
-                          value={form.ctaUrl}
-                          onChange={(e) => setForm((f) => ({ ...f, ctaUrl: e.target.value }))}
-                        />
-                      </div>
+                    {/* Compact Input Row */}
+                    <div className="flex gap-2">
+                      <Input
+                        placeholder="Button text"
+                        value={form.ctaText}
+                        onChange={(e) => setForm((f) => ({ ...f, ctaText: e.target.value }))}
+                        className="h-8 text-xs flex-1"
+                      />
+                      <Input
+                        placeholder="URL"
+                        value={form.ctaUrl}
+                        onChange={(e) => setForm((f) => ({ ...f, ctaUrl: e.target.value }))}
+                        className="h-8 text-xs flex-[2]"
+                      />
                     </div>
                   </div>
                 )}
