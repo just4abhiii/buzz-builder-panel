@@ -51,12 +51,14 @@ import {
   Upload,
   Image as ImageIcon,
   FileText,
+  Plus,
 } from "lucide-react";
 import { format } from "date-fns";
 import EmailTemplateManager from "@/components/admin/EmailTemplateManager";
 import EmailTypeManager from "@/components/admin/EmailTypeManager";
 import { useEmailTemplates, EmailTemplate } from "@/hooks/useEmailTemplates";
-import { useEmailTypes, EmailType as EmailTypeData } from "@/hooks/useEmailTypes";
+import { useEmailTypes, EmailType as EmailTypeData, CreateEmailTypeInput } from "@/hooks/useEmailTypes";
+import EmailTypeDialog from "@/components/admin/EmailTypeDialog";
 
 interface MediaItem {
   url: string;
@@ -98,9 +100,10 @@ const AdminBroadcast = () => {
   const fileInputRef = useRef<HTMLInputElement>(null);
   const [uploading, setUploading] = useState(false);
   const [selectedTemplateId, setSelectedTemplateId] = useState<string>("");
+  const [addTypeDialogOpen, setAddTypeDialogOpen] = useState(false);
   
   // Fetch email types from database
-  const { data: emailTypes = FALLBACK_EMAIL_TYPES } = useEmailTypes();
+  const { data: emailTypes = FALLBACK_EMAIL_TYPES, refetch: refetchEmailTypes } = useEmailTypes();
   
   const [form, setForm] = useState<BroadcastForm>({
     subject: "",
@@ -116,6 +119,30 @@ const AdminBroadcast = () => {
   const [confirmOpen, setConfirmOpen] = useState(false);
   const [selectedBroadcast, setSelectedBroadcast] = useState<BroadcastRecord | null>(null);
   const [historyDetailOpen, setHistoryDetailOpen] = useState(false);
+
+  // Create email type mutation
+  const createEmailTypeMutation = useMutation({
+    mutationFn: async (input: CreateEmailTypeInput) => {
+      const { data, error } = await supabase
+        .from("email_types")
+        .insert(input)
+        .select()
+        .single();
+      if (error) throw error;
+      return data;
+    },
+    onSuccess: (data) => {
+      toast({ title: "Email type created!" });
+      refetchEmailTypes();
+      queryClient.invalidateQueries({ queryKey: ["email-types"] });
+      // Auto-select the new type
+      setForm((f) => ({ ...f, emailType: data.value }));
+      setAddTypeDialogOpen(false);
+    },
+    onError: (error: any) => {
+      toast({ title: "Failed to create", description: error.message, variant: "destructive" });
+    },
+  });
 
   // Fetch email templates
   const { data: templates = [] } = useEmailTemplates();
@@ -389,9 +416,13 @@ const AdminBroadcast = () => {
                 <Label>Email Type</Label>
                 <Select
                   value={form.emailType}
-                  onValueChange={(value) =>
-                    setForm((f) => ({ ...f, emailType: value }))
-                  }
+                  onValueChange={(value) => {
+                    if (value === "__add_new__") {
+                      setAddTypeDialogOpen(true);
+                    } else {
+                      setForm((f) => ({ ...f, emailType: value }));
+                    }
+                  }}
                 >
                   <SelectTrigger>
                     <SelectValue />
@@ -405,9 +436,25 @@ const AdminBroadcast = () => {
                         </span>
                       </SelectItem>
                     ))}
+                    <div className="border-t my-1" />
+                    <SelectItem value="__add_new__" className="text-primary font-medium">
+                      <span className="flex items-center gap-2">
+                        <span>➕</span>
+                        <span>Add New Type...</span>
+                      </span>
+                    </SelectItem>
                   </SelectContent>
                 </Select>
               </div>
+
+              {/* Add Email Type Dialog */}
+              <EmailTypeDialog
+                open={addTypeDialogOpen}
+                onOpenChange={setAddTypeDialogOpen}
+                emailType={null}
+                onSave={(data) => createEmailTypeMutation.mutate(data)}
+                isLoading={createEmailTypeMutation.isPending}
+              />
 
               {/* Subject Line */}
               <div className="space-y-2">
