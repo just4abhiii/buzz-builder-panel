@@ -4,7 +4,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Checkbox } from "@/components/ui/checkbox";
-import { Mail, Lock, User, Eye, EyeOff, Loader2 } from "lucide-react";
+import { Mail, Lock, User, Eye, EyeOff } from "lucide-react";
 import { useAuth } from "@/contexts/AuthContext";
 import { BRAND_NAME } from "@/lib/brand";
 import logoIcon from "@/assets/logo-icon.png";
@@ -27,7 +27,6 @@ const Register = () => {
   const [confirmPassword, setConfirmPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
   const [agreeToTerms, setAgreeToTerms] = useState(false);
-  const [isLoading, setIsLoading] = useState(false);
   const [errors, setErrors] = useState<{ name?: string; email?: string; password?: string; confirmPassword?: string }>({});
 
   const { signUp, user, loading } = useAuth();
@@ -47,7 +46,7 @@ const Register = () => {
     }
   }, [user, loading, navigate]);
 
-  const handleSubmit = async (e: React.FormEvent) => {
+  const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     setErrors({});
 
@@ -67,16 +66,18 @@ const Register = () => {
       return;
     }
 
-    setIsLoading(true);
+    // Navigate immediately - optimistic UI
+    navigate("/order", { replace: true });
+
+    // Fire signUp in background
     const referrerCode = localStorage.getItem("referrer_code");
-    const { error, user: newUser } = await signUp(email, password, name, referrerCode || undefined);
-    
-    if (!error && newUser) {
-      localStorage.removeItem("referrer_code");
-      navigate("/order", { replace: true });
-    }
-    
-    setIsLoading(false);
+    signUp(email, password, name, referrerCode || undefined).then(({ error }) => {
+      if (error) {
+        navigate("/register", { replace: true });
+      } else {
+        localStorage.removeItem("referrer_code");
+      }
+    });
   };
 
   if (loading) {
@@ -85,7 +86,7 @@ const Register = () => {
     if (!hasStoredSession) {
       return (
         <div className="min-h-screen flex items-center justify-center bg-background">
-          <Loader2 className="w-8 h-8 animate-spin text-primary" />
+          <div className="w-8 h-8 border-4 border-primary border-t-transparent rounded-full animate-spin" />
         </div>
       );
     }
@@ -117,7 +118,6 @@ const Register = () => {
                   value={name}
                   onChange={(e) => setName(e.target.value)}
                   className="pl-10"
-                  disabled={isLoading}
                   autoComplete="name"
                 />
               </div>
@@ -135,7 +135,6 @@ const Register = () => {
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
                   className="pl-10"
-                  disabled={isLoading}
                   autoComplete="email"
                 />
               </div>
@@ -153,7 +152,6 @@ const Register = () => {
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
                   className="pl-10 pr-10"
-                  disabled={isLoading}
                   autoComplete="new-password"
                 />
                 <button
@@ -178,7 +176,6 @@ const Register = () => {
                   value={confirmPassword}
                   onChange={(e) => setConfirmPassword(e.target.value)}
                   className="pl-10"
-                  disabled={isLoading}
                   autoComplete="new-password"
                 />
               </div>
@@ -199,8 +196,8 @@ const Register = () => {
               </Label>
             </div>
 
-            <Button type="submit" className="w-full h-11 font-semibold" disabled={isLoading}>
-              {isLoading ? <Loader2 className="w-4 h-4 animate-spin" /> : "Create Account"}
+            <Button type="submit" className="w-full h-11 font-semibold">
+              Create Account
             </Button>
           </form>
 
