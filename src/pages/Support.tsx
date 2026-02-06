@@ -24,7 +24,7 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
-import { motion } from "framer-motion";
+
 import {
   MessageCircle,
   Mail,
@@ -350,52 +350,34 @@ const Support = () => {
 
         {/* Quick Stats */}
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 sm:gap-4">
-          <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            className="p-4 sm:p-6 rounded-xl bg-card border border-border"
-          >
+          <div className="p-4 sm:p-6 rounded-xl bg-card border border-border">
             <div className="w-10 h-10 sm:w-12 sm:h-12 rounded-xl bg-primary/10 flex items-center justify-center mb-3 sm:mb-4">
               <Ticket className="w-5 h-5 sm:w-6 sm:h-6 text-primary" />
             </div>
             <h3 className="font-semibold text-sm sm:text-base text-foreground mb-1">Open Tickets</h3>
             <p className="text-xl sm:text-2xl font-bold text-primary">{openTicketsCount}</p>
-          </motion.div>
+          </div>
 
-          <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ delay: 0.1 }}
-            className="p-4 sm:p-6 rounded-xl bg-card border border-border"
-          >
+          <div className="p-4 sm:p-6 rounded-xl bg-card border border-border">
             <div className="w-10 h-10 sm:w-12 sm:h-12 rounded-xl bg-success/10 flex items-center justify-center mb-3 sm:mb-4">
               <Mail className="w-5 h-5 sm:w-6 sm:h-6 text-success" />
             </div>
             <h3 className="font-semibold text-sm sm:text-base text-foreground mb-1">Email Support</h3>
             <p className="text-xs sm:text-sm text-muted-foreground mb-2">support@digitalfame.store</p>
-          </motion.div>
+          </div>
 
-          <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ delay: 0.2 }}
-            className="p-4 sm:p-6 rounded-xl bg-card border border-border"
-          >
+          <div className="p-4 sm:p-6 rounded-xl bg-card border border-border">
             <div className="w-10 h-10 sm:w-12 sm:h-12 rounded-xl bg-warning/10 flex items-center justify-center mb-3 sm:mb-4">
               <Clock className="w-5 h-5 sm:w-6 sm:h-6 text-warning" />
             </div>
             <h3 className="font-semibold text-sm sm:text-base text-foreground mb-1">Response Time</h3>
             <p className="text-xs sm:text-sm text-muted-foreground">Average: 2-4 hours</p>
             <p className="text-[10px] sm:text-xs text-muted-foreground">24/7 Support</p>
-          </motion.div>
+          </div>
         </div>
 
         {/* My Tickets */}
-        <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-          className="rounded-xl bg-card p-4 sm:p-6 border border-border"
-        >
+        <div className="rounded-xl bg-card p-4 sm:p-6 border border-border">
           <div className="flex items-center gap-2 mb-4 sm:mb-6">
             <Ticket className="w-4 h-4 sm:w-5 sm:h-5 text-primary" />
             <h2 className="text-base sm:text-lg font-semibold text-foreground">My Tickets</h2>
@@ -445,15 +427,10 @@ const Support = () => {
               })}
             </div>
           )}
-        </motion.div>
+        </div>
 
         {/* FAQ */}
-        <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ delay: 0.2 }}
-          className="rounded-xl bg-card p-4 sm:p-6 border border-border"
-        >
+        <div className="rounded-xl bg-card p-4 sm:p-6 border border-border">
           <div className="flex items-center gap-2 mb-4 sm:mb-6">
             <HelpCircle className="w-4 h-4 sm:w-5 sm:h-5 text-primary" />
             <h2 className="text-base sm:text-lg font-semibold text-foreground">
@@ -477,7 +454,7 @@ const Support = () => {
               </AccordionItem>
             ))}
           </Accordion>
-        </motion.div>
+        </div>
 
         {/* New Ticket Dialog */}
         <Dialog open={showForm} onOpenChange={setShowForm}>
