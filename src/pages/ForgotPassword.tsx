@@ -3,7 +3,7 @@ import { Link } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { Mail, ArrowLeft, Loader2, CheckCircle } from "lucide-react";
+import { Mail, ArrowLeft, CheckCircle } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
 import { z } from "zod";
@@ -14,7 +14,6 @@ const emailSchema = z.string().email("Please enter a valid email address");
 
 const ForgotPassword = () => {
   const [email, setEmail] = useState("");
-  const [isLoading, setIsLoading] = useState(false);
   const [isSubmitted, setIsSubmitted] = useState(false);
   const [error, setError] = useState("");
 
@@ -28,32 +27,17 @@ const ForgotPassword = () => {
       return;
     }
 
-    setIsLoading(true);
-    
-    try {
-      // Use custom edge function for premium email template
-      const { error: fnError } = await supabase.functions.invoke("send-password-reset-email", {
-        body: {
-          email,
-          redirectTo: `${window.location.origin}/reset-password`,
-        },
-      });
+    // Show success IMMEDIATELY - no waiting for API
+    setIsSubmitted(true);
+    toast.success("Password reset email sent!");
 
-      if (fnError) {
-        console.error("Edge function error:", fnError);
-        // Still show success to prevent email enumeration
-      }
-
-      setIsSubmitted(true);
-      toast.success("Password reset email sent!");
-    } catch (err) {
-      console.error("Error sending reset email:", err);
-      // Always show success for security
-      setIsSubmitted(true);
-      toast.success("Password reset email sent!");
-    } finally {
-      setIsLoading(false);
-    }
+    // Fire and forget - send email in background
+    supabase.functions.invoke("send-password-reset-email", {
+      body: {
+        email,
+        redirectTo: `${window.location.origin}/reset-password`,
+      },
+    }).catch(err => console.error("Email send error:", err));
   };
 
   if (isSubmitted) {
@@ -115,7 +99,6 @@ const ForgotPassword = () => {
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
                 className="pl-10"
-                disabled={isLoading}
               />
             </div>
             {error && <p className="text-sm text-destructive">{error}</p>}
@@ -126,13 +109,8 @@ const ForgotPassword = () => {
             variant="hero"
             size="lg"
             className="w-full"
-            disabled={isLoading}
           >
-            {isLoading ? (
-              <Loader2 className="w-4 h-4 animate-spin" />
-            ) : (
-              "Reset Password"
-            )}
+            Reset Password
           </Button>
         </form>
 
