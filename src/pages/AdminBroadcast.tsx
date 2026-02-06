@@ -548,24 +548,62 @@ You can use emojis and multiple paragraphs!"
                 </div>
 
                 {form.hasCta && (
-                  <div className="grid gap-4 sm:grid-cols-2">
+                  <div className="space-y-4">
+                    {/* CTA Preset Selection */}
                     <div className="space-y-2">
-                      <Label htmlFor="ctaText">Button Text</Label>
-                      <Input
-                        id="ctaText"
-                        placeholder="e.g., Learn More"
-                        value={form.ctaText}
-                        onChange={(e) => setForm((f) => ({ ...f, ctaText: e.target.value }))}
-                      />
+                      <Label>Quick Select CTA</Label>
+                      <div className="flex flex-wrap gap-2">
+                        {[
+                          { text: "Order Now", url: "https://digitalfame.store/order" },
+                          { text: "Add Funds", url: "https://digitalfame.store/wallet" },
+                          { text: "View Services", url: "https://digitalfame.store/services" },
+                          { text: "Get Started", url: "https://digitalfame.store/register" },
+                          { text: "Contact Us", url: "https://digitalfame.store/contact" },
+                        ].map((preset) => (
+                          <Button
+                            key={preset.text}
+                            type="button"
+                            variant={form.ctaText === preset.text && form.ctaUrl === preset.url ? "default" : "outline"}
+                            size="sm"
+                            onClick={() => setForm((f) => ({ ...f, ctaText: preset.text, ctaUrl: preset.url }))}
+                            className="text-xs"
+                          >
+                            {preset.text}
+                          </Button>
+                        ))}
+                        <Button
+                          type="button"
+                          variant={form.ctaText && !["Order Now", "Add Funds", "View Services", "Get Started", "Contact Us"].includes(form.ctaText) ? "default" : "outline"}
+                          size="sm"
+                          onClick={() => setForm((f) => ({ ...f, ctaText: "", ctaUrl: "" }))}
+                          className="text-xs gap-1"
+                        >
+                          <Plus className="h-3 w-3" />
+                          Custom
+                        </Button>
+                      </div>
                     </div>
-                    <div className="space-y-2">
-                      <Label htmlFor="ctaUrl">Button URL</Label>
-                      <Input
-                        id="ctaUrl"
-                        placeholder="https://digitalfame.store/..."
-                        value={form.ctaUrl}
-                        onChange={(e) => setForm((f) => ({ ...f, ctaUrl: e.target.value }))}
-                      />
+
+                    {/* Custom CTA Fields */}
+                    <div className="grid gap-4 sm:grid-cols-2">
+                      <div className="space-y-2">
+                        <Label htmlFor="ctaText">Button Text</Label>
+                        <Input
+                          id="ctaText"
+                          placeholder="e.g., Learn More"
+                          value={form.ctaText}
+                          onChange={(e) => setForm((f) => ({ ...f, ctaText: e.target.value }))}
+                        />
+                      </div>
+                      <div className="space-y-2">
+                        <Label htmlFor="ctaUrl">Button URL</Label>
+                        <Input
+                          id="ctaUrl"
+                          placeholder="https://digitalfame.store/..."
+                          value={form.ctaUrl}
+                          onChange={(e) => setForm((f) => ({ ...f, ctaUrl: e.target.value }))}
+                        />
+                      </div>
                     </div>
                   </div>
                 )}
