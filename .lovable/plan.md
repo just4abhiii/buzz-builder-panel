@@ -1,56 +1,49 @@
 
-# Combo Services Fast Loading Fix
 
-## Problem
-Combo page "Loading bundles..." state shows for too long because the `useComboServices` hook is missing performance optimizations that other hooks (like `useServices`) already have.
+# Password Reset Email Fix - Plan
+
+## Problem Identified
+
+1. **Missing Function Registration**: The `send-password-reset-email` edge function is NOT registered in `supabase/config.toml`. This means the function may not be deployed correctly.
+
+2. **API Key Mismatch**: The error logs show that the RESEND_API_KEY stored in the backend was likely created BEFORE the domain was verified. Resend API keys are scoped - older keys may not have access to the newly verified domain.
 
 ## Solution
-Apply the same caching and performance patterns used across the app to the combo services hook.
 
----
+### Step 1: Register Edge Function in Config
+Add the `send-password-reset-email` function to `supabase/config.toml`:
 
-## Changes
-
-### 1. Optimize `useComboServices` Hook
-**File:** `src/hooks/useComboServices.ts`
-
-Add these optimizations to the `useComboServices` query:
-- `gcTime: 600_000` (10 minutes cache retention)
-- `refetchOnWindowFocus: false`
-- `refetchOnMount: false`  
-- `refetchOnReconnect: false`
-- `placeholderData: (prev) => prev` (prevents loading flicker)
-- `retry: 1` (faster failure)
-
-Same optimizations applied to `useAdminComboServices`.
-
-### 2. Before vs After
-
-```text
-BEFORE:
-┌──────────────────────┐
-│ User clicks Combo    │
-│ → Loading spinner    │  ← 1-2 seconds wait
-│ → Data fetches       │
-│ → UI renders         │
-└──────────────────────┘
-
-AFTER:
-┌──────────────────────┐
-│ User clicks Combo    │
-│ → Previous data shown│  ← INSTANT
-│ → Background refetch │
-│ → Silent update      │
-└──────────────────────┘
+```toml
+[functions.send-password-reset-email]
+verify_jwt = false
 ```
 
----
+This ensures the function is properly deployed and recognized by Supabase.
+
+### Step 2: Update RESEND_API_KEY
+Request a NEW API key from Resend that was created AFTER domain verification and update the secret.
+
+### Step 3: Test the Flow
+After deploying, test the password reset flow again on `/forgot-password`.
 
 ## Technical Details
 
-The key fix is adding `placeholderData: (prev) => prev` which:
-1. Shows cached data immediately while refetching
-2. Updates silently when new data arrives
-3. No loading spinner on revisits
+### Config File Update
+The `supabase/config.toml` file currently has 13 functions registered but is missing `send-password-reset-email`. Adding it will ensure proper deployment.
 
-Combined with `refetchOnMount: false`, users won't see loading state when navigating back to the Combo page.
+### Why API Key Matters
+Resend API keys created before domain verification only work for:
+- Sending to your own email (the account email)
+- Using `onboarding@resend.dev` as sender
+
+Keys created AFTER domain verification can:
+- Send to ANY recipient
+- Use your verified domain as sender
+
+## Files to Modify
+1. `supabase/config.toml` - Add function registration
+
+## Actions Required from User
+1. Generate a NEW API key from https://resend.com/api-keys
+2. Update the RESEND_API_KEY secret with the new key
+
