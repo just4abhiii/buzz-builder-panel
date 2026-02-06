@@ -1,58 +1,118 @@
 
 
-# Admin Withdrawals Feature Removal Plan
+# Admin Affiliate Commission Settings - Implementation Plan
 
 ## Summary
-Admin Withdrawals page aur related files hatane hain kyuki users wallet balance se paisa withdraw nahi kar sakte.
+Admin ko affiliate commission rate aur minimum payout customize karne ka option add karna hai. Jab admin change karega, sab jagah text aur calculations automatically update ho jayenge.
 
 ---
 
-## What Will Be Removed
+## Current Status
 
-| File | Type | Reason |
-|------|------|--------|
-| `src/pages/AdminWithdrawals.tsx` | Delete | Admin page |
-| `src/components/wallet/WithdrawDialog.tsx` | Delete | User withdrawal dialog |
-| `src/hooks/useWalletWithdrawal.ts` | Delete | Related hooks |
+| Component | Status |
+|-----------|--------|
+| Database (`referral_settings` table) | Already exists with `commission_rate` and `minimum_payout` |
+| Read settings from DB | Working - hooks already fetch and use dynamic values |
+| Admin UI to edit settings | Missing - need to add |
+| FAQ text with dynamic % | Hardcoded - need to make dynamic |
 
 ---
 
-## What Will Be Updated
+## Implementation
 
-| File | Change |
-|------|--------|
-| `src/App.tsx` | AdminWithdrawals import aur `/admin/withdrawals` route remove |
-| `src/components/layout/DashboardSidebar.tsx` | Admin menu se "Withdrawals" link remove |
-| `src/pages/Wallet.tsx` | WithdrawDialog import remove (unused) |
+### 1. Add Settings Section to AdminAffiliates Page
+
+Add a new card at the top of the Admin Affiliates page with:
+- Current commission rate display with edit button
+- Current minimum payout display with edit button
+- Save button to update settings
+
+```text
++----------------------------------------------+
+| Affiliate Settings                    [Edit] |
+|----------------------------------------------|
+| Commission Rate:  10%                        |
+| Minimum Payout:   $10.00                     |
++----------------------------------------------+
+```
+
+### 2. Create Settings Hook
+
+Add new mutations to `useAdminAffiliates.ts`:
+- `useReferralSettingsAdmin()` - fetch current settings
+- `useUpdateReferralSettings()` - update commission_rate and minimum_payout
+
+### 3. Update FAQ Component
+
+Make `AffiliateFAQ.tsx` dynamic:
+- Pass `commissionRate` and `minimumPayout` as props
+- Update hardcoded text like "The minimum payout amount is $10.00" to use actual value
+
+### 4. Update ImportantNotes Component (Optional)
+
+Add dynamic minimum payout reference if needed.
+
+---
+
+## Files to Modify
+
+| File | Changes |
+|------|---------|
+| `src/hooks/useAdminAffiliates.ts` | Add `useReferralSettingsAdmin` and `useUpdateReferralSettings` hooks |
+| `src/pages/AdminAffiliates.tsx` | Add settings card with edit functionality |
+| `src/components/affiliates/AffiliateFAQ.tsx` | Accept props and make text dynamic |
+| `src/pages/Affiliates.tsx` | Pass settings to AffiliateFAQ |
+
+---
+
+## UI Flow
+
+```text
+Admin opens /admin/affiliates
+       |
+       v
++---------------------------+
+| Settings Card             |
+| Commission: 10%    [Edit] |
+| Min Payout: $10    [Edit] |
++---------------------------+
+       |
+   Admin clicks Edit
+       |
+       v
++---------------------------+
+| Edit Settings Dialog      |
+| Commission Rate: [____%]  |
+| Min Payout:     [$_____ ] |
+| [Cancel]      [Save]      |
++---------------------------+
+       |
+   Admin saves
+       |
+       v
+- Database updated
+- All queries invalidated
+- User-facing pages show new %
+- FAQ text updates automatically
+```
 
 ---
 
 ## Result
 
-- Admin sidebar se "Withdrawals" option gayab ho jayega
-- `/admin/withdrawals` URL ab 404 dega
-- Codebase cleaner aur smaller ho jayega
-- Users ke liye koi change nahi (wo pehle bhi withdraw nahi kar sakte the)
+- Admin can set any commission % (e.g., 5%, 15%, 20%)
+- All user-facing text updates automatically:
+  - ShareBanner: "Earn X% commission..."
+  - AffiliateStats: "Commission Rate: X%"
+  - FAQ: "minimum payout amount is $X.XX"
+- Commission calculations use the new rate automatically
+- No code changes needed for future rate changes
 
 ---
 
-## Note
+## Technical Notes
 
-**Affiliate Payouts** alag system hai - wo safe hai aur untouched rahega. Affiliate users apne earnings ka payout request kar sakte hain (jo `/affiliates` page pe hai).
-
----
-
-## Technical Details
-
-```text
-Files to Delete (3):
-├── src/pages/AdminWithdrawals.tsx (364 lines)
-├── src/components/wallet/WithdrawDialog.tsx (347 lines)  
-└── src/hooks/useWalletWithdrawal.ts (165 lines)
-
-Files to Update (3):
-├── src/App.tsx (2 lines remove)
-├── src/components/layout/DashboardSidebar.tsx (1 line remove)
-└── src/pages/Wallet.tsx (1 import remove)
-```
+- Database trigger `calculate_referral_commission` already fetches rate from `referral_settings` table
+- Frontend hooks already use dynamic values from database
+- Only missing piece is admin UI to edit the settings
 
