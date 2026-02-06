@@ -17,7 +17,7 @@ import { useWallet } from "@/hooks/useWallet";
 import { useTransactions } from "@/hooks/useTransactions";
 import { format } from "date-fns";
 import { toast } from "sonner";
-import WithdrawDialog from "@/components/wallet/WithdrawDialog";
+
 import InlineDepositCard from "@/components/wallet/InlineDepositCard";
 import { useQueryClient } from "@tanstack/react-query";
 
