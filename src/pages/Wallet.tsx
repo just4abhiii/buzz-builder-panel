@@ -17,6 +17,7 @@ import { useWallet } from "@/hooks/useWallet";
 import { useTransactions } from "@/hooks/useTransactions";
 import { format } from "date-fns";
 import { toast } from "sonner";
+import { supabase } from "@/integrations/supabase/client";
 
 import InlineDepositCard from "@/components/wallet/InlineDepositCard";
 import CashfreeDepositCard from "@/components/wallet/CashfreeDepositCard";
@@ -34,10 +35,29 @@ const Wallet = () => {
 
   useEffect(() => {
     const status = searchParams.get("status");
+    const orderId = searchParams.get("order_id");
+
     if (status === "success") {
       toast.success("Payment successful! Your balance will be updated shortly.");
-      queryClient.invalidateQueries({ queryKey: ["wallet"] });
-      queryClient.invalidateQueries({ queryKey: ["transactions"] });
+
+      // Fallback: if webhook delays/misses, verify once on return
+      if (orderId) {
+        supabase.functions
+          .invoke("cashfree-verify-order", { body: { orderId } })
+          .then(({ data, error }) => {
+            if (error) return;
+            if (data?.success && data?.data?.credited) {
+              toast.success("Deposit credited to your wallet.");
+            }
+          })
+          .finally(() => {
+            queryClient.invalidateQueries({ queryKey: ["wallet"] });
+            queryClient.invalidateQueries({ queryKey: ["transactions"] });
+          });
+      } else {
+        queryClient.invalidateQueries({ queryKey: ["wallet"] });
+        queryClient.invalidateQueries({ queryKey: ["transactions"] });
+      }
     } else if (status === "cancelled") {
       toast.info("Payment was cancelled");
     }

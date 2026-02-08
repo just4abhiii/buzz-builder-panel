@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
 
@@ -9,8 +10,24 @@ interface CashfreeOrderResult {
   environment: "sandbox" | "production";
 }
 
+type VerifyOrderResponse =
+  | {
+      success: true;
+      data: {
+        orderId: string;
+        status: string;
+        credited: boolean;
+        usdAmount?: number;
+      };
+    }
+  | {
+      success: false;
+      error: string;
+    };
+
 export const useCashfreeDeposit = () => {
   const [isLoading, setIsLoading] = useState(false);
+  const queryClient = useQueryClient();
 
   const createOrder = async (amount: number, phone: string): Promise<CashfreeOrderResult | null> => {
     if (amount < 1) {
@@ -35,12 +52,15 @@ export const useCashfreeDeposit = () => {
         return null;
       }
 
-      if (!data.success) {
-        toast.error(data.error || "Failed to create payment order");
+      if (!data?.success) {
+        toast.error(data?.error || "Failed to create payment order");
         return null;
       }
 
-      return data.data;
+      // Show pending row quickly
+      queryClient.invalidateQueries({ queryKey: ["transactions"] });
+
+      return data.data as CashfreeOrderResult;
     } catch (err) {
       console.error("Cashfree exception:", err);
       toast.error("Something went wrong. Please try again.");
@@ -50,29 +70,79 @@ export const useCashfreeDeposit = () => {
     }
   };
 
+  const verifyOrder = async (orderId: string): Promise<VerifyOrderResponse | null> => {
+    try {
+      const { data, error } = await supabase.functions.invoke("cashfree-verify-order", {
+        body: { orderId },
+      });
+
+      if (error) {
+        console.error("Cashfree verify error:", error);
+        return null;
+      }
+
+      return data as VerifyOrderResponse;
+    } catch (err) {
+      console.error("Cashfree verify exception:", err);
+      return null;
+    }
+  };
+
+  const pollAndSync = async (orderId: string) => {
+    // Webhook kabhi-kabhi delay/miss ho sakta hai, so return ke baad verify/poll.
+    for (const waitMs of [6000, 15000, 30000]) {
+      await sleep(waitMs);
+
+      const res = await verifyOrder(orderId);
+      if (!res) continue;
+
+      if (!res.success) {
+        continue;
+      }
+
+      if (res.data.credited) {
+        toast.success("Deposit credited to your wallet.");
+        queryClient.invalidateQueries({ queryKey: ["wallet"] });
+        queryClient.invalidateQueries({ queryKey: ["transactions"] });
+        return;
+      }
+
+      if (["EXPIRED", "TERMINATED"].includes(res.data.status)) {
+        toast.error("Payment complete nahi hua. Agar money deduct hua ho to Support me bataye.");
+        queryClient.invalidateQueries({ queryKey: ["transactions"] });
+        return;
+      }
+    }
+
+    // Still not credited; user can refresh later.
+    toast.info("Payment processing me hai—thoda time lag sakta hai.");
+  };
+
   const initiatePayment = async (amount: number, phone: string) => {
     const result = await createOrder(amount, phone);
-    
+
     if (!result) return null;
 
     // Load Cashfree SDK and open checkout
-    const { paymentSessionId, environment } = result;
-    
+    const { paymentSessionId, environment, orderId } = result;
+
     try {
-      // Dynamically load Cashfree SDK
       await loadCashfreeSDK();
-      
+
       const cashfree = (window as any).Cashfree({
         mode: environment === "sandbox" ? "sandbox" : "production",
       });
 
-      // Open checkout
       cashfree.checkout({
-        paymentSessionId: paymentSessionId,
-        redirectTarget: "_modal", // Opens in modal instead of redirect
+        paymentSessionId,
+        redirectTarget: "_modal",
       });
 
       toast.success("Opening payment window...");
+
+      // Fire-and-forget verification to reduce “draft/pending” loss risk
+      void pollAndSync(orderId);
+
       return result;
     } catch (err) {
       console.error("Failed to open Cashfree checkout:", err);
@@ -87,6 +157,10 @@ export const useCashfreeDeposit = () => {
     initiatePayment,
   };
 };
+
+function sleep(ms: number) {
+  return new Promise<void>((resolve) => setTimeout(resolve, ms));
+}
 
 // Load Cashfree SDK dynamically
 function loadCashfreeSDK(): Promise<void> {

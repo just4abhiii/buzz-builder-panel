@@ -142,15 +142,17 @@ Deno.serve(async (req) => {
       .single();
 
     // Create pending transaction record
+    // Note: In the app, transaction.amount is treated as USD, but this payment is in INR.
+    // So we keep amount as 0 while pending, and set the final USD amount only after webhook/verification.
     const { error: txError } = await supabase.from("transactions").insert({
       user_id: userId,
       type: "deposit",
-      amount: amount,
-      balance_after: (wallet?.balance || 0),
+      amount: 0,
+      balance_after: wallet?.balance || 0,
       status: "pending",
       payment_method: "cashfree",
       payment_reference: orderId,
-      description: `Cashfree deposit - ₹${amount}`,
+      description: `Cashfree deposit initiated - ₹${amount}`,
     });
 
     if (txError) {
