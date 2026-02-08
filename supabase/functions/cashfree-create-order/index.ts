@@ -7,14 +7,38 @@ const corsHeaders = {
 
 // Cashfree LIVE API
 const CASHFREE_API_BASE = "https://api.cashfree.com/pg";
-const CASHFREE_APP_ID = Deno.env.get("CASHFREE_APP_ID")!;
-const CASHFREE_SECRET_KEY = Deno.env.get("CASHFREE_SECRET_KEY")!;
 
 Deno.serve(async (req) => {
   // Handle CORS preflight
   if (req.method === "OPTIONS") {
     return new Response("ok", { headers: corsHeaders });
   }
+
+  // Get and validate Cashfree credentials
+  const CASHFREE_APP_ID = Deno.env.get("CASHFREE_APP_ID");
+  const CASHFREE_SECRET_KEY = Deno.env.get("CASHFREE_SECRET_KEY");
+
+  if (!CASHFREE_APP_ID || !CASHFREE_SECRET_KEY) {
+    console.error("Missing Cashfree credentials:", {
+      hasAppId: !!CASHFREE_APP_ID,
+      hasSecretKey: !!CASHFREE_SECRET_KEY,
+    });
+    return new Response(
+      JSON.stringify({
+        success: false,
+        error: "Payment gateway not configured. Please contact support.",
+        debug: "Missing CASHFREE_APP_ID or CASHFREE_SECRET_KEY",
+      }),
+      { status: 500, headers: { ...corsHeaders, "Content-Type": "application/json" } }
+    );
+  }
+
+  // Log credential info (without revealing actual values)
+  console.log("Cashfree credentials check:", {
+    appIdLength: CASHFREE_APP_ID.length,
+    secretKeyLength: CASHFREE_SECRET_KEY.length,
+    appIdPrefix: CASHFREE_APP_ID.substring(0, 4) + "...",
+  });
 
   try {
     // Get user from auth header
