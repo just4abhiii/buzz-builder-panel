@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -17,7 +17,7 @@ import {
 } from "lucide-react";
 import { toast } from "sonner";
 import { useCashfreeDeposit } from "@/hooks/useCashfreeDeposit";
-import { startCashfreeCheckout } from "@/lib/cashfreeCheckout";
+import { loadCashfreeSdk, startCashfreeCheckout } from "@/lib/cashfreeCheckout";
 import { useIsMobile } from "@/hooks/use-mobile";
 
 // UPI App icons for display
@@ -42,6 +42,13 @@ export default function CashfreeDepositCard() {
     verifyPayment, 
     reset 
   } = useCashfreeDeposit();
+
+  // Prefetch Cashfree SDK to reduce delay when opening checkout
+  useEffect(() => {
+    loadCashfreeSdk().catch(() => {
+      // ignore prefetch errors; user can still retry
+    });
+  }, []);
 
   const handleCreateOrder = () => {
     const parsedAmount = parseInt(amount);
@@ -127,10 +134,10 @@ export default function CashfreeDepositCard() {
           </div>
 
           <div className="p-6 space-y-6">
-            {/* Mobile: Show In-App QR Code */}
+            {/* Mobile: Show In-App QR Code only when backend provides it */}
             {isMobile && order?.qrCode ? (
               <div className="flex flex-col items-center gap-4">
-                <div className="relative p-3 bg-white rounded-2xl shadow-lg border-2 border-primary/20">
+                <div className="relative p-3 bg-card rounded-2xl shadow-lg border-2 border-primary/20">
                   <img 
                     src={order.qrCode} 
                     alt="UPI QR Code"
@@ -149,83 +156,49 @@ export default function CashfreeDepositCard() {
                     GPay, PhonePe, Paytm, BHIM, etc.
                   </p>
                 </div>
-                
-                {/* UPI App Buttons for Mobile */}
-                <div className="w-full space-y-2">
-                  <p className="text-xs text-center text-muted-foreground">Or pay directly with:</p>
-                  <div className="grid grid-cols-2 gap-2">
-                    {UPI_APPS.slice(0, 4).map((app) => (
-                      <Button
-                        key={app.name}
-                        variant="outline"
-                        className="h-12 font-semibold border-2 hover:border-primary hover:bg-primary/5"
-                        onClick={() => {
-                          // Open Cashfree checkout for UPI app selection
-                          if (order?.paymentSessionId) {
-                            startCashfreeCheckout({
-                              mode: "production",
-                              paymentSessionId: order.paymentSessionId,
-                              redirectTarget: "_self",
-                              returnUrl: `${window.location.origin}/wallet?order_id=${order.orderId}`,
-                            }).catch(console.error);
-                          }
-                        }}
-                      >
-                        <img 
-                          src={app.icon} 
-                          alt={app.name}
-                          className="w-5 h-5 mr-2 object-contain"
-                        />
-                        {app.name}
-                      </Button>
-                    ))}
-                  </div>
-                </div>
               </div>
             ) : (
-              /* Desktop: Show waiting status */
+              /* Waiting status (mobile fallback + desktop) */
               <div className="flex flex-col items-center justify-center gap-4 py-8">
                 <div className="w-16 h-16 rounded-full bg-primary/10 flex items-center justify-center">
                   <Loader2 className="w-8 h-8 animate-spin text-primary" />
                 </div>
                 <div className="text-center">
                   <p className="font-semibold text-lg">
-                    {status === "polling" ? "Verifying payment..." : "Waiting for payment..."}
+                    {isMobile ? "Opening payment page..." : status === "polling" ? "Verifying payment..." : "Waiting for payment..."}
                   </p>
                   <p className="text-sm text-muted-foreground mt-1">
-                    Complete payment in the Cashfree window
+                    {isMobile ? "Agar auto-open na ho, neeche button se open karo" : "Complete payment in the Cashfree window"}
                   </p>
                 </div>
               </div>
             )}
 
-            {/* Re-open checkout button (Desktop only) */}
-            {!isMobile && (
-              <Button 
-                className="w-full h-12 font-bold bg-gradient-to-r from-primary to-purple-500"
-                onClick={async () => {
-                  if (!order?.paymentSessionId) {
-                    toast.error("Payment session not available. Please try again.");
-                    return;
-                  }
+            {/* Open checkout button (mobile + desktop) */}
+            <Button 
+              className="w-full h-12 font-bold bg-gradient-to-r from-primary to-purple-500"
+              onClick={async () => {
+                if (!order?.paymentSessionId) {
+                  toast.error("Payment session not available. Please try again.");
+                  return;
+                }
 
-                  try {
-                    await startCashfreeCheckout({
-                      mode: "production",
-                      paymentSessionId: order.paymentSessionId,
-                      redirectTarget: "_self",
-                      returnUrl: `${window.location.origin}/wallet?order_id=${order.orderId}`,
-                    });
-                  } catch (e) {
-                    console.error("Cashfree checkout error:", e);
-                    toast.error("Unable to open payment checkout. Please try again.");
-                  }
-                }}
-              >
-                <Wallet className="w-4 h-4 mr-2" />
-                Open Payment Page
-              </Button>
-            )}
+                try {
+                  await startCashfreeCheckout({
+                    mode: "production",
+                    paymentSessionId: order.paymentSessionId,
+                    redirectTarget: "_self",
+                    returnUrl: `${window.location.origin}/wallet?order_id=${order.orderId}`,
+                  });
+                } catch (e) {
+                  console.error("Cashfree checkout error:", e);
+                  toast.error("Unable to open payment checkout. Please try again.");
+                }
+              }}
+            >
+              <Wallet className="w-4 h-4 mr-2" />
+              Open Payment Page
+            </Button>
 
             {/* Manual Verify Button */}
             <Button 
@@ -351,7 +324,7 @@ export default function CashfreeDepositCard() {
             {status === "creating" ? (
               <>
                 <Loader2 className="w-5 h-5 mr-2 animate-spin" />
-                Generating QR...
+                Starting payment...
               </>
             ) : (
               <>
