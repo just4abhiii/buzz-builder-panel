@@ -47,7 +47,9 @@ const Register = () => {
     }
   }, [user, loading, navigate]);
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const [isSubmitting, setIsSubmitting] = useState(false);
+
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setErrors({});
 
@@ -67,18 +69,17 @@ const Register = () => {
       return;
     }
 
-    // Navigate immediately - optimistic UI
-    navigate("/order", { replace: true });
-
-    // Fire signUp in background
+    setIsSubmitting(true);
     const referrerCode = localStorage.getItem("referrer_code");
-    signUp(email, password, name, referrerCode || undefined).then(({ error }) => {
-      if (error) {
-        navigate("/register", { replace: true });
-      } else {
-        localStorage.removeItem("referrer_code");
-      }
-    });
+    const { error } = await signUp(email, password, name, referrerCode || undefined);
+    
+    if (error) {
+      setIsSubmitting(false);
+      // Error toast is shown by signUp function
+    } else {
+      localStorage.removeItem("referrer_code");
+      // Success: useEffect will handle redirect when user state updates
+    }
   };
 
   if (loading) {
@@ -210,8 +211,8 @@ const Register = () => {
               </Label>
             </div>
 
-            <Button type="submit" className="w-full h-11 font-semibold">
-              Create Account
+            <Button type="submit" className="w-full h-11 font-semibold" disabled={isSubmitting}>
+              {isSubmitting ? "Creating Account..." : "Create Account"}
             </Button>
           </form>
 

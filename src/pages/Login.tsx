@@ -33,7 +33,9 @@ const Login = () => {
     }
   }, [user, loading, navigate, from]);
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const [isSubmitting, setIsSubmitting] = useState(false);
+
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setErrors({});
 
@@ -48,15 +50,14 @@ const Login = () => {
       return;
     }
 
-    // Navigate immediately - optimistic UI
-    navigate(from, { replace: true });
-
-    // Fire signIn in background
-    signIn(email, password).then(({ error }) => {
-      if (error) {
-        navigate("/login", { replace: true });
-      }
-    });
+    setIsSubmitting(true);
+    const { error } = await signIn(email, password);
+    
+    if (error) {
+      setIsSubmitting(false);
+      // Error toast is shown by signIn function
+    }
+    // Success: useEffect will handle redirect when user state updates
   };
 
   if (loading) {
@@ -149,8 +150,8 @@ const Login = () => {
               {errors.password && <p className="text-xs text-destructive">{errors.password}</p>}
             </div>
 
-            <Button type="submit" className="w-full h-11 font-semibold">
-              Sign In
+            <Button type="submit" className="w-full h-11 font-semibold" disabled={isSubmitting}>
+              {isSubmitting ? "Signing In..." : "Sign In"}
             </Button>
           </form>
 
