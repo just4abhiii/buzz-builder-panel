@@ -48,11 +48,3 @@ verify_jwt = false
 [functions.send-broadcast-email]
 verify_jwt = false
 
-[functions.cashfree-create-order]
-verify_jwt = false
-
-[functions.cashfree-webhook]
-verify_jwt = false
-
-[functions.cashfree-verify-order]
-verify_jwt = false
