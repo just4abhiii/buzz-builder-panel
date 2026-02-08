@@ -1,9 +1,8 @@
 
-
-# Cashfree Payment Gateway Integration Plan
+# UPI QR Code Scan & Pay Integration
 
 ## Overview
-Cashfree payment gateway ko USDT deposit ke saath Add Funds section mein integrate karna hai. Users ko dono options milenge - UPI/Cards/Net Banking (Cashfree) aur USDT Crypto (existing).
+Abhi Cashfree checkout popup open hota hai (modal) jo user ko redirect karta hai. User chahta hai ki **QR code directly app mein dikhe** jise kisi bhi UPI app (PhonePe, GPay, Paytm, BHIM) se scan karke pay kar sake - aur payment complete hote hi automatically balance update ho jaye.
 
 ---
 
@@ -11,203 +10,196 @@ Cashfree payment gateway ko USDT deposit ke saath Add Funds section mein integra
 
 | Feature | Description |
 |---------|-------------|
-| **Payment Methods** | UPI, Debit/Credit Cards, Net Banking |
-| **Currency** | INR (Indian Rupees) |
-| **Auto Credit** | Webhook-based instant wallet update |
-| **Security** | HMAC-SHA256 signature verification |
-| **User Experience** | Cashfree hosted checkout popup |
+| **Direct QR Code** | UPI QR code directly Wallet page pe render hoga |
+| **Any UPI App Support** | PhonePe, GPay, Paytm, BHIM - koi bhi app se scan karke pay |
+| **Expiry Timer** | 5-minute countdown timer with QR code |
+| **Auto-detect Payment** | Realtime polling se payment detect hote hi balance update |
+| **Mobile Friendly** | Large, scannable QR code optimized for mobile |
 
 ---
 
-## Implementation Steps
+## User Flow (Naya)
 
-### Step 1: Add Cashfree API Secrets
-
-Two secrets needed from your Cashfree dashboard:
-- `CASHFREE_APP_ID` - Your App ID (TEST10983839ff255a342d0cbfb6f2f4938389O1)
-- `CASHFREE_SECRET_KEY` - Your Secret Key (cfsk_ma_test_de5af68360ab874f92082f20e524342e_aec31832)
-
-**Note**: These are TEST credentials. For production, use Production keys from Cashfree dashboard.
-
----
-
-### Step 2: Create Edge Functions
-
-#### A. `cashfree-create-order/index.ts`
-Creates payment order with Cashfree API:
-- Validates user authentication
-- Calls Cashfree POST `/pg/orders` API
-- Returns `payment_session_id` for checkout
-- Creates pending transaction record
-
-**API Details:**
 ```text
-POST https://sandbox.cashfree.com/pg/orders  (TEST)
-POST https://api.cashfree.com/pg/orders      (PRODUCTION)
-
-Headers:
-- x-client-id: APP_ID
-- x-client-secret: SECRET_KEY
-- x-api-version: 2023-08-01
-- Content-Type: application/json
-
-Body:
-- order_amount: Amount in INR
-- order_currency: "INR"
-- customer_details: { customer_id, customer_phone, customer_email }
-- order_meta: { return_url, notify_url }
+1. User enters amount (₹100, ₹500, etc.)
+2. User enters phone number
+3. Clicks "Generate QR Code"
+      ↓
+4. QR Code appears on screen with:
+   - Amount displayed (₹100)
+   - Expiry countdown (5:00 mins)
+   - "Scan with any UPI app" instruction
+      ↓
+5. User scans with PhonePe/GPay/Paytm
+      ↓
+6. User completes payment in their UPI app
+      ↓
+7. App auto-detects payment (polling every 3 seconds)
+      ↓
+8. Success animation + Balance updated
 ```
 
-#### B. `cashfree-webhook/index.ts`
-Handles payment success/failure webhooks:
-- Verifies webhook signature using HMAC-SHA256
-- Signature format: `Base64(HMAC-SHA256(timestamp + rawBody, secretKey))`
-- Updates wallet balance on success
-- Creates completed transaction record
-
-**Webhook Headers:**
-- `x-webhook-signature` - Signature to verify
-- `x-webhook-timestamp` - Timestamp for verification
-
 ---
 
-### Step 3: Update Wallet UI
+## Technical Implementation
 
-#### A. Payment Method Tabs
-Add tabs to switch between payment methods:
-```text
-+------------------------------------------+
-|  [ UPI / Cards ]    [ USDT Crypto ]      |
-+------------------------------------------+
+### Step 1: Update `useCashfreeDeposit.ts`
+Add a new function to create order and return QR data:
+
+```typescript
+// New function
+const createQrOrder = async (amount, phone) => {
+  // Create order via edge function
+  const result = await createOrder(amount, phone);
+  if (!result) return null;
+  
+  return {
+    paymentSessionId: result.paymentSessionId,
+    orderId: result.orderId,
+    environment: result.environment,
+    amount: amount,
+  };
+};
+
+// Poll for payment completion
+const pollForPayment = async (orderId, onSuccess) => {
+  for (let i = 0; i < 100; i++) { // Poll for ~5 mins
+    await sleep(3000);
+    const res = await verifyOrder(orderId);
+    if (res?.success && res.data?.credited) {
+      onSuccess();
+      return;
+    }
+    if (["EXPIRED", "TERMINATED"].includes(res?.data?.status)) {
+      return "expired";
+    }
+  }
+};
 ```
 
-#### B. `CashfreeDepositCard.tsx` Component
-New component for Cashfree deposits:
-- Amount input with quick select buttons (₹100, ₹500, ₹1000, ₹5000)
-- Phone number input (required by Cashfree)
-- "Pay Now" button that opens Cashfree checkout
-- Loading state during checkout
+### Step 2: Create `UpiQrCheckout.tsx` Component
+New component that shows the QR code:
+
+```text
++----------------------------------------------------------+
+|  📱 SCAN & PAY                                            |
+|                                                           |
+|  Amount: ₹500                                             |
+|                                                           |
+|  +-----------------------+                                |
+|  |                       |                                |
+|  |    [UPI QR CODE]      |  ← Cashfree SDK upiQr component|
+|  |                       |                                |
+|  |    220px x 220px      |                                |
+|  |                       |                                |
+|  +-----------------------+                                |
+|                                                           |
+|  ⏱️ Expires in 4:32                                       |
+|                                                           |
+|  Scan with any UPI app:                                   |
+|  [GPay] [PhonePe] [Paytm] [BHIM]                          |
+|                                                           |
+|  [ Cancel ]                                               |
++----------------------------------------------------------+
+```
+
+Key features:
+- Uses Cashfree JS SDK's `upiQr` component to render QR
+- Shows countdown timer (5 min expiry)
+- Auto-polls every 3 seconds for payment status
+- On success: Shows animation + updates wallet
+
+### Step 3: Update `CashfreeDepositCard.tsx`
+Add toggle between modes:
+
+```text
+Select Payment Mode:
+  [ 🔳 Scan QR Code ]    [ 💳 Other Methods ]
+```
+
+- **Scan QR Code**: Shows UPI QR directly in app
+- **Other Methods**: Opens Cashfree checkout popup (cards, netbanking)
+
+### Step 4: Cashfree SDK Integration
+Load the SDK and mount upiQr component:
+
+```javascript
+const cashfree = Cashfree({ mode: "sandbox" });
+
+// Create upiQr component
+const upiQr = cashfree.create("upiQr", {
+  values: { size: "220px" }
+});
+
+// Mount to DOM
+upiQr.mount("#qr-container");
+
+// Listen for payment completion
+upiQr.on("loaderror", (error) => {
+  console.error("QR load error:", error);
+});
+```
 
 ---
-
-### Step 4: Set Webhook URL in Cashfree Dashboard
-
-After implementation, configure webhook in Cashfree Merchant Dashboard:
-- **URL**: `https://ktqocmffxzgkpdgckbfc.supabase.co/functions/v1/cashfree-webhook`
-- **Events**: Payment Success, Payment Failed
-
----
-
-## Files to Create
-
-| File | Purpose |
-|------|---------|
-| `supabase/functions/cashfree-create-order/index.ts` | Create Cashfree payment order |
-| `supabase/functions/cashfree-webhook/index.ts` | Handle payment webhooks |
-| `src/components/wallet/CashfreeDepositCard.tsx` | Cashfree deposit UI |
-| `src/components/wallet/PaymentMethodTabs.tsx` | Toggle between USDT and Cashfree |
-| `src/hooks/useCashfreeDeposit.ts` | Hook for Cashfree deposit logic |
 
 ## Files to Modify
 
 | File | Changes |
 |------|---------|
-| `src/pages/Wallet.tsx` | Add payment method tabs |
-| `supabase/config.toml` | Add new edge function configs |
+| `src/hooks/useCashfreeDeposit.ts` | Add `createQrOrder`, polling for QR mode |
+| `src/components/wallet/CashfreeDepositCard.tsx` | Add QR mode toggle, show UPI QR |
+
+## New Files (if needed)
+
+| File | Purpose |
+|------|---------|
+| `src/components/wallet/UpiQrView.tsx` | Dedicated QR display with timer and polling |
 
 ---
 
-## Payment Flow
+## Polling Strategy
 
 ```text
-User clicks "Pay Now"
-      ↓
-Frontend calls cashfree-create-order
-      ↓
-Edge function creates order via Cashfree API
-      ↓
-Returns payment_session_id
-      ↓
-Frontend loads Cashfree JS SDK checkout
-      ↓
-User completes payment (UPI/Card/NetBanking)
-      ↓
-Cashfree sends webhook to cashfree-webhook
-      ↓
-Verify signature + Update wallet balance
-      ↓
-User redirected to /wallet?status=success
-      ↓
-Toast shows "Payment successful!"
+Order Created → Show QR → Start Polling
+                             ↓
+                    Every 3 seconds:
+                    Call cashfree-verify-order
+                             ↓
+                    If credited=true:
+                      → Show success
+                      → Update wallet
+                      → Stop polling
+                             ↓
+                    If status=EXPIRED:
+                      → Show expired message
+                      → Stop polling
+                             ↓
+                    After 5 minutes:
+                      → Auto-stop polling
+                      → Show timeout message
 ```
 
 ---
 
-## UI Design Preview
+## UI States
 
-```text
-+----------------------------------------------------------+
-|  ADD FUNDS                                                |
-+----------------------------------------------------------+
-|  Select Payment Method:                                   |
-|                                                           |
-|  [█ UPI / Cards █]    [ USDT Crypto ]                    |
-|                                                           |
-+----------------------------------------------------------+
-
-+----------------------------------------------------------+
-|  💳 Pay with Cashfree                                     |
-|                                                           |
-|  Amount (INR): [___________]                              |
-|                                                           |
-|  Quick amounts:                                           |
-|  [₹100] [₹500] [₹1000] [₹5000] [₹10000]                  |
-|                                                           |
-|  Phone Number: [+91 __________] (for payment receipt)    |
-|                                                           |
-|  ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━        |
-|                                                           |
-|  Supported Methods:                                       |
-|  [UPI] [Cards] [Net Banking] [Wallets]                   |
-|                                                           |
-|  [ 🚀 Pay ₹500 ]                                         |
-|                                                           |
-|  🔒 Secured by Cashfree                                  |
-+----------------------------------------------------------+
-```
+| State | Display |
+|-------|---------|
+| **Initial** | Amount input + Phone input + "Generate QR" button |
+| **Loading** | Creating order spinner |
+| **QR Active** | QR Code + Timer + Polling indicator |
+| **Success** | Green checkmark animation + "Payment Received!" |
+| **Expired** | QR expired message + "Try Again" button |
 
 ---
 
-## Security Features
+## Benefits
 
-1. **Webhook Signature Verification**
-   - HMAC-SHA256 with Base64 encoding
-   - Prevents fake webhook attacks
-
-2. **Duplicate Payment Prevention**
-   - Check if order_id already processed
-   - Idempotent wallet updates
-
-3. **Amount Validation**
-   - Verify webhook amount matches order amount
-   - Prevents manipulation
-
-4. **HTTPS Only**
-   - All API calls over secure connection
-
----
-
-## TEST vs PRODUCTION
-
-| Environment | API URL | Credentials Prefix |
-|-------------|---------|-------------------|
-| **Sandbox (TEST)** | `sandbox.cashfree.com` | `TEST...` |
-| **Production** | `api.cashfree.com` | Production App ID |
-
-Currently using TEST credentials. For live payments:
-1. Get Production credentials from Cashfree
-2. Update secrets with Production keys
-3. Change API URL in edge function
+1. **Simpler UX**: No popup/redirect - scan directly from app
+2. **Faster**: User doesn't leave the page
+3. **Any UPI App**: PhonePe, GPay, Paytm, BHIM all supported
+4. **Auto-detection**: No need to click "I've paid" - auto-detects
+5. **Mobile Optimized**: Large QR code easy to scan
 
 ---
 
@@ -215,13 +207,11 @@ Currently using TEST credentials. For live payments:
 
 | Step | Action |
 |------|--------|
-| 1 | Add `CASHFREE_APP_ID` and `CASHFREE_SECRET_KEY` secrets |
-| 2 | Create `cashfree-create-order` edge function |
-| 3 | Create `cashfree-webhook` edge function |
-| 4 | Create Cashfree deposit UI components |
-| 5 | Update Wallet page with payment tabs |
-| 6 | Configure webhook URL in Cashfree dashboard |
-| 7 | Test end-to-end payment flow |
+| 1 | Add QR order creation + polling to `useCashfreeDeposit.ts` |
+| 2 | Create `UpiQrView.tsx` component with Cashfree SDK integration |
+| 3 | Update `CashfreeDepositCard.tsx` with QR mode toggle |
+| 4 | Add countdown timer and auto-polling logic |
+| 5 | Handle success/expired states with proper UI feedback |
+| 6 | Test end-to-end with sandbox UPI |
 
 Ready to implement? Approve karein!
-
