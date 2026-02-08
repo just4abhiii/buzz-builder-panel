@@ -25,9 +25,18 @@ type VerifyOrderResponse =
       error: string;
     };
 
+export interface QrOrderData {
+  orderId: string;
+  paymentSessionId: string;
+  amount: number;
+  environment: "sandbox" | "production";
+}
+
 export const useCashfreeDeposit = () => {
   const [isLoading, setIsLoading] = useState(false);
+  const [isPolling, setIsPolling] = useState(false);
   const queryClient = useQueryClient();
+  const pollingRef = { current: false };
 
   const createOrder = async (amount: number, phone: string): Promise<CashfreeOrderResult | null> => {
     if (amount < 1) {
@@ -88,6 +97,68 @@ export const useCashfreeDeposit = () => {
     }
   };
 
+  // Create order and return data for QR display
+  const createQrOrder = async (amount: number, phone: string): Promise<QrOrderData | null> => {
+    const result = await createOrder(amount, phone);
+    if (!result) return null;
+
+    return {
+      orderId: result.orderId,
+      paymentSessionId: result.paymentSessionId,
+      amount,
+      environment: result.environment,
+    };
+  };
+
+  // Poll for payment completion - returns status
+  const pollForPayment = async (
+    orderId: string,
+    onSuccess: () => void,
+    onExpired: () => void
+  ): Promise<void> => {
+    pollingRef.current = true;
+    setIsPolling(true);
+
+    try {
+      // Poll for ~5 minutes (100 iterations × 3 seconds)
+      for (let i = 0; i < 100; i++) {
+        if (!pollingRef.current) break;
+
+        await sleep(3000);
+
+        if (!pollingRef.current) break;
+
+        const res = await verifyOrder(orderId);
+        if (!res) continue;
+
+        if (res.success && res.data?.credited) {
+          toast.success("Payment received! Balance updated.");
+          queryClient.invalidateQueries({ queryKey: ["wallet"] });
+          queryClient.invalidateQueries({ queryKey: ["transactions"] });
+          onSuccess();
+          return;
+        }
+
+        if (!res.success || ["EXPIRED", "TERMINATED"].includes(res.data?.status || "")) {
+          onExpired();
+          return;
+        }
+      }
+
+      // Timeout after 5 minutes
+      toast.info("QR expired. Please try again.");
+      onExpired();
+    } finally {
+      pollingRef.current = false;
+      setIsPolling(false);
+    }
+  };
+
+  const stopPolling = () => {
+    pollingRef.current = false;
+    setIsPolling(false);
+  };
+
   const pollAndSync = async (orderId: string) => {
     // Webhook kabhi-kabhi delay/miss ho sakta hai, so return ke baad verify/poll.
     for (const waitMs of [6000, 15000, 30000]) {
@@ -140,7 +211,7 @@ export const useCashfreeDeposit = () => {
 
       toast.success("Opening payment window...");
 
-      // Fire-and-forget verification to reduce “draft/pending” loss risk
+      // Fire-and-forget verification to reduce "draft/pending" loss risk
       void pollAndSync(orderId);
 
       return result;
@@ -153,7 +224,11 @@ export const useCashfreeDeposit = () => {
 
   return {
     isLoading,
+    isPolling,
     createOrder,
+    createQrOrder,
+    pollForPayment,
+    stopPolling,
     initiatePayment,
   };
 };
