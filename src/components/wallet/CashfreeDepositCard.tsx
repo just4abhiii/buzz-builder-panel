@@ -256,19 +256,19 @@ function CashfreeDepositCard() {
                 </Button>
 
                 {/* Supported Apps */}
-                <div className="flex items-center justify-center gap-3 pt-2">
-                  <span className="text-xs text-muted-foreground">Supported:</span>
-                  <div className="flex gap-2">
+                <div className="flex flex-col items-center gap-3 pt-4 border-t border-border/50">
+                  <span className="text-sm font-medium text-muted-foreground">Supported UPI Apps</span>
+                  <div className="flex gap-4">
                     {UPI_APPS.map((app) => (
                       <div 
                         key={app.name}
-                        className="w-7 h-7 rounded-lg border bg-white flex items-center justify-center p-1"
+                        className="w-14 h-14 rounded-xl border-2 bg-white flex items-center justify-center p-2 shadow-sm"
                         title={app.name}
                       >
                         <img 
                           src={app.icon} 
                           alt={app.name}
-                          className="w-5 h-5 object-contain"
+                          className="w-10 h-10 object-contain"
                         />
                       </div>
                     ))}
@@ -403,19 +403,19 @@ function CashfreeDepositCard() {
           </Button>
 
           {/* Supported Apps */}
-          <div className="flex items-center justify-center gap-3 pt-2">
-            <span className="text-xs text-muted-foreground">Supported:</span>
-            <div className="flex gap-2">
+          <div className="flex flex-col items-center gap-3 pt-4 border-t border-border/50">
+            <span className="text-sm font-medium text-muted-foreground">Supported UPI Apps</span>
+            <div className="flex gap-4">
               {UPI_APPS.map((app) => (
                 <div 
                   key={app.name}
-                  className="w-7 h-7 rounded-lg border bg-white flex items-center justify-center p-1"
+                  className="w-14 h-14 rounded-xl border-2 bg-white flex items-center justify-center p-2 shadow-sm"
                   title={app.name}
                 >
                   <img 
                     src={app.icon} 
                     alt={app.name}
-                    className="w-5 h-5 object-contain"
+                    className="w-10 h-10 object-contain"
                   />
                 </div>
               ))}
