@@ -11,9 +11,9 @@ const CASHFREE_SECRET_KEY = Deno.env.get("CASHFREE_SECRET_KEY")!;
 
 // Use sandbox for TEST credentials, production for live
 const isTestMode = CASHFREE_APP_ID?.startsWith("TEST");
-const CASHFREE_API_URL = isTestMode 
-  ? "https://sandbox.cashfree.com/pg/orders" 
-  : "https://api.cashfree.com/pg/orders";
+const CASHFREE_API_BASE = isTestMode ? "https://sandbox.cashfree.com/pg" : "https://api.cashfree.com/pg";
+const CASHFREE_ORDERS_URL = `${CASHFREE_API_BASE}/orders`;
+const CASHFREE_SESSIONS_URL = `${CASHFREE_API_BASE}/orders/sessions`;
 
 Deno.serve(async (req) => {
   // Handle CORS preflight
@@ -95,7 +95,7 @@ Deno.serve(async (req) => {
     console.log("Creating Cashfree order:", { orderId, amount, returnUrl, notifyUrl });
 
     // Create order with Cashfree
-    const cashfreeResponse = await fetch(CASHFREE_API_URL, {
+    const cashfreeResponse = await fetch(CASHFREE_ORDERS_URL, {
       method: "POST",
       headers: {
         "Content-Type": "application/json",
@@ -120,18 +120,73 @@ Deno.serve(async (req) => {
       }),
     });
 
-    const cashfreeData = await cashfreeResponse.json();
+    const cashfreeData = await readJsonSafely(cashfreeResponse);
     console.log("Cashfree response:", JSON.stringify(cashfreeData));
 
     if (!cashfreeResponse.ok || !cashfreeData.payment_session_id) {
       console.error("Cashfree API error:", cashfreeData);
       return new Response(
-        JSON.stringify({ 
-          success: false, 
-          error: cashfreeData.message || "Failed to create payment order" 
+        JSON.stringify({
+          success: false,
+          error: cashfreeData.message || "Failed to create payment order",
         }),
-        { status: 200, headers: { ...corsHeaders, "Content-Type": "application/json" } }
+        { status: 200, headers: { ...corsHeaders, "Content-Type": "application/json" } },
       );
+    }
+
+    // Create UPI QR session (order pay) so QR is 100% linked to THIS Cashfree order
+    let qrCode: string | null = null;
+    let qrCodeUrl: string | null = null;
+
+    try {
+      const sessionsRes = await fetch(CASHFREE_SESSIONS_URL, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          "x-client-id": CASHFREE_APP_ID,
+          "x-client-secret": CASHFREE_SECRET_KEY,
+          "x-api-version": "2025-01-01",
+        },
+        body: JSON.stringify({
+          payment_session_id: cashfreeData.payment_session_id,
+          payment_method: {
+            upi: {
+              channel: "qrcode",
+            },
+          },
+        }),
+      });
+
+      const sessionsJson = await readJsonSafely(sessionsRes);
+      console.log("Cashfree sessions(qrcode) response:", JSON.stringify(sessionsJson));
+
+      // Try best-effort extraction (Cashfree may change exact key names)
+      const payload = sessionsJson?.data?.payload ?? sessionsJson?.data ?? {};
+      qrCode =
+        payload?.qrCode ??
+        payload?.qr_code ??
+        payload?.qr_code_base64 ??
+        payload?.qrcode ??
+        sessionsJson?.qrCode ??
+        sessionsJson?.qr_code ??
+        null;
+
+      qrCodeUrl =
+        payload?.qrCodeUrl ??
+        payload?.qr_code_url ??
+        payload?.qrCodeUrlString ??
+        payload?.qrCodeUri ??
+        payload?.qr_code_uri ??
+        sessionsJson?.data?.url ??
+        null;
+
+      // Normalize base64 to data URL if needed
+      if (qrCode && !String(qrCode).startsWith("data:image")) {
+        qrCode = `data:image/png;base64,${qrCode}`;
+      }
+    } catch (e) {
+      console.error("Failed to create Cashfree QR session:", e);
+      // We'll still return payment_session_id; frontend can fallback if needed
     }
 
     // Get current wallet balance
@@ -170,9 +225,11 @@ Deno.serve(async (req) => {
           paymentSessionId: cashfreeData.payment_session_id,
           orderAmount: amount,
           environment: isTestMode ? "sandbox" : "production",
+          qrCode,
+          qrCodeUrl,
         },
       }),
-      { status: 200, headers: { ...corsHeaders, "Content-Type": "application/json" } }
+      { status: 200, headers: { ...corsHeaders, "Content-Type": "application/json" } },
     );
 
   } catch (error) {
@@ -183,3 +240,15 @@ Deno.serve(async (req) => {
     );
   }
 });
+
+async function readJsonSafely(res: Response): Promise<any> {
+  const contentType = res.headers.get("content-type") || "";
+  if (!contentType.includes("application/json")) {
+    const text = await res.text();
+    console.error("Expected JSON but got:", contentType);
+    console.error("Response preview:", text.substring(0, 400));
+    throw new Error(`Cashfree API returned non-JSON. Status: ${res.status}`);
+  }
+  return await res.json();
+}
+

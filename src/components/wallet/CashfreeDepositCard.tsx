@@ -251,8 +251,10 @@ export default function CashfreeDepositCard() {
 
           {/* Pay Button */}
           {paymentMode === "qr" ? (
-            <Button 
-              className="w-full h-14 text-base font-bold bg-gradient-to-r from-green-500 via-emerald-500 to-teal-500 hover:opacity-90 transition-all rounded-xl shadow-lg shadow-green-500/25 border-0"
+            <Button
+              variant="success"
+              size="xl"
+              className="w-full"
               onClick={handleQrPayment}
               disabled={isLoading || parsedAmount < 1 || !phone || phone.length < 10}
             >
