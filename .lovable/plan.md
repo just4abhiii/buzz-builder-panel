@@ -1,83 +1,119 @@
 
-# Broadcast Emails Not Delivered - Fix Plan
+# Cashfree Production Switch Plan
 
-## Problem Identified
+## Current Status: ✅ Already Implemented
 
-The broadcast system is working correctly - logs show all 32 emails were successfully sent to Resend API. However, emails are not arriving in inboxes.
+Your Cashfree UPI payment system is **already built and functional**! The architecture matches your requirements exactly:
 
-**Root Cause:** Resend domain configuration issue. Your emails are sent from `hello@digitalfame.store`, but this domain is either:
-1. Not verified in Resend dashboard
-2. API key is scoped to a different domain
-3. DNS records (SPF, DKIM) are missing
+- USDT wallet (InlineDepositCard) = **Untouched**
+- INR wallet (CashfreeDepositCard) = **Separate system**
+- No mixing of currencies
+- Webhook verification with signature
+- Idempotency protection against double-credit
 
-## Immediate Actions Required (No Code Changes Needed)
+---
 
-### Step 1: Check Resend Dashboard
-1. Login to [resend.com/domains](https://resend.com/domains)
-2. Verify that `digitalfame.store` is listed and shows **"Verified"** status
-3. If not verified, add the required DNS records
+## Changes Required for PRODUCTION
 
-### Step 2: Verify DNS Records
-Add these DNS records in your domain provider:
-- **SPF Record** (TXT): `v=spf1 include:amazonses.com ~all`
-- **DKIM Record** (CNAME): As provided by Resend
-- **DMARC Record** (TXT): `v=DMARC1; p=none;`
+### 1. Switch from Sandbox to Live API
 
-### Step 3: Check API Key Scope
-1. Go to [resend.com/api-keys](https://resend.com/api-keys)
-2. Ensure your API key is created for `digitalfame.store` domain (not a different domain)
-3. If scoped to wrong domain, create a new key for `digitalfame.store`
-4. Update the `RESEND_API_KEY` secret with the new key
+Update API endpoints from sandbox to production in two edge functions:
 
-### Step 4: Check Spam Folder
-While fixing the above, check your spam/junk folder - unverified domains often land there.
+| File | Current | New |
+|------|---------|-----|
+| `cashfree-create-order/index.ts` | sandbox.cashfree.com | api.cashfree.com |
+| `cashfree-verify-order/index.ts` | sandbox.cashfree.com | api.cashfree.com |
+
+### 2. Update Minimum Amount
+
+Change minimum from ₹1 to ₹10 in:
+- `cashfree-create-order/index.ts` (validation)
+- `CashfreeDepositCard.tsx` (UI hint text)
+
+### 3. Verify Live Credentials
+
+Ensure your Cashfree secrets are **LIVE mode keys**:
+- `CASHFREE_APP_ID` - Should be production App ID
+- `CASHFREE_SECRET_KEY` - Should be production Secret Key
 
 ---
 
 ## Technical Details
 
-**Current Email Configuration:**
-```
-From: Digital Fame <hello@digitalfame.store>
+### Files to Modify
+
+```text
+supabase/functions/cashfree-create-order/index.ts
+  - Line 9: Change API URL to production
+  - Line 70: Change minimum amount from 1 to 10
+
+supabase/functions/cashfree-verify-order/index.ts
+  - Line 9: Change API URL to production
+
+src/components/wallet/CashfreeDepositCard.tsx
+  - Line 240: Update minimum hint text from ₹1 to ₹10
+  - Line 293: Update validation from 1 to 10
 ```
 
-**Logs Confirmation:**
-```
-INFO ✓ Sent to just4abhii@gmail.com (12/32)
-INFO ✓ Sent to develpoerabhi@gmail.com (29/32)
-... (all 32 emails show success)
-```
+### Changes Summary
 
-**Why This Happens:**
-Resend API returns `200 OK` when email is accepted for delivery, but if domain is not verified properly, email providers (Gmail, Outlook, etc.) will:
-- Reject the email silently
-- Send it to spam
-- Mark it as undelivered
+| Change | Before | After |
+|--------|--------|-------|
+| API Base URL | sandbox.cashfree.com/pg | api.cashfree.com/pg |
+| Minimum Amount | ₹1 | ₹10 |
+| Credentials | Sandbox keys | Live keys (verify these are set) |
 
 ---
 
-## Quick Fix Option: Use Resend's Default Domain
+## What Already Works (No Changes Needed)
 
-If domain verification is complex, you can temporarily use Resend's default sending domain while you set up DNS:
-
-**Update the `from` address in edge function to:**
-```typescript
-from: "Digital Fame <onboarding@resend.dev>"
-```
-
-This will work immediately but shows `resend.dev` instead of your brand domain.
+- Dynamic UPI QR code generation
+- 5-minute expiry timer
+- Real-time polling every 5 seconds
+- Webhook with HMAC-SHA256 verification
+- Idempotency (order_id + payment_reference check)
+- Atomic claim pattern (pending → processing → completed)
+- INR to USD conversion ($0.012 per ₹1)
+- Success/Failed/Expired screens
+- UPI app icons display
 
 ---
 
-## Summary
+## Wallet Architecture (Already Correct)
 
-| Issue | Status |
-|-------|--------|
-| Edge Function | ✅ Working |
-| Email Composition | ✅ Working |
-| Resend API Call | ✅ Accepted |
-| Domain Verification | ❌ Needs Check |
-| DNS Records | ❌ Needs Check |
-| API Key Scope | ❌ Needs Check |
+```text
+┌─────────────────────────────────────────────────────┐
+│                    Wallet Page                       │
+├─────────────────┬───────────────────────────────────┤
+│   UPI (INR)     │         USDT Crypto              │
+│   Tab Active    │                                   │
+├─────────────────┴───────────────────────────────────┤
+│                                                      │
+│  ┌──────────────────────────────────────────────┐  │
+│  │  CashfreeDepositCard (INR)                    │  │
+│  │  - Amount in INR                              │  │
+│  │  - UPI QR Code                                │  │
+│  │  - Credits wallet in USD                      │  │
+│  └──────────────────────────────────────────────┘  │
+│                                                      │
+│  OR                                                  │
+│                                                      │
+│  ┌──────────────────────────────────────────────┐  │
+│  │  InlineDepositCard (USDT)                     │  │
+│  │  - USDT BEP20 address                         │  │
+│  │  - Manual TX hash verification                │  │
+│  │  - Credits wallet in USD                      │  │
+│  └──────────────────────────────────────────────┘  │
+│                                                      │
+└─────────────────────────────────────────────────────┘
+```
 
-**Next Step:** Login to Resend dashboard and verify domain configuration.
+Both systems credit the **same wallet table** but via different paths:
+- INR: Automatic via Cashfree webhook
+- USDT: Manual via blockchain verification
+
+---
+
+## Estimated Time
+
+Simple changes only - approximately **5 minutes** to implement.
