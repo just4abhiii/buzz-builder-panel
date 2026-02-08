@@ -24,7 +24,8 @@ const Wallet = () => {
   const [paymentMethod, setPaymentMethod] = useState<PaymentMethod>("upi");
   
   const { data: wallet, isLoading: walletLoading } = useWallet();
-  const { data: transactions = [], isLoading: transactionsLoading } = useTransactions(10);
+  // No limit - show full transaction history
+  const { data: transactions = [], isLoading: transactionsLoading } = useTransactions();
 
   const filteredTransactions = transactions?.filter(tx => {
     if (txFilter === "all") return true;
@@ -83,26 +84,27 @@ const Wallet = () => {
   };
 
   // Extract INR amount from description for UPI deposits
-  const extractInrAmount = (description: string | null): string | null => {
+  const extractInrAmount = (description: string | null): number | null => {
     if (!description) return null;
     // Match ₹ followed by numbers (e.g., ₹100, ₹1000)
     const match = description.match(/₹(\d+(?:\.\d+)?)/);
-    return match ? match[1] : null;
+    return match ? parseFloat(match[1]) : null;
   };
 
-  // Get display amount - for pending UPI deposits, show INR from description
+  // Get display amount based on payment method
+  // Cashfree/UPI = show INR (₹), Binance/USDT = show USD ($)
   const getDisplayAmount = (tx: typeof filteredTransactions[0]) => {
     const isCashfreeDeposit = tx.payment_method === "cashfree" && tx.type === "deposit";
     
-    // For pending/processing cashfree deposits, extract INR from description
-    if (isCashfreeDeposit && (tx.status === "pending" || tx.status === "processing")) {
+    // For Cashfree/UPI deposits - ALWAYS show INR amount
+    if (isCashfreeDeposit) {
       const inrAmount = extractInrAmount(tx.description);
       if (inrAmount) {
-        return { amount: inrAmount, currency: "₹", isInr: true };
+        return { amount: inrAmount.toFixed(0), currency: "₹", isInr: true };
       }
     }
     
-    // For completed cashfree deposits, show USD amount
+    // For Binance/USDT deposits and everything else - show USD
     return { amount: formatAmount(tx.amount), currency: "$", isInr: false };
   };
 
