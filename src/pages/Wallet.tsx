@@ -19,10 +19,13 @@ import { format } from "date-fns";
 import { toast } from "sonner";
 
 import InlineDepositCard from "@/components/wallet/InlineDepositCard";
+import CashfreeDepositCard from "@/components/wallet/CashfreeDepositCard";
+import PaymentMethodTabs, { type PaymentMethod } from "@/components/wallet/PaymentMethodTabs";
 import { useQueryClient } from "@tanstack/react-query";
 
 const Wallet = () => {
   const [txFilter, setTxFilter] = useState<"all" | "deposit" | "withdrawal" | "order">("all");
+  const [paymentMethod, setPaymentMethod] = useState<PaymentMethod>("cashfree");
   const [searchParams] = useSearchParams();
   const queryClient = useQueryClient();
   
@@ -99,9 +102,16 @@ const Wallet = () => {
   return (
     <DashboardLayout>
       <div className="space-y-6">
-        {/* Inline Deposit Card */}
-        <div id="deposit-section">
-          <InlineDepositCard />
+        {/* Payment Method Selection */}
+        <div id="deposit-section" className="space-y-4">
+          <PaymentMethodTabs value={paymentMethod} onChange={setPaymentMethod} />
+          
+          {/* Render selected payment method */}
+          {paymentMethod === "cashfree" ? (
+            <CashfreeDepositCard />
+          ) : (
+            <InlineDepositCard />
+          )}
         </div>
 
         {/* Premium Transactions */}
