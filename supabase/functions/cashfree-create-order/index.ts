@@ -92,7 +92,7 @@ Deno.serve(async (req) => {
       order_meta: {
         notify_url: `${Deno.env.get("SUPABASE_URL")}/functions/v1/cashfree-webhook`,
       },
-      order_expiry_time: new Date(Date.now() + 5 * 60 * 1000).toISOString(), // 5 minutes
+      order_expiry_time: new Date(Date.now() + 20 * 60 * 1000).toISOString(), // 20 minutes (Cashfree production requires min 15 min)
     };
 
     console.log("Cashfree order payload:", JSON.stringify(orderPayload));
@@ -145,9 +145,12 @@ Deno.serve(async (req) => {
     const qrData = await qrRes.json();
     console.log("QR session response:", JSON.stringify(qrData));
 
-    // Extract QR code from response
+    // Extract QR code from response (may be null if S2S not enabled)
     const qrCode = qrData?.data?.payload?.qrcode || null;
     const cfPaymentId = qrData?.data?.cf_payment_id || qrData?.cf_payment_id || null;
+
+    // Generate payment link for hosted checkout (fallback when S2S QR not available)
+    const paymentLink = `https://payments.cashfree.com/forms/pay?orderId=${orderId}&paymentSessionId=${orderData.payment_session_id}`;
 
     // Create pending transaction record
     const serviceRoleClient = createClient(
@@ -187,7 +190,8 @@ Deno.serve(async (req) => {
           orderAmount: amount,
           cfPaymentId,
           qrCode,
-          expiresAt: new Date(Date.now() + 5 * 60 * 1000).toISOString(),
+          paymentLink,
+          expiresAt: new Date(Date.now() + 20 * 60 * 1000).toISOString(),
         },
       }),
       { headers: { ...corsHeaders, "Content-Type": "application/json" } }
