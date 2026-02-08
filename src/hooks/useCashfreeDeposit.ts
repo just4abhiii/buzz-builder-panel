@@ -9,6 +9,7 @@ interface CashfreeOrder {
   orderAmount: number;
   qrCode: string | null;
   expiresAt: string;
+  paymentLink: string | null;
 }
 
 type PaymentStatus = "idle" | "creating" | "pending" | "polling" | "success" | "failed" | "expired";
@@ -155,6 +156,7 @@ export function useCashfreeDeposit() {
         orderAmount: orderData.orderAmount,
         qrCode: orderData.qrCode,
         expiresAt: orderData.expiresAt,
+        paymentLink: orderData.paymentLink || null,
       });
 
       setStatus("pending");

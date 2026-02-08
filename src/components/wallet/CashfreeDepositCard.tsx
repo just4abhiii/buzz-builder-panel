@@ -122,42 +122,63 @@ export default function CashfreeDepositCard() {
           </div>
 
           <div className="p-6 space-y-6">
-            {/* QR Code */}
+            {/* QR Code or Payment Link */}
             <div className="flex justify-center">
-              <div className="bg-white rounded-2xl p-5 shadow-lg border">
-                {order?.qrCode ? (
+              {order?.qrCode ? (
+                <div className="bg-white rounded-2xl p-5 shadow-lg border">
                   <img 
                     src={order.qrCode}
                     alt="UPI QR Code"
                     className="w-56 h-56 object-contain"
                   />
-                ) : (
-                  <div className="w-56 h-56 flex items-center justify-center bg-muted/20 rounded-xl">
-                    <Loader2 className="w-8 h-8 animate-spin text-muted-foreground" />
+                </div>
+              ) : order?.paymentLink ? (
+                <div className="text-center space-y-4 w-full">
+                  <div className="bg-primary/5 rounded-2xl p-6 border-2 border-dashed border-primary/30">
+                    <Smartphone className="w-12 h-12 text-primary mx-auto mb-3" />
+                    <p className="text-sm text-muted-foreground mb-4">
+                      Click below to open Cashfree payment page
+                    </p>
+                    <Button 
+                      className="w-full h-12 font-bold bg-gradient-to-r from-primary to-purple-500"
+                      onClick={() => window.open(order.paymentLink!, '_blank')}
+                    >
+                      <Wallet className="w-4 h-4 mr-2" />
+                      Pay ₹{order.orderAmount} Now
+                    </Button>
                   </div>
-                )}
-              </div>
+                  <p className="text-xs text-muted-foreground">
+                    After payment, click "I've Made Payment" below to verify
+                  </p>
+                </div>
+              ) : (
+                <div className="w-56 h-56 flex items-center justify-center bg-muted/20 rounded-xl border">
+                  <Loader2 className="w-8 h-8 animate-spin text-muted-foreground" />
+                </div>
+              )}
             </div>
 
-            {/* UPI Apps */}
-            <div className="space-y-3">
-              <p className="text-sm text-center text-muted-foreground">Or pay using</p>
-              <div className="flex justify-center gap-4">
-                {UPI_APPS.map((app) => (
-                  <div 
-                    key={app.name}
-                    className="w-14 h-14 rounded-xl border-2 border-border bg-white flex items-center justify-center p-2 hover:border-primary/50 transition-colors cursor-pointer"
-                    title={app.name}
-                  >
-                    <img 
-                      src={app.icon} 
-                      alt={app.name}
-                      className="w-8 h-8 object-contain"
-                    />
-                  </div>
-                ))}
+            {/* UPI Apps - only show when QR is available */}
+            {order?.qrCode && (
+              <div className="space-y-3">
+                <p className="text-sm text-center text-muted-foreground">Or pay using</p>
+                <div className="flex justify-center gap-4">
+                  {UPI_APPS.map((app) => (
+                    <div 
+                      key={app.name}
+                      className="w-14 h-14 rounded-xl border-2 border-border bg-white flex items-center justify-center p-2 hover:border-primary/50 transition-colors cursor-pointer"
+                      title={app.name}
+                    >
+                      <img 
+                        src={app.icon} 
+                        alt={app.name}
+                        className="w-8 h-8 object-contain"
+                      />
+                    </div>
+                  ))}
+                </div>
               </div>
-            </div>
+            )}
 
             {/* Status */}
             <div className="flex items-center justify-center gap-2 p-4 bg-primary/5 rounded-xl">
