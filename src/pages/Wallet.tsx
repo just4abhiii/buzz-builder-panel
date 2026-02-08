@@ -1,7 +1,5 @@
-import { useState, useEffect } from "react";
-import { useSearchParams } from "react-router-dom";
+import { useState } from "react";
 import DashboardLayout from "@/components/layout/DashboardLayout";
-import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
@@ -16,56 +14,14 @@ import { cn } from "@/lib/utils";
 import { useWallet } from "@/hooks/useWallet";
 import { useTransactions } from "@/hooks/useTransactions";
 import { format } from "date-fns";
-import { toast } from "sonner";
-import { supabase } from "@/integrations/supabase/client";
 
 import InlineDepositCard from "@/components/wallet/InlineDepositCard";
-import CashfreeDepositCard from "@/components/wallet/CashfreeDepositCard";
-import PaymentMethodTabs, { type PaymentMethod } from "@/components/wallet/PaymentMethodTabs";
-import { useQueryClient } from "@tanstack/react-query";
-import { useCashfreeReconcile } from "@/hooks/useCashfreeReconcile";
 
 const Wallet = () => {
   const [txFilter, setTxFilter] = useState<"all" | "deposit" | "withdrawal" | "order">("all");
-  const [paymentMethod, setPaymentMethod] = useState<PaymentMethod>("cashfree");
-  const [searchParams] = useSearchParams();
-  const queryClient = useQueryClient();
   
   const { data: wallet, isLoading: walletLoading } = useWallet();
   const { data: transactions = [], isLoading: transactionsLoading } = useTransactions(10);
-
-  // Auto-reconcile pending Cashfree deposits on mount
-  useCashfreeReconcile();
-
-  useEffect(() => {
-    const status = searchParams.get("status");
-    const orderId = searchParams.get("order_id");
-
-    if (status === "success") {
-      toast.success("Payment successful! Your balance will be updated shortly.");
-
-      // Fallback: if webhook delays/misses, verify once on return
-      if (orderId) {
-        supabase.functions
-          .invoke("cashfree-verify-order", { body: { orderId } })
-          .then(({ data, error }) => {
-            if (error) return;
-            if (data?.success && data?.data?.credited) {
-              toast.success("Deposit credited to your wallet.");
-            }
-          })
-          .finally(() => {
-            queryClient.invalidateQueries({ queryKey: ["wallet"] });
-            queryClient.invalidateQueries({ queryKey: ["transactions"] });
-          });
-      } else {
-        queryClient.invalidateQueries({ queryKey: ["wallet"] });
-        queryClient.invalidateQueries({ queryKey: ["transactions"] });
-      }
-    } else if (status === "cancelled") {
-      toast.info("Payment was cancelled");
-    }
-  }, [searchParams, queryClient]);
 
   const filteredTransactions = transactions?.filter(tx => {
     if (txFilter === "all") return true;
@@ -126,16 +82,9 @@ const Wallet = () => {
   return (
     <DashboardLayout>
       <div className="space-y-6">
-        {/* Payment Method Selection */}
-        <div id="deposit-section" className="space-y-4">
-          <PaymentMethodTabs value={paymentMethod} onChange={setPaymentMethod} />
-          
-          {/* Render selected payment method */}
-          {paymentMethod === "cashfree" ? (
-            <CashfreeDepositCard />
-          ) : (
-            <InlineDepositCard />
-          )}
+        {/* USDT Deposit Section */}
+        <div id="deposit-section">
+          <InlineDepositCard />
         </div>
 
         {/* Premium Transactions */}
