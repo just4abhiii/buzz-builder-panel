@@ -50,7 +50,6 @@ function loadCashfreeSdk(): Promise<void> {
 
 function CashfreeDepositCard() {
   const [amount, setAmount] = useState("");
-  const [phone, setPhone] = useState("");
   const [sdkLoaded, setSdkLoaded] = useState(false);
   const isMobile = useIsMobile();
   
@@ -74,7 +73,7 @@ function CashfreeDepositCard() {
   const handleCreateOrder = () => {
     const parsedAmount = parseInt(amount);
     if (!parsedAmount || parsedAmount < 10) return;
-    createOrder(parsedAmount, phone || "9999999999");
+    createOrder(parsedAmount, "9999999999");
   };
 
   const formatTime = (seconds: number) => {
@@ -344,26 +343,12 @@ function CashfreeDepositCard() {
                 step="1"
                 value={amount}
                 onChange={(e) => setAmount(e.target.value)}
-                placeholder="100"
+                placeholder="Enter amount"
                 className="h-14 text-lg font-semibold pl-9 border-2 rounded-xl"
                 disabled={status === "creating"}
               />
             </div>
             <p className="text-xs text-muted-foreground">Minimum: ₹10 • Maximum: ₹10,000</p>
-          </div>
-
-          {/* Phone Input (Optional) */}
-          <div className="space-y-2">
-            <Label className="text-sm font-semibold">Phone Number (Optional)</Label>
-            <Input
-              type="tel"
-              value={phone}
-              onChange={(e) => setPhone(e.target.value)}
-              placeholder="9876543210"
-              className="h-12 border-2 rounded-xl"
-              disabled={status === "creating"}
-              maxLength={10}
-            />
           </div>
 
           {/* Quick Amount Buttons */}
