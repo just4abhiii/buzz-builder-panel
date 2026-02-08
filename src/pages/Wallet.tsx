@@ -82,6 +82,30 @@ const Wallet = () => {
     return absAmount.toFixed(2);
   };
 
+  // Extract INR amount from description for UPI deposits
+  const extractInrAmount = (description: string | null): string | null => {
+    if (!description) return null;
+    // Match ₹ followed by numbers (e.g., ₹100, ₹1000)
+    const match = description.match(/₹(\d+(?:\.\d+)?)/);
+    return match ? match[1] : null;
+  };
+
+  // Get display amount - for pending UPI deposits, show INR from description
+  const getDisplayAmount = (tx: typeof filteredTransactions[0]) => {
+    const isCashfreeDeposit = tx.payment_method === "cashfree" && tx.type === "deposit";
+    
+    // For pending/processing cashfree deposits, extract INR from description
+    if (isCashfreeDeposit && (tx.status === "pending" || tx.status === "processing")) {
+      const inrAmount = extractInrAmount(tx.description);
+      if (inrAmount) {
+        return { amount: inrAmount, currency: "₹", isInr: true };
+      }
+    }
+    
+    // For completed cashfree deposits, show USD amount
+    return { amount: formatAmount(tx.amount), currency: "$", isInr: false };
+  };
+
   return (
     <DashboardLayout>
       <div className="space-y-6">
@@ -129,6 +153,7 @@ const Wallet = () => {
                 <div className="divide-y divide-border/50">
                   {filteredTransactions.map((tx) => {
                     const styles = getTransactionStyles(tx.type);
+                    const displayAmount = getDisplayAmount(tx);
                     return (
                       <div key={tx.id} className="flex items-center gap-4 p-5 hover:bg-muted/20 transition-colors">
                         <div className={cn("p-2.5 rounded-xl", styles.iconBg)}>
@@ -145,7 +170,7 @@ const Wallet = () => {
                         </div>
                         <div className="text-right flex flex-col items-end gap-1">
                           <p className={cn("font-bold text-base", styles.amountClass)}>
-                            {styles.prefix}${formatAmount(tx.amount)}
+                            {styles.prefix}{displayAmount.currency}{displayAmount.amount}
                           </p>
                           <Badge variant="outline" className={cn("text-[10px] px-2 py-0",
                             tx.status === "completed" ? "bg-success/10 text-success border-success/20" 
