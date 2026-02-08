@@ -1,119 +1,132 @@
 
-# Cashfree Production Switch Plan
+# Mobile pe Cashfree QR Code Fix
 
-## Current Status: ✅ Already Implemented
+## Problem Samjho
 
-Your Cashfree UPI payment system is **already built and functional**! The architecture matches your requirements exactly:
+PC aur mobile pe Cashfree checkout ka behavior alag hai:
 
-- USDT wallet (InlineDepositCard) = **Untouched**
-- INR wallet (CashfreeDepositCard) = **Separate system**
-- No mixing of currencies
-- Webhook verification with signature
-- Idempotency protection against double-credit
+| Device | Current Behavior | Issue |
+|--------|-----------------|-------|
+| **PC/Desktop** | 2-column layout - QR code visible on right side | ✅ Working fine |
+| **Mobile** | Single column, QR code hidden or needs scroll | ❌ QR not visible immediately |
 
----
-
-## Changes Required for PRODUCTION
-
-### 1. Switch from Sandbox to Live API
-
-Update API endpoints from sandbox to production in two edge functions:
-
-| File | Current | New |
-|------|---------|-----|
-| `cashfree-create-order/index.ts` | sandbox.cashfree.com | api.cashfree.com |
-| `cashfree-verify-order/index.ts` | sandbox.cashfree.com | api.cashfree.com |
-
-### 2. Update Minimum Amount
-
-Change minimum from ₹1 to ₹10 in:
-- `cashfree-create-order/index.ts` (validation)
-- `CashfreeDepositCard.tsx` (UI hint text)
-
-### 3. Verify Live Credentials
-
-Ensure your Cashfree secrets are **LIVE mode keys**:
-- `CASHFREE_APP_ID` - Should be production App ID
-- `CASHFREE_SECRET_KEY` - Should be production Secret Key
+Cashfree ka hosted checkout page responsive hai - mobile pe woh **UPI app selection** (GPay, PhonePe buttons) ko priority deta hai aur QR code ko hide/scroll behind rakhta hai kyunki mobile users typically app se directly pay karte hain.
 
 ---
 
-## Technical Details
+## Solution Approach
 
-### Files to Modify
+Do options hain is problem ko solve karne ke liye:
 
-```text
-supabase/functions/cashfree-create-order/index.ts
-  - Line 9: Change API URL to production
-  - Line 70: Change minimum amount from 1 to 10
+### Option A: Show In-App QR Code for Mobile (Recommended)
 
-supabase/functions/cashfree-verify-order/index.ts
-  - Line 9: Change API URL to production
+Mobile users ke liye apna custom QR code UI banao jo app ke andar hi dikhega (Cashfree page pe redirect kiye bina).
 
-src/components/wallet/CashfreeDepositCard.tsx
-  - Line 240: Update minimum hint text from ₹1 to ₹10
-  - Line 293: Update validation from 1 to 10
+**Technical Changes:**
+
+1. **useCashfreeDeposit.ts** - Mobile detection add karo
+2. **CashfreeDepositCard.tsx** - Mobile pe in-app QR display karo
+
+```
+┌────────────────────────────────────────────────────────┐
+│                    User Flow                            │
+├────────────────────────────────────────────────────────┤
+│                                                        │
+│  DESKTOP USER                   MOBILE USER            │
+│       │                              │                 │
+│       ▼                              ▼                 │
+│  Click "Pay with UPI"         Click "Pay with UPI"    │
+│       │                              │                 │
+│       ▼                              ▼                 │
+│  Redirect to Cashfree         Show QR in-app          │
+│  (2-col layout, QR visible)   + UPI App buttons       │
+│       │                              │                 │
+│       ▼                              ▼                 │
+│  User scans QR from phone     User scans OR opens app │
+│       │                              │                 │
+│       └──────────────┬───────────────┘                 │
+│                      ▼                                 │
+│              Payment Complete                          │
+│                      │                                 │
+│                      ▼                                 │
+│              Wallet Credited                           │
+│                                                        │
+└────────────────────────────────────────────────────────┘
 ```
 
-### Changes Summary
+### Option B: Force Cashfree Popup Mode
 
-| Change | Before | After |
-|--------|--------|-------|
-| API Base URL | sandbox.cashfree.com/pg | api.cashfree.com/pg |
-| Minimum Amount | ₹1 | ₹10 |
-| Credentials | Sandbox keys | Live keys (verify these are set) |
+Mobile pe `_modal` redirect target use karo instead of `_self` - yeh popup me checkout open karega jahan QR better visible ho sakta hai.
 
----
-
-## What Already Works (No Changes Needed)
-
-- Dynamic UPI QR code generation
-- 5-minute expiry timer
-- Real-time polling every 5 seconds
-- Webhook with HMAC-SHA256 verification
-- Idempotency (order_id + payment_reference check)
-- Atomic claim pattern (pending → processing → completed)
-- INR to USD conversion ($0.012 per ₹1)
-- Success/Failed/Expired screens
-- UPI app icons display
+**Recommendation:** Option A best hai kyunki:
+- User apni app mein rehta hai (better UX)
+- QR code guaranteed visible
+- UPI deep links bhi add kar sakte hain (GPay/PhonePe button tap karke direct app open)
 
 ---
 
-## Wallet Architecture (Already Correct)
+## Implementation Details
 
-```text
-┌─────────────────────────────────────────────────────┐
-│                    Wallet Page                       │
-├─────────────────┬───────────────────────────────────┤
-│   UPI (INR)     │         USDT Crypto              │
-│   Tab Active    │                                   │
-├─────────────────┴───────────────────────────────────┤
-│                                                      │
-│  ┌──────────────────────────────────────────────┐  │
-│  │  CashfreeDepositCard (INR)                    │  │
-│  │  - Amount in INR                              │  │
-│  │  - UPI QR Code                                │  │
-│  │  - Credits wallet in USD                      │  │
-│  └──────────────────────────────────────────────┘  │
-│                                                      │
-│  OR                                                  │
-│                                                      │
-│  ┌──────────────────────────────────────────────┐  │
-│  │  InlineDepositCard (USDT)                     │  │
-│  │  - USDT BEP20 address                         │  │
-│  │  - Manual TX hash verification                │  │
-│  │  - Credits wallet in USD                      │  │
-│  └──────────────────────────────────────────────┘  │
-│                                                      │
-└─────────────────────────────────────────────────────┘
+### Step 1: Add Mobile Detection to Hook
+```typescript
+// useCashfreeDeposit.ts mein
+import { useIsMobile } from "@/hooks/use-mobile";
+
+// Inside hook:
+const isMobile = useIsMobile();
+
+// Order creation mein:
+if (!isMobile) {
+  // Desktop: redirect to Cashfree hosted page
+  await startCashfreeCheckout({...});
+} else {
+  // Mobile: show in-app QR (no redirect)
+  // QR already available in order.qrCode
+}
 ```
 
-Both systems credit the **same wallet table** but via different paths:
-- INR: Automatic via Cashfree webhook
-- USDT: Manual via blockchain verification
+### Step 2: Update CashfreeDepositCard for Mobile QR Display
+```typescript
+// Mobile pe pending state mein in-app QR dikhao:
+{isMobile && order?.qrCode && (
+  <div className="flex flex-col items-center">
+    <img 
+      src={order.qrCode} 
+      alt="UPI QR Code"
+      className="w-48 h-48 rounded-lg border"
+    />
+    <p>Scan with any UPI app</p>
+  </div>
+)}
+
+// Plus UPI deep link buttons for GPay/PhonePe
+```
+
+### Step 3: Add UPI Deep Links (Bonus)
+Mobile pe direct UPI app buttons add karo:
+- GPay: `gpay://upi/...`
+- PhonePe: `phonepe://upi/...`
+- Paytm: `paytm://upi/...`
 
 ---
 
-## Estimated Time
+## Files to Modify
 
-Simple changes only - approximately **5 minutes** to implement.
+| File | Change |
+|------|--------|
+| `src/hooks/useCashfreeDeposit.ts` | Add mobile detection, skip auto-redirect on mobile |
+| `src/components/wallet/CashfreeDepositCard.tsx` | Add in-app QR display for mobile with scan instructions + UPI app buttons |
+
+---
+
+## Expected Result
+
+**Mobile pe:**
+- ₹100 amount enter karo
+- "Pay with UPI" click karo
+- App ke andar hi QR code dikhega (like your PC screenshot shows)
+- User doosre phone se scan kar sakta hai
+- Ya installed UPI apps ke buttons tap karke direct pay kar sakta hai
+
+**Desktop pe:**
+- Same flow as before - Cashfree hosted page redirect
