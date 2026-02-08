@@ -26,7 +26,7 @@ export const useTransactions = (limit?: number) => {
     if (!user?.id) return;
 
     const channel = supabase
-      .channel(`transactions_${user.id}`)
+      .channel(`transactions_updates_${user.id}`)
       .on(
         'postgres_changes',
         {
@@ -37,43 +37,14 @@ export const useTransactions = (limit?: number) => {
         },
         (payload) => {
           console.log('Transaction realtime update:', payload);
-          
-          // Update the transactions list in cache
-          queryClient.setQueryData(
-            ["transactions", user.id, limit],
-            (oldData: Transaction[] | undefined) => {
-              if (!oldData) return oldData;
-              
-              const newTx = payload.new as Transaction;
-              const oldTx = payload.old as Transaction;
-              
-              if (payload.eventType === 'INSERT') {
-                // Add new transaction at the beginning
-                const exists = oldData.some(tx => tx.id === newTx.id);
-                if (!exists) {
-                  return [newTx, ...oldData].slice(0, limit || 100);
-                }
-                return oldData;
-              } else if (payload.eventType === 'UPDATE') {
-                // Update existing transaction
-                return oldData.map(tx => 
-                  tx.id === newTx.id ? newTx : tx
-                );
-              } else if (payload.eventType === 'DELETE') {
-                // Remove deleted transaction
-                return oldData.filter(tx => tx.id !== oldTx.id);
-              }
-              
-              return oldData;
-            }
-          );
-          
-          // Also invalidate to ensure fresh data
+          // Invalidate to fetch fresh data
           queryClient.invalidateQueries({ queryKey: ["transactions", user.id, limit] });
         }
       )
-      .subscribe((status, err) => {
-        console.log('Transactions channel status:', status, err);
+      .subscribe((status) => {
+        if (status === 'SUBSCRIBED') {
+          console.log('Transactions channel subscribed successfully');
+        }
       });
 
     return () => {

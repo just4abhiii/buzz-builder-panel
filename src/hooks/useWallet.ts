@@ -22,7 +22,7 @@ export const useWallet = () => {
     if (!user?.id) return;
 
     const channel = supabase
-      .channel(`wallet_${user.id}`)
+      .channel(`wallet_updates_${user.id}`)
       .on(
         'postgres_changes',
         {
@@ -41,8 +41,10 @@ export const useWallet = () => {
           queryClient.invalidateQueries({ queryKey: ["wallet", user.id] });
         }
       )
-      .subscribe((status, err) => {
-        console.log('Wallet channel status:', status, err);
+      .subscribe((status) => {
+        if (status === 'SUBSCRIBED') {
+          console.log('Wallet channel subscribed successfully');
+        }
       });
 
     return () => {
