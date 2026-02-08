@@ -23,6 +23,7 @@ import InlineDepositCard from "@/components/wallet/InlineDepositCard";
 import CashfreeDepositCard from "@/components/wallet/CashfreeDepositCard";
 import PaymentMethodTabs, { type PaymentMethod } from "@/components/wallet/PaymentMethodTabs";
 import { useQueryClient } from "@tanstack/react-query";
+import { useCashfreeReconcile } from "@/hooks/useCashfreeReconcile";
 
 const Wallet = () => {
   const [txFilter, setTxFilter] = useState<"all" | "deposit" | "withdrawal" | "order">("all");
@@ -32,6 +33,9 @@ const Wallet = () => {
   
   const { data: wallet, isLoading: walletLoading } = useWallet();
   const { data: transactions = [], isLoading: transactionsLoading } = useTransactions(10);
+
+  // Auto-reconcile pending Cashfree deposits on mount
+  useCashfreeReconcile();
 
   useEffect(() => {
     const status = searchParams.get("status");
