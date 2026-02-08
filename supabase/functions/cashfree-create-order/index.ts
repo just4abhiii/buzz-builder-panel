@@ -5,8 +5,8 @@ const corsHeaders = {
   "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type, x-supabase-client-platform, x-supabase-client-platform-version, x-supabase-client-runtime, x-supabase-client-runtime-version",
 };
 
-// Cashfree Sandbox API (for TEST keys)
-const CASHFREE_API_BASE = "https://sandbox.cashfree.com/pg";
+// Cashfree LIVE API (Production)
+const CASHFREE_API_BASE = "https://api.cashfree.com/pg";
 
 Deno.serve(async (req) => {
   // Handle CORS preflight
@@ -67,9 +67,9 @@ Deno.serve(async (req) => {
     // Parse request body
     const { amount, phone } = await req.json();
 
-    if (!amount || amount < 1) {
+    if (!amount || amount < 10) {
       return new Response(
-        JSON.stringify({ success: false, error: "Minimum amount is ₹1" }),
+        JSON.stringify({ success: false, error: "Minimum amount is ₹10" }),
         { status: 400, headers: { ...corsHeaders, "Content-Type": "application/json" } }
       );
     }

@@ -40,7 +40,7 @@ export default function CashfreeDepositCard() {
 
   const handleCreateOrder = () => {
     const parsedAmount = parseInt(amount);
-    if (!parsedAmount || parsedAmount < 1) return;
+    if (!parsedAmount || parsedAmount < 10) return;
     createOrder(parsedAmount, phone || "9999999999");
   };
 
@@ -237,7 +237,7 @@ export default function CashfreeDepositCard() {
                 disabled={status === "creating"}
               />
             </div>
-            <p className="text-xs text-muted-foreground">Minimum: ₹1 • Maximum: ₹10,000</p>
+            <p className="text-xs text-muted-foreground">Minimum: ₹10 • Maximum: ₹10,000</p>
           </div>
 
           {/* Phone Input (Optional) */}
@@ -290,7 +290,7 @@ export default function CashfreeDepositCard() {
           <Button 
             className="w-full h-14 text-base font-bold bg-gradient-to-r from-primary via-purple-500 to-pink-500 hover:opacity-90 rounded-xl shadow-lg shadow-primary/25"
             onClick={handleCreateOrder}
-            disabled={status === "creating" || !amount || parseInt(amount) < 1}
+            disabled={status === "creating" || !amount || parseInt(amount) < 10}
           >
             {status === "creating" ? (
               <>
