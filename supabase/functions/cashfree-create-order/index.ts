@@ -5,8 +5,8 @@ const corsHeaders = {
   "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type, x-supabase-client-platform, x-supabase-client-platform-version, x-supabase-client-runtime, x-supabase-client-runtime-version",
 };
 
-// Cashfree LIVE API
-const CASHFREE_API_BASE = "https://api.cashfree.com/pg";
+// Cashfree Sandbox API (for TEST keys)
+const CASHFREE_API_BASE = "https://sandbox.cashfree.com/pg";
 
 Deno.serve(async (req) => {
   // Handle CORS preflight
