@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
@@ -8,6 +8,8 @@ interface CashfreeOrderResult {
   paymentSessionId: string;
   orderAmount: number;
   environment: "sandbox" | "production";
+  qrCode?: string | null;
+  qrCodeUrl?: string | null;
 }
 
 type VerifyOrderResponse =
@@ -30,13 +32,15 @@ export interface QrOrderData {
   paymentSessionId: string;
   amount: number;
   environment: "sandbox" | "production";
+  qrCode?: string | null;
+  qrCodeUrl?: string | null;
 }
 
 export const useCashfreeDeposit = () => {
   const [isLoading, setIsLoading] = useState(false);
   const [isPolling, setIsPolling] = useState(false);
   const queryClient = useQueryClient();
-  const pollingRef = { current: false };
+  const pollingRef = useRef(false);
 
   const createOrder = async (amount: number, phone: string): Promise<CashfreeOrderResult | null> => {
     if (amount < 1) {
@@ -107,6 +111,8 @@ export const useCashfreeDeposit = () => {
       paymentSessionId: result.paymentSessionId,
       amount,
       environment: result.environment,
+      qrCode: result.qrCode ?? null,
+      qrCodeUrl: result.qrCodeUrl ?? null,
     };
   };
 
@@ -139,7 +145,11 @@ export const useCashfreeDeposit = () => {
           return;
         }
 
-        if (!res.success || ["EXPIRED", "TERMINATED"].includes(res.data?.status || "")) {
+        if (!res.success) {
+          continue;
+        }
+
+        if (["EXPIRED", "TERMINATED"].includes(res.data?.status || "")) {
           onExpired();
           return;
         }
