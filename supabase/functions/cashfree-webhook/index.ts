@@ -55,13 +55,16 @@ Deno.serve(async (req) => {
     const rawBody = await req.text();
     console.log("Raw body:", rawBody);
 
-    // Verify signature (skip in development for testing)
-    if (signature && timestamp) {
-      const isValid = await verifySignature(timestamp, rawBody, signature);
-      if (!isValid) {
-        console.error("Invalid webhook signature - continuing anyway for now");
-        // In production, reject invalid signatures
-      }
+    // Verify signature (Cashfree should always send signature + timestamp)
+    if (!signature || !timestamp) {
+      console.error("Missing webhook signature headers");
+      return new Response("Missing signature", { status: 400, headers: corsHeaders });
+    }
+
+    const isValid = await verifySignature(timestamp, rawBody, signature);
+    if (!isValid) {
+      console.error("Invalid webhook signature");
+      return new Response("Invalid signature", { status: 401, headers: corsHeaders });
     }
 
     // Parse webhook payload
@@ -113,31 +116,32 @@ Deno.serve(async (req) => {
       Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!
     );
 
-    // Check if this order was already processed (idempotency)
-    const { data: existingTx } = await supabase
+    // Idempotency: already completed?
+    const { data: existingCompleted } = await supabase
       .from("transactions")
-      .select("id, status")
+      .select("id")
       .eq("payment_reference", orderId)
+      .eq("payment_method", "cashfree")
       .eq("status", "completed")
-      .single();
+      .maybeSingle();
 
-    if (existingTx) {
-      console.log("Order already processed:", orderId);
+    if (existingCompleted) {
+      console.log("Order already completed:", orderId);
       return new Response("OK", { status: 200, headers: corsHeaders });
     }
 
-    // Get user ID from customer_id or from pending transaction
+    // Determine user id
     let userId = customerId;
-    
+
     if (!userId) {
-      // Try to get from pending transaction
-      const { data: pendingTx } = await supabase
+      const { data: pendingTxUser } = await supabase
         .from("transactions")
         .select("user_id")
         .eq("payment_reference", orderId)
-        .single();
-      
-      userId = pendingTx?.user_id;
+        .eq("payment_method", "cashfree")
+        .maybeSingle();
+
+      userId = pendingTxUser?.user_id;
     }
 
     if (!userId) {
@@ -145,7 +149,71 @@ Deno.serve(async (req) => {
       return new Response("OK", { status: 200, headers: corsHeaders });
     }
 
-    console.log("Processing payment for user:", userId, "Amount:", orderAmount);
+    // Claim a pending transaction to prevent double-credit (webhook + verify-order polling)
+    const paymentId = String((payment as any)?.cf_payment_id || (payment as any)?.payment_id || "");
+    const processingDesc = `Cashfree deposit processing - ₹${orderAmount}${paymentId ? ` • PAY:${paymentId}` : ""}`;
+
+    const { data: claimedTx, error: claimError } = await supabase
+      .from("transactions")
+      .update({ status: "processing", description: processingDesc })
+      .eq("payment_reference", orderId)
+      .eq("payment_method", "cashfree")
+      .eq("status", "pending")
+      .select("id")
+      .maybeSingle();
+
+    if (claimError) {
+      console.error("Failed to claim pending transaction:", claimError);
+      return new Response("OK", { status: 200, headers: corsHeaders });
+    }
+
+    let txId = claimedTx?.id as string | undefined;
+
+    if (!txId) {
+      // If it's already being processed, don't credit again.
+      const { data: processingTx } = await supabase
+        .from("transactions")
+        .select("id")
+        .eq("payment_reference", orderId)
+        .eq("payment_method", "cashfree")
+        .eq("status", "processing")
+        .maybeSingle();
+
+      if (processingTx) {
+        console.log("Order is already being processed:", orderId);
+        return new Response("OK", { status: 200, headers: corsHeaders });
+      }
+
+      // Last resort: create a processing tx row (rare)
+      const { data: insertedTx, error: insertError } = await supabase
+        .from("transactions")
+        .insert({
+          user_id: userId,
+          type: "deposit",
+          amount: 0,
+          balance_after: 0,
+          status: "processing",
+          payment_method: "cashfree",
+          payment_reference: orderId,
+          description: processingDesc,
+        })
+        .select("id")
+        .maybeSingle();
+
+      if (insertError) {
+        console.error("Failed to insert processing transaction:", insertError);
+        return new Response("OK", { status: 200, headers: corsHeaders });
+      }
+
+      txId = insertedTx?.id;
+    }
+
+    if (!txId) {
+      console.error("No transaction row available to finalize", { orderId });
+      return new Response("OK", { status: 200, headers: corsHeaders });
+    }
+
+    console.log("Processing payment for user:", userId, "Amount:", orderAmount, "order:", orderId);
 
     // Get current wallet balance
     const { data: wallet, error: walletError } = await supabase
@@ -156,16 +224,17 @@ Deno.serve(async (req) => {
 
     if (walletError) {
       console.error("Error fetching wallet:", walletError);
+      await supabase.from("transactions").update({ status: "failed" }).eq("id", txId);
       return new Response("OK", { status: 200, headers: corsHeaders });
     }
 
-    const currentBalance = wallet?.balance || 0;
-    const currentDeposited = wallet?.total_deposited || 0;
-    
-    // Convert INR to USD (approximate rate - you may want to use a real-time API)
-    const INR_TO_USD_RATE = 0.012; // 1 INR ≈ 0.012 USD
+    const currentBalance = Number(wallet?.balance || 0);
+    const currentDeposited = Number(wallet?.total_deposited || 0);
+
+    // Convert INR to USD (fixed rate)
+    const INR_TO_USD_RATE = 0.012;
     const usdAmount = orderAmount * INR_TO_USD_RATE;
-    
+
     const newBalance = currentBalance + usdAmount;
     const newDeposited = currentDeposited + usdAmount;
 
@@ -183,54 +252,27 @@ Deno.serve(async (req) => {
 
     if (updateError) {
       console.error("Error updating wallet:", updateError);
+      await supabase.from("transactions").update({ status: "failed" }).eq("id", txId);
       return new Response("OK", { status: 200, headers: corsHeaders });
     }
 
-    console.log("Wallet updated successfully for user:", userId);
+    // Finalize transaction
+    const finalDesc = `Cashfree deposit - ₹${orderAmount} (≈$${usdAmount.toFixed(4)})${paymentId ? ` • PAY:${paymentId}` : ""}`;
 
-    // Update or create completed transaction
-    const { data: pendingTx } = await supabase
+    const { error: txUpdateError } = await supabase
       .from("transactions")
-      .select("id")
-      .eq("payment_reference", orderId)
-      .eq("status", "pending")
-      .single();
-
-    if (pendingTx) {
-      // Update existing pending transaction
-      const { error: txUpdateError } = await supabase
-        .from("transactions")
-        .update({
-          status: "completed",
-          amount: usdAmount,
-          balance_after: newBalance,
-          description: `Cashfree deposit - ₹${orderAmount} (≈$${usdAmount.toFixed(4)})`,
-        })
-        .eq("id", pendingTx.id);
-
-      if (txUpdateError) {
-        console.error("Error updating transaction:", txUpdateError);
-      } else {
-        console.log("Transaction updated to completed:", pendingTx.id);
-      }
-    } else {
-      // Create new completed transaction
-      const { error: txInsertError } = await supabase.from("transactions").insert({
-        user_id: userId,
-        type: "deposit",
+      .update({
+        status: "completed",
         amount: usdAmount,
         balance_after: newBalance,
-        status: "completed",
-        payment_method: "cashfree",
-        payment_reference: orderId,
-        description: `Cashfree deposit - ₹${orderAmount} (≈$${usdAmount.toFixed(4)})`,
-      });
+        description: finalDesc,
+      })
+      .eq("id", txId);
 
-      if (txInsertError) {
-        console.error("Error inserting transaction:", txInsertError);
-      } else {
-        console.log("New completed transaction created");
-      }
+    if (txUpdateError) {
+      console.error("Error finalizing transaction:", txUpdateError);
+    } else {
+      console.log("Transaction completed:", txId);
     }
 
     console.log("Payment processed successfully:", orderId);

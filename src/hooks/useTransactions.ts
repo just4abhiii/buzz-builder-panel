@@ -8,7 +8,7 @@ export interface Transaction {
   type: "deposit" | "withdrawal" | "order" | "refund";
   amount: number;
   balance_after: number;
-  status: "pending" | "completed" | "failed";
+  status: "pending" | "processing" | "completed" | "failed";
   payment_method: string | null;
   payment_reference: string | null;
   order_id: string | null;

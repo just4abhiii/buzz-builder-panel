@@ -186,7 +186,7 @@ const Wallet = () => {
                           </p>
                           <Badge variant="outline" className={cn("text-[10px] px-2 py-0",
                             tx.status === "completed" ? "bg-success/10 text-success border-success/20" 
-                            : tx.status === "pending" ? "bg-warning/10 text-warning border-warning/20"
+                            : tx.status === "pending" || tx.status === "processing" ? "bg-warning/10 text-warning border-warning/20"
                             : "bg-destructive/10 text-destructive border-destructive/20"
                           )}>
                             {tx.status}
