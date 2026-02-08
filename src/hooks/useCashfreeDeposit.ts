@@ -175,18 +175,24 @@ export function useCashfreeDeposit() {
       // Refresh transactions to show pending
       queryClient.invalidateQueries({ queryKey: ["transactions"] });
 
-      // AUTO-OPEN Cashfree checkout immediately after order creation
-      try {
-        await startCashfreeCheckout({
-          mode: "production",
-          paymentSessionId: orderData.paymentSessionId,
-          redirectTarget: "_self", // Open in same tab for seamless experience
-          returnUrl: `${window.location.origin}/wallet?order_id=${orderData.orderId}`,
-        });
-      } catch (e) {
-        console.error("Failed to auto-open checkout:", e);
-        // Fallback: user can still click "Pay Now" button
+      // AUTO-OPEN Cashfree checkout only for DESKTOP users
+      // Mobile users will see in-app QR code instead
+      const isMobileDevice = window.innerWidth < 768;
+      
+      if (!isMobileDevice) {
+        try {
+          await startCashfreeCheckout({
+            mode: "production",
+            paymentSessionId: orderData.paymentSessionId,
+            redirectTarget: "_self",
+            returnUrl: `${window.location.origin}/wallet?order_id=${orderData.orderId}`,
+          });
+        } catch (e) {
+          console.error("Failed to auto-open checkout:", e);
+          // Fallback: user can still click "Pay Now" button
+        }
       }
+      // Mobile users stay in-app, QR is shown in CashfreeDepositCard
 
     } catch (err) {
       console.error("Create order exception:", err);
