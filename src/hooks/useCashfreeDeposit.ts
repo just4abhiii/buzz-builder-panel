@@ -4,14 +4,22 @@ import { useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 import { useSearchParams } from "react-router-dom";
 
+interface UpiIntentLinks {
+  gpay: string;
+  phonepe: string;
+  paytm: string;
+  bhim: string;
+  generic: string;
+}
+
 interface CashfreeOrder {
   orderId: string;
   paymentSessionId: string;
   orderAmount: number;
-  qrCode: string | null;
-  qrUnavailableReason: string | null;
+  upiQrString: string | null; // Raw UPI string for QR generation
+  upiLink: string | null; // Fallback UPI link
+  upiIntentLinks: UpiIntentLinks | null; // Deep links for UPI apps
   expiresAt: string;
-  paymentLink: string | null;
 }
 
 type PaymentStatus = "idle" | "creating" | "pending" | "polling" | "success" | "failed" | "expired" | "verifying";
@@ -27,7 +35,7 @@ export function useCashfreeDeposit() {
   const pollingRef = useRef<NodeJS.Timeout | null>(null);
   const timerRef = useRef<NodeJS.Timeout | null>(null);
   const pollCountRef = useRef(0);
-  const maxPolls = 60; // 5 minutes at 5-second intervals
+  const maxPolls = 180; // 15 minutes at 5-second intervals
   const autoVerifyDoneRef = useRef(false);
 
   // Cleanup function
@@ -52,7 +60,7 @@ export function useCashfreeDeposit() {
     setError(null);
   }, [cleanup]);
 
-  // Poll for payment status
+  // Poll for payment status (server-side tracking)
   const pollPaymentStatus = useCallback(async (orderId: string) => {
     if (pollCountRef.current >= maxPolls) {
       cleanup();
@@ -120,10 +128,10 @@ export function useCashfreeDeposit() {
     timerRef.current = setInterval(updateTimer, 1000);
   }, [cleanup]);
 
-  // Create order - wantQr defaults to false for fastest response
-  const createOrder = useCallback(async (amount: number, phone: string, wantQr = false) => {
-    if (amount < 1) {
-      toast.error("Minimum amount is ₹1");
+  // Create order - returns UPI data for in-app display (NO redirects!)
+  const createOrder = useCallback(async (amount: number, phone: string) => {
+    if (amount < 10) {
+      toast.error("Minimum amount is ₹10");
       return;
     }
 
@@ -133,7 +141,7 @@ export function useCashfreeDeposit() {
 
     try {
       const { data, error: invokeError } = await supabase.functions.invoke("cashfree-create-order", {
-        body: { amount, phone, wantQr },
+        body: { amount, phone },
       });
 
       if (invokeError) {
@@ -154,46 +162,42 @@ export function useCashfreeDeposit() {
       const orderData = data.data;
       console.log("Order created:", orderData);
 
+      // Check if we have UPI payment data
+      if (!orderData.upiQrString && !orderData.upiLink) {
+        console.warn("No UPI payment data available");
+        toast.error("UPI payment not available. Please try again later.");
+        setStatus("failed");
+        setError("UPI payment not available");
+        return;
+      }
+
       setOrder({
         orderId: orderData.orderId,
         paymentSessionId: orderData.paymentSessionId,
         orderAmount: orderData.orderAmount,
-        qrCode: orderData.qrCode,
-        qrUnavailableReason: orderData.qrUnavailableReason || null,
+        upiQrString: orderData.upiQrString,
+        upiLink: orderData.upiLink,
+        upiIntentLinks: orderData.upiIntentLinks,
         expiresAt: orderData.expiresAt,
-        paymentLink: orderData.paymentLink || null,
       });
 
       setStatus("pending");
       startTimer(orderData.expiresAt);
 
-      // Start polling for payment status
+      // Start polling for payment status (server-side tracking)
       pollCountRef.current = 0;
       pollingRef.current = setInterval(() => {
         pollPaymentStatus(orderData.orderId);
       }, 5000);
 
-      // Immediately check once
-      setTimeout(() => pollPaymentStatus(orderData.orderId), 2000);
+      // Initial check after 3 seconds
+      setTimeout(() => pollPaymentStatus(orderData.orderId), 3000);
 
       // Refresh transactions to show pending
       queryClient.invalidateQueries({ queryKey: ["transactions"] });
 
-      // Mobile: instant redirect via paymentLink (fastest, no SDK overhead)
-      // Desktop: also redirect but SDK can be used if preferred
-      const isMobileDevice = window.innerWidth < 768;
-      const paymentLink = orderData.paymentLink;
+      // NO REDIRECTS! User stays on page and scans QR or clicks app button
 
-      if (paymentLink) {
-        // Direct redirect is fastest - works on both mobile and desktop
-        const returnUrl = `${window.location.origin}/wallet?order_id=${orderData.orderId}`;
-        // Append return URL to payment link
-        const separator = paymentLink.includes("?") ? "&" : "?";
-        const fullUrl = `${paymentLink}${separator}return_url=${encodeURIComponent(returnUrl)}`;
-        
-        console.log("Redirecting to payment link:", isMobileDevice ? "mobile" : "desktop");
-        window.location.assign(fullUrl);
-      }
     } catch (err) {
       console.error("Create order exception:", err);
       setStatus("failed");
@@ -202,7 +206,7 @@ export function useCashfreeDeposit() {
     }
   }, [cleanup, startTimer, pollPaymentStatus, queryClient]);
 
-  // Manual verification (fallback)
+  // Manual verification (fallback button)
   const verifyPayment = useCallback(async () => {
     if (!order?.orderId) return;
 
@@ -240,7 +244,7 @@ export function useCashfreeDeposit() {
     }
   }, [order, cleanup, queryClient]);
 
-  // Auto-verify on return from payment (order_id in URL)
+  // Auto-verify on page load if order_id in URL (for page refresh recovery)
   useEffect(() => {
     const returnOrderId = searchParams.get("order_id");
     if (!returnOrderId || autoVerifyDoneRef.current) return;
@@ -267,24 +271,22 @@ export function useCashfreeDeposit() {
           setOrder({
             orderId: returnOrderId,
             paymentSessionId: "",
-            orderAmount: data.data.amount || 0,
-            qrCode: null,
-            qrUnavailableReason: null,
+            orderAmount: data.data.inrAmount || 0,
+            upiQrString: null,
+            upiLink: null,
+            upiIntentLinks: null,
             expiresAt: "",
-            paymentLink: null,
           });
           toast.success("Payment successful! Wallet credited.");
           queryClient.invalidateQueries({ queryKey: ["wallet"] });
           queryClient.invalidateQueries({ queryKey: ["transactions"] });
         } else if (data?.data?.status === "PAID" && !data?.data?.credited) {
-          // Payment made but not yet credited - might need manual check
           toast.info("Payment received, processing...");
           setStatus("idle");
         } else if (data?.data?.status === "EXPIRED" || data?.data?.status === "FAILED") {
           setStatus("failed");
           setError("Payment " + data.data.status.toLowerCase());
         } else {
-          // Still pending or unknown
           toast.info("Payment status: " + (data?.data?.status || "checking..."));
           setStatus("idle");
         }
