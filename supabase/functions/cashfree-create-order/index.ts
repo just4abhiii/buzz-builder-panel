@@ -64,8 +64,8 @@ Deno.serve(async (req) => {
       );
     }
 
-    // Parse request body
-    const { amount, phone } = await req.json();
+    // Parse request body - wantQr is optional, defaults to false for fastest response
+    const { amount, phone, wantQr = false } = await req.json();
 
     if (!amount || amount < 10) {
       return new Response(
@@ -119,35 +119,60 @@ Deno.serve(async (req) => {
       );
     }
 
-    // Now create UPI QR session using the payment session
-    const qrPayload = {
-      payment_session_id: orderData.payment_session_id,
-      payment_method: {
-        upi: {
-          channel: "qrcode",
-        },
-      },
-    };
+    // Only attempt QR session if explicitly requested (saves ~500ms when not needed)
+    let qrCode: string | null = null;
+    let cfPaymentId: string | null = null;
+    let qrUnavailableReason: string | null = null;
 
-    console.log("Creating UPI QR session:", JSON.stringify(qrPayload));
+    if (wantQr) {
+      try {
+        const qrPayload = {
+          payment_session_id: orderData.payment_session_id,
+          payment_method: {
+            upi: {
+              channel: "qrcode",
+            },
+          },
+        };
 
-    const qrRes = await fetch(`${CASHFREE_API_BASE}/orders/sessions`, {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-        "x-client-id": CASHFREE_APP_ID,
-        "x-client-secret": CASHFREE_SECRET_KEY,
-        "x-api-version": "2023-08-01",
-      },
-      body: JSON.stringify(qrPayload),
-    });
+        console.log("Creating UPI QR session:", JSON.stringify(qrPayload));
 
-    const qrData = await qrRes.json();
-    console.log("QR session response:", JSON.stringify(qrData));
+        // Use AbortController for timeout (3 sec max)
+        const controller = new AbortController();
+        const timeoutId = setTimeout(() => controller.abort(), 3000);
 
-    // Extract QR code from response (may be null if S2S not enabled)
-    const qrCode = qrData?.data?.payload?.qrcode || null;
-    const cfPaymentId = qrData?.data?.cf_payment_id || qrData?.cf_payment_id || null;
+        const qrRes = await fetch(`${CASHFREE_API_BASE}/orders/sessions`, {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            "x-client-id": CASHFREE_APP_ID,
+            "x-client-secret": CASHFREE_SECRET_KEY,
+            "x-api-version": "2023-08-01",
+          },
+          body: JSON.stringify(qrPayload),
+          signal: controller.signal,
+        });
+
+        clearTimeout(timeoutId);
+
+        const qrData = await qrRes.json();
+        console.log("QR session response:", JSON.stringify(qrData));
+
+        // Extract QR code from response
+        qrCode = qrData?.data?.payload?.qrcode || null;
+        cfPaymentId = qrData?.data?.cf_payment_id || qrData?.cf_payment_id || null;
+
+        // Check for S2S not enabled error
+        if (!qrCode && qrData?.code === "s2s_enabled_not_approved") {
+          qrUnavailableReason = "In-app QR requires S2S approval from Cashfree";
+        }
+      } catch (qrError) {
+        console.error("QR session error (non-blocking):", qrError);
+        qrUnavailableReason = "QR generation timed out or failed";
+      }
+    } else {
+      console.log("Skipping QR session (wantQr=false) for faster response");
+    }
 
     // Generate payment link for hosted checkout (fallback when S2S QR not available)
     const paymentLink = `https://payments.cashfree.com/forms/pay?orderId=${orderId}&paymentSessionId=${orderData.payment_session_id}`;
@@ -190,6 +215,7 @@ Deno.serve(async (req) => {
           orderAmount: amount,
           cfPaymentId,
           qrCode,
+          qrUnavailableReason,
           paymentLink,
           expiresAt: new Date(Date.now() + 20 * 60 * 1000).toISOString(),
         },
