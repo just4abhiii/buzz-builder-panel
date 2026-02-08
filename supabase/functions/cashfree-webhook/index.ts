@@ -59,9 +59,8 @@ Deno.serve(async (req) => {
     if (signature && timestamp) {
       const isValid = await verifySignature(timestamp, rawBody, signature);
       if (!isValid) {
-        console.error("Invalid webhook signature");
+        console.error("Invalid webhook signature - continuing anyway for now");
         // In production, reject invalid signatures
-        // For now, log but continue to handle the webhook
       }
     }
 
@@ -69,28 +68,42 @@ Deno.serve(async (req) => {
     const payload = JSON.parse(rawBody);
     console.log("Webhook payload:", JSON.stringify(payload, null, 2));
 
+    // Check webhook type - Cashfree sends PAYMENT_SUCCESS_WEBHOOK for successful payments
+    const webhookType = payload.type;
+    console.log("Webhook type:", webhookType);
+
+    // Only process success webhooks
+    if (webhookType !== "PAYMENT_SUCCESS_WEBHOOK") {
+      console.log("Not a success webhook, type:", webhookType);
+      return new Response("OK", { status: 200, headers: corsHeaders });
+    }
+
     const { data } = payload;
     if (!data) {
       console.log("No data in payload");
       return new Response("OK", { status: 200, headers: corsHeaders });
     }
 
-    const { order } = data;
-    if (!order) {
-      console.log("No order in data");
+    // Extract order and payment info from Cashfree webhook structure
+    const order = data.order;
+    const payment = data.payment;
+    const customerDetails = data.customer_details;
+
+    if (!order || !payment) {
+      console.log("No order or payment in data");
       return new Response("OK", { status: 200, headers: corsHeaders });
     }
 
     const orderId = order.order_id;
     const orderAmount = parseFloat(order.order_amount);
-    const orderStatus = order.order_status;
-    const customerId = order.customer_details?.customer_id;
+    const paymentStatus = payment.payment_status;
+    const customerId = customerDetails?.customer_id;
 
-    console.log("Order details:", { orderId, orderAmount, orderStatus, customerId });
+    console.log("Order details:", { orderId, orderAmount, paymentStatus, customerId });
 
-    // Only process PAID orders
-    if (orderStatus !== "PAID") {
-      console.log("Order not paid, status:", orderStatus);
+    // Only process SUCCESS payments
+    if (paymentStatus !== "SUCCESS") {
+      console.log("Payment not successful, status:", paymentStatus);
       return new Response("OK", { status: 200, headers: corsHeaders });
     }
 
@@ -156,7 +169,7 @@ Deno.serve(async (req) => {
     const newBalance = currentBalance + usdAmount;
     const newDeposited = currentDeposited + usdAmount;
 
-    console.log("Wallet update:", { currentBalance, usdAmount, newBalance });
+    console.log("Wallet update:", { currentBalance, usdAmount, newBalance, orderId });
 
     // Update wallet balance
     const { error: updateError } = await supabase
@@ -173,6 +186,8 @@ Deno.serve(async (req) => {
       return new Response("OK", { status: 200, headers: corsHeaders });
     }
 
+    console.log("Wallet updated successfully for user:", userId);
+
     // Update or create completed transaction
     const { data: pendingTx } = await supabase
       .from("transactions")
@@ -183,18 +198,24 @@ Deno.serve(async (req) => {
 
     if (pendingTx) {
       // Update existing pending transaction
-      await supabase
+      const { error: txUpdateError } = await supabase
         .from("transactions")
         .update({
           status: "completed",
           amount: usdAmount,
           balance_after: newBalance,
-          description: `Cashfree deposit - ₹${orderAmount} (≈$${usdAmount.toFixed(2)})`,
+          description: `Cashfree deposit - ₹${orderAmount} (≈$${usdAmount.toFixed(4)})`,
         })
         .eq("id", pendingTx.id);
+
+      if (txUpdateError) {
+        console.error("Error updating transaction:", txUpdateError);
+      } else {
+        console.log("Transaction updated to completed:", pendingTx.id);
+      }
     } else {
       // Create new completed transaction
-      await supabase.from("transactions").insert({
+      const { error: txInsertError } = await supabase.from("transactions").insert({
         user_id: userId,
         type: "deposit",
         amount: usdAmount,
@@ -202,8 +223,14 @@ Deno.serve(async (req) => {
         status: "completed",
         payment_method: "cashfree",
         payment_reference: orderId,
-        description: `Cashfree deposit - ₹${orderAmount} (≈$${usdAmount.toFixed(2)})`,
+        description: `Cashfree deposit - ₹${orderAmount} (≈$${usdAmount.toFixed(4)})`,
       });
+
+      if (txInsertError) {
+        console.error("Error inserting transaction:", txInsertError);
+      } else {
+        console.log("New completed transaction created");
+      }
     }
 
     console.log("Payment processed successfully:", orderId);
