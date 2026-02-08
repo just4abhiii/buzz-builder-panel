@@ -1,6 +1,7 @@
-import { useQuery } from "@tanstack/react-query";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/contexts/AuthContext";
+import { useEffect } from "react";
 
 export interface Wallet {
   id: string;
@@ -14,6 +15,40 @@ export interface Wallet {
 
 export const useWallet = () => {
   const { user } = useAuth();
+  const queryClient = useQueryClient();
+
+  // Set up realtime subscription for wallet updates
+  useEffect(() => {
+    if (!user?.id) return;
+
+    const channel = supabase
+      .channel(`wallet_${user.id}`)
+      .on(
+        'postgres_changes',
+        {
+          event: '*',
+          schema: 'public',
+          table: 'wallets',
+          filter: `user_id=eq.${user.id}`,
+        },
+        (payload) => {
+          console.log('Wallet realtime update:', payload);
+          // Immediately update the cache with new data
+          if (payload.new && payload.eventType !== 'DELETE') {
+            queryClient.setQueryData(["wallet", user.id], payload.new as Wallet);
+          }
+          // Also invalidate to ensure fresh data
+          queryClient.invalidateQueries({ queryKey: ["wallet", user.id] });
+        }
+      )
+      .subscribe((status, err) => {
+        console.log('Wallet channel status:', status, err);
+      });
+
+    return () => {
+      supabase.removeChannel(channel);
+    };
+  }, [user?.id, queryClient]);
 
   return useQuery({
     queryKey: ["wallet", user?.id],
@@ -35,12 +70,12 @@ export const useWallet = () => {
       return data as Wallet | null;
     },
     enabled: !!user,
-    staleTime: 60_000, // 1 minute
+    staleTime: 30_000, // 30 seconds
     gcTime: 300_000, // 5 minutes cache
-    refetchOnWindowFocus: false,
-    refetchOnMount: false,
-    refetchOnReconnect: false,
+    refetchOnWindowFocus: true,
+    refetchOnMount: true,
+    refetchOnReconnect: true,
     retry: 1,
-    placeholderData: (prev) => prev, // Keep previous data - no loading flash
+    placeholderData: (prev) => prev,
   });
 };
