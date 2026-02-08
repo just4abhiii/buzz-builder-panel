@@ -27,16 +27,13 @@ Deno.serve(async (req) => {
       JSON.stringify({
         success: false,
         error: "Payment gateway not configured. Please contact support.",
-        debug: "Missing CASHFREE_APP_ID or CASHFREE_SECRET_KEY",
       }),
       { status: 500, headers: { ...corsHeaders, "Content-Type": "application/json" } }
     );
   }
 
-  // Log credential info (without revealing actual values)
   console.log("Cashfree credentials check:", {
     appIdLength: CASHFREE_APP_ID.length,
-    secretKeyLength: CASHFREE_SECRET_KEY.length,
     appIdPrefix: CASHFREE_APP_ID.substring(0, 4) + "...",
   });
 
@@ -64,8 +61,8 @@ Deno.serve(async (req) => {
       );
     }
 
-    // Parse request body - wantQr is optional, defaults to false for fastest response
-    const { amount, phone, wantQr = false } = await req.json();
+    // Parse request body
+    const { amount, phone } = await req.json();
 
     if (!amount || amount < 10) {
       return new Response(
@@ -79,7 +76,7 @@ Deno.serve(async (req) => {
 
     console.log("Creating Cashfree order:", { orderId, amount, userId: user.id });
 
-    // Create order in Cashfree
+    // Create order in Cashfree (no hosted payment URL)
     const orderPayload = {
       order_id: orderId,
       order_amount: amount,
@@ -92,7 +89,7 @@ Deno.serve(async (req) => {
       order_meta: {
         notify_url: `${Deno.env.get("SUPABASE_URL")}/functions/v1/cashfree-webhook`,
       },
-      order_expiry_time: new Date(Date.now() + 20 * 60 * 1000).toISOString(), // 20 minutes (Cashfree production requires min 15 min)
+      order_expiry_time: new Date(Date.now() + 15 * 60 * 1000).toISOString(), // 15 minutes
     };
 
     console.log("Cashfree order payload:", JSON.stringify(orderPayload));
@@ -119,29 +116,74 @@ Deno.serve(async (req) => {
       );
     }
 
-    // Only attempt QR session if explicitly requested (saves ~500ms when not needed)
-    let qrCode: string | null = null;
-    let cfPaymentId: string | null = null;
-    let qrUnavailableReason: string | null = null;
+    const paymentSessionId = orderData.payment_session_id;
 
-    if (wantQr) {
+    // Generate UPI QR code using Cashfree Pay API (qrcode channel)
+    let upiQrString: string | null = null;
+    let upiLink: string | null = null;
+    let cfPaymentId: string | null = null;
+
+    try {
+      // Request UPI QR Code payment session
+      const upiPayload = {
+        payment_session_id: paymentSessionId,
+        payment_method: {
+          upi: {
+            channel: "qrcode",
+          },
+        },
+      };
+
+      console.log("Creating UPI QR session:", JSON.stringify(upiPayload));
+
+      const upiRes = await fetch(`${CASHFREE_API_BASE}/orders/sessions`, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          "x-client-id": CASHFREE_APP_ID,
+          "x-client-secret": CASHFREE_SECRET_KEY,
+          "x-api-version": "2023-08-01",
+        },
+        body: JSON.stringify(upiPayload),
+      });
+
+      const upiData = await upiRes.json();
+      console.log("UPI QR session response:", JSON.stringify(upiData));
+
+      // Extract QR code string from response
+      // Cashfree returns: { data: { payload: { qrcode: "upi://pay?..." } } }
+      if (upiData?.data?.payload?.qrcode) {
+        upiQrString = upiData.data.payload.qrcode;
+        cfPaymentId = upiData.data.cf_payment_id || null;
+        console.log("UPI QR string obtained successfully");
+      } else if (upiData?.code === "s2s_enabled_not_approved") {
+        // S2S not approved - generate manual UPI link as fallback
+        console.log("S2S not approved, generating manual UPI link");
+        // We'll generate a static UPI link (requires VPA from Cashfree dashboard)
+        // For now, we'll indicate this isn't available
+      } else {
+        console.log("QR code not available in response:", upiData);
+      }
+
+    } catch (upiError) {
+      console.error("UPI QR session error:", upiError);
+    }
+
+    // If QR code generation failed, try UPI collect (link) as fallback
+    if (!upiQrString) {
       try {
-        const qrPayload = {
-          payment_session_id: orderData.payment_session_id,
+        const collectPayload = {
+          payment_session_id: paymentSessionId,
           payment_method: {
             upi: {
-              channel: "qrcode",
+              channel: "link",
             },
           },
         };
 
-        console.log("Creating UPI QR session:", JSON.stringify(qrPayload));
+        console.log("Trying UPI link channel:", JSON.stringify(collectPayload));
 
-        // Use AbortController for timeout (3 sec max)
-        const controller = new AbortController();
-        const timeoutId = setTimeout(() => controller.abort(), 3000);
-
-        const qrRes = await fetch(`${CASHFREE_API_BASE}/orders/sessions`, {
+        const collectRes = await fetch(`${CASHFREE_API_BASE}/orders/sessions`, {
           method: "POST",
           headers: {
             "Content-Type": "application/json",
@@ -149,33 +191,30 @@ Deno.serve(async (req) => {
             "x-client-secret": CASHFREE_SECRET_KEY,
             "x-api-version": "2023-08-01",
           },
-          body: JSON.stringify(qrPayload),
-          signal: controller.signal,
+          body: JSON.stringify(collectPayload),
         });
 
-        clearTimeout(timeoutId);
+        const collectData = await collectRes.json();
+        console.log("UPI link response:", JSON.stringify(collectData));
 
-        const qrData = await qrRes.json();
-        console.log("QR session response:", JSON.stringify(qrData));
-
-        // Extract QR code from response
-        qrCode = qrData?.data?.payload?.qrcode || null;
-        cfPaymentId = qrData?.data?.cf_payment_id || qrData?.cf_payment_id || null;
-
-        // Check for S2S not enabled error
-        if (!qrCode && qrData?.code === "s2s_enabled_not_approved") {
-          qrUnavailableReason = "In-app QR requires S2S approval from Cashfree";
+        if (collectData?.data?.payload?.link) {
+          upiLink = collectData.data.payload.link;
+          cfPaymentId = collectData.data.cf_payment_id || cfPaymentId;
         }
-      } catch (qrError) {
-        console.error("QR session error (non-blocking):", qrError);
-        qrUnavailableReason = "QR generation timed out or failed";
+      } catch (linkError) {
+        console.error("UPI link error:", linkError);
       }
-    } else {
-      console.log("Skipping QR session (wantQr=false) for faster response");
     }
 
-    // Generate payment link for hosted checkout (fallback when S2S QR not available)
-    const paymentLink = `https://payments.cashfree.com/forms/pay?orderId=${orderId}&paymentSessionId=${orderData.payment_session_id}`;
+    // Generate UPI intent deep links for popular apps
+    // These work with the UPI string directly
+    const upiIntentLinks = upiQrString ? {
+      gpay: `gpay://upi/${upiQrString.replace("upi://pay?", "")}`,
+      phonepe: `phonepe://pay?${upiQrString.replace("upi://pay?", "")}`,
+      paytm: `paytmmp://pay?${upiQrString.replace("upi://pay?", "")}`,
+      bhim: upiQrString, // BHIM uses standard UPI link
+      generic: upiQrString, // Generic UPI link works with any app
+    } : null;
 
     // Create pending transaction record
     const serviceRoleClient = createClient(
@@ -204,20 +243,21 @@ Deno.serve(async (req) => {
       description: `Cashfree deposit initiated - ₹${amount}`,
     });
 
-    console.log("Order created successfully:", orderId);
+    console.log("Order created successfully:", orderId, "QR available:", !!upiQrString);
 
     return new Response(
       JSON.stringify({
         success: true,
         data: {
           orderId,
-          paymentSessionId: orderData.payment_session_id,
+          paymentSessionId,
           orderAmount: amount,
           cfPaymentId,
-          qrCode,
-          qrUnavailableReason,
-          paymentLink,
-          expiresAt: new Date(Date.now() + 20 * 60 * 1000).toISOString(),
+          // UPI payment data (NO hosted forms!)
+          upiQrString, // Raw UPI string for QR code generation
+          upiLink, // Fallback link if QR not available
+          upiIntentLinks, // Deep links for UPI apps
+          expiresAt: new Date(Date.now() + 15 * 60 * 1000).toISOString(),
         },
       }),
       { headers: { ...corsHeaders, "Content-Type": "application/json" } }
