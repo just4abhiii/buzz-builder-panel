@@ -2,6 +2,7 @@ import { useState, useRef, useCallback, useEffect } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
+import { startCashfreeCheckout } from "@/lib/cashfreeCheckout";
 
 interface CashfreeOrder {
   orderId: string;
@@ -173,6 +174,19 @@ export function useCashfreeDeposit() {
 
       // Refresh transactions to show pending
       queryClient.invalidateQueries({ queryKey: ["transactions"] });
+
+      // AUTO-OPEN Cashfree checkout immediately after order creation
+      try {
+        await startCashfreeCheckout({
+          mode: "production",
+          paymentSessionId: orderData.paymentSessionId,
+          redirectTarget: "_self", // Open in same tab for seamless experience
+          returnUrl: `${window.location.origin}/wallet?order_id=${orderData.orderId}`,
+        });
+      } catch (e) {
+        console.error("Failed to auto-open checkout:", e);
+        // Fallback: user can still click "Pay Now" button
+      }
 
     } catch (err) {
       console.error("Create order exception:", err);
