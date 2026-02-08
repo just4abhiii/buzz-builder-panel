@@ -4,21 +4,12 @@ import { useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 import { useSearchParams } from "react-router-dom";
 
-interface UpiIntentLinks {
-  gpay: string;
-  phonepe: string;
-  paytm: string;
-  bhim: string;
-  generic: string;
-}
-
 interface CashfreeOrder {
   orderId: string;
   paymentSessionId: string;
   orderAmount: number;
-  upiQrString: string | null; // Raw UPI string for QR generation
-  upiLink: string | null; // Fallback UPI link
-  upiIntentLinks: UpiIntentLinks | null; // Deep links for UPI apps
+  upiQrString: string | null; // Raw UPI string for QR generation (if S2S enabled)
+  s2sEnabled: boolean; // Whether S2S API is available
   expiresAt: string;
 }
 
@@ -35,7 +26,7 @@ export function useCashfreeDeposit() {
   const pollingRef = useRef<NodeJS.Timeout | null>(null);
   const timerRef = useRef<NodeJS.Timeout | null>(null);
   const pollCountRef = useRef(0);
-  const maxPolls = 180; // 15 minutes at 5-second intervals
+  const maxPolls = 240; // 20 minutes at 5-second intervals
   const autoVerifyDoneRef = useRef(false);
 
   // Cleanup function
@@ -79,7 +70,7 @@ export function useCashfreeDeposit() {
 
       if (invokeError) {
         console.error("Poll error:", invokeError);
-        return; // Continue polling on transient errors
+        return;
       }
 
       if (data?.success && data?.data) {
@@ -105,7 +96,6 @@ export function useCashfreeDeposit() {
       }
     } catch (err) {
       console.error("Poll exception:", err);
-      // Continue polling on errors
     }
   }, [cleanup, queryClient]);
 
@@ -128,7 +118,7 @@ export function useCashfreeDeposit() {
     timerRef.current = setInterval(updateTimer, 1000);
   }, [cleanup]);
 
-  // Create order - returns UPI data for in-app display (NO redirects!)
+  // Create order
   const createOrder = useCallback(async (amount: number, phone: string) => {
     if (amount < 10) {
       toast.error("Minimum amount is ₹10");
@@ -140,8 +130,10 @@ export function useCashfreeDeposit() {
     setError(null);
 
     try {
+      const returnUrl = `${window.location.origin}/wallet?order_id=PLACEHOLDER`;
+      
       const { data, error: invokeError } = await supabase.functions.invoke("cashfree-create-order", {
-        body: { amount, phone },
+        body: { amount, phone, returnUrl },
       });
 
       if (invokeError) {
@@ -162,29 +154,19 @@ export function useCashfreeDeposit() {
       const orderData = data.data;
       console.log("Order created:", orderData);
 
-      // Check if we have UPI payment data
-      if (!orderData.upiQrString && !orderData.upiLink) {
-        console.warn("No UPI payment data available");
-        toast.error("UPI payment not available. Please try again later.");
-        setStatus("failed");
-        setError("UPI payment not available");
-        return;
-      }
-
       setOrder({
         orderId: orderData.orderId,
         paymentSessionId: orderData.paymentSessionId,
         orderAmount: orderData.orderAmount,
         upiQrString: orderData.upiQrString,
-        upiLink: orderData.upiLink,
-        upiIntentLinks: orderData.upiIntentLinks,
+        s2sEnabled: orderData.s2sEnabled ?? false,
         expiresAt: orderData.expiresAt,
       });
 
       setStatus("pending");
       startTimer(orderData.expiresAt);
 
-      // Start polling for payment status (server-side tracking)
+      // Start polling for payment status
       pollCountRef.current = 0;
       pollingRef.current = setInterval(() => {
         pollPaymentStatus(orderData.orderId);
@@ -193,10 +175,7 @@ export function useCashfreeDeposit() {
       // Initial check after 3 seconds
       setTimeout(() => pollPaymentStatus(orderData.orderId), 3000);
 
-      // Refresh transactions to show pending
       queryClient.invalidateQueries({ queryKey: ["transactions"] });
-
-      // NO REDIRECTS! User stays on page and scans QR or clicks app button
 
     } catch (err) {
       console.error("Create order exception:", err);
@@ -206,7 +185,7 @@ export function useCashfreeDeposit() {
     }
   }, [cleanup, startTimer, pollPaymentStatus, queryClient]);
 
-  // Manual verification (fallback button)
+  // Manual verification
   const verifyPayment = useCallback(async () => {
     if (!order?.orderId) return;
 
@@ -244,10 +223,10 @@ export function useCashfreeDeposit() {
     }
   }, [order, cleanup, queryClient]);
 
-  // Auto-verify on page load if order_id in URL (for page refresh recovery)
+  // Auto-verify on page load if order_id in URL
   useEffect(() => {
     const returnOrderId = searchParams.get("order_id");
-    if (!returnOrderId || autoVerifyDoneRef.current) return;
+    if (!returnOrderId || returnOrderId === "PLACEHOLDER" || autoVerifyDoneRef.current) return;
 
     autoVerifyDoneRef.current = true;
     console.log("Auto-verifying returned order:", returnOrderId);
@@ -273,8 +252,7 @@ export function useCashfreeDeposit() {
             paymentSessionId: "",
             orderAmount: data.data.inrAmount || 0,
             upiQrString: null,
-            upiLink: null,
-            upiIntentLinks: null,
+            s2sEnabled: false,
             expiresAt: "",
           });
           toast.success("Payment successful! Wallet credited.");
@@ -295,7 +273,6 @@ export function useCashfreeDeposit() {
         setStatus("idle");
       }
 
-      // Remove order_id from URL
       searchParams.delete("order_id");
       setSearchParams(searchParams, { replace: true });
     })();

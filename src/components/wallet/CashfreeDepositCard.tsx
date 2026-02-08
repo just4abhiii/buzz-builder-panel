@@ -1,4 +1,4 @@
-import { useState, useCallback } from "react";
+import { useState, useCallback, useEffect } from "react";
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -21,37 +21,37 @@ import { toast } from "sonner";
 import { useCashfreeDeposit } from "@/hooks/useCashfreeDeposit";
 import { useIsMobile } from "@/hooks/use-mobile";
 
-// UPI App configs with intent handling
+// UPI App configs
 const UPI_APPS = [
-  { 
-    name: "Google Pay", 
-    key: "gpay",
-    icon: "https://upload.wikimedia.org/wikipedia/commons/thumb/c/c7/Google_Pay_Logo_%282020%29.svg/1200px-Google_Pay_Logo_%282020%29.svg.png",
-    color: "from-blue-500 to-green-500",
-  },
-  { 
-    name: "PhonePe", 
-    key: "phonepe",
-    icon: "https://upload.wikimedia.org/wikipedia/commons/thumb/7/71/PhonePe_Logo.svg/1200px-PhonePe_Logo.svg.png",
-    color: "from-purple-600 to-purple-400",
-  },
-  { 
-    name: "Paytm", 
-    key: "paytm",
-    icon: "https://upload.wikimedia.org/wikipedia/commons/thumb/2/24/Paytm_Logo_%28standalone%29.svg/1200px-Paytm_Logo_%28standalone%29.svg.png",
-    color: "from-blue-600 to-blue-400",
-  },
-  { 
-    name: "Any UPI App", 
-    key: "generic",
-    icon: "https://upload.wikimedia.org/wikipedia/commons/thumb/e/e1/UPI-Logo-vector.svg/1200px-UPI-Logo-vector.svg.png",
-    color: "from-green-600 to-emerald-400",
-  },
+  { name: "Google Pay", icon: "https://upload.wikimedia.org/wikipedia/commons/thumb/c/c7/Google_Pay_Logo_%282020%29.svg/1200px-Google_Pay_Logo_%282020%29.svg.png" },
+  { name: "PhonePe", icon: "https://upload.wikimedia.org/wikipedia/commons/thumb/7/71/PhonePe_Logo.svg/1200px-PhonePe_Logo.svg.png" },
+  { name: "Paytm", icon: "https://upload.wikimedia.org/wikipedia/commons/thumb/2/24/Paytm_Logo_%28standalone%29.svg/1200px-Paytm_Logo_%28standalone%29.svg.png" },
+  { name: "BHIM", icon: "https://upload.wikimedia.org/wikipedia/commons/thumb/e/e1/UPI-Logo-vector.svg/1200px-UPI-Logo-vector.svg.png" },
 ];
 
-export default function CashfreeDepositCard() {
+// Load Cashfree SDK for hosted checkout
+let sdkLoadPromise: Promise<void> | null = null;
+function loadCashfreeSdk(): Promise<void> {
+  if (typeof window === "undefined") return Promise.resolve();
+  if ((window as any).Cashfree) return Promise.resolve();
+  if (sdkLoadPromise) return sdkLoadPromise;
+
+  sdkLoadPromise = new Promise<void>((resolve, reject) => {
+    const script = document.createElement("script");
+    script.src = "https://sdk.cashfree.com/js/v3/cashfree.js";
+    script.async = true;
+    script.onload = () => resolve();
+    script.onerror = () => reject(new Error("Failed to load Cashfree SDK"));
+    document.head.appendChild(script);
+  });
+
+  return sdkLoadPromise;
+}
+
+function CashfreeDepositCard() {
   const [amount, setAmount] = useState("");
   const [phone, setPhone] = useState("");
+  const [sdkLoaded, setSdkLoaded] = useState(false);
   const isMobile = useIsMobile();
   
   const { 
@@ -63,6 +63,13 @@ export default function CashfreeDepositCard() {
     verifyPayment, 
     reset 
   } = useCashfreeDeposit();
+
+  // Preload SDK
+  useEffect(() => {
+    loadCashfreeSdk()
+      .then(() => setSdkLoaded(true))
+      .catch(() => console.warn("Cashfree SDK prefetch failed"));
+  }, []);
 
   const handleCreateOrder = () => {
     const parsedAmount = parseInt(amount);
@@ -76,45 +83,42 @@ export default function CashfreeDepositCard() {
     return `${mins}:${secs.toString().padStart(2, "0")}`;
   };
 
-  // Handle UPI app button click
-  const handleUpiAppClick = useCallback((appKey: string) => {
-    if (!order?.upiIntentLinks && !order?.upiQrString) {
-      toast.error("UPI payment not available");
+  // Open Cashfree hosted checkout (fallback when S2S not available)
+  const openHostedCheckout = useCallback(async () => {
+    if (!order?.paymentSessionId) {
+      toast.error("Payment session not available");
       return;
     }
 
-    let intentUrl: string | null = null;
-
-    // Use intent links if available
-    if (order.upiIntentLinks) {
-      intentUrl = order.upiIntentLinks[appKey as keyof typeof order.upiIntentLinks];
-    } else if (order.upiQrString) {
-      // Fallback to raw UPI string
-      intentUrl = order.upiQrString;
-    }
-
-    if (!intentUrl) {
-      toast.error("Unable to open UPI app");
-      return;
-    }
-
-    console.log(`Opening ${appKey} with:`, intentUrl.substring(0, 50) + "...");
-
-    // Open UPI app via intent
     try {
-      window.location.href = intentUrl;
+      await loadCashfreeSdk();
+      
+      const Cashfree = (window as any).Cashfree;
+      if (!Cashfree) {
+        throw new Error("Cashfree SDK not available");
+      }
+
+      const cashfree = Cashfree({ mode: "production" });
+      const returnUrl = `${window.location.origin}/wallet?order_id=${order.orderId}`;
+      
+      await cashfree.checkout({
+        paymentSessionId: order.paymentSessionId,
+        returnUrl,
+        redirectTarget: "_self",
+      });
     } catch (e) {
-      console.error("Failed to open UPI app:", e);
-      toast.error("Could not open UPI app. Please scan the QR code instead.");
+      console.error("Checkout error:", e);
+      toast.error("Unable to open payment page");
     }
   }, [order]);
 
-  // Copy UPI ID to clipboard (if available in QR string)
-  const copyUpiString = useCallback(() => {
-    if (order?.upiQrString) {
-      navigator.clipboard.writeText(order.upiQrString);
-      toast.success("UPI link copied!");
+  // Handle UPI app click (when S2S is enabled)
+  const handleUpiAppClick = useCallback(() => {
+    if (!order?.upiQrString) {
+      toast.error("UPI payment not available");
+      return;
     }
+    window.location.href = order.upiQrString;
   }, [order]);
 
   // Success Screen
@@ -161,9 +165,9 @@ export default function CashfreeDepositCard() {
     );
   }
 
-  // Payment Pending - Show QR + UPI App Buttons (NO external redirects!)
+  // Payment Pending Screen
   if (status === "pending" || status === "polling" || status === "verifying") {
-    const upiString = order?.upiQrString || order?.upiLink;
+    const hasDirectUpi = order?.s2sEnabled && order?.upiQrString;
 
     return (
       <Card className="rounded-2xl border-2 shadow-xl bg-card overflow-hidden">
@@ -177,7 +181,9 @@ export default function CashfreeDepositCard() {
                 </Button>
                 <div>
                   <h2 className="text-lg sm:text-xl font-bold">Pay ₹{order?.orderAmount}</h2>
-                  <p className="text-xs sm:text-sm text-muted-foreground">Scan QR or use UPI app</p>
+                  <p className="text-xs sm:text-sm text-muted-foreground">
+                    {hasDirectUpi ? "Scan QR or use UPI app" : "Complete payment via UPI"}
+                  </p>
                 </div>
               </div>
               <Badge 
@@ -191,12 +197,12 @@ export default function CashfreeDepositCard() {
           </div>
 
           <div className="p-4 sm:p-6 space-y-6">
-            {/* QR Code Section - Works on BOTH PC and Mobile */}
-            {upiString && (
+            {/* If S2S is enabled - Show QR Code */}
+            {hasDirectUpi && order.upiQrString && (
               <div className="flex flex-col items-center gap-4">
                 <div className="relative p-4 bg-white rounded-2xl shadow-lg border-2 border-primary/20">
                   <QRCodeSVG 
-                    value={upiString}
+                    value={order.upiQrString}
                     size={200}
                     level="H"
                     includeMargin
@@ -216,43 +222,58 @@ export default function CashfreeDepositCard() {
                   </p>
                 </div>
 
-                {/* Copy UPI Link Button */}
-                <Button 
-                  variant="outline" 
-                  size="sm" 
-                  onClick={copyUpiString}
-                  className="text-xs"
-                >
-                  <ExternalLink className="w-3 h-3 mr-1.5" />
-                  Copy UPI Link
-                </Button>
+                {/* Open UPI App Button (mobile) */}
+                {isMobile && (
+                  <Button 
+                    className="w-full h-12 font-bold"
+                    onClick={handleUpiAppClick}
+                  >
+                    <ExternalLink className="w-4 h-4 mr-2" />
+                    Open UPI App
+                  </Button>
+                )}
               </div>
             )}
 
-            {/* UPI App Buttons - For Mobile Quick Access */}
-            {(order?.upiIntentLinks || order?.upiQrString) && (
-              <div className="space-y-3">
-                <p className="text-sm font-medium text-center text-muted-foreground">
-                  {isMobile ? "Or tap to open UPI app:" : "Or open on your phone:"}
-                </p>
-                <div className="grid grid-cols-2 gap-2">
-                  {UPI_APPS.map((app) => (
-                    <Button
-                      key={app.key}
-                      variant="outline"
-                      className="h-14 flex items-center justify-start gap-3 border-2 hover:border-primary/50 hover:bg-primary/5 transition-all"
-                      onClick={() => handleUpiAppClick(app.key)}
-                    >
-                      <div className="w-8 h-8 rounded-lg bg-white border flex items-center justify-center p-1 flex-shrink-0">
+            {/* If S2S NOT enabled - Show Hosted Checkout Button */}
+            {!hasDirectUpi && (
+              <div className="flex flex-col items-center gap-4 py-4">
+                <div className="w-16 h-16 rounded-full bg-primary/10 flex items-center justify-center">
+                  <Smartphone className="w-8 h-8 text-primary" />
+                </div>
+                <div className="text-center space-y-2">
+                  <p className="font-semibold text-lg">Ready to Pay</p>
+                  <p className="text-sm text-muted-foreground">
+                    Click below to open the payment page
+                  </p>
+                </div>
+
+                <Button 
+                  className="w-full h-14 font-bold bg-gradient-to-r from-primary to-purple-500"
+                  onClick={openHostedCheckout}
+                >
+                  <Wallet className="w-5 h-5 mr-2" />
+                  Pay ₹{order?.orderAmount} with UPI
+                </Button>
+
+                {/* Supported Apps */}
+                <div className="flex items-center justify-center gap-3 pt-2">
+                  <span className="text-xs text-muted-foreground">Supported:</span>
+                  <div className="flex gap-2">
+                    {UPI_APPS.map((app) => (
+                      <div 
+                        key={app.name}
+                        className="w-7 h-7 rounded-lg border bg-white flex items-center justify-center p-1"
+                        title={app.name}
+                      >
                         <img 
                           src={app.icon} 
                           alt={app.name}
-                          className="w-6 h-6 object-contain"
+                          className="w-5 h-5 object-contain"
                         />
                       </div>
-                      <span className="text-sm font-medium truncate">{app.name}</span>
-                    </Button>
-                  ))}
+                    ))}
+                  </div>
                 </div>
               </div>
             )}
@@ -260,10 +281,10 @@ export default function CashfreeDepositCard() {
             {/* Manual Verify Button */}
             <div className="pt-2 space-y-2">
               <Button 
-                variant="default" 
+                variant="outline"
                 onClick={verifyPayment}
                 disabled={status === "polling" || status === "verifying"}
-                className="w-full h-12 font-semibold bg-gradient-to-r from-primary to-purple-500"
+                className="w-full h-12 font-semibold border-2"
               >
                 {status === "polling" || status === "verifying" ? (
                   <>
@@ -400,9 +421,9 @@ export default function CashfreeDepositCard() {
           <div className="flex items-center justify-center gap-3 pt-2">
             <span className="text-xs text-muted-foreground">Supported:</span>
             <div className="flex gap-2">
-              {UPI_APPS.slice(0, 4).map((app) => (
+              {UPI_APPS.map((app) => (
                 <div 
-                  key={app.key}
+                  key={app.name}
                   className="w-7 h-7 rounded-lg border bg-white flex items-center justify-center p-1"
                   title={app.name}
                 >
@@ -420,3 +441,5 @@ export default function CashfreeDepositCard() {
     </Card>
   );
 }
+
+export default CashfreeDepositCard;
