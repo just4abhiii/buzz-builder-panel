@@ -16,9 +16,12 @@ import { useTransactions } from "@/hooks/useTransactions";
 import { format } from "date-fns";
 
 import InlineDepositCard from "@/components/wallet/InlineDepositCard";
+import CashfreeDepositCard from "@/components/wallet/CashfreeDepositCard";
+import PaymentMethodTabs, { type PaymentMethod } from "@/components/wallet/PaymentMethodTabs";
 
 const Wallet = () => {
   const [txFilter, setTxFilter] = useState<"all" | "deposit" | "withdrawal" | "order">("all");
+  const [paymentMethod, setPaymentMethod] = useState<PaymentMethod>("upi");
   
   const { data: wallet, isLoading: walletLoading } = useWallet();
   const { data: transactions = [], isLoading: transactionsLoading } = useTransactions(10);
@@ -65,7 +68,7 @@ const Wallet = () => {
     }
   };
 
-  // Format amount with proper precision - show up to 10 decimals for very small amounts
+  // Format amount with proper precision
   const formatAmount = (amount: number) => {
     const absAmount = Math.abs(amount);
     if (absAmount === 0) return "0.00";
@@ -82,12 +85,19 @@ const Wallet = () => {
   return (
     <DashboardLayout>
       <div className="space-y-6">
-        {/* USDT Deposit Section */}
-        <div id="deposit-section">
-          <InlineDepositCard />
+        {/* Payment Method Selection */}
+        <div id="deposit-section" className="space-y-4">
+          <PaymentMethodTabs value={paymentMethod} onChange={setPaymentMethod} />
+          
+          {/* Render selected payment method */}
+          {paymentMethod === "upi" ? (
+            <CashfreeDepositCard />
+          ) : (
+            <InlineDepositCard />
+          )}
         </div>
 
-        {/* Premium Transactions */}
+        {/* Transactions */}
         <Card className="rounded-2xl border-2 shadow-xl shadow-black/5">
             <CardHeader className="pb-0">
               <CardTitle className="text-xl font-bold mb-4">Transactions</CardTitle>
