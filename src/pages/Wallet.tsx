@@ -27,7 +27,9 @@ const Wallet = () => {
   // No limit - show full transaction history
   const { data: transactions = [], isLoading: transactionsLoading } = useTransactions();
 
+  // Only show completed transactions
   const filteredTransactions = transactions?.filter(tx => {
+    if (tx.status !== "completed") return false;
     if (txFilter === "all") return true;
     return tx.type === txFilter;
   });
