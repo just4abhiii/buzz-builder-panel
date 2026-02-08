@@ -4,17 +4,20 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Badge } from "@/components/ui/badge";
-import { 
-  Loader2, 
-  Wallet, 
+import {
+  Loader2,
+  Wallet,
   Smartphone,
   CheckCircle2,
   XCircle,
   Clock,
   RefreshCw,
-  ArrowLeft
+  ArrowLeft,
 } from "lucide-react";
+import { toast } from "sonner";
 import { useCashfreeDeposit } from "@/hooks/useCashfreeDeposit";
+import { startCashfreeCheckout } from "@/lib/cashfreeCheckout";
+
 
 // UPI App icons
 const UPI_APPS = [
@@ -141,7 +144,24 @@ export default function CashfreeDepositCard() {
                     </p>
                     <Button 
                       className="w-full h-12 font-bold bg-gradient-to-r from-primary to-purple-500"
-                      onClick={() => window.open(order.paymentLink!, '_blank')}
+                      onClick={async () => {
+                        if (!order?.paymentSessionId) {
+                          toast.error("Payment session not available. Please try again.");
+                          return;
+                        }
+
+                        try {
+                          await startCashfreeCheckout({
+                            mode: "production",
+                            paymentSessionId: order.paymentSessionId,
+                            redirectTarget: "_blank",
+                            returnUrl: `${window.location.origin}/wallet?order_id={order_id}`,
+                          });
+                        } catch (e) {
+                          console.error("Cashfree checkout error:", e);
+                          toast.error("Unable to open payment checkout. Please try again.");
+                        }
+                      }}
                     >
                       <Wallet className="w-4 h-4 mr-2" />
                       Pay ₹{order.orderAmount} Now
