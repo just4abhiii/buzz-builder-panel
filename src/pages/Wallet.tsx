@@ -16,18 +16,13 @@ import { useTransactions } from "@/hooks/useTransactions";
 import { format } from "date-fns";
 
 import InlineDepositCard from "@/components/wallet/InlineDepositCard";
-import CashfreeDepositCard from "@/components/wallet/CashfreeDepositCard";
-import PaymentMethodTabs, { type PaymentMethod } from "@/components/wallet/PaymentMethodTabs";
 
 const Wallet = () => {
   const [txFilter, setTxFilter] = useState<"all" | "deposit" | "withdrawal" | "order">("all");
-  const [paymentMethod, setPaymentMethod] = useState<PaymentMethod>("upi");
   
   const { data: wallet, isLoading: walletLoading } = useWallet();
-  // No limit - show full transaction history
   const { data: transactions = [], isLoading: transactionsLoading } = useTransactions();
 
-  // Only show completed transactions
   const filteredTransactions = transactions?.filter(tx => {
     if (tx.status !== "completed") return false;
     if (txFilter === "all") return true;
@@ -71,7 +66,6 @@ const Wallet = () => {
     }
   };
 
-  // Format amount with proper precision
   const formatAmount = (amount: number) => {
     const absAmount = Math.abs(amount);
     if (absAmount === 0) return "0.00";
@@ -85,44 +79,12 @@ const Wallet = () => {
     return absAmount.toFixed(2);
   };
 
-  // Extract INR amount from description for UPI deposits
-  const extractInrAmount = (description: string | null): number | null => {
-    if (!description) return null;
-    // Match ₹ followed by numbers (e.g., ₹100, ₹1000)
-    const match = description.match(/₹(\d+(?:\.\d+)?)/);
-    return match ? parseFloat(match[1]) : null;
-  };
-
-  // Get display amount based on payment method
-  // Cashfree/UPI = show INR (₹), Binance/USDT = show USD ($)
-  const getDisplayAmount = (tx: typeof filteredTransactions[0]) => {
-    const isCashfreeDeposit = tx.payment_method === "cashfree" && tx.type === "deposit";
-    
-    // For Cashfree/UPI deposits - ALWAYS show INR amount
-    if (isCashfreeDeposit) {
-      const inrAmount = extractInrAmount(tx.description);
-      if (inrAmount) {
-        return { amount: inrAmount.toFixed(0), currency: "₹", isInr: true };
-      }
-    }
-    
-    // For Binance/USDT deposits and everything else - show USD
-    return { amount: formatAmount(tx.amount), currency: "$", isInr: false };
-  };
-
   return (
     <DashboardLayout>
       <div className="space-y-6">
-        {/* Payment Method Selection */}
-        <div id="deposit-section" className="space-y-4">
-          <PaymentMethodTabs value={paymentMethod} onChange={setPaymentMethod} />
-          
-          {/* Render selected payment method */}
-          {paymentMethod === "upi" ? (
-            <CashfreeDepositCard />
-          ) : (
-            <InlineDepositCard />
-          )}
+        {/* USDT Deposit */}
+        <div id="deposit-section">
+          <InlineDepositCard />
         </div>
 
         {/* Transactions */}
@@ -157,7 +119,6 @@ const Wallet = () => {
                 <div className="divide-y divide-border/50">
                   {filteredTransactions.map((tx) => {
                     const styles = getTransactionStyles(tx.type);
-                    const displayAmount = getDisplayAmount(tx);
                     return (
                       <div key={tx.id} className="flex items-center gap-4 p-5 hover:bg-muted/20 transition-colors">
                         <div className={cn("p-2.5 rounded-xl", styles.iconBg)}>
@@ -174,7 +135,7 @@ const Wallet = () => {
                         </div>
                         <div className="text-right flex flex-col items-end gap-1">
                           <p className={cn("font-bold text-base", styles.amountClass)}>
-                            {styles.prefix}{displayAmount.currency}{displayAmount.amount}
+                            {styles.prefix}${formatAmount(tx.amount)}
                           </p>
                           <Badge variant="outline" className={cn("text-[10px] px-2 py-0",
                             tx.status === "completed" ? "bg-success/10 text-success border-success/20" 
