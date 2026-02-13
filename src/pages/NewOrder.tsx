@@ -169,9 +169,11 @@ const NewOrder = () => {
 
   useEffect(() => {
     if (selectedCategory !== "all" && service && service.category !== selectedCategory) {
-      setSelectedService("");
+      // Auto-select first service in the new category
+      const firstInCategory = services.find(s => s.category === selectedCategory);
+      setSelectedService(firstInCategory?.id || "");
     }
-  }, [selectedCategory, service]);
+  }, [selectedCategory, service, services]);
 
   const handleSubmit = async (e?: React.FormEvent) => {
     e?.preventDefault();
