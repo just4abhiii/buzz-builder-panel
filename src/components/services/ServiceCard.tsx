@@ -149,7 +149,7 @@ const ServiceCard = ({
       <div className="flex items-end justify-between gap-2">
         <div className="min-w-0">
           <p className="text-xl sm:text-2xl font-display font-extrabold text-primary leading-none">
-            ${price.toFixed(4)}
+            ₹{price.toFixed(4)}
           </p>
           <p className="text-[9px] sm:text-[10px] text-muted-foreground font-medium mt-0.5">per 1000</p>
         </div>

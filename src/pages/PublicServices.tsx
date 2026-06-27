@@ -291,7 +291,7 @@ const PublicServices = () => {
                   <div className="flex items-end justify-between pl-3">
                     <div>
                       <p className="text-2xl font-extrabold text-primary leading-none">
-                        ${Number(service.price).toFixed(4)}
+                        ₹{Number(service.price).toFixed(4)}
                       </p>
                       <p className="text-xs text-muted-foreground font-medium mt-1">per 1000</p>
                     </div>
