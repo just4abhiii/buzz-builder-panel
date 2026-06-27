@@ -46,12 +46,13 @@ import {
   useAddReply,
   useUpdateTicketStatus,
   useTicketAttachments,
-  getAttachmentUrl,
   TICKET_CATEGORIES,
   TICKET_STATUSES,
   TICKET_PRIORITIES,
   SupportTicket,
 } from "@/hooks/useSupportTickets";
+import { AttachmentLink } from "@/components/support/AttachmentLink";
+
 import { format } from "date-fns";
 
 const TicketManageDialog = ({
@@ -205,26 +206,15 @@ const TicketManageDialog = ({
                 Attachments ({attachments.length})
               </p>
               <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
-                {attachments.map((attachment) => {
-                  const isImage = attachment.mime_type.startsWith("image/");
-                  const url = getAttachmentUrl(attachment.file_path);
-                  return (
-                    <a
-                      key={attachment.id}
-                      href={url}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="p-2 rounded-lg border hover:bg-secondary/50 transition-colors flex items-center gap-2 text-sm"
-                    >
-                      {isImage ? (
-                        <ImageIcon className="w-4 h-4 text-primary flex-shrink-0" />
-                      ) : (
-                        <File className="w-4 h-4 text-muted-foreground flex-shrink-0" />
-                      )}
-                      <span className="truncate">{attachment.file_name}</span>
-                    </a>
-                  );
-                })}
+                {attachments.map((attachment) => (
+                  <AttachmentLink
+                    key={attachment.id}
+                    filePath={attachment.file_path}
+                    fileName={attachment.file_name}
+                    mimeType={attachment.mime_type}
+                  />
+                ))}
+
               </div>
             </div>
           )}
