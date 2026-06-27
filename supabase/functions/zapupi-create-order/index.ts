@@ -40,7 +40,8 @@ Deno.serve(async (req) => {
       });
     }
 
-    const order_id = "ZAP_" + crypto.randomUUID();
+    // ZapUPI requires alphanumeric-only customer_order_id (no underscores/dashes)
+    const order_id = "ZAP" + crypto.randomUUID().replace(/-/g, "").slice(0, 20).toUpperCase();
     const amountStr = amount.toFixed(2);
 
     const admin = createClient(SUPABASE_URL, SERVICE_KEY);
@@ -55,23 +56,24 @@ Deno.serve(async (req) => {
 
     const baseReturn = `${SUPABASE_URL}/functions/v1/zapupi-return`;
     const ret = encodeURIComponent(returnUrl || "");
-    const success_url = `${baseReturn}?status=success&deposit_order_id=${order_id}&return_url=${ret}`;
-    const failed_url = `${baseReturn}?status=failed&deposit_order_id=${order_id}&return_url=${ret}`;
-    const timeout_url = `${baseReturn}?status=timeout&deposit_order_id=${order_id}&return_url=${ret}`;
+    const redirect_url = `${baseReturn}?status=success&deposit_order_id=${order_id}&return_url=${ret}`;
+
+    const userName = (user.user_metadata?.full_name as string) || (user.email?.split("@")[0]) || "Customer";
+    const userEmail = user.email || "noreply@example.com";
+    const userMobile = (user.user_metadata?.phone as string) || (user.phone as string) || "9999999999";
 
     const gwRes = await fetch("https://pay.zapupi.com/api/create-order", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({
         zap_key: ZAP_KEY,
-        order_id,
+        customer_order_id: order_id,
+        user_name: userName,
+        user_email: userEmail,
+        user_mobile: userMobile,
         amount: amountStr,
-        webhook_url: `${SUPABASE_URL}/functions/v1/zapupi-webhook`,
-        success_url,
-        failed_url,
-        timeout_url,
-        redirect_url: success_url,
-        remark: `Wallet topup | ${user.id}`,
+        redirect_url,
+        remark: `Wallet topup`,
       }),
     });
     const gwData = await gwRes.json().catch(() => ({}));
