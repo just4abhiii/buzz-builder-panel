@@ -13,6 +13,7 @@ import {
   Receipt,
   Zap,
   Layers,
+  TerminalSquare,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { BRAND_NAME } from "@/lib/brand";
