@@ -458,6 +458,25 @@ export function ServiceForm({
                 />
               </div>
             </div>
+
+            <div className="space-y-2 mt-4">
+              <Label htmlFor="public_code">
+                Public API Service ID
+                <span className="text-xs text-muted-foreground font-normal ml-2">
+                  (the number resellers will use in their panel — leave blank to auto-assign)
+                </span>
+              </Label>
+              <Input
+                id="public_code"
+                type="number"
+                min="1"
+                value={formData.public_code}
+                onChange={(e) =>
+                  setFormData({ ...formData, public_code: e.target.value })
+                }
+                placeholder="e.g., 13636"
+              />
+            </div>
           </div>
 
           <div className="flex items-center justify-between border-t pt-4">
