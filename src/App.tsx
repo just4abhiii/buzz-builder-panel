@@ -37,18 +37,13 @@ import Contact from "./pages/Contact";
 import Refund from "./pages/Refund";
 
 // Admin pages
-import AdminOverview from "./pages/AdminOverview";
 import AdminProviders from "./pages/AdminProviders";
 import AdminServices from "./pages/AdminServices";
 import AdminUsers from "./pages/AdminUsers";
-import AdminOrders from "./pages/AdminOrders";
 import AdminTransactions from "./pages/AdminTransactions";
 import AdminSupport from "./pages/AdminSupport";
 import AdminAffiliates from "./pages/AdminAffiliates";
-
-import AdminContent from "./pages/AdminContent";
 import AdminComboServices from "./pages/AdminComboServices";
-import AdminBroadcast from "./pages/AdminBroadcast";
 import AdminZapUpiWebhooks from "./pages/AdminZapUpiWebhooks";
 import AdminDebug from "./pages/AdminDebug";
 
