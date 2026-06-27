@@ -6,7 +6,7 @@ import CategoryTabs, { matchServiceToPlatform } from "@/components/services/Cate
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { Search, SlidersHorizontal, Loader2, X } from "lucide-react";
-import { useServices } from "@/hooks/useServices";
+import { getServiceDisplayId, useServices } from "@/hooks/useServices";
 import {
   Sheet,
   SheetContent,
@@ -54,7 +54,7 @@ const Services = () => {
         q === "" ||
         service.name.toLowerCase().includes(q) ||
         service.category.toLowerCase().includes(q) ||
-        String(service.provider_service_id ?? "").toLowerCase().includes(q) ||
+        getServiceDisplayId(service).toLowerCase().includes(q) ||
         (service.description?.toLowerCase().includes(q) ?? false);
       
       // Drip feed filter
@@ -230,7 +230,7 @@ const Services = () => {
               <div key={service.id} className="virtualize-item">
                 <ServiceCard
                   id={service.id}
-                  serviceNumber={service.provider_service_id || undefined}
+                  serviceNumber={getServiceDisplayId(service)}
                   name={service.name}
                   category={service.category}
                   price={Number(service.price)}

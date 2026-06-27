@@ -39,7 +39,7 @@ const getCategoryIcon = (category: string) => {
   if (lowerCat.includes("tiktok")) return <TikTokIcon className="w-4 h-4" />;
   return null;
 };
-import { useServices } from "@/hooks/useServices";
+import { getServiceDisplayId, useServices } from "@/hooks/useServices";
 import { useCreateOrder } from "@/hooks/useOrders";
 import { useWallet } from "@/hooks/useWallet";
 import { toast } from "sonner";
@@ -87,7 +87,7 @@ const NewOrder = () => {
     const q = normalizedQuery.toLowerCase();
     if (q) {
       filtered = filtered.filter((s) => {
-        const id = String(s.provider_service_id ?? "");
+        const id = getServiceDisplayId(s);
         const name = String(s.name ?? "");
         const cat = String(s.category ?? "");
         return (
@@ -120,7 +120,7 @@ const NewOrder = () => {
     if (!q || q.length < 2) return;
     if (!/^\d+$/.test(q)) return;
 
-    const matches = services.filter((s) => String(s.provider_service_id ?? "") === q);
+    const matches = services.filter((s) => getServiceDisplayId(s) === q);
     if (matches.length === 1) {
       const match = matches[0];
       setSelectedService(match.id);
@@ -397,7 +397,7 @@ const NewOrder = () => {
                 <SelectTrigger className="h-auto min-h-12 py-3 border-0 bg-transparent rounded-xl px-4 whitespace-normal text-left">
                   {service ? (
                     <span className="text-sm leading-snug">
-                      <span className="font-bold text-primary">{String(service.provider_service_id || "—").replace(/^#/, "")}</span>
+                      <span className="font-bold text-primary">{getServiceDisplayId(service)}</span>
                       <span className="text-muted-foreground mx-1">-</span>
                       <span className="break-words">{service.name}</span>
                     </span>
@@ -414,7 +414,7 @@ const NewOrder = () => {
                     filteredServices.map((s) => (
                       <SelectItem key={s.id} value={s.id} className="py-2.5 cursor-pointer">
                         <span className="text-sm">
-                          <span className="font-bold text-primary">{String(s.provider_service_id || "—").replace(/^#/, "")}</span>
+                          <span className="font-bold text-primary">{getServiceDisplayId(s)}</span>
                           <span className="text-muted-foreground mx-1">-</span>
                           <span>{s.name}</span>
                           <span className="text-muted-foreground ml-1">- {formatCurrency(Number(s.price))}/1K</span>

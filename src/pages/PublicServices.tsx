@@ -15,7 +15,7 @@ import {
   ShoppingCart,
   X,
 } from "lucide-react";
-import { useServices } from "@/hooks/useServices";
+import { getServiceDisplayId, useServices } from "@/hooks/useServices";
 import { cn } from "@/lib/utils";
 import CategoryTabs, { matchServiceToPlatform } from "@/components/services/CategoryTabs";
 import {
@@ -70,7 +70,7 @@ const PublicServices = () => {
         q === "" ||
         service.name.toLowerCase().includes(q) ||
         service.category.toLowerCase().includes(q) ||
-        String(service.provider_service_id ?? "").toLowerCase().includes(q) ||
+        getServiceDisplayId(service).toLowerCase().includes(q) ||
         (service.description?.toLowerCase().includes(q) ?? false);
       
       const matchesDripFeed = !filterDripFeed || service.drip_feed_enabled;
@@ -258,9 +258,9 @@ const PublicServices = () => {
                     <h3 className="text-base font-bold text-foreground leading-snug line-clamp-2 group-hover:text-primary transition-colors">
                       {service.name}
                     </h3>
-                    {service.provider_service_id && (
+                    {getServiceDisplayId(service) !== "—" && (
                       <Badge variant="outline" className="text-[10px] font-mono font-bold bg-primary/10 border-primary/30 text-primary px-2 py-0.5 shrink-0">
-                        #{service.provider_service_id}
+                        #{getServiceDisplayId(service)}
                       </Badge>
                     )}
                   </div>

@@ -3,7 +3,7 @@ import { useNavigate } from "react-router-dom";
 import { Search, Package, Layers, X } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import { useOrders } from "@/hooks/useOrders";
-import { useServices } from "@/hooks/useServices";
+import { getServiceDisplayId, useServices } from "@/hooks/useServices";
 import { cn } from "@/lib/utils";
 
 const GlobalSearch = () => {
@@ -28,7 +28,8 @@ const GlobalSearch = () => {
   const filteredServices = query.length >= 2
     ? services.filter(service =>
         service.name.toLowerCase().includes(query.toLowerCase()) ||
-        service.category.toLowerCase().includes(query.toLowerCase())
+        service.category.toLowerCase().includes(query.toLowerCase()) ||
+        getServiceDisplayId(service).toLowerCase().includes(query.toLowerCase())
       ).slice(0, 5)
     : [];
 
@@ -144,7 +145,7 @@ const GlobalSearch = () => {
                       onClick={() => handleServiceClick(service.id)}
                       className="w-full px-3 py-2.5 text-left hover:bg-muted/50 transition-colors"
                     >
-                      <p className="text-sm font-medium truncate">{service.name}</p>
+                      <p className="text-sm font-medium truncate">{getServiceDisplayId(service)} - {service.name}</p>
                       <p className="text-xs text-muted-foreground truncate">
                         {service.category} • ${service.price.toFixed(4)}/1K
                       </p>

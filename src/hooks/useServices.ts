@@ -5,6 +5,7 @@ export interface Service {
   id: string;
   provider_id: string | null;
   provider_service_id: string | null;
+  public_code: number | null;
   name: string;
   category: string;
   description: string | null;
@@ -22,6 +23,10 @@ export interface Service {
   cancel_allowed: string | null;
   drop_type: string | null;
 }
+
+export const getServiceDisplayId = (
+  service: Pick<Service, "public_code" | "provider_service_id">
+) => String(service.public_code ?? service.provider_service_id ?? "—").replace(/^#/, "");
 
 export const useServices = (category?: string) => {
   return useQuery({
