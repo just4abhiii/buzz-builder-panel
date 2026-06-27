@@ -54,12 +54,26 @@ Deno.serve(async (req) => {
     });
     if (insertErr) throw insertErr;
 
+    // Build absolute return URLs on the user's site
+    let siteOrigin = "https://koreansmm.com";
+    try {
+      if (returnUrl) siteOrigin = new URL(returnUrl).origin;
+    } catch { /* keep default */ }
+    const walletPath = "/wallet";
+    const success_url = `${siteOrigin}${walletPath}?status=success&zapupi_order_id=${order_id}`;
+    const failed_url  = `${siteOrigin}${walletPath}?status=failed&zapupi_order_id=${order_id}`;
+    const timeout_url = `${siteOrigin}${walletPath}?status=timeout&zapupi_order_id=${order_id}`;
+
     const gwPayload = {
       zap_key: ZAP_KEY,
       order_id,
       amount: amountStr,
       remark: `Wallet topup | ${user.id}`,
       webhook_url: `${SUPABASE_URL}/functions/v1/zapupi-webhook`,
+      success_url,
+      failed_url,
+      timeout_url,
+      redirect_url: success_url,
     };
     const safePayload = { ...gwPayload, zap_key: `***${String(ZAP_KEY).slice(-4)}` };
     console.log("[zapupi-create-order] →", JSON.stringify({
