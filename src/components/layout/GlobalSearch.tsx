@@ -147,7 +147,7 @@ const GlobalSearch = () => {
                     >
                       <p className="text-sm font-medium truncate">{getServiceDisplayId(service)} - {service.name}</p>
                       <p className="text-xs text-muted-foreground truncate">
-                        {service.category} • ${service.price.toFixed(4)}/1K
+                        {service.category} • ₹{service.price.toFixed(4)}/1K
                       </p>
                     </button>
                   ))}

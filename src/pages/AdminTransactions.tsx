@@ -221,11 +221,11 @@ export default function AdminTransactions() {
                             </TableCell>
                             <TableCell>
                               <span className={`font-mono font-medium ${isPositive ? "text-green-600" : "text-red-600"}`}>
-                                {isPositive ? "+" : "-"}${tx.amount.toFixed(2)}
+                                {isPositive ? "+" : "-"}₹{tx.amount.toFixed(2)}
                               </span>
                             </TableCell>
                             <TableCell className="hidden md:table-cell">
-                              <span className="font-mono text-sm">${tx.balance_after.toFixed(2)}</span>
+                              <span className="font-mono text-sm">₹{tx.balance_after.toFixed(2)}</span>
                             </TableCell>
                             <TableCell className="hidden lg:table-cell max-w-[200px]">
                               <p className="text-sm text-muted-foreground truncate" title={tx.description || ""}>

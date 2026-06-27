@@ -270,7 +270,7 @@ const OrderCard = ({
           <div className="bg-secondary/50 rounded-xl p-3 text-center">
             <p className="text-[10px] text-muted-foreground uppercase tracking-wider font-medium mb-0.5">Price</p>
             <p className="text-base font-bold text-primary">
-              ${Number(order.price).toFixed(2)}
+              ₹{Number(order.price).toFixed(2)}
             </p>
           </div>
         </div>

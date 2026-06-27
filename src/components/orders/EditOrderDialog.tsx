@@ -151,7 +151,7 @@ const EditOrderDialog = ({ order, open, onOpenChange }: EditOrderDialogProps) =>
             <div className="p-3 rounded-lg bg-muted/50 text-sm">
               <p className="font-medium">{order.services?.name}</p>
               <p className="text-muted-foreground">
-                Original: {order.quantity.toLocaleString()} items • ${Number(order.price).toFixed(2)}
+                Original: {order.quantity.toLocaleString()} items • ₹{Number(order.price).toFixed(2)}
               </p>
             </div>
 

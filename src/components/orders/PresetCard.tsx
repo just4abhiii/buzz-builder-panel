@@ -116,7 +116,7 @@ export const PresetCard = React.forwardRef<
           "text-[9px] sm:text-[10px] mt-1 px-1.5 sm:px-2 py-0.5 rounded-full",
           isSelected ? "bg-white/20 text-white" : "bg-muted text-muted-foreground"
         )}>
-          ${presetPrice}
+          ₹{presetPrice}
         </div>
       )}
 

@@ -483,7 +483,7 @@ const Orders = () => {
 
                         {/* Price */}
                         <td className="px-5 py-4 text-right">
-                          <span className="text-sm font-bold text-foreground">${Number(order.price).toFixed(4)}</span>
+                          <span className="text-sm font-bold text-foreground">₹{Number(order.price).toFixed(4)}</span>
                         </td>
 
                         {/* Actions */}

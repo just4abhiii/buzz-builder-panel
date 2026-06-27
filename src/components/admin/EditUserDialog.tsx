@@ -276,7 +276,7 @@ export function EditUserDialog({ open, onOpenChange, user }: EditUserDialogProps
               <Label className="text-sm font-medium">Set Exact Balance</Label>
               <div className="flex gap-2">
                 <div className="relative flex-1">
-                  <span className="absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground">$</span>
+                  <span className="absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground">₹</span>
                   <Input
                     type="number"
                     value={newBalance}
@@ -325,7 +325,7 @@ export function EditUserDialog({ open, onOpenChange, user }: EditUserDialogProps
                   </Button>
                 </div>
                 <div className="relative">
-                  <span className="absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground">$</span>
+                  <span className="absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground">₹</span>
                   <Input
                     type="number"
                     value={adjustAmount}
