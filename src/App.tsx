@@ -50,6 +50,7 @@ import AdminContent from "./pages/AdminContent";
 import AdminComboServices from "./pages/AdminComboServices";
 import AdminBroadcast from "./pages/AdminBroadcast";
 import AdminZapUpiWebhooks from "./pages/AdminZapUpiWebhooks";
+import AdminDebug from "./pages/AdminDebug";
 
 // User pages
 import ComboOrder from "./pages/ComboOrder";
