@@ -547,10 +547,17 @@ const QuickDripFeed = () => {
                     </Label>
                     <div className="grid grid-cols-2 gap-3">
                       <div className="space-y-1">
-                        <Label className="text-[10px] text-muted-foreground">Qty/Interval</Label>
+                        <div className="flex items-center justify-between">
+                          <Label className="text-[10px] text-muted-foreground">Qty/Interval</Label>
+                          {selectedService && (
+                            <span className="text-[10px] font-medium text-primary bg-primary/10 px-1.5 py-0.5 rounded">
+                              Min per run: {selectedService.min_quantity.toLocaleString()}
+                            </span>
+                          )}
+                        </div>
                         <Input
                           type="number"
-                          placeholder="100"
+                          placeholder={selectedService ? selectedService.min_quantity.toString() : "100"}
                           value={customQtyPerInterval}
                           onChange={(e) => {
                             setCustomQtyPerInterval(e.target.value);
