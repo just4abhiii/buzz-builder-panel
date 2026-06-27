@@ -44,6 +44,7 @@ interface ServiceFormProps {
     refill?: string;
     cancel_allowed?: string;
     drop_type?: string;
+    public_code?: number | null;
   }) => void;
   isLoading?: boolean;
 }
@@ -103,6 +104,7 @@ export function ServiceForm({
     refill: "No Refill",
     cancel_allowed: "No",
     drop_type: "Non-Drop",
+    public_code: "" as string,
   });
 
   useEffect(() => {
@@ -124,6 +126,7 @@ export function ServiceForm({
         refill: service.refill || "No Refill",
         cancel_allowed: service.cancel_allowed || "No",
         drop_type: service.drop_type || "Non-Drop",
+        public_code: service.public_code != null ? String(service.public_code) : "",
       });
     } else {
       setFormData({
@@ -143,20 +146,25 @@ export function ServiceForm({
         refill: "No Refill",
         cancel_allowed: "No",
         drop_type: "Non-Drop",
+        public_code: "",
       });
     }
   }, [service, open]);
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
+    const pc = formData.public_code.trim();
+    const pcNum = pc === "" ? null : parseInt(pc, 10);
+    const { public_code: _ignore, ...rest } = formData;
     onSubmit({
-      ...formData,
+      ...rest,
       provider_id: formData.provider_id || undefined,
       provider_service_id: formData.provider_service_id || undefined,
       start_time: formData.start_time || undefined,
       refill: formData.refill || undefined,
       cancel_allowed: formData.cancel_allowed || undefined,
       drop_type: formData.drop_type || undefined,
+      public_code: pcNum != null && !Number.isNaN(pcNum) ? pcNum : null,
     });
   };
 
@@ -449,6 +457,25 @@ export function ServiceForm({
                   disabled={!formData.provider_id}
                 />
               </div>
+            </div>
+
+            <div className="space-y-2 mt-4">
+              <Label htmlFor="public_code">
+                Public API Service ID
+                <span className="text-xs text-muted-foreground font-normal ml-2">
+                  (the number resellers will use in their panel — leave blank to auto-assign)
+                </span>
+              </Label>
+              <Input
+                id="public_code"
+                type="number"
+                min="1"
+                value={formData.public_code}
+                onChange={(e) =>
+                  setFormData({ ...formData, public_code: e.target.value })
+                }
+                placeholder="e.g., 13636"
+              />
             </div>
           </div>
 

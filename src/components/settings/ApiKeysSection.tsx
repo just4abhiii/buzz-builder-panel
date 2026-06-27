@@ -18,7 +18,7 @@ import { useApiKeys, useCreateApiKey, useRevokeApiKey, useApiLogs } from '@/hook
 import { format } from 'date-fns';
 import { Link } from 'react-router-dom';
 
-const API_BASE = `https://hpgexizalfevgeqnlgcb.functions.supabase.co/public-api`;
+const API_BASE = `https://koreansmm.com/api/v2`;
 
 export default function ApiKeysSection() {
   const { data: keys = [], isLoading } = useApiKeys();

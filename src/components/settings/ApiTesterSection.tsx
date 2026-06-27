@@ -12,8 +12,8 @@ import {
 import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
 import { TerminalSquare, Play, Loader2 } from "lucide-react";
 
-const ENDPOINT =
-  "https://hpgexizalfevgeqnlgcb.functions.supabase.co/public-api";
+const ENDPOINT = "https://koreansmm.com/api/v2";
+const FALLBACK_ENDPOINT = "https://hpgexizalfevgeqnlgcb.functions.supabase.co/public-api";
 
 type Action = "services" | "balance" | "add" | "status";
 
@@ -48,11 +48,22 @@ const ApiTesterSection = () => {
 
     try {
       const form = new URLSearchParams(body).toString();
-      const res = await fetch(ENDPOINT, {
-        method: "POST",
-        headers: { "Content-Type": "application/x-www-form-urlencoded" },
-        body: form,
-      });
+      let res: Response;
+      try {
+        res = await fetch(ENDPOINT, {
+          method: "POST",
+          headers: { "Content-Type": "application/x-www-form-urlencoded" },
+          body: form,
+        });
+        // If redirect rewrite isn't live yet, fall back to direct function URL
+        if (res.status === 404 || res.status === 405) throw new Error("fallback");
+      } catch {
+        res = await fetch(FALLBACK_ENDPOINT, {
+          method: "POST",
+          headers: { "Content-Type": "application/x-www-form-urlencoded" },
+          body: form,
+        });
+      }
       setStatus(res.status);
       const text = await res.text();
       try {

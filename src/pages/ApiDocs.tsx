@@ -92,11 +92,11 @@ const endpoints = [
   },
 ];
 
-const API_BASE_URL = `https://hpgexizalfevgeqnlgcb.functions.supabase.co/public-api`;
+const API_BASE_URL = `https://koreansmm.com/api/v2`;
 
 const codeExamples = {
   php: `<?php
-$api_url = "${`https://hpgexizalfevgeqnlgcb.functions.supabase.co/public-api`}";
+$api_url = "https://koreansmm.com/api/v2";
 
 $post = [
     'key' => 'YOUR_API_KEY',
@@ -118,7 +118,7 @@ print_r(json_decode($response, true));
 ?>`,
   python: `import requests
 
-api_url = "https://hpgexizalfevgeqnlgcb.functions.supabase.co/public-api"
+api_url = "https://koreansmm.com/api/v2"
 
 payload = {
     "key": "YOUR_API_KEY",
@@ -130,7 +130,7 @@ payload = {
 
 response = requests.post(api_url, data=payload)
 print(response.json())`,
-  javascript: `const apiUrl = "https://hpgexizalfevgeqnlgcb.functions.supabase.co/public-api";
+  javascript: `const apiUrl = "https://koreansmm.com/api/v2";
 
 const payload = {
   key: "YOUR_API_KEY",

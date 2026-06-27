@@ -153,7 +153,10 @@ const ServiceRow = memo(({
     <TableCell>
       <Badge variant="outline">{service.category}</Badge>
     </TableCell>
-    <TableCell className="font-mono">${service.price.toFixed(2)}</TableCell>
+    <TableCell className="font-mono text-xs">
+      {service.public_code ?? <span className="text-muted-foreground">—</span>}
+    </TableCell>
+    <TableCell className="font-mono">₹{service.price.toFixed(2)}</TableCell>
     <TableCell className="text-sm text-muted-foreground hidden lg:table-cell">
       {service.min_quantity.toLocaleString()} - {service.max_quantity.toLocaleString()}
     </TableCell>
@@ -473,6 +476,7 @@ export function ServiceList({
               </TableHead>
               <TableHead>Name</TableHead>
               <TableHead>Category</TableHead>
+              <TableHead>API ID</TableHead>
               <TableHead>Price/1k</TableHead>
               <TableHead className="hidden lg:table-cell">Min/Max</TableHead>
               <TableHead className="hidden xl:table-cell">Provider</TableHead>
@@ -483,7 +487,7 @@ export function ServiceList({
           <TableBody>
             {paginatedServices.length === 0 ? (
               <TableRow>
-                <TableCell colSpan={8} className="text-center py-8 text-muted-foreground">
+                <TableCell colSpan={9} className="text-center py-8 text-muted-foreground">
                   {search || categoryFilter !== "all" || providerFilter !== "all"
                     ? "No services match your filters."
                     : "No services configured. Add your first service to get started."}

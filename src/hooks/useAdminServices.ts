@@ -22,6 +22,7 @@ export interface AdminService {
   drop_type: string | null;
   created_at: string;
   updated_at: string;
+  public_code: number | null;
 }
 
 export interface CreateServiceInput {
@@ -41,6 +42,7 @@ export interface CreateServiceInput {
   refill?: string;
   cancel_allowed?: string;
   drop_type?: string;
+  public_code?: number | null;
 }
 
 export interface UpdateServiceInput extends Partial<CreateServiceInput> {
@@ -88,6 +90,7 @@ export const useCreateService = () => {
           refill: input.refill || "No Refill",
           cancel_allowed: input.cancel_allowed || "No",
           drop_type: input.drop_type || "Non-Drop",
+          ...(input.public_code != null ? { public_code: input.public_code } : {}),
         })
         .select()
         .single();
