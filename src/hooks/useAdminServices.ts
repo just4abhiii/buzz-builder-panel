@@ -42,6 +42,7 @@ export interface CreateServiceInput {
   refill?: string;
   cancel_allowed?: string;
   drop_type?: string;
+  public_code?: number | null;
 }
 
 export interface UpdateServiceInput extends Partial<CreateServiceInput> {
