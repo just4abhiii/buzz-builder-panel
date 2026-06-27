@@ -18,7 +18,7 @@ import { useApiKeys, useCreateApiKey, useRevokeApiKey, useApiLogs } from '@/hook
 import { format } from 'date-fns';
 import { Link } from 'react-router-dom';
 
-const API_BASE = `https://koreansmm.com/api/v2`;
+const API_BASE = `https://hpgexizalfevgeqnlgcb.functions.supabase.co/public-api`;
 
 export default function ApiKeysSection() {
   const { data: keys = [], isLoading } = useApiKeys();
@@ -87,7 +87,7 @@ export default function ApiKeysSection() {
               </Button>
             </div>
             <p className="text-[11px] text-muted-foreground">
-              Use this URL as the base API URL in your reseller's panel.{' '}
+              Use this exact URL as the API URL in your reseller's panel.{' '}
               <Link to="/api-docs" className="underline">
                 See full docs →
               </Link>
