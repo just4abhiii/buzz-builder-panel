@@ -18,13 +18,22 @@ import { Users, Search, Loader2, Mail, Calendar, Wallet, Pencil } from "lucide-r
 import { format } from "date-fns";
 import { EditUserDialog } from "@/components/admin/EditUserDialog";
 
+const formatJoinedDate = (value: string | null | undefined) => {
+  if (!value) return "Unknown";
+
+  const date = new Date(value);
+  if (Number.isNaN(date.getTime())) return "Unknown";
+
+  return format(date, "MMM d, yyyy");
+};
+
 interface UserProfile {
   id: string;
   user_id: string;
   email: string | null;
   full_name: string | null;
   role: string | null;
-  created_at: string;
+  created_at: string | null;
 }
 
 interface UserWallet {
@@ -213,7 +222,7 @@ export default function AdminUsers() {
                         </div>
                         <div className="flex items-center justify-between pt-2 border-t border-border">
                           <span className="text-[10px] text-muted-foreground">
-                            Joined {format(new Date(user.created_at), "MMM d, yyyy")}
+                            Joined {formatJoinedDate(user.created_at)}
                           </span>
                         </div>
                       </div>
@@ -274,7 +283,7 @@ export default function AdminUsers() {
                             <TableCell className="hidden lg:table-cell">
                               <div className="flex items-center gap-1.5 text-sm text-muted-foreground">
                                 <Calendar className="w-3.5 h-3.5" />
-                                {format(new Date(user.created_at), "MMM d, yyyy")}
+                                {formatJoinedDate(user.created_at)}
                               </div>
                             </TableCell>
                             <TableCell>
