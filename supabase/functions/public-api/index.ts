@@ -47,6 +47,11 @@ async function parseParams(req: Request): Promise<Record<string, string>> {
             if (v != null) out[k] = String(v)
           }
         }
+      } else if (ct.includes('multipart/form-data')) {
+        const body = await req.formData()
+        body.forEach((v, k) => {
+          if (typeof v === 'string') out[k] = v
+        })
       } else {
         const text = await req.text()
         if (text) {
