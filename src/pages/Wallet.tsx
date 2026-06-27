@@ -15,7 +15,7 @@ import { useWallet } from "@/hooks/useWallet";
 import { useTransactions } from "@/hooks/useTransactions";
 import { format } from "date-fns";
 
-import InlineDepositCard from "@/components/wallet/InlineDepositCard";
+import ZapUpiDepositCard from "@/components/wallet/ZapUpiDepositCard";
 
 const Wallet = () => {
   const [txFilter, setTxFilter] = useState<"all" | "deposit" | "withdrawal" | "order">("all");
@@ -66,25 +66,14 @@ const Wallet = () => {
     }
   };
 
-  const formatAmount = (amount: number) => {
-    const absAmount = Math.abs(amount);
-    if (absAmount === 0) return "0.00";
-    if (absAmount < 0.0000001) return absAmount.toFixed(10);
-    if (absAmount < 0.000001) return absAmount.toFixed(8);
-    if (absAmount < 0.00001) return absAmount.toFixed(7);
-    if (absAmount < 0.0001) return absAmount.toFixed(6);
-    if (absAmount < 0.001) return absAmount.toFixed(5);
-    if (absAmount < 0.01) return absAmount.toFixed(4);
-    if (absAmount < 1) return absAmount.toFixed(3);
-    return absAmount.toFixed(2);
-  };
+  const formatAmount = (amount: number) => Math.abs(amount).toFixed(2);
 
   return (
     <DashboardLayout>
       <div className="space-y-6">
-        {/* USDT Deposit */}
+        {/* UPI Deposit (ZapUPI) */}
         <div id="deposit-section">
-          <InlineDepositCard />
+          <ZapUpiDepositCard />
         </div>
 
         {/* Transactions */}
