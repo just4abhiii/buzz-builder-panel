@@ -153,6 +153,7 @@ fetch(apiUrl, {
 const ApiDocs = () => {
   const { user } = useAuth();
   const [copiedIndex, setCopiedIndex] = useState<number | null>(null);
+  const [copiedUrl, setCopiedUrl] = useState(false);
   const [activeCode, setActiveCode] = useState("php");
 
   const copyToClipboard = (text: string, index: number) => {
@@ -160,6 +161,13 @@ const ApiDocs = () => {
     setCopiedIndex(index);
     toast.success("Copied to clipboard");
     setTimeout(() => setCopiedIndex(null), 2000);
+  };
+
+  const copyUrl = (text: string) => {
+    navigator.clipboard.writeText(text);
+    setCopiedUrl(true);
+    toast.success("API URL copied to clipboard");
+    setTimeout(() => setCopiedUrl(false), 2000);
   };
 
   // Public view for non-logged in users
