@@ -124,7 +124,7 @@ const Wallet = () => {
                         </div>
                         <div className="text-right flex flex-col items-end gap-1">
                           <p className={cn("font-bold text-base", styles.amountClass)}>
-                            {styles.prefix}${formatAmount(tx.amount)}
+                            {styles.prefix}₹{formatAmount(tx.amount)}
                           </p>
                           <Badge variant="outline" className={cn("text-[10px] px-2 py-0",
                             tx.status === "completed" ? "bg-success/10 text-success border-success/20" 
