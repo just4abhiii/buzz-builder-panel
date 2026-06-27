@@ -1,5 +1,6 @@
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
+import type { Json } from "@/integrations/supabase/types";
 import { toast } from "sonner";
 
 export const useAdminPayouts = () => {
@@ -50,7 +51,11 @@ export const useProcessPayout = () => {
       status: "completed" | "failed"; 
       adminNotes?: string;
     }) => {
-      const updateData: Record<string, unknown> = {
+      const updateData: {
+        status: string;
+        processed_at: string;
+        payment_details?: Json;
+      } = {
         status,
         processed_at: new Date().toISOString(),
       };
