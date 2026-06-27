@@ -144,47 +144,6 @@ export default function ApiKeysSection() {
             )}
           </div>
 
-          {/* Recent API activity */}
-          {logs.length > 0 && (
-            <div className="space-y-2">
-              <Label className="text-xs text-muted-foreground flex items-center gap-1">
-                <Activity className="w-3.5 h-3.5" /> Recent API Activity
-              </Label>
-              <div className="border-2 rounded-xl overflow-hidden">
-                <div className="max-h-72 overflow-y-auto divide-y">
-                  {logs.map((log) => {
-                    const isErr = (log.status_code ?? 200) >= 400 || !!log.error_message;
-                    return (
-                      <div key={log.id} className="px-3 py-2 text-xs flex items-center gap-2 flex-wrap">
-                        <Badge
-                          variant={isErr ? 'destructive' : 'secondary'}
-                          className="text-[10px] font-mono"
-                        >
-                          {log.action}
-                        </Badge>
-                        <span className="text-muted-foreground">{log.status_code}</span>
-                        <span className="text-muted-foreground">{log.response_ms}ms</span>
-                        {log.ip_address && (
-                          <span className="text-muted-foreground font-mono text-[10px]">
-                            {log.ip_address}
-                          </span>
-                        )}
-                        {log.error_message && (
-                          <span className="text-destructive flex items-center gap-1">
-                            <AlertCircle className="w-3 h-3" />
-                            {log.error_message}
-                          </span>
-                        )}
-                        <span className="ml-auto text-muted-foreground">
-                          {format(new Date(log.created_at), 'MMM d HH:mm:ss')}
-                        </span>
-                      </div>
-                    );
-                  })}
-                </div>
-              </div>
-            </div>
-          )}
         </CardContent>
       </Card>
 
