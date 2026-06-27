@@ -3,10 +3,14 @@ import { cn } from "@/lib/utils";
 export type ServiceSearchItem = {
   id: string;
   provider_service_id?: string | null;
+  public_code?: number | null;
   name?: string | null;
   category?: string | null;
   price?: number | null;
 };
+
+const getDisplayId = (service: ServiceSearchItem) =>
+  String(service.public_code ?? service.provider_service_id ?? "—").replace(/^#/, "");
 
 export default function ServiceSearchAutocomplete({
   open,
@@ -49,7 +53,7 @@ export default function ServiceSearchAutocomplete({
               onClick={() => onPick(s)}
             >
               <div className="whitespace-normal leading-snug">
-                <span className="font-bold text-primary">{s.provider_service_id || "—"}</span>
+                <span className="font-bold text-primary">{getDisplayId(s)}</span>
                 <span className="text-muted-foreground mx-1">-</span>
                 <span className="break-words">{s.name ?? ""}</span>
               </div>
