@@ -806,7 +806,7 @@ You can use emojis and multiple paragraphs!"
               <div className="text-center py-4">
                 <div className="w-14 h-14 rounded-2xl bg-gradient-to-br from-primary to-primary/60 mx-auto" />
                 <p className="mt-3 text-xl font-bold gradient-text">
-                  Digital Fame
+                  KoreanSMM
                 </p>
               </div>
               {/* Gradient Bar */}
@@ -871,7 +871,7 @@ You can use emojis and multiple paragraphs!"
               <div className="text-center mt-6 text-sm text-muted-foreground">
                 <p className="text-primary mb-2">Grow your digital presence ✨</p>
                 <p>Instagram • Twitter • Website</p>
-                <p className="mt-2">© 2026 Digital Fame</p>
+                <p className="mt-2">© 2026 KoreanSMM</p>
               </div>
             </div>
           </div>
@@ -945,7 +945,7 @@ You can use emojis and multiple paragraphs!"
                   <div className="text-center py-4">
                     <div className="w-14 h-14 rounded-2xl bg-gradient-to-br from-primary to-primary/60 mx-auto" />
                     <p className="mt-3 text-xl font-bold gradient-text">
-                      Digital Fame
+                      KoreanSMM
                     </p>
                   </div>
                   {/* Gradient Bar */}
@@ -986,7 +986,7 @@ You can use emojis and multiple paragraphs!"
                   <div className="text-center mt-6 text-sm text-muted-foreground">
                     <p className="text-primary mb-2">Grow your digital presence ✨</p>
                     <p>Instagram • Twitter • Website</p>
-                    <p className="mt-2">© 2026 Digital Fame</p>
+                    <p className="mt-2">© 2026 KoreanSMM</p>
                   </div>
                 </div>
               </div>

@@ -33,19 +33,19 @@ export const PasswordResetEmail = ({
         `}
       </style>
     </Head>
-    <Preview>Reset your Digital Fame password</Preview>
+    <Preview>Reset your KoreanSMM password</Preview>
     <Body style={main}>
       <Container style={container}>
         {/* Header with Logo */}
         <Section style={headerSection}>
           <Img
             src="https://ktqocmffxzgkpdgckbfc.supabase.co/storage/v1/object/public/email-assets/logo.png?v=1"
-            alt="Digital Fame"
+            alt="KoreanSMM"
             width="60"
             height="60"
             style={logo}
           />
-          <Text style={brandName}>Digital Fame</Text>
+          <Text style={brandName}>KoreanSMM</Text>
         </Section>
 
         {/* Gradient Divider */}
@@ -65,7 +65,7 @@ export const PasswordResetEmail = ({
           </Text>
           
           <Text style={paragraph}>
-            We received a request to reset your Digital Fame account password. 
+            We received a request to reset your KoreanSMM account password. 
             Click the button below to set a new one.
           </Text>
 
@@ -115,7 +115,7 @@ export const PasswordResetEmail = ({
           </Section>
 
           <Text style={footerCopyright}>
-            © 2026 Digital Fame. All rights reserved.
+            © 2026 KoreanSMM. All rights reserved.
           </Text>
 
           <Text style={footerAddress}>

@@ -87,7 +87,7 @@ const handler = async (req: Request): Promise<Response> => {
           
           <p style="color: #6b7280; font-size: 14px; margin-bottom: 0;">
             Best regards,<br>
-            The Digital Fame Support Team
+            The KoreanSMM Support Team
           </p>
         </div>
       </body>
@@ -102,7 +102,7 @@ const handler = async (req: Request): Promise<Response> => {
         "Content-Type": "application/json",
       },
       body: JSON.stringify({
-        from: "Digital Fame Support <onboarding@resend.dev>",
+        from: "KoreanSMM Support <onboarding@resend.dev>",
         to: [profile.email],
         subject: `Re: ${ticket.subject} - Support Update`,
         html: emailHtml,
