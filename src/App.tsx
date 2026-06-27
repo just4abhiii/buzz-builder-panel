@@ -92,7 +92,7 @@ const App = () => (
                 <Route path="/order" element={<ProtectedRoute><NewOrder /></ProtectedRoute>} />
                 <Route path="/services" element={<ProtectedRoute><Services /></ProtectedRoute>} />
                 <Route path="/quick-drip" element={<ProtectedRoute><QuickDripFeed /></ProtectedRoute>} />
-                <Route path="/combo" element={<ProtectedRoute><ComboOrder /></ProtectedRoute>} />
+                
                 <Route path="/orders" element={<ProtectedRoute><Orders /></ProtectedRoute>} />
                 <Route path="/affiliates" element={<ProtectedRoute><Affiliates /></ProtectedRoute>} />
                 <Route path="/wallet" element={<ProtectedRoute><Wallet /></ProtectedRoute>} />
