@@ -405,7 +405,7 @@ export function useUpdateTicketStatus() {
       status?: string;
       priority?: string;
     }) => {
-      const updates: Record<string, string> = {};
+      const updates: { status?: string; priority?: string } = {};
       if (status) updates.status = status;
       if (priority) updates.priority = priority;
 

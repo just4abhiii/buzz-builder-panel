@@ -50,7 +50,11 @@ export const useProcessPayout = () => {
       status: "completed" | "failed"; 
       adminNotes?: string;
     }) => {
-      const updateData: Record<string, unknown> = {
+      const updateData: {
+        status: string;
+        processed_at: string;
+        payment_details?: Record<string, unknown>;
+      } = {
         status,
         processed_at: new Date().toISOString(),
       };
