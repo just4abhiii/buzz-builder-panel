@@ -67,6 +67,7 @@ const adminSections: SidebarSection[] = [
       
       { href: "/admin/affiliates", label: "Affiliates", icon: <Wallet className="w-5 h-5" /> },
       { href: "/admin/support", label: "Support", icon: <HelpCircle className="w-5 h-5" /> },
+      { href: "/admin/api-tester", label: "API Tester", icon: <TerminalSquare className="w-5 h-5" /> },
     ],
   },
 ];
