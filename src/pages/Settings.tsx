@@ -31,7 +31,6 @@ import {
 import { useAuth } from "@/contexts/AuthContext";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
-import ApiKeysSection from "@/components/settings/ApiKeysSection";
 
 const Settings = () => {
   const { user } = useAuth();
@@ -215,8 +214,6 @@ const Settings = () => {
             </CardContent>
           </Card>
 
-        {/* API Access */}
-        <ApiKeysSection />
         {/* API Tester moved to Admin panel (/admin/api-tester) */}
 
         {/* Password */}
