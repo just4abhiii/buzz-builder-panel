@@ -131,7 +131,7 @@ const RequestPayoutDialog = ({ availableEarnings, minimumPayout }: RequestPayout
           {/* Available Balance */}
           <div className="p-3 sm:p-4 rounded-xl bg-gradient-to-br from-primary/10 to-accent/10 border border-primary/20">
             <p className="text-xs sm:text-sm text-muted-foreground mb-1">Available Balance</p>
-            <p className="text-xl sm:text-2xl font-bold text-primary">${availableEarnings.toFixed(2)}</p>
+            <p className="text-xl sm:text-2xl font-bold text-primary">₹{availableEarnings.toFixed(2)}</p>
             <p className="text-[10px] sm:text-xs text-muted-foreground mt-1">Minimum payout: ${minimumPayout.toFixed(2)}</p>
           </div>
 
@@ -162,7 +162,7 @@ const RequestPayoutDialog = ({ availableEarnings, minimumPayout }: RequestPayout
             {amount && !isValidAmount && (
               <p className="text-[10px] sm:text-xs text-destructive flex items-center gap-1">
                 <AlertCircle className="w-3 h-3" />
-                Amount must be between ${minimumPayout.toFixed(2)} and ${availableEarnings.toFixed(2)}
+                Amount must be between ${minimumPayout.toFixed(2)} and ₹{availableEarnings.toFixed(2)}
               </p>
             )}
           </div>
