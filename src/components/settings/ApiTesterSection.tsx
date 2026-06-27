@@ -48,11 +48,22 @@ const ApiTesterSection = () => {
 
     try {
       const form = new URLSearchParams(body).toString();
-      const res = await fetch(ENDPOINT, {
-        method: "POST",
-        headers: { "Content-Type": "application/x-www-form-urlencoded" },
-        body: form,
-      });
+      let res: Response;
+      try {
+        res = await fetch(ENDPOINT, {
+          method: "POST",
+          headers: { "Content-Type": "application/x-www-form-urlencoded" },
+          body: form,
+        });
+        // If redirect rewrite isn't live yet, fall back to direct function URL
+        if (res.status === 404 || res.status === 405) throw new Error("fallback");
+      } catch {
+        res = await fetch(FALLBACK_ENDPOINT, {
+          method: "POST",
+          headers: { "Content-Type": "application/x-www-form-urlencoded" },
+          body: form,
+        });
+      }
       setStatus(res.status);
       const text = await res.text();
       try {
