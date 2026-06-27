@@ -165,26 +165,13 @@ export const useCreateOrder = () => {
         throw error;
       }
 
-      // Fire-and-forget: Transaction record (don't await)
-      supabase
-        .from("transactions")
-        .insert({
-          user_id: user.id,
-          type: "order",
-          amount: -input.price,
-          balance_after: newBalance,
-          order_id: order.id,
-          description: `Order #${order.order_number}`,
-          status: "completed"
-        })
-        .then(() => undefined);
-
-      // Fire-and-forget: Process order in background
+      // Fire-and-forget: Process order in background (also records the order transaction server-side)
       supabase.functions.invoke("process-order", {
         body: { order_id: order.id },
       }).catch((err) => {
         console.error("[useCreateOrder] Background process-order failed:", err);
       });
+
 
       return order;
     },

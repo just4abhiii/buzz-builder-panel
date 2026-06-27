@@ -83,6 +83,35 @@ Deno.serve(async (req) => {
       return okError(`Order already processed (Provider ID: ${order.provider_order_id})`)
     }
 
+    // Record the order debit transaction if not already recorded (idempotent on order_id+type)
+    {
+      const { data: existingTx } = await supabase
+        .from('transactions')
+        .select('id')
+        .eq('order_id', order_id)
+        .eq('type', 'order')
+        .maybeSingle()
+
+      if (!existingTx) {
+        const { data: wal } = await supabase
+          .from('wallets')
+          .select('balance')
+          .eq('user_id', order.user_id)
+          .single()
+
+        await supabase.from('transactions').insert({
+          user_id: order.user_id,
+          type: 'order',
+          amount: -Number(order.price),
+          balance_after: wal ? Number(wal.balance) : 0,
+          order_id: order_id,
+          description: `Order #${order.order_number}`,
+          status: 'completed',
+        })
+      }
+    }
+
+
     const service = order.services
     const provider = service?.providers
 

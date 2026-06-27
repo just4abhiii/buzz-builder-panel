@@ -330,12 +330,14 @@ export function useTicketAttachments(ticketId: string) {
 }
 
 // Helper to get public URL for an attachment
-export function getAttachmentUrl(filePath: string): string {
-  const { data } = supabase.storage
+export async function getAttachmentUrl(filePath: string): Promise<string | null> {
+  const { data, error } = await supabase.storage
     .from("ticket-attachments")
-    .getPublicUrl(filePath);
-  return data.publicUrl;
+    .createSignedUrl(filePath, 60 * 10);
+  if (error) return null;
+  return data?.signedUrl ?? null;
 }
+
 
 // Hook to add a reply (with email notification for admin replies)
 export function useAddReply() {
