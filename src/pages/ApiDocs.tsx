@@ -20,6 +20,7 @@ import { useState } from "react";
 import { toast } from "sonner";
 import { BRAND_NAME, BRAND_URL } from "@/lib/brand";
 import { useAuth } from "@/contexts/AuthContext";
+import ApiKeysSection from "@/components/settings/ApiKeysSection";
 import logoIcon from "@/assets/logo-icon.png";
 
 const endpoints = [
