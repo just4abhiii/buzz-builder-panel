@@ -95,6 +95,9 @@ const DashboardLayout = ({ children }: DashboardLayoutProps) => {
                       <span className="font-bold text-foreground text-[11px] leading-tight whitespace-nowrap">{formatCurrency(wallet?.balance || 0)}</span>
                     )}
                   </button>
+                </div>
+
+
 
                 {/* Total Orders Chip - Desktop only */}
                 <div className="hidden sm:inline-flex group items-center gap-2.5 px-4 py-2 rounded-xl bg-gradient-to-r from-emerald-500/10 via-teal-500/10 to-cyan-500/10 border border-emerald-500/20 hover:border-emerald-500/40 shadow-sm hover:shadow-md hover:shadow-emerald-500/10 transition-all duration-300 text-sm">
