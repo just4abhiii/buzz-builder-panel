@@ -54,15 +54,16 @@ Deno.serve(async (req) => {
     });
     if (insertErr) throw insertErr;
 
-    // Build absolute return URLs on the user's site
+    // Build absolute return URLs on the user's site.
+    // ZapUPI appends `?order_id=XXX&utr=YYY` to whichever URL it redirects to,
+    // so keep these clean. We disambiguate success vs failed by URL path.
     let siteOrigin = "https://koreansmm.com";
     try {
       if (returnUrl) siteOrigin = new URL(returnUrl).origin;
     } catch { /* keep default */ }
-    const walletPath = "/wallet";
-    const success_url = `${siteOrigin}${walletPath}?status=success&zapupi_order_id=${order_id}`;
-    const failed_url  = `${siteOrigin}${walletPath}?status=failed&zapupi_order_id=${order_id}`;
-    const timeout_url = `${siteOrigin}${walletPath}?status=timeout&zapupi_order_id=${order_id}`;
+    const success_url = `${siteOrigin}/wallet?zapupi_status=success`;
+    const failed_url  = `${siteOrigin}/wallet?zapupi_status=failed`;
+    const timeout_url = `${siteOrigin}/wallet?zapupi_status=timeout`;
 
     const gwPayload = {
       zap_key: ZAP_KEY,
@@ -73,7 +74,6 @@ Deno.serve(async (req) => {
       success_url,
       failed_url,
       timeout_url,
-      redirect_url: success_url,
     };
     const safePayload = { ...gwPayload, zap_key: `***${String(ZAP_KEY).slice(-4)}` };
     console.log("[zapupi-create-order] →", JSON.stringify({
