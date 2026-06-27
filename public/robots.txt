@@ -13,4 +13,4 @@ Allow: /
 User-agent: *
 Allow: /
 
-Sitemap: https://digitalfame.store/sitemap.xml
+Sitemap: https://koreansmm.com/sitemap.xml

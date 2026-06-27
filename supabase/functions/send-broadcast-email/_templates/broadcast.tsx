@@ -175,15 +175,15 @@ export const BroadcastEmail = ({
 
             {/* Social Links */}
             <Section style={socialContainer}>
-              <Link href="https://instagram.com/digitalfame" style={socialLink}>
+              <Link href="https://instagram.com/koreansmm" style={socialLink}>
                 Instagram
               </Link>
               <Text style={socialDot}>•</Text>
-              <Link href="https://twitter.com/digitalfame" style={socialLink}>
+              <Link href="https://twitter.com/koreansmm" style={socialLink}>
                 Twitter
               </Link>
               <Text style={socialDot}>•</Text>
-              <Link href="https://digitalfame.store" style={socialLink}>
+              <Link href="https://koreansmm.com" style={socialLink}>
                 Website
               </Link>
             </Section>

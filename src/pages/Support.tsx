@@ -353,7 +353,7 @@ const Support = () => {
               <Mail className="w-5 h-5 sm:w-6 sm:h-6 text-success" />
             </div>
             <h3 className="font-semibold text-sm sm:text-base text-foreground mb-1">Email Support</h3>
-            <p className="text-xs sm:text-sm text-muted-foreground mb-2">support@digitalfame.store</p>
+            <p className="text-xs sm:text-sm text-muted-foreground mb-2">support@koreansmm.com</p>
           </div>
 
           <div className="p-4 sm:p-6 rounded-xl bg-card border border-border">

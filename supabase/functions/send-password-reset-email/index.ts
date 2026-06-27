@@ -77,7 +77,7 @@ async function sendEmailInBackground(email: string, redirectTo: string) {
         "Content-Type": "application/json",
       },
       body: JSON.stringify({
-        from: "KoreanSMM <hello@digitalfame.store>",
+        from: "KoreanSMM <hello@koreansmm.com>",
         to: [email],
         subject: "Reset Your Password - KoreanSMM",
         html,
