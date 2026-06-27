@@ -61,7 +61,7 @@ const adminSections: SidebarSection[] = [
     links: [
       { href: "/admin/providers", label: "Providers", icon: <Database className="w-5 h-5" /> },
       { href: "/admin/services", label: "Services", icon: <Package className="w-5 h-5" /> },
-      { href: "/admin/combo-services", label: "Combo Bundles", icon: <Layers className="w-5 h-5" /> },
+      
       { href: "/admin/users", label: "Users", icon: <Users className="w-5 h-5" /> },
       { href: "/admin/transactions", label: "Transactions", icon: <Receipt className="w-5 h-5" /> },
       
