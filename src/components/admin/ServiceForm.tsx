@@ -146,20 +146,25 @@ export function ServiceForm({
         refill: "No Refill",
         cancel_allowed: "No",
         drop_type: "Non-Drop",
+        public_code: "",
       });
     }
   }, [service, open]);
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
+    const pc = formData.public_code.trim();
+    const pcNum = pc === "" ? null : parseInt(pc, 10);
+    const { public_code: _ignore, ...rest } = formData;
     onSubmit({
-      ...formData,
+      ...rest,
       provider_id: formData.provider_id || undefined,
       provider_service_id: formData.provider_service_id || undefined,
       start_time: formData.start_time || undefined,
       refill: formData.refill || undefined,
       cancel_allowed: formData.cancel_allowed || undefined,
       drop_type: formData.drop_type || undefined,
+      public_code: pcNum != null && !Number.isNaN(pcNum) ? pcNum : null,
     });
   };
 
