@@ -61,7 +61,7 @@ Deno.serve(async (req) => {
 
     if (deposit.status === "success") {
       const { data: w } = await admin.from("wallets").select("balance").eq("user_id", user.id).maybeSingle();
-      return new Response(JSON.stringify({ status: "success", balance: w?.balance ?? null }), {
+      return new Response(JSON.stringify({ status: "success", balance: w?.balance ?? null, new_balance: w?.balance ?? null }), {
         headers: { ...corsHeaders, "Content-Type": "application/json" },
       });
     }
