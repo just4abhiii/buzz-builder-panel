@@ -136,7 +136,7 @@ const PayoutHistory = ({ payouts, isLoading }: PayoutHistoryProps) => {
                 </div>
                 <div className="text-right shrink-0">
                   <p className="font-bold text-base sm:text-lg text-primary">
-                    ${Number(payout.amount).toFixed(2)}
+                    ₹{Number(payout.amount).toFixed(2)}
                   </p>
                   {payout.processed_at && payout.status === "completed" && (
                     <p className="text-[10px] sm:text-xs text-muted-foreground">
