@@ -153,6 +153,7 @@ fetch(apiUrl, {
 const ApiDocs = () => {
   const { user } = useAuth();
   const [copiedIndex, setCopiedIndex] = useState<number | null>(null);
+  const [copiedUrl, setCopiedUrl] = useState(false);
   const [activeCode, setActiveCode] = useState("php");
 
   const copyToClipboard = (text: string, index: number) => {
@@ -160,6 +161,13 @@ const ApiDocs = () => {
     setCopiedIndex(index);
     toast.success("Copied to clipboard");
     setTimeout(() => setCopiedIndex(null), 2000);
+  };
+
+  const copyUrl = (text: string) => {
+    navigator.clipboard.writeText(text);
+    setCopiedUrl(true);
+    toast.success("API URL copied to clipboard");
+    setTimeout(() => setCopiedUrl(false), 2000);
   };
 
   // Public view for non-logged in users
@@ -223,11 +231,23 @@ const ApiDocs = () => {
               </div>
               <div className="flex items-center gap-3">
                 <Badge>2</Badge>
-                <span className="text-foreground">
+                <span className="text-foreground flex items-center gap-2 flex-wrap">
                   Base URL:{" "}
                   <code className="px-2 py-1 rounded bg-muted font-mono text-primary">
                     {API_BASE_URL}
                   </code>
+                  <Button
+                    variant="ghost"
+                    size="icon"
+                    className="h-7 w-7"
+                    onClick={() => copyUrl(API_BASE_URL)}
+                  >
+                    {copiedUrl ? (
+                      <Check className="w-4 h-4 text-emerald-500" />
+                    ) : (
+                      <Copy className="w-4 h-4" />
+                    )}
+                  </Button>
                 </span>
               </div>
               <div className="flex items-center gap-3">
@@ -365,11 +385,23 @@ const ApiDocs = () => {
             </div>
             <div className="flex items-center gap-3">
               <Badge>2</Badge>
-              <span className="text-foreground">
+              <span className="text-foreground flex items-center gap-2 flex-wrap">
                 Base URL:{" "}
                 <code className="px-2 py-1 rounded bg-muted font-mono text-primary">
                   {API_BASE_URL}
                 </code>
+                <Button
+                  variant="ghost"
+                  size="icon"
+                  className="h-7 w-7"
+                  onClick={() => copyUrl(API_BASE_URL)}
+                >
+                  {copiedUrl ? (
+                    <Check className="w-4 h-4 text-emerald-500" />
+                  ) : (
+                    <Copy className="w-4 h-4" />
+                  )}
+                </Button>
               </span>
             </div>
             <div className="flex items-center gap-3">
