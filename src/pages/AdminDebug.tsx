@@ -22,11 +22,11 @@ const Block = ({ title, children }: { title: string; children: React.ReactNode }
 );
 
 const userMenu = [
-  "/order", "/quick-drip", "/combo", "/services", "/orders",
-  "/wallet", "/affiliates", "/api", "/settings", "/support",
+  "/order", "/quick-drip", "/services", "/orders",
+  "/wallet", "/affiliates", "/support", "/settings", "/api",
 ];
-const adminMenu = [
-  "/admin", "/admin/providers", "/admin/services", "/admin/combo-services",
+const ADMIN_ROUTES = [
+  "/admin", "/admin/providers", "/admin/services",
   "/admin/users", "/admin/orders", "/admin/transactions", "/admin/zapupi",
   "/admin/affiliates", "/admin/content", "/admin/broadcast", "/admin/support",
 ];
