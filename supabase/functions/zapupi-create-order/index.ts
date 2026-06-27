@@ -54,18 +54,36 @@ Deno.serve(async (req) => {
     });
     if (insertErr) throw insertErr;
 
+    const gwPayload = {
+      zap_key: ZAP_KEY,
+      order_id,
+      amount: amountStr,
+      remark: `Wallet topup | ${user.id}`,
+      webhook_url: `${SUPABASE_URL}/functions/v1/zapupi-webhook`,
+    };
+    const safePayload = { ...gwPayload, zap_key: `***${String(ZAP_KEY).slice(-4)}` };
+    console.log("[zapupi-create-order] →", JSON.stringify({
+      user_id: user.id,
+      order_id,
+      order_id_len: order_id.length,
+      amount: amountStr,
+      payload: safePayload,
+    }));
+
     const gwRes = await fetch("https://pay.zapupi.com/api/create-order", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({
-        zap_key: ZAP_KEY,
-        order_id,
-        amount: amountStr,
-        remark: `Wallet topup | ${user.id}`,
-        webhook_url: `${SUPABASE_URL}/functions/v1/zapupi-webhook`,
-      }),
+      body: JSON.stringify(gwPayload),
     });
-    const gwData = await gwRes.json().catch(() => ({}));
+    const rawText = await gwRes.text();
+    let gwData: any = {};
+    try { gwData = JSON.parse(rawText); } catch { gwData = { raw: rawText }; }
+    console.log("[zapupi-create-order] ←", JSON.stringify({
+      order_id,
+      http_status: gwRes.status,
+      ok: gwRes.ok,
+      response: gwData,
+    }));
 
     const payment_url =
       gwData?.payment_url || gwData?.url || gwData?.data?.payment_url || gwData?.data?.url;
