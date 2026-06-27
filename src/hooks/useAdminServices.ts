@@ -90,6 +90,7 @@ export const useCreateService = () => {
           refill: input.refill || "No Refill",
           cancel_allowed: input.cancel_allowed || "No",
           drop_type: input.drop_type || "Non-Drop",
+          ...(input.public_code != null ? { public_code: input.public_code } : {}),
         })
         .select()
         .single();
