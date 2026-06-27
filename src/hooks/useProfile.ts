@@ -113,76 +113,43 @@ export const useCurrencies = () => {
   });
 };
 
-// Currency context hook - returns selected currency info
+// Currency is fixed to INR across the app
 export const useSelectedCurrency = () => {
-  const { data: profile } = useProfile();
-  const { data: currencies = [] } = useCurrencies();
-
-  const selectedCurrency = currencies.find(c => c.code === (profile?.currency || "USD")) || {
-    code: "USD",
-    name: "US Dollar",
-    symbol: "$",
+  const selectedCurrency = {
+    code: "INR",
+    name: "Indian Rupee",
+    symbol: "₹",
     rate_to_usd: 1,
     is_active: true,
     sort_order: 1,
   };
 
-  // Format amount in selected currency with smart precision for very small amounts
-  const formatCurrency = (amountInUSD: number, decimals?: number) => {
-    const converted = amountInUSD * selectedCurrency.rate_to_usd;
-    const absConverted = Math.abs(converted);
-    
-    // Smart precision: show more decimals for very small amounts
+  const formatCurrency = (amount: number, decimals?: number) => {
+    const abs = Math.abs(amount);
     let actualDecimals = decimals;
     if (actualDecimals === undefined) {
-      if (converted === 0) {
-        actualDecimals = 2;
-      } else if (absConverted < 0.0000001) {
-        actualDecimals = 10; // For extremely tiny amounts like 0.00000001
-      } else if (absConverted < 0.000001) {
-        actualDecimals = 8; // For very tiny amounts like 0.0000001
-      } else if (absConverted < 0.00001) {
-        actualDecimals = 7; // For tiny amounts like 0.000001
-      } else if (absConverted < 0.0001) {
-        actualDecimals = 6; // For small amounts like 0.00001
-      } else if (absConverted < 0.001) {
-        actualDecimals = 5; // For amounts like 0.0001
-      } else if (absConverted < 0.01) {
-        actualDecimals = 4; // For amounts like 0.001
-      } else if (absConverted < 1) {
-        actualDecimals = 3; // For amounts like 0.01
-      } else {
-        actualDecimals = 2; // For normal amounts
-      }
+      if (amount === 0) actualDecimals = 2;
+      else if (abs < 0.0000001) actualDecimals = 10;
+      else if (abs < 0.000001) actualDecimals = 8;
+      else if (abs < 0.00001) actualDecimals = 7;
+      else if (abs < 0.0001) actualDecimals = 6;
+      else if (abs < 0.001) actualDecimals = 5;
+      else if (abs < 0.01) actualDecimals = 4;
+      else if (abs < 1) actualDecimals = 3;
+      else actualDecimals = 2;
     }
-    
-    // Remove trailing zeros but keep minimum 2 decimals for readability
-    const formatted = converted.toFixed(actualDecimals);
-    const trimmed = parseFloat(formatted).toString();
-    
-    // If it's a very small non-zero number, show full precision
-    if (absConverted > 0 && absConverted < 0.01) {
+    const formatted = amount.toFixed(actualDecimals);
+    if (abs > 0 && abs < 0.01) {
       return `${selectedCurrency.symbol}${formatted}`;
     }
-    
-    // For larger amounts, use standard 2 decimal formatting
-    return `${selectedCurrency.symbol}${converted.toFixed(Math.max(2, actualDecimals))}`;
-  };
-
-  // Convert from USD to selected currency
-  const convertFromUSD = (amountInUSD: number) => {
-    return amountInUSD * selectedCurrency.rate_to_usd;
-  };
-
-  // Convert to USD from selected currency
-  const convertToUSD = (amountInCurrency: number) => {
-    return amountInCurrency / selectedCurrency.rate_to_usd;
+    return `${selectedCurrency.symbol}${amount.toFixed(Math.max(2, actualDecimals))}`;
   };
 
   return {
     currency: selectedCurrency,
     formatCurrency,
-    convertFromUSD,
-    convertToUSD,
+    convertFromUSD: (a: number) => a,
+    convertToUSD: (a: number) => a,
   };
 };
+
