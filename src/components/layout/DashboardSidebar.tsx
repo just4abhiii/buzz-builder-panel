@@ -63,7 +63,7 @@ const adminSections: SidebarSection[] = [
       { href: "/admin/combo-services", label: "Combo Bundles", icon: <Layers className="w-5 h-5" /> },
       { href: "/admin/users", label: "Users", icon: <Users className="w-5 h-5" /> },
       { href: "/admin/transactions", label: "Transactions", icon: <Receipt className="w-5 h-5" /> },
-      { href: "/admin/zapupi", label: "ZapUPI Webhooks", icon: <Zap className="w-5 h-5" /> },
+      
       { href: "/admin/affiliates", label: "Affiliates", icon: <Wallet className="w-5 h-5" /> },
       { href: "/admin/support", label: "Support", icon: <HelpCircle className="w-5 h-5" /> },
     ],
