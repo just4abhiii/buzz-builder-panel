@@ -20,6 +20,7 @@ import { useState } from "react";
 import { toast } from "sonner";
 import { BRAND_NAME, BRAND_URL } from "@/lib/brand";
 import { useAuth } from "@/contexts/AuthContext";
+import ApiKeysSection from "@/components/settings/ApiKeysSection";
 import logoIcon from "@/assets/logo-icon.png";
 
 const endpoints = [
@@ -358,10 +359,8 @@ const ApiDocs = () => {
             <div className="flex items-center gap-3">
               <Badge>1</Badge>
               <span className="text-foreground">
-                Get your API key from{" "}
-                <Link to="/settings" className="font-medium text-primary hover:underline">
-                  Settings → API Access
-                </Link>
+                Generate your API key below in the{" "}
+                <span className="font-medium text-primary">API Keys</span> section
               </span>
             </div>
             <div className="flex items-center gap-3">
@@ -382,6 +381,9 @@ const ApiDocs = () => {
             </div>
           </div>
         </div>
+
+        {/* Inline API Keys Manager */}
+        {user && <ApiKeysSection />}
 
         {/* Code Examples */}
         <div className="rounded-xl bg-card border border-border overflow-hidden">
