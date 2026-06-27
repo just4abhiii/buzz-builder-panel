@@ -104,7 +104,7 @@ const App = () => (
                 <Route path="/admin" element={<ProtectedRoute><AdminRoute><AdminProviders /></AdminRoute></ProtectedRoute>} />
                 <Route path="/admin/providers" element={<ProtectedRoute><AdminRoute><AdminProviders /></AdminRoute></ProtectedRoute>} />
                 <Route path="/admin/services" element={<ProtectedRoute><AdminRoute><AdminServices /></AdminRoute></ProtectedRoute>} />
-                <Route path="/admin/combo-services" element={<ProtectedRoute><AdminRoute><AdminComboServices /></AdminRoute></ProtectedRoute>} />
+                
                 <Route path="/admin/users" element={<ProtectedRoute><AdminRoute><AdminUsers /></AdminRoute></ProtectedRoute>} />
                 <Route path="/admin/transactions" element={<ProtectedRoute><AdminRoute><AdminTransactions /></AdminRoute></ProtectedRoute>} />
                 <Route path="/admin/support" element={<ProtectedRoute><AdminRoute><AdminSupport /></AdminRoute></ProtectedRoute>} />
