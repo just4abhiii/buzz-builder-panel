@@ -323,7 +323,7 @@ const QuickDripFeed = () => {
           <div className="relative z-10 space-y-2">
             <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-primary/20 border border-primary/30 text-primary">
               <Rocket className="w-4 h-4" />
-              <span className="text-sm font-semibold">Quick Drip-Feed</span>
+              <span className="text-sm font-semibold">Drip Feed</span>
             </div>
             <h1 className="text-2xl sm:text-3xl font-bold text-foreground">Natural Delivery 🚀</h1>
             <p className="text-muted-foreground text-sm">Gradual growth, maximum engagement</p>
