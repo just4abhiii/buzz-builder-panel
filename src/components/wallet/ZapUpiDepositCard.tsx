@@ -166,6 +166,75 @@ export default function ZapUpiDepositCard() {
         </div>
 
         <div className="p-6 space-y-5">
+          {verify.kind !== "idle" && (
+            <div
+              className={
+                "relative flex items-start gap-3 p-4 rounded-xl border-2 " +
+                (verify.kind === "success"
+                  ? "bg-success/10 border-success/40"
+                  : verify.kind === "failed"
+                  ? "bg-destructive/10 border-destructive/40"
+                  : verify.kind === "pending"
+                  ? "bg-amber-500/10 border-amber-500/40"
+                  : "bg-primary/5 border-primary/30")
+              }
+            >
+              {verify.kind === "verifying" && <Loader2 className="w-5 h-5 text-primary animate-spin flex-shrink-0 mt-0.5" />}
+              {verify.kind === "success" && <CheckCircle2 className="w-5 h-5 text-success flex-shrink-0 mt-0.5" />}
+              {verify.kind === "failed" && <AlertTriangle className="w-5 h-5 text-destructive flex-shrink-0 mt-0.5" />}
+              {verify.kind === "pending" && <Clock className="w-5 h-5 text-amber-600 flex-shrink-0 mt-0.5" />}
+              <div className="flex-1 text-sm">
+                {verify.kind === "verifying" && (
+                  <>
+                    <p className="font-semibold text-foreground">Verifying your payment…</p>
+                    <p className="text-muted-foreground mt-0.5">
+                      Order <span className="font-mono">{verify.orderId}</span> • attempt {verify.attempt}/12
+                    </p>
+                  </>
+                )}
+                {verify.kind === "success" && (
+                  <>
+                    <p className="font-semibold text-success">Payment confirmed — wallet credited!</p>
+                    {typeof verify.balance === "number" && (
+                      <p className="text-muted-foreground mt-0.5">
+                        New balance: <span className="font-semibold text-foreground">₹{Number(verify.balance).toFixed(2)}</span>
+                      </p>
+                    )}
+                  </>
+                )}
+                {verify.kind === "pending" && (
+                  <>
+                    <p className="font-semibold text-foreground">Still awaiting bank confirmation</p>
+                    <p className="text-muted-foreground mt-0.5">
+                      If money was debited, it will auto-credit as soon as the gateway confirms. You can re-check now.
+                    </p>
+                    <Button size="sm" variant="outline" className="mt-2 h-8 rounded-lg" onClick={retryVerify}>
+                      Re-check now
+                    </Button>
+                  </>
+                )}
+                {verify.kind === "failed" && (
+                  <>
+                    <p className="font-semibold text-destructive">Payment not credited</p>
+                    <p className="text-muted-foreground mt-0.5">{verify.reason} If your bank debited the amount, click re-check — it will auto-refund or credit within a few minutes.</p>
+                    <Button size="sm" variant="outline" className="mt-2 h-8 rounded-lg" onClick={retryVerify}>
+                      Re-check status
+                    </Button>
+                  </>
+                )}
+              </div>
+              <button
+                type="button"
+                onClick={dismissVerify}
+                className="text-muted-foreground hover:text-foreground transition-colors"
+                aria-label="Dismiss"
+              >
+                <X className="w-4 h-4" />
+              </button>
+            </div>
+          )}
+
+
           <div className="space-y-2">
             <Label className="text-sm font-semibold text-foreground">Enter amount</Label>
             <div className="relative">
