@@ -1291,6 +1291,51 @@ export type Database = {
         }
         Relationships: []
       }
+      zapupi_deposits: {
+        Row: {
+          amount_inr: number
+          created_at: string
+          credited_at: string | null
+          gateway_order_id: string | null
+          gateway_response: Json | null
+          id: string
+          order_id: string
+          payment_url: string | null
+          status: string
+          updated_at: string
+          user_id: string
+          utr: string | null
+        }
+        Insert: {
+          amount_inr: number
+          created_at?: string
+          credited_at?: string | null
+          gateway_order_id?: string | null
+          gateway_response?: Json | null
+          id?: string
+          order_id: string
+          payment_url?: string | null
+          status?: string
+          updated_at?: string
+          user_id: string
+          utr?: string | null
+        }
+        Update: {
+          amount_inr?: number
+          created_at?: string
+          credited_at?: string | null
+          gateway_order_id?: string | null
+          gateway_response?: Json | null
+          id?: string
+          order_id?: string
+          payment_url?: string | null
+          status?: string
+          updated_at?: string
+          user_id?: string
+          utr?: string | null
+        }
+        Relationships: []
+      }
     }
     Views: {
       [_ in never]: never
@@ -1299,6 +1344,15 @@ export type Database = {
       create_referral_earning: {
         Args: { p_order_amount: number; p_order_id: string; p_user_id: string }
         Returns: undefined
+      }
+      credit_wallet_zapupi: {
+        Args: {
+          p_gateway_order_id: string
+          p_gateway_response: Json
+          p_order_id: string
+          p_utr: string
+        }
+        Returns: Json
       }
       has_role: {
         Args: {
