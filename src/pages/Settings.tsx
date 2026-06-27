@@ -31,7 +31,6 @@ import {
 import { useAuth } from "@/contexts/AuthContext";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
-import SpeedTemplatesSection from "@/components/settings/SpeedTemplatesSection";
 import ApiKeysSection from "@/components/settings/ApiKeysSection";
 
 const Settings = () => {
@@ -215,9 +214,6 @@ const Settings = () => {
               </Button>
             </CardContent>
           </Card>
-
-        {/* Speed Templates Section */}
-        <SpeedTemplatesSection />
 
         {/* API Access */}
         <ApiKeysSection />
