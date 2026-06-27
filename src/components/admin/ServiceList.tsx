@@ -476,6 +476,7 @@ export function ServiceList({
               </TableHead>
               <TableHead>Name</TableHead>
               <TableHead>Category</TableHead>
+              <TableHead>API ID</TableHead>
               <TableHead>Price/1k</TableHead>
               <TableHead className="hidden lg:table-cell">Min/Max</TableHead>
               <TableHead className="hidden xl:table-cell">Provider</TableHead>
