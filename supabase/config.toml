@@ -1,1 +1,7 @@
 project_id = "hpgexizalfevgeqnlgcb"
+
+[functions.zapupi-webhook]
+verify_jwt = false
+
+[functions.zapupi-return]
+verify_jwt = false
