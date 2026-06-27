@@ -12,8 +12,8 @@ import {
 import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
 import { TerminalSquare, Play, Loader2 } from "lucide-react";
 
-const ENDPOINT =
-  "https://hpgexizalfevgeqnlgcb.functions.supabase.co/public-api";
+const ENDPOINT = "https://koreansmm.com/api/v2";
+const FALLBACK_ENDPOINT = "https://hpgexizalfevgeqnlgcb.functions.supabase.co/public-api";
 
 type Action = "services" | "balance" | "add" | "status";
 
