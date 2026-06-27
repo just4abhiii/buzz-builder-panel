@@ -37,18 +37,13 @@ import Contact from "./pages/Contact";
 import Refund from "./pages/Refund";
 
 // Admin pages
-import AdminOverview from "./pages/AdminOverview";
 import AdminProviders from "./pages/AdminProviders";
 import AdminServices from "./pages/AdminServices";
 import AdminUsers from "./pages/AdminUsers";
-import AdminOrders from "./pages/AdminOrders";
 import AdminTransactions from "./pages/AdminTransactions";
 import AdminSupport from "./pages/AdminSupport";
 import AdminAffiliates from "./pages/AdminAffiliates";
-
-import AdminContent from "./pages/AdminContent";
 import AdminComboServices from "./pages/AdminComboServices";
-import AdminBroadcast from "./pages/AdminBroadcast";
 import AdminZapUpiWebhooks from "./pages/AdminZapUpiWebhooks";
 import AdminDebug from "./pages/AdminDebug";
 
@@ -110,18 +105,14 @@ const App = () => (
                 <Route path="/api" element={<ProtectedRoute><ApiDocs /></ProtectedRoute>} />
                 
                 {/* Admin Routes */}
-                <Route path="/admin" element={<ProtectedRoute><AdminRoute><AdminOverview /></AdminRoute></ProtectedRoute>} />
+                <Route path="/admin" element={<ProtectedRoute><AdminRoute><AdminProviders /></AdminRoute></ProtectedRoute>} />
                 <Route path="/admin/providers" element={<ProtectedRoute><AdminRoute><AdminProviders /></AdminRoute></ProtectedRoute>} />
                 <Route path="/admin/services" element={<ProtectedRoute><AdminRoute><AdminServices /></AdminRoute></ProtectedRoute>} />
                 <Route path="/admin/combo-services" element={<ProtectedRoute><AdminRoute><AdminComboServices /></AdminRoute></ProtectedRoute>} />
                 <Route path="/admin/users" element={<ProtectedRoute><AdminRoute><AdminUsers /></AdminRoute></ProtectedRoute>} />
-                <Route path="/admin/orders" element={<ProtectedRoute><AdminRoute><AdminOrders /></AdminRoute></ProtectedRoute>} />
                 <Route path="/admin/transactions" element={<ProtectedRoute><AdminRoute><AdminTransactions /></AdminRoute></ProtectedRoute>} />
                 <Route path="/admin/support" element={<ProtectedRoute><AdminRoute><AdminSupport /></AdminRoute></ProtectedRoute>} />
                 <Route path="/admin/affiliates" element={<ProtectedRoute><AdminRoute><AdminAffiliates /></AdminRoute></ProtectedRoute>} />
-                
-                <Route path="/admin/content" element={<ProtectedRoute><AdminRoute><AdminContent /></AdminRoute></ProtectedRoute>} />
-                <Route path="/admin/broadcast" element={<ProtectedRoute><AdminRoute><AdminBroadcast /></AdminRoute></ProtectedRoute>} />
                 <Route path="/admin/zapupi" element={<ProtectedRoute><AdminRoute><AdminZapUpiWebhooks /></AdminRoute></ProtectedRoute>} />
                 <Route path="/admin-debug" element={<ProtectedRoute><AdminDebug /></ProtectedRoute>} />
                 

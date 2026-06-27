@@ -9,13 +9,9 @@ import {
   LogOut,
   Users,
   Database,
-  BarChart3,
   Key,
   Receipt,
   Zap,
-  
-  FileText,
-  Mail,
   Layers,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
@@ -62,17 +58,13 @@ const adminSections: SidebarSection[] = [
   {
     title: "Admin",
     links: [
-      { href: "/admin", label: "Overview", icon: <BarChart3 className="w-5 h-5" /> },
       { href: "/admin/providers", label: "Providers", icon: <Database className="w-5 h-5" /> },
       { href: "/admin/services", label: "Services", icon: <Package className="w-5 h-5" /> },
       { href: "/admin/combo-services", label: "Combo Bundles", icon: <Layers className="w-5 h-5" /> },
       { href: "/admin/users", label: "Users", icon: <Users className="w-5 h-5" /> },
-      { href: "/admin/orders", label: "All Orders", icon: <History className="w-5 h-5" /> },
       { href: "/admin/transactions", label: "Transactions", icon: <Receipt className="w-5 h-5" /> },
       { href: "/admin/zapupi", label: "ZapUPI Webhooks", icon: <Zap className="w-5 h-5" /> },
       { href: "/admin/affiliates", label: "Affiliates", icon: <Wallet className="w-5 h-5" /> },
-      { href: "/admin/content", label: "Content", icon: <FileText className="w-5 h-5" /> },
-      { href: "/admin/broadcast", label: "Broadcast", icon: <Mail className="w-5 h-5" /> },
       { href: "/admin/support", label: "Support", icon: <HelpCircle className="w-5 h-5" /> },
     ],
   },
