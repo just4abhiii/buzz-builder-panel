@@ -22,6 +22,7 @@ export interface AdminService {
   drop_type: string | null;
   created_at: string;
   updated_at: string;
+  public_code: number | null;
 }
 
 export interface CreateServiceInput {
