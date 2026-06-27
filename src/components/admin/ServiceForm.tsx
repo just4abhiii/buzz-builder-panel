@@ -104,6 +104,7 @@ export function ServiceForm({
     refill: "No Refill",
     cancel_allowed: "No",
     drop_type: "Non-Drop",
+    public_code: "" as string,
   });
 
   useEffect(() => {
