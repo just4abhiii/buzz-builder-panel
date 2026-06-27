@@ -43,13 +43,8 @@ import AdminUsers from "./pages/AdminUsers";
 import AdminTransactions from "./pages/AdminTransactions";
 import AdminSupport from "./pages/AdminSupport";
 import AdminAffiliates from "./pages/AdminAffiliates";
-import AdminComboServices from "./pages/AdminComboServices";
-
 import AdminDebug from "./pages/AdminDebug";
 import AdminApiTester from "./pages/AdminApiTester";
-
-// User pages
-import ComboOrder from "./pages/ComboOrder";
 
 const queryClient = new QueryClient({
   defaultOptions: {
