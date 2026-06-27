@@ -97,6 +97,38 @@ export function useRevokeApiKey() {
   });
 }
 
+export function useRegenerateApiKey() {
+  const { user } = useAuth();
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: async () => {
+      if (!user) throw new Error('Not authenticated');
+      const plain = generateRandomKey();
+      const hash = await sha256Hex(plain);
+      const prefix = plain.slice(0, 12);
+
+      // Delete all existing keys for this user first
+      const { error: deleteError } = await supabase.from('api_keys').delete().eq('user_id', user.id);
+      if (deleteError) throw deleteError;
+
+      // Insert new key
+      const { error } = await supabase.from('api_keys').insert({
+        user_id: user.id,
+        name: 'Default',
+        key_hash: hash,
+        key_prefix: prefix,
+      });
+      if (error) throw error;
+      return plain;
+    },
+    onSuccess: () => {
+      qc.invalidateQueries({ queryKey: ['api-keys', user?.id] });
+      toast.success('New API key generated. Copy it now — you won\'t see it again.');
+    },
+    onError: (e: Error) => toast.error(e.message),
+  });
+}
+
 export function useApiLogs(limit = 50) {
   const { user } = useAuth();
   return useQuery({
