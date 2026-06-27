@@ -12,7 +12,7 @@ import {
   Key,
   Receipt,
   Zap,
-  Layers,
+  
   TerminalSquare,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
