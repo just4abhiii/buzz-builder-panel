@@ -186,7 +186,7 @@ Deno.serve(async (req) => {
 
       const { data: service } = await supabase
         .from('services')
-        .select('id, rate, min_quantity, max_quantity, is_active, drip_feed_enabled')
+        .select('id, price, min_quantity, max_quantity, is_active, drip_feed_enabled')
         .eq('id', serviceId)
         .maybeSingle()
 
@@ -203,7 +203,7 @@ Deno.serve(async (req) => {
         return json(200, body)
       }
 
-      const price = (quantity / 1000) * Number(service.rate)
+      const price = (quantity / 1000) * Number(service.price)
 
       // Check wallet
       const { data: wallet } = await supabase
