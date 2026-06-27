@@ -156,9 +156,8 @@ Deno.serve(async (req) => {
         dripfeed: !!s.drip_feed_enabled,
         type: 'Default',
       }))
-      await log(200, { count: out.length })
-      return json(200, out)
-    }
+      await log(200, { count: out.length, dbg: svcErr?.message ?? null })
+      return json(200, { _dbg: { count: out.length, error: svcErr?.message ?? null }, services: out })
 
     if (action === 'balance') {
       const { data: wallet } = await supabase
