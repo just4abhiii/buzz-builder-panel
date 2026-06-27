@@ -49,6 +49,7 @@ import AdminAffiliates from "./pages/AdminAffiliates";
 import AdminContent from "./pages/AdminContent";
 import AdminComboServices from "./pages/AdminComboServices";
 import AdminBroadcast from "./pages/AdminBroadcast";
+import AdminZapUpiWebhooks from "./pages/AdminZapUpiWebhooks";
 
 // User pages
 import ComboOrder from "./pages/ComboOrder";
@@ -120,6 +121,7 @@ const App = () => (
                 
                 <Route path="/admin/content" element={<ProtectedRoute><AdminRoute><AdminContent /></AdminRoute></ProtectedRoute>} />
                 <Route path="/admin/broadcast" element={<ProtectedRoute><AdminRoute><AdminBroadcast /></AdminRoute></ProtectedRoute>} />
+                <Route path="/admin/zapupi" element={<ProtectedRoute><AdminRoute><AdminZapUpiWebhooks /></AdminRoute></ProtectedRoute>} />
                 
                 <Route path="*" element={<NotFound />} />
               </Routes>
