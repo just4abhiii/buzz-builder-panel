@@ -141,7 +141,7 @@ Deno.serve(async (req) => {
     if (action === 'services') {
       const { data: services } = await supabase
         .from('services')
-        .select('id, name, category, rate, min_quantity, max_quantity, is_active, drip_feed_enabled')
+        .select('id, name, category, price, min_quantity, max_quantity, is_active, drip_feed_enabled')
         .eq('is_active', true)
         .order('category')
 
@@ -149,7 +149,7 @@ Deno.serve(async (req) => {
         service: s.id,
         name: s.name,
         category: s.category,
-        rate: Number(s.rate).toFixed(4),
+        rate: Number(s.price).toFixed(4),
         min: s.min_quantity,
         max: s.max_quantity,
         dripfeed: !!s.drip_feed_enabled,
