@@ -9,7 +9,7 @@ export const BRAND = {
   shortName: "DF",
   
   // Website URL
-  url: "https://digitalfame.store",
+  url: "https://koreansmm.com",
   
   // Taglines
   taglines: {
@@ -134,7 +134,7 @@ export const BRAND = {
     instagram: "",
     telegram: "",
     discord: "",
-    email: "support@digitalfame.store",
+    email: "support@koreansmm.com",
   },
   
   // SEO
@@ -148,7 +148,7 @@ export const BRAND = {
   
   // Contact
   contact: {
-    email: "support@digitalfame.store",
+    email: "support@koreansmm.com",
     responseTime: "24 hours",
   },
 } as const;
