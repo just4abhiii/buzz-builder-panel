@@ -49,6 +49,7 @@ import AdminAffiliates from "./pages/AdminAffiliates";
 import AdminContent from "./pages/AdminContent";
 import AdminComboServices from "./pages/AdminComboServices";
 import AdminBroadcast from "./pages/AdminBroadcast";
+import AdminZapUpiWebhooks from "./pages/AdminZapUpiWebhooks";
 
 // User pages
 import ComboOrder from "./pages/ComboOrder";
