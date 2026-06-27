@@ -92,11 +92,11 @@ const endpoints = [
   },
 ];
 
-const API_BASE_URL = `${BRAND_URL}/api/v1`;
+const API_BASE_URL = `https://hpgexizalfevgeqnlgcb.functions.supabase.co/public-api`;
 
 const codeExamples = {
   php: `<?php
-$api_url = "${BRAND_URL}/api/v1";
+$api_url = "${`https://hpgexizalfevgeqnlgcb.functions.supabase.co/public-api`}";
 
 $post = [
     'key' => 'YOUR_API_KEY',
@@ -109,7 +109,7 @@ $post = [
 $ch = curl_init($api_url);
 curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
 curl_setopt($ch, CURLOPT_POST, true);
-curl_setopt($ch, CURLOPT_POSTFIELDS, $post);
+curl_setopt($ch, CURLOPT_POSTFIELDS, http_build_query($post));
 
 $response = curl_exec($ch);
 curl_close($ch);
@@ -118,7 +118,7 @@ print_r(json_decode($response, true));
 ?>`,
   python: `import requests
 
-api_url = "${BRAND_URL}/api/v1"
+api_url = "https://hpgexizalfevgeqnlgcb.functions.supabase.co/public-api"
 
 payload = {
     "key": "YOUR_API_KEY",
@@ -130,7 +130,7 @@ payload = {
 
 response = requests.post(api_url, data=payload)
 print(response.json())`,
-  javascript: `const apiUrl = "${BRAND_URL}/api/v1";
+  javascript: `const apiUrl = "https://hpgexizalfevgeqnlgcb.functions.supabase.co/public-api";
 
 const payload = {
   key: "YOUR_API_KEY",

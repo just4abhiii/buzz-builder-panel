@@ -32,6 +32,7 @@ import { useAuth } from "@/contexts/AuthContext";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
 import SpeedTemplatesSection from "@/components/settings/SpeedTemplatesSection";
+import ApiKeysSection from "@/components/settings/ApiKeysSection";
 
 const Settings = () => {
   const { user } = useAuth();
@@ -219,58 +220,7 @@ const Settings = () => {
         <SpeedTemplatesSection />
 
         {/* API Access */}
-        <Card>
-            <CardHeader className="px-4 sm:px-6">
-              <CardTitle className="flex items-center gap-2 text-base sm:text-lg">
-                <Key className="w-4 h-4 sm:w-5 sm:h-5" />
-                API Access
-              </CardTitle>
-              <CardDescription className="text-xs sm:text-sm">
-                Your API key for integrating with our services.
-              </CardDescription>
-            </CardHeader>
-            <CardContent className="px-4 sm:px-6 space-y-4">
-              <div className="space-y-2">
-                <Label className="text-sm">Your API Key</Label>
-                <div className="flex flex-col sm:flex-row gap-2">
-                  <div className="relative flex-1">
-                    <Input
-                      value={profile.apiKey}
-                      type={showPassword ? "text" : "password"}
-                      readOnly
-                      className="pr-10 font-mono text-xs sm:text-sm h-11 sm:h-10"
-                    />
-                    <button
-                      type="button"
-                      onClick={() => setShowPassword(!showPassword)}
-                      className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground touch-manipulation"
-                    >
-                      {showPassword ? (
-                        <EyeOff className="w-4 h-4" />
-                      ) : (
-                        <Eye className="w-4 h-4" />
-                      )}
-                    </button>
-                  </div>
-                  <div className="flex gap-2">
-                    <Button variant="outline" size="icon" onClick={handleCopyApiKey} className="h-11 w-11 sm:h-10 sm:w-10 touch-manipulation">
-                      {copied ? (
-                        <Check className="w-4 h-4 text-success" />
-                      ) : (
-                        <Copy className="w-4 h-4" />
-                      )}
-                    </Button>
-                    <Button variant="outline" size="icon" onClick={handleRegenerateApiKey} className="h-11 w-11 sm:h-10 sm:w-10 touch-manipulation">
-                      <RefreshCw className="w-4 h-4" />
-                    </Button>
-                  </div>
-                </div>
-                <p className="text-[10px] sm:text-xs text-muted-foreground">
-                  Keep your API key secret. Never share it publicly.
-                </p>
-              </div>
-            </CardContent>
-          </Card>
+        <ApiKeysSection />
 
         {/* Password */}
         <Card>
