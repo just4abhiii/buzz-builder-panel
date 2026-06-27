@@ -9,13 +9,9 @@ import {
   LogOut,
   Users,
   Database,
-  BarChart3,
   Key,
   Receipt,
   Zap,
-  
-  FileText,
-  Mail,
   Layers,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
