@@ -187,8 +187,18 @@ const QuickDripFeed = () => {
     return null;
   }, [selectedService, parsedQty]);
 
-  const canOrder = link.trim() && selectedServiceId && parsedQty > 0 && hasFunds && !quantityError && 
+  // Provider rejects each drip run if per-run qty < service min_quantity.
+  const perRunError = useMemo(() => {
+    if (!selectedService || !dripEnabled || parsedQtyPerInterval <= 0) return null;
+    if (parsedQtyPerInterval < selectedService.min_quantity) {
+      return `Per-run quantity must be at least ${selectedService.min_quantity.toLocaleString()} (service minimum). Increase "quantity per interval".`;
+    }
+    return null;
+  }, [selectedService, dripEnabled, parsedQtyPerInterval]);
+
+  const canOrder = link.trim() && selectedServiceId && parsedQty > 0 && hasFunds && !quantityError && !perRunError &&
     (!dripEnabled || (deliveryInfo && deliveryInfo.runs >= 1));
+
 
   const handlePlaceOrder = async () => {
     if (!canOrder || !selectedService) return;
@@ -581,6 +591,11 @@ const QuickDripFeed = () => {
                         </div>
                       </div>
                     </div>
+                    {perRunError && (
+                      <p className="text-xs text-destructive font-medium mt-2 px-1">
+                        ⚠ {perRunError}
+                      </p>
+                    )}
                   </div>
                 </div>
               )}
