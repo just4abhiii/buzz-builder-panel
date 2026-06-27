@@ -92,88 +92,41 @@ export const useCreateOrder = () => {
     mutationFn: async (input: CreateOrderInput) => {
       if (!user) throw new Error("Must be logged in");
 
-      // Phase 1: Use cached wallet balance (instant validation)
-      const cachedWallet = queryClient.getQueryData<{ balance: number; total_spent: number }>(["wallet", user.id]);
-      const walletBalance = cachedWallet?.balance ?? 0;
-      
-      if (walletBalance < input.price) {
-        throw new Error("Insufficient balance");
+      // Atomic server-side: locks wallet row, validates balance, blocks duplicates,
+      // deducts balance, inserts order + transaction in a single transaction.
+      // Safe under heavy concurrent load — no race conditions.
+      const { data, error } = await supabase.rpc("place_order_atomic", {
+        p_service_id: input.service_id,
+        p_link: input.link,
+        p_quantity: input.quantity,
+        p_price: input.price,
+        p_is_drip_feed: input.is_drip_feed ?? false,
+        p_drip_runs: input.drip_runs ?? null,
+        p_drip_interval: input.drip_interval ?? null,
+        p_drip_interval_unit: input.drip_interval_unit ?? null,
+        p_drip_quantity_per_run: input.drip_quantity_per_run ?? null,
+      });
+
+      if (error) throw new Error(error.message);
+      const result = data as { ok: boolean; error?: string; order_id?: string; order_number?: number; new_balance?: number };
+      if (!result?.ok) throw new Error(result?.error || "Failed to place order");
+
+      // Optimistic wallet cache update (avoid refetch wait)
+      if (typeof result.new_balance === "number") {
+        queryClient.setQueryData<{ balance: number; total_spent: number } | undefined>(
+          ["wallet", user.id],
+          (prev) => prev ? { ...prev, balance: result.new_balance! } : prev
+        );
       }
 
-      // Phase 2: Per-service link blocking (only same service + same link is blocked)
-      const { data: existingOrder } = await supabase
-        .from("orders")
-        .select("id")
-        .eq("user_id", user.id)
-        .eq("link", input.link)
-        .eq("service_id", input.service_id) // Per-service check
-        .in("status", ["pending", "processing"])
-        .maybeSingle();
-
-      if (existingOrder) {
-        throw new Error("You already have an active order for this service on this link.");
-      }
-
-      // Phase 3: Deduct balance + insert order in parallel-ish (still need balance first for calculation)
-      const newBalance = walletBalance - input.price;
-      const newTotalSpent = (cachedWallet?.total_spent ?? 0) + input.price;
-
-      // Update wallet
-      const { error: updateWalletError } = await supabase
-        .from("wallets")
-        .update({ 
-          balance: newBalance,
-          total_spent: newTotalSpent,
-          updated_at: new Date().toISOString()
-        })
-        .eq("user_id", user.id);
-
-      if (updateWalletError) throw new Error("Failed to deduct balance");
-
-      // Create order immediately
-      const { data: order, error } = await supabase
-        .from("orders")
-        .insert({
-          user_id: user.id,
-          service_id: input.service_id,
-          link: input.link,
-          quantity: input.quantity,
-          price: input.price,
-           // Mark as processing immediately for a faster UX; backend will still reconcile
-           // actual provider state asynchronously.
-           status: "processing",
-          remains: input.quantity,
-          is_drip_feed: input.is_drip_feed || false,
-          drip_runs: input.drip_runs,
-          drip_interval: input.drip_interval,
-          drip_interval_unit: input.drip_interval_unit,
-          drip_quantity_per_run: input.drip_quantity_per_run,
-        })
-        .select()
-        .single();
-
-      if (error) {
-        // Rollback wallet deduction
-        await supabase
-          .from("wallets")
-          .update({ 
-            balance: walletBalance,
-            total_spent: cachedWallet?.total_spent ?? 0,
-            updated_at: new Date().toISOString()
-          })
-          .eq("user_id", user.id);
-        throw error;
-      }
-
-      // Fire-and-forget: Process order in background (also records the order transaction server-side)
+      // Fire-and-forget: send to provider in background
       supabase.functions.invoke("process-order", {
-        body: { order_id: order.id },
+        body: { order_id: result.order_id },
       }).catch((err) => {
         console.error("[useCreateOrder] Background process-order failed:", err);
       });
 
-
-      return order;
+      return { id: result.order_id, order_number: result.order_number };
     },
     onSuccess: () => {
       // Instant cache invalidation
