@@ -126,6 +126,47 @@ Deno.serve(async (req) => {
     apiKeyId = keyRow.id
     userId = keyRow.user_id
 
+    // ---- Rate limiting (per-key) ----
+    // 60 requests/min overall, plus 20 'add' orders/min, plus per-IP 120/min
+    const checkLimit = async (bucket: string, max: number, windowSec: number) => {
+      const { data } = await supabase.rpc('check_rate_limit', {
+        p_key: bucket, p_max: max, p_window_seconds: windowSec,
+      })
+      return data as { allowed: boolean; count: number; limit: number; retry_after_seconds?: number } | null
+    }
+
+    const overall = await checkLimit(`api:${apiKeyId}`, 60, 60)
+    if (overall && !overall.allowed) {
+      const body = { error: `Rate limit exceeded. Retry in ${overall.retry_after_seconds}s.` }
+      await log(429, body, 'rate_limited_key')
+      return new Response(JSON.stringify(body), {
+        status: 429,
+        headers: { ...corsHeaders, 'Content-Type': 'application/json', 'Retry-After': String(overall.retry_after_seconds ?? 60) },
+      })
+    }
+
+    const ipLimit = await checkLimit(`api-ip:${ip}`, 120, 60)
+    if (ipLimit && !ipLimit.allowed) {
+      const body = { error: `Too many requests from your IP. Retry in ${ipLimit.retry_after_seconds}s.` }
+      await log(429, body, 'rate_limited_ip')
+      return new Response(JSON.stringify(body), {
+        status: 429,
+        headers: { ...corsHeaders, 'Content-Type': 'application/json', 'Retry-After': String(ipLimit.retry_after_seconds ?? 60) },
+      })
+    }
+
+    if (action === 'add') {
+      const addLimit = await checkLimit(`api-add:${apiKeyId}`, 20, 60)
+      if (addLimit && !addLimit.allowed) {
+        const body = { error: `Order rate limit exceeded (20/min). Retry in ${addLimit.retry_after_seconds}s.` }
+        await log(429, body, 'rate_limited_add')
+        return new Response(JSON.stringify(body), {
+          status: 429,
+          headers: { ...corsHeaders, 'Content-Type': 'application/json', 'Retry-After': String(addLimit.retry_after_seconds ?? 60) },
+        })
+      }
+    }
+
     // Update key usage (fire-and-forget)
     const { data: cur } = await supabase
       .from('api_keys')
