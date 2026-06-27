@@ -139,7 +139,7 @@ const AdminAffiliates = () => {
                 </div>
                 <div className="min-w-0">
                   <p className="text-[10px] sm:text-sm text-muted-foreground truncate">Pending Amt</p>
-                  <p className="text-lg sm:text-2xl font-bold">${totalPendingAmount.toFixed(2)}</p>
+                  <p className="text-lg sm:text-2xl font-bold">₹{totalPendingAmount.toFixed(2)}</p>
                 </div>
               </div>
             </CardContent>
@@ -165,7 +165,7 @@ const AdminAffiliates = () => {
                 </div>
                 <div className="min-w-0">
                   <p className="text-[10px] sm:text-sm text-muted-foreground truncate">Total Paid</p>
-                  <p className="text-lg sm:text-2xl font-bold">${totalPaidAmount.toFixed(2)}</p>
+                  <p className="text-lg sm:text-2xl font-bold">₹{totalPaidAmount.toFixed(2)}</p>
                 </div>
               </div>
             </CardContent>
@@ -247,7 +247,7 @@ const AdminAffiliates = () => {
                             <p className="text-xs font-mono truncate max-w-[150px]">{getPaymentSummary(payout)}</p>
                           </div>
                         </div>
-                        <p className="text-lg font-bold text-primary">${Number(payout.amount).toFixed(2)}</p>
+                        <p className="text-lg font-bold text-primary">₹{Number(payout.amount).toFixed(2)}</p>
                       </div>
                       
                       <div className="flex items-center justify-between pt-2 border-t border-border/50">
@@ -324,7 +324,7 @@ const AdminAffiliates = () => {
                             </div>
                           </TableCell>
                           <TableCell className="font-semibold text-primary">
-                            ${Number(payout.amount).toFixed(2)}
+                            ₹{Number(payout.amount).toFixed(2)}
                           </TableCell>
                           <TableCell>
                             <div className="flex items-center gap-2">
@@ -411,7 +411,7 @@ const AdminAffiliates = () => {
                   </div>
                   <div>
                     <Label className="text-xs text-muted-foreground">Amount</Label>
-                    <p className="text-xl sm:text-2xl font-bold text-primary">${Number(selectedPayout.amount).toFixed(2)}</p>
+                    <p className="text-xl sm:text-2xl font-bold text-primary">₹{Number(selectedPayout.amount).toFixed(2)}</p>
                   </div>
                 </div>
                 
@@ -556,7 +556,7 @@ const AdminAffiliates = () => {
                   </div>
                   <div className="flex justify-between items-center">
                     <span className="text-sm text-muted-foreground">Amount:</span>
-                    <span className="font-bold text-lg text-primary">${Number(selectedPayout.amount).toFixed(2)}</span>
+                    <span className="font-bold text-lg text-primary">₹{Number(selectedPayout.amount).toFixed(2)}</span>
                   </div>
                   <div className="flex justify-between items-center">
                     <span className="text-sm text-muted-foreground">Method:</span>
@@ -567,7 +567,7 @@ const AdminAffiliates = () => {
                 {processAction === "completed" && (
                   <div className="p-3 sm:p-4 rounded-xl bg-accent/10 border border-accent/20">
                     <p className="text-xs sm:text-sm text-accent">
-                      ✓ Confirm that you have sent ${Number(selectedPayout.amount).toFixed(2)} to the user's {selectedPayout.payment_method?.toUpperCase()} account before approving.
+                      ✓ Confirm that you have sent ₹{Number(selectedPayout.amount).toFixed(2)} to the user's {selectedPayout.payment_method?.toUpperCase()} account before approving.
                     </p>
                   </div>
                 )}
