@@ -153,7 +153,10 @@ const ServiceRow = memo(({
     <TableCell>
       <Badge variant="outline">{service.category}</Badge>
     </TableCell>
-    <TableCell className="font-mono">${service.price.toFixed(2)}</TableCell>
+    <TableCell className="font-mono text-xs">
+      {service.public_code ?? <span className="text-muted-foreground">—</span>}
+    </TableCell>
+    <TableCell className="font-mono">₹{service.price.toFixed(2)}</TableCell>
     <TableCell className="text-sm text-muted-foreground hidden lg:table-cell">
       {service.min_quantity.toLocaleString()} - {service.max_quantity.toLocaleString()}
     </TableCell>
