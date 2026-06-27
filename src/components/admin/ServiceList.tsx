@@ -72,7 +72,7 @@ const ServiceCard = memo(({
               <p className="text-xs text-muted-foreground mt-0.5">{service.category}</p>
             </div>
             <div className="text-right flex-shrink-0">
-              <p className="font-mono font-semibold text-sm">${service.price.toFixed(2)}</p>
+              <p className="font-mono font-semibold text-sm">₹{service.price.toFixed(2)}</p>
               <p className="text-xs text-muted-foreground">/1k</p>
             </div>
           </div>

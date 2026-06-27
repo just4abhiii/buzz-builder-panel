@@ -209,7 +209,7 @@
                        {service.name.substring(0, 35)}
                      </span>
                      <span className="text-muted-foreground ml-2">
-                       ${service.price.toFixed(2)}/1K
+                       ₹{service.price.toFixed(2)}/1K
                      </span>
                    </button>
                  ))
@@ -295,7 +295,7 @@
                                  </Badge>
                                )}
                                <span className="text-muted-foreground">
-                                 ${service.rate.toFixed(2)}/1K
+                                 ₹{service.rate.toFixed(2)}/1K
                                </span>
                              </div>
                            </div>

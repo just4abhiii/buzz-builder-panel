@@ -207,7 +207,7 @@ export default function AdminUsers() {
                           <div className="bg-secondary/50 rounded-lg py-2 px-3">
                             <p className="text-[10px] text-muted-foreground uppercase">Balance</p>
                             <p className="text-sm font-semibold text-foreground font-mono">
-                              ${getWalletBalance(user.user_id).toFixed(2)}
+                              ₹{getWalletBalance(user.user_id).toFixed(2)}
                             </p>
                           </div>
                         </div>
@@ -268,7 +268,7 @@ export default function AdminUsers() {
                             <TableCell>
                               <div className="flex items-center gap-1 font-mono text-sm">
                                 <Wallet className="w-3.5 h-3.5 text-muted-foreground" />
-                                ${getWalletBalance(user.user_id).toFixed(2)}
+                                ₹{getWalletBalance(user.user_id).toFixed(2)}
                               </div>
                             </TableCell>
                             <TableCell className="hidden lg:table-cell">
