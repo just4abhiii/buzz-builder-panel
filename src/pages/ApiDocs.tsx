@@ -232,7 +232,7 @@ const ApiDocs = () => {
               <div className="flex items-center gap-3">
                 <Badge>2</Badge>
                 <span className="text-foreground flex items-center gap-2 flex-wrap">
-                  Base URL:{" "}
+                  API URL:{" "}
                   <code className="px-2 py-1 rounded bg-muted font-mono text-primary">
                     {API_BASE_URL}
                   </code>
@@ -386,7 +386,7 @@ const ApiDocs = () => {
             <div className="flex items-center gap-3">
               <Badge>2</Badge>
               <span className="text-foreground flex items-center gap-2 flex-wrap">
-                Base URL:{" "}
+                API URL:{" "}
                 <code className="px-2 py-1 rounded bg-muted font-mono text-primary">
                   {API_BASE_URL}
                 </code>
