@@ -126,6 +126,7 @@ export function ServiceForm({
         refill: service.refill || "No Refill",
         cancel_allowed: service.cancel_allowed || "No",
         drop_type: service.drop_type || "Non-Drop",
+        public_code: service.public_code != null ? String(service.public_code) : "",
       });
     } else {
       setFormData({
