@@ -44,6 +44,7 @@ interface ServiceFormProps {
     refill?: string;
     cancel_allowed?: string;
     drop_type?: string;
+    public_code?: number | null;
   }) => void;
   isLoading?: boolean;
 }
