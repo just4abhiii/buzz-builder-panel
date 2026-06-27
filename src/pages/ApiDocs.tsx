@@ -93,7 +93,7 @@ const endpoints = [
   },
 ];
 
-const API_BASE_URL = `https://koreansmm.com/api/v2`;
+const API_BASE_URL = `https://hpgexizalfevgeqnlgcb.functions.supabase.co/public-api`;
 
 const codeExamples = {
   php: `<?php
