@@ -139,12 +139,11 @@ Deno.serve(async (req) => {
 
     // -------- ACTION ROUTER --------
     if (action === 'services') {
-      const { data: services, error: svcErr } = await supabase
+      const { data: services } = await supabase
         .from('services')
         .select('id, name, category, price, min_quantity, max_quantity, is_active, drip_feed_enabled')
         .eq('is_active', true)
         .order('category')
-      console.log('services query:', { count: services?.length, error: svcErr?.message })
 
       const out = (services || []).map((s) => ({
         service: s.id,
@@ -156,9 +155,10 @@ Deno.serve(async (req) => {
         dripfeed: !!s.drip_feed_enabled,
         type: 'Default',
       }))
-      await log(200, { count: out.length, dbg: svcErr?.message ?? null })
-      return json(200, { _dbg: { count: out.length, error: svcErr?.message ?? null }, services: out })
+      await log(200, { count: out.length })
+      return json(200, out)
     }
+
 
 
     if (action === 'balance') {
