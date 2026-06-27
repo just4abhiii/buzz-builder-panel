@@ -113,7 +113,11 @@ const handler = async (req: Request): Promise<Response> => {
 
     if (!emailResponse.ok) {
       console.error("Resend API error:", emailResult);
-      throw new Error(emailResult.message || "Failed to send email");
+      // Return 200 with success:false to prevent frontend crash (domain not verified, etc.)
+      return new Response(
+        JSON.stringify({ success: false, skipped: true, reason: emailResult.message || "Email provider error" }),
+        { status: 200, headers: { "Content-Type": "application/json", ...corsHeaders } }
+      );
     }
 
     console.log("Email sent successfully:", emailResult);
@@ -128,9 +132,9 @@ const handler = async (req: Request): Promise<Response> => {
   } catch (error: any) {
     console.error("Error in send-ticket-reply-notification function:", error);
     return new Response(
-      JSON.stringify({ error: error.message }),
+      JSON.stringify({ success: false, error: error.message }),
       {
-        status: 500,
+        status: 200,
         headers: { "Content-Type": "application/json", ...corsHeaders },
       }
     );
