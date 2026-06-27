@@ -43,13 +43,8 @@ import AdminUsers from "./pages/AdminUsers";
 import AdminTransactions from "./pages/AdminTransactions";
 import AdminSupport from "./pages/AdminSupport";
 import AdminAffiliates from "./pages/AdminAffiliates";
-import AdminComboServices from "./pages/AdminComboServices";
-
 import AdminDebug from "./pages/AdminDebug";
 import AdminApiTester from "./pages/AdminApiTester";
-
-// User pages
-import ComboOrder from "./pages/ComboOrder";
 
 const queryClient = new QueryClient({
   defaultOptions: {
@@ -97,7 +92,7 @@ const App = () => (
                 <Route path="/order" element={<ProtectedRoute><NewOrder /></ProtectedRoute>} />
                 <Route path="/services" element={<ProtectedRoute><Services /></ProtectedRoute>} />
                 <Route path="/quick-drip" element={<ProtectedRoute><QuickDripFeed /></ProtectedRoute>} />
-                <Route path="/combo" element={<ProtectedRoute><ComboOrder /></ProtectedRoute>} />
+                
                 <Route path="/orders" element={<ProtectedRoute><Orders /></ProtectedRoute>} />
                 <Route path="/affiliates" element={<ProtectedRoute><Affiliates /></ProtectedRoute>} />
                 <Route path="/wallet" element={<ProtectedRoute><Wallet /></ProtectedRoute>} />
@@ -109,7 +104,7 @@ const App = () => (
                 <Route path="/admin" element={<ProtectedRoute><AdminRoute><AdminProviders /></AdminRoute></ProtectedRoute>} />
                 <Route path="/admin/providers" element={<ProtectedRoute><AdminRoute><AdminProviders /></AdminRoute></ProtectedRoute>} />
                 <Route path="/admin/services" element={<ProtectedRoute><AdminRoute><AdminServices /></AdminRoute></ProtectedRoute>} />
-                <Route path="/admin/combo-services" element={<ProtectedRoute><AdminRoute><AdminComboServices /></AdminRoute></ProtectedRoute>} />
+                
                 <Route path="/admin/users" element={<ProtectedRoute><AdminRoute><AdminUsers /></AdminRoute></ProtectedRoute>} />
                 <Route path="/admin/transactions" element={<ProtectedRoute><AdminRoute><AdminTransactions /></AdminRoute></ProtectedRoute>} />
                 <Route path="/admin/support" element={<ProtectedRoute><AdminRoute><AdminSupport /></AdminRoute></ProtectedRoute>} />

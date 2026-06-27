@@ -22,11 +22,11 @@ const Block = ({ title, children }: { title: string; children: React.ReactNode }
 );
 
 const userMenu = [
-  "/order", "/quick-drip", "/combo", "/services", "/orders",
-  "/wallet", "/affiliates", "/api", "/settings", "/support",
+  "/order", "/quick-drip", "/services", "/orders",
+  "/wallet", "/affiliates", "/support", "/settings", "/api",
 ];
-const adminMenu = [
-  "/admin", "/admin/providers", "/admin/services", "/admin/combo-services",
+const ADMIN_ROUTES = [
+  "/admin", "/admin/providers", "/admin/services",
   "/admin/users", "/admin/orders", "/admin/transactions", "/admin/zapupi",
   "/admin/affiliates", "/admin/content", "/admin/broadcast", "/admin/support",
 ];
@@ -55,7 +55,7 @@ export default function AdminDebug() {
     ? JSON.parse(atob((session as any).access_token.split(".")[1]))
     : null;
 
-  const visibleMenu = isAdmin ? [...userMenu, ...adminMenu] : userMenu;
+  const visibleMenu = isAdmin ? [...userMenu, ...ADMIN_ROUTES] : userMenu;
 
   return (
     <DashboardLayout>
@@ -122,7 +122,7 @@ export default function AdminDebug() {
               isAdmin,
               visibleSections: isAdmin ? ["userSections", "adminSections"] : ["userSections"],
               visibleRoutes: visibleMenu,
-              hiddenAdminRoutes: isAdmin ? [] : adminMenu,
+              hiddenAdminRoutes: isAdmin ? [] : ADMIN_ROUTES,
             }, null, 2
           )}
         </Block>
