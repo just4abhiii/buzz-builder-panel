@@ -83,7 +83,7 @@ const AffiliateSettingsCard = () => {
                 <DollarSign className="w-4 h-4 text-primary" />
                 <span className="text-xs sm:text-sm text-muted-foreground">Minimum Payout</span>
               </div>
-              <p className="text-xl sm:text-2xl font-bold">${(settings?.minimum_payout || 10).toFixed(2)}</p>
+              <p className="text-xl sm:text-2xl font-bold">₹{(settings?.minimum_payout || 10).toFixed(2)}</p>
             </div>
           </div>
         </CardContent>

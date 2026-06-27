@@ -296,7 +296,7 @@ export function EditUserDialog({ open, onOpenChange, user }: EditUserDialogProps
                   Set
                 </Button>
               </div>
-              <p className="text-xs text-muted-foreground">Current: ${user.balance.toFixed(2)}</p>
+              <p className="text-xs text-muted-foreground">Current: ₹{user.balance.toFixed(2)}</p>
             </div>
 
             <div className="border-t pt-4">

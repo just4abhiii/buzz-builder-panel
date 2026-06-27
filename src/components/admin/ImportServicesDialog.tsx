@@ -611,7 +611,7 @@ export function ImportServicesDialog({
                                 ).toFixed(4)}
                               </p>
                               <p className="text-xs text-muted-foreground line-through">
-                                ${service.rate.toFixed(4)}
+                                ₹{service.rate.toFixed(4)}
                               </p>
                               <p className="text-xs text-muted-foreground">
                                 {service.min_quantity.toLocaleString()} -{" "}

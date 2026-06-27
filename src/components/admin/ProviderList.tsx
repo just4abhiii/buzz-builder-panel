@@ -86,7 +86,7 @@ const ProviderCard = memo(({
     return (
       <div className={`flex items-center gap-1.5 font-mono text-sm ${isLow ? 'text-amber-600' : 'text-emerald-600'}`}>
         <Wallet className="h-3.5 w-3.5" />
-        <span className="font-semibold">${balanceNum.toFixed(2)}</span>
+        <span className="font-semibold">₹{balanceNum.toFixed(2)}</span>
       </div>
     );
   };
@@ -269,7 +269,7 @@ export function ProviderList({
     return (
       <div className={`flex items-center gap-1.5 font-mono text-sm ${isLow ? 'text-amber-600' : 'text-emerald-600'}`}>
         <Wallet className="h-3.5 w-3.5" />
-        <span className="font-semibold">${balance.toFixed(2)}</span>
+        <span className="font-semibold">₹{balance.toFixed(2)}</span>
       </div>
     );
   };
