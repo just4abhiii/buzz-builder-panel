@@ -69,6 +69,7 @@ const adminSections: SidebarSection[] = [
       { href: "/admin/users", label: "Users", icon: <Users className="w-5 h-5" /> },
       { href: "/admin/orders", label: "All Orders", icon: <History className="w-5 h-5" /> },
       { href: "/admin/transactions", label: "Transactions", icon: <Receipt className="w-5 h-5" /> },
+      { href: "/admin/zapupi", label: "ZapUPI Webhooks", icon: <Zap className="w-5 h-5" /> },
       { href: "/admin/affiliates", label: "Affiliates", icon: <Wallet className="w-5 h-5" /> },
       { href: "/admin/content", label: "Content", icon: <FileText className="w-5 h-5" /> },
       { href: "/admin/broadcast", label: "Broadcast", icon: <Mail className="w-5 h-5" /> },
