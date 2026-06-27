@@ -22,7 +22,7 @@ export const useWallet = () => {
     if (!user?.id) return;
 
     const channel = supabase
-      .channel(`wallet_updates_${user.id}`)
+      .channel(`wallet_updates_${user.id}_${Math.random().toString(36).slice(2)}`)
       .on(
         'postgres_changes',
         {
