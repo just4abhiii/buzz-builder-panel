@@ -1,10 +1,10 @@
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
-import { Loader2, ShieldCheck, Wallet, IndianRupee, Zap } from "lucide-react";
+import { Loader2, ShieldCheck, Wallet, IndianRupee, Zap, CheckCircle2, AlertTriangle, Clock, X } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/contexts/AuthContext";
 import { toast } from "sonner";
@@ -14,13 +14,21 @@ const QUICK_AMOUNTS = [100, 500, 1000, 2000, 5000];
 const MIN_AMOUNT = 50;
 const MAX_AMOUNT = 100000;
 
+type VerifyState =
+  | { kind: "idle" }
+  | { kind: "verifying"; orderId: string; attempt: number }
+  | { kind: "success"; orderId: string; balance?: number | null }
+  | { kind: "pending"; orderId: string }
+  | { kind: "failed"; orderId: string; reason: string };
+
 export default function ZapUpiDepositCard() {
   const [amount, setAmount] = useState<string>("");
   const [isCreating, setIsCreating] = useState(false);
-  const [isSyncing, setIsSyncing] = useState(false);
+  const [verify, setVerify] = useState<VerifyState>({ kind: "idle" });
   const { user } = useAuth();
   const queryClient = useQueryClient();
   const warmedUp = useRef(false);
+  const cancelled = useRef(false);
 
   // Warm-up ping to reduce cold start
   useEffect(() => {
@@ -32,45 +40,70 @@ export default function ZapUpiDepositCard() {
     ).catch(() => {});
   }, []);
 
-  // Handle return from gateway: ?status=success&zapupi_order_id=...
+  const pollSync = useCallback(
+    async (orderId: string) => {
+      cancelled.current = false;
+      // Up to ~36s of polling (12 attempts × 3s) to cover webhook race
+      const MAX_ATTEMPTS = 12;
+      const DELAY_MS = 3000;
+
+      for (let attempt = 1; attempt <= MAX_ATTEMPTS; attempt++) {
+        if (cancelled.current) return;
+        setVerify({ kind: "verifying", orderId, attempt });
+
+        const { data, error } = await supabase.functions.invoke("zapupi-sync-deposit", {
+          body: { order_id: orderId },
+        });
+
+        if (cancelled.current) return;
+
+        if (!error && data?.status === "success") {
+          setVerify({ kind: "success", orderId, balance: data?.new_balance ?? data?.balance ?? null });
+          queryClient.invalidateQueries({ queryKey: ["wallet"] });
+          queryClient.invalidateQueries({ queryKey: ["transactions"] });
+          toast.success("Wallet credited successfully!");
+          return;
+        }
+        if (!error && (data?.status === "failed" || data?.status === "expired")) {
+          setVerify({ kind: "failed", orderId, reason: "Payment was not completed at the gateway." });
+          return;
+        }
+        // pending / timeout / unknown — keep polling
+        if (attempt < MAX_ATTEMPTS) {
+          await new Promise((r) => setTimeout(r, DELAY_MS));
+        }
+      }
+      if (!cancelled.current) setVerify({ kind: "pending", orderId });
+    },
+    [queryClient],
+  );
+
+  // Handle return from gateway: ?status=...&zapupi_order_id=...
   useEffect(() => {
     const url = new URL(window.location.href);
     const status = url.searchParams.get("status");
     const orderId = url.searchParams.get("zapupi_order_id");
     if (!status || !orderId || !user) return;
 
-    // Clean URL right away to prevent re-trigger on refresh
     url.searchParams.delete("status");
     url.searchParams.delete("zapupi_order_id");
     window.history.replaceState({}, "", url.toString());
 
     if (status === "failed") {
-      toast.error("Payment failed. Please try again.");
+      setVerify({ kind: "failed", orderId, reason: "Gateway reported payment failed." });
       return;
     }
     if (status === "timeout") {
-      toast.error("Payment timed out. If money was debited it will auto-credit shortly.");
+      // Money may still come through — verify anyway
+      void pollSync(orderId);
       return;
     }
+    void pollSync(orderId);
 
-    setIsSyncing(true);
-    supabase.functions
-      .invoke("zapupi-sync-deposit", { body: { order_id: orderId } })
-      .then(({ data, error }) => {
-        if (error) {
-          toast.error("Could not verify payment yet — it may still be processing.");
-          return;
-        }
-        if (data?.status === "success") {
-          toast.success("Wallet credited successfully!");
-          queryClient.invalidateQueries({ queryKey: ["wallet"] });
-          queryClient.invalidateQueries({ queryKey: ["transactions"] });
-        } else {
-          toast.info("Payment still pending. We'll auto-credit once confirmed.");
-        }
-      })
-      .finally(() => setIsSyncing(false));
-  }, [user, queryClient]);
+    return () => {
+      cancelled.current = true;
+    };
+  }, [user, pollSync]);
 
   const handlePay = async () => {
     const value = Number(amount);
@@ -98,6 +131,20 @@ export default function ZapUpiDepositCard() {
     }
   };
 
+  const retryVerify = () => {
+    if (verify.kind === "pending" || verify.kind === "failed") {
+      void pollSync(verify.orderId);
+    }
+  };
+
+  const dismissVerify = () => {
+    cancelled.current = true;
+    setVerify({ kind: "idle" });
+  };
+
+  const isSyncing = verify.kind === "verifying";
+
+
   return (
     <Card className="rounded-2xl border-2 border-border shadow-xl bg-card overflow-hidden">
       <CardContent className="p-0">
@@ -119,6 +166,75 @@ export default function ZapUpiDepositCard() {
         </div>
 
         <div className="p-6 space-y-5">
+          {verify.kind !== "idle" && (
+            <div
+              className={
+                "relative flex items-start gap-3 p-4 rounded-xl border-2 " +
+                (verify.kind === "success"
+                  ? "bg-success/10 border-success/40"
+                  : verify.kind === "failed"
+                  ? "bg-destructive/10 border-destructive/40"
+                  : verify.kind === "pending"
+                  ? "bg-amber-500/10 border-amber-500/40"
+                  : "bg-primary/5 border-primary/30")
+              }
+            >
+              {verify.kind === "verifying" && <Loader2 className="w-5 h-5 text-primary animate-spin flex-shrink-0 mt-0.5" />}
+              {verify.kind === "success" && <CheckCircle2 className="w-5 h-5 text-success flex-shrink-0 mt-0.5" />}
+              {verify.kind === "failed" && <AlertTriangle className="w-5 h-5 text-destructive flex-shrink-0 mt-0.5" />}
+              {verify.kind === "pending" && <Clock className="w-5 h-5 text-amber-600 flex-shrink-0 mt-0.5" />}
+              <div className="flex-1 text-sm">
+                {verify.kind === "verifying" && (
+                  <>
+                    <p className="font-semibold text-foreground">Verifying your payment…</p>
+                    <p className="text-muted-foreground mt-0.5">
+                      Order <span className="font-mono">{verify.orderId}</span> • attempt {verify.attempt}/12
+                    </p>
+                  </>
+                )}
+                {verify.kind === "success" && (
+                  <>
+                    <p className="font-semibold text-success">Payment confirmed — wallet credited!</p>
+                    {typeof verify.balance === "number" && (
+                      <p className="text-muted-foreground mt-0.5">
+                        New balance: <span className="font-semibold text-foreground">₹{Number(verify.balance).toFixed(2)}</span>
+                      </p>
+                    )}
+                  </>
+                )}
+                {verify.kind === "pending" && (
+                  <>
+                    <p className="font-semibold text-foreground">Still awaiting bank confirmation</p>
+                    <p className="text-muted-foreground mt-0.5">
+                      If money was debited, it will auto-credit as soon as the gateway confirms. You can re-check now.
+                    </p>
+                    <Button size="sm" variant="outline" className="mt-2 h-8 rounded-lg" onClick={retryVerify}>
+                      Re-check now
+                    </Button>
+                  </>
+                )}
+                {verify.kind === "failed" && (
+                  <>
+                    <p className="font-semibold text-destructive">Payment not credited</p>
+                    <p className="text-muted-foreground mt-0.5">{verify.reason} If your bank debited the amount, click re-check — it will auto-refund or credit within a few minutes.</p>
+                    <Button size="sm" variant="outline" className="mt-2 h-8 rounded-lg" onClick={retryVerify}>
+                      Re-check status
+                    </Button>
+                  </>
+                )}
+              </div>
+              <button
+                type="button"
+                onClick={dismissVerify}
+                className="text-muted-foreground hover:text-foreground transition-colors"
+                aria-label="Dismiss"
+              >
+                <X className="w-4 h-4" />
+              </button>
+            </div>
+          )}
+
+
           <div className="space-y-2">
             <Label className="text-sm font-semibold text-foreground">Enter amount</Label>
             <div className="relative">
