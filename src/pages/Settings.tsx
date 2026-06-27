@@ -214,8 +214,6 @@ const Settings = () => {
             </CardContent>
           </Card>
 
-        {/* API Access */}
-        <ApiKeysSection />
         {/* API Tester moved to Admin panel (/admin/api-tester) */}
 
         {/* Password */}
