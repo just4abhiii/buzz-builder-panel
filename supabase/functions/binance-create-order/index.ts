@@ -75,7 +75,7 @@ Deno.serve(async (req) => {
         goodsCategory: "Z000",
         referenceGoodsId: "wallet_deposit",
         goodsName: "Wallet Deposit",
-        goodsDetail: `Add ${amount} ${currency} to Digital Fame wallet`,
+        goodsDetail: `Add ${amount} ${currency} to KoreanSMM wallet`,
       },
       returnUrl: `${req.headers.get("origin") || "https://digitalxfame.lovable.app"}/wallet?status=success`,
       cancelUrl: `${req.headers.get("origin") || "https://digitalxfame.lovable.app"}/wallet?status=cancelled`,

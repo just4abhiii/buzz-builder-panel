@@ -122,7 +122,7 @@ async function sendBroadcastInBackground(
             "Content-Type": "application/json",
           },
           body: JSON.stringify({
-            from: "Digital Fame <hello@digitalfame.store>",
+            from: "KoreanSMM <hello@digitalfame.store>",
             to: [email],
             subject: request.subject,
             html,
