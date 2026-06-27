@@ -591,6 +591,11 @@ const QuickDripFeed = () => {
                         </div>
                       </div>
                     </div>
+                    {perRunError && (
+                      <p className="text-xs text-destructive font-medium mt-2 px-1">
+                        ⚠ {perRunError}
+                      </p>
+                    )}
                   </div>
                 </div>
               )}
