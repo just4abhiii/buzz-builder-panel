@@ -44,7 +44,7 @@ import AdminTransactions from "./pages/AdminTransactions";
 import AdminSupport from "./pages/AdminSupport";
 import AdminAffiliates from "./pages/AdminAffiliates";
 import AdminComboServices from "./pages/AdminComboServices";
-import AdminZapUpiWebhooks from "./pages/AdminZapUpiWebhooks";
+
 import AdminDebug from "./pages/AdminDebug";
 
 // User pages
@@ -113,7 +113,7 @@ const App = () => (
                 <Route path="/admin/transactions" element={<ProtectedRoute><AdminRoute><AdminTransactions /></AdminRoute></ProtectedRoute>} />
                 <Route path="/admin/support" element={<ProtectedRoute><AdminRoute><AdminSupport /></AdminRoute></ProtectedRoute>} />
                 <Route path="/admin/affiliates" element={<ProtectedRoute><AdminRoute><AdminAffiliates /></AdminRoute></ProtectedRoute>} />
-                <Route path="/admin/zapupi" element={<ProtectedRoute><AdminRoute><AdminZapUpiWebhooks /></AdminRoute></ProtectedRoute>} />
+                
                 <Route path="/admin-debug" element={<ProtectedRoute><AdminDebug /></ProtectedRoute>} />
                 
                 <Route path="*" element={<NotFound />} />
