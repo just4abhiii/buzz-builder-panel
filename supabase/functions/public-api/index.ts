@@ -176,27 +176,31 @@ Deno.serve(async (req) => {
     }
 
     if (action === 'add') {
-      const serviceId = params.service?.trim()
+      const serviceParam = params.service?.trim()
       const link = params.link?.trim()
       const quantity = parseInt(params.quantity || '0', 10)
 
-      if (!serviceId || !link || !quantity || quantity < 1) {
+      if (!serviceParam || !link || !quantity || quantity < 1) {
         const body = { error: 'Missing required params: service, link, quantity' }
         await log(400, body, 'invalid_params')
         return json(200, body)
       }
 
-      const { data: service } = await supabase
+      // Accept either numeric public_code (e.g. 1000) or our internal UUID
+      const isUuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(serviceParam)
+      const lookup = supabase
         .from('services')
         .select('id, price, min_quantity, max_quantity, is_active, drip_feed_enabled')
-        .eq('id', serviceId)
-        .maybeSingle()
+      const { data: service } = isUuid
+        ? await lookup.eq('id', serviceParam).maybeSingle()
+        : await lookup.eq('public_code', parseInt(serviceParam, 10)).maybeSingle()
 
       if (!service || !service.is_active) {
-        const body = { error: 'Service not found or inactive' }
+        const body = { error: `Service ${serviceParam} not found or inactive` }
         await log(404, body, 'service_not_found')
         return json(200, body)
       }
+      const serviceId = service.id
       if (quantity < service.min_quantity || quantity > service.max_quantity) {
         const body = {
           error: `Quantity must be between ${service.min_quantity} and ${service.max_quantity}`,
