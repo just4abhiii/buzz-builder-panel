@@ -935,6 +935,7 @@ export type Database = {
           price: number
           provider_id: string | null
           provider_service_id: string | null
+          public_code: number
           quality: string | null
           refill: string | null
           speed: string | null
@@ -956,6 +957,7 @@ export type Database = {
           price: number
           provider_id?: string | null
           provider_service_id?: string | null
+          public_code?: number
           quality?: string | null
           refill?: string | null
           speed?: string | null
@@ -977,6 +979,7 @@ export type Database = {
           price?: number
           provider_id?: string | null
           provider_service_id?: string | null
+          public_code?: number
           quality?: string | null
           refill?: string | null
           speed?: string | null
