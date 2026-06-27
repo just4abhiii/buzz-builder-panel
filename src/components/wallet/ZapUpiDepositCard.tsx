@@ -14,13 +14,21 @@ const QUICK_AMOUNTS = [100, 500, 1000, 2000, 5000];
 const MIN_AMOUNT = 50;
 const MAX_AMOUNT = 100000;
 
+type VerifyState =
+  | { kind: "idle" }
+  | { kind: "verifying"; orderId: string; attempt: number }
+  | { kind: "success"; orderId: string; balance?: number | null }
+  | { kind: "pending"; orderId: string }
+  | { kind: "failed"; orderId: string; reason: string };
+
 export default function ZapUpiDepositCard() {
   const [amount, setAmount] = useState<string>("");
   const [isCreating, setIsCreating] = useState(false);
-  const [isSyncing, setIsSyncing] = useState(false);
+  const [verify, setVerify] = useState<VerifyState>({ kind: "idle" });
   const { user } = useAuth();
   const queryClient = useQueryClient();
   const warmedUp = useRef(false);
+  const cancelled = useRef(false);
 
   // Warm-up ping to reduce cold start
   useEffect(() => {
@@ -32,45 +40,70 @@ export default function ZapUpiDepositCard() {
     ).catch(() => {});
   }, []);
 
-  // Handle return from gateway: ?status=success&zapupi_order_id=...
+  const pollSync = useCallback(
+    async (orderId: string) => {
+      cancelled.current = false;
+      // Up to ~36s of polling (12 attempts × 3s) to cover webhook race
+      const MAX_ATTEMPTS = 12;
+      const DELAY_MS = 3000;
+
+      for (let attempt = 1; attempt <= MAX_ATTEMPTS; attempt++) {
+        if (cancelled.current) return;
+        setVerify({ kind: "verifying", orderId, attempt });
+
+        const { data, error } = await supabase.functions.invoke("zapupi-sync-deposit", {
+          body: { order_id: orderId },
+        });
+
+        if (cancelled.current) return;
+
+        if (!error && data?.status === "success") {
+          setVerify({ kind: "success", orderId, balance: data?.new_balance ?? data?.balance ?? null });
+          queryClient.invalidateQueries({ queryKey: ["wallet"] });
+          queryClient.invalidateQueries({ queryKey: ["transactions"] });
+          toast.success("Wallet credited successfully!");
+          return;
+        }
+        if (!error && (data?.status === "failed" || data?.status === "expired")) {
+          setVerify({ kind: "failed", orderId, reason: "Payment was not completed at the gateway." });
+          return;
+        }
+        // pending / timeout / unknown — keep polling
+        if (attempt < MAX_ATTEMPTS) {
+          await new Promise((r) => setTimeout(r, DELAY_MS));
+        }
+      }
+      if (!cancelled.current) setVerify({ kind: "pending", orderId });
+    },
+    [queryClient],
+  );
+
+  // Handle return from gateway: ?status=...&zapupi_order_id=...
   useEffect(() => {
     const url = new URL(window.location.href);
     const status = url.searchParams.get("status");
     const orderId = url.searchParams.get("zapupi_order_id");
     if (!status || !orderId || !user) return;
 
-    // Clean URL right away to prevent re-trigger on refresh
     url.searchParams.delete("status");
     url.searchParams.delete("zapupi_order_id");
     window.history.replaceState({}, "", url.toString());
 
     if (status === "failed") {
-      toast.error("Payment failed. Please try again.");
+      setVerify({ kind: "failed", orderId, reason: "Gateway reported payment failed." });
       return;
     }
     if (status === "timeout") {
-      toast.error("Payment timed out. If money was debited it will auto-credit shortly.");
+      // Money may still come through — verify anyway
+      void pollSync(orderId);
       return;
     }
+    void pollSync(orderId);
 
-    setIsSyncing(true);
-    supabase.functions
-      .invoke("zapupi-sync-deposit", { body: { order_id: orderId } })
-      .then(({ data, error }) => {
-        if (error) {
-          toast.error("Could not verify payment yet — it may still be processing.");
-          return;
-        }
-        if (data?.status === "success") {
-          toast.success("Wallet credited successfully!");
-          queryClient.invalidateQueries({ queryKey: ["wallet"] });
-          queryClient.invalidateQueries({ queryKey: ["transactions"] });
-        } else {
-          toast.info("Payment still pending. We'll auto-credit once confirmed.");
-        }
-      })
-      .finally(() => setIsSyncing(false));
-  }, [user, queryClient]);
+    return () => {
+      cancelled.current = true;
+    };
+  }, [user, pollSync]);
 
   const handlePay = async () => {
     const value = Number(amount);
@@ -97,6 +130,20 @@ export default function ZapUpiDepositCard() {
       setIsCreating(false);
     }
   };
+
+  const retryVerify = () => {
+    if (verify.kind === "pending" || verify.kind === "failed") {
+      void pollSync(verify.orderId);
+    }
+  };
+
+  const dismissVerify = () => {
+    cancelled.current = true;
+    setVerify({ kind: "idle" });
+  };
+
+  const isSyncing = verify.kind === "verifying";
+
 
   return (
     <Card className="rounded-2xl border-2 border-border shadow-xl bg-card overflow-hidden">
