@@ -38,7 +38,7 @@ const userSections: SidebarSection[] = [
     links: [
       { href: "/order", label: "New Order", icon: <ShoppingCart className="w-5 h-5" /> },
       { href: "/quick-drip", label: "Quick Drip", icon: <Zap className="w-5 h-5" /> },
-      { href: "/combo", label: "Combo Packs", icon: <Layers className="w-5 h-5" /> },
+      
       { href: "/services", label: "Services", icon: <Package className="w-5 h-5" /> },
       { href: "/orders", label: "Orders", icon: <History className="w-5 h-5" /> },
       { href: "/wallet", label: "Add Funds", icon: <Wallet className="w-5 h-5" /> },
