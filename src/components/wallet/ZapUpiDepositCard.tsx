@@ -78,32 +78,34 @@ export default function ZapUpiDepositCard() {
     [queryClient],
   );
 
-  // Handle return from gateway: ?status=...&zapupi_order_id=...
+  // Handle return from gateway. ZapUPI appends ?order_id=XXX&utr=YYY to our
+  // success_url/failed_url/timeout_url, and we add ?zapupi_status=... ourselves.
   useEffect(() => {
     const url = new URL(window.location.href);
-    const status = url.searchParams.get("status");
-    const orderId = url.searchParams.get("zapupi_order_id");
+    const status = url.searchParams.get("zapupi_status") || url.searchParams.get("status");
+    const orderId =
+      url.searchParams.get("order_id") || url.searchParams.get("zapupi_order_id");
     if (!status || !orderId || !user) return;
 
+    url.searchParams.delete("zapupi_status");
     url.searchParams.delete("status");
+    url.searchParams.delete("order_id");
     url.searchParams.delete("zapupi_order_id");
+    url.searchParams.delete("utr");
     window.history.replaceState({}, "", url.toString());
 
     if (status === "failed") {
       setVerify({ kind: "failed", orderId, reason: "Gateway reported payment failed." });
       return;
     }
-    if (status === "timeout") {
-      // Money may still come through — verify anyway
-      void pollSync(orderId);
-      return;
-    }
+    // success or timeout — verify with backend either way
     void pollSync(orderId);
 
     return () => {
       cancelled.current = true;
     };
   }, [user, pollSync]);
+
 
   const handlePay = async () => {
     const value = Number(amount);
