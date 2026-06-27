@@ -122,21 +122,20 @@ Deno.serve(async (req) => {
     userId = keyRow.user_id
 
     // Update key usage (fire-and-forget)
+    const { data: cur } = await supabase
+      .from('api_keys')
+      .select('request_count')
+      .eq('id', keyRow.id)
+      .maybeSingle()
     supabase
       .from('api_keys')
       .update({
         last_used_at: new Date().toISOString(),
         last_used_ip: ip,
-        request_count: (await supabase.rpc('exec', {}).then(() => 0)) || 0,
+        request_count: (cur?.request_count ?? 0) + 1,
       })
       .eq('id', keyRow.id)
       .then(() => {})
-    // Simpler increment via SQL:
-    supabase.rpc('exec' as never, {}).catch(() => {})
-    await supabase
-      .from('api_keys')
-      .update({ last_used_at: new Date().toISOString(), last_used_ip: ip })
-      .eq('id', keyRow.id)
 
     // -------- ACTION ROUTER --------
     if (action === 'services') {
