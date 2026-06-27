@@ -46,6 +46,7 @@ import AdminAffiliates from "./pages/AdminAffiliates";
 import AdminComboServices from "./pages/AdminComboServices";
 
 import AdminDebug from "./pages/AdminDebug";
+import AdminApiTester from "./pages/AdminApiTester";
 
 // User pages
 import ComboOrder from "./pages/ComboOrder";
@@ -112,7 +113,8 @@ const App = () => (
                 <Route path="/admin/users" element={<ProtectedRoute><AdminRoute><AdminUsers /></AdminRoute></ProtectedRoute>} />
                 <Route path="/admin/transactions" element={<ProtectedRoute><AdminRoute><AdminTransactions /></AdminRoute></ProtectedRoute>} />
                 <Route path="/admin/support" element={<ProtectedRoute><AdminRoute><AdminSupport /></AdminRoute></ProtectedRoute>} />
-                <Route path="/admin/affiliates" element={<ProtectedRoute><AdminRoute><AdminAffiliates /></AdminRoute></ProtectedRoute>} />
+               <Route path="/admin/affiliates" element={<ProtectedRoute><AdminRoute><AdminAffiliates /></AdminRoute></ProtectedRoute>} />
+               <Route path="/admin/api-tester" element={<ProtectedRoute><AdminRoute><AdminApiTester /></AdminRoute></ProtectedRoute>} />
                 
                 <Route path="/admin-debug" element={<ProtectedRoute><AdminDebug /></ProtectedRoute>} />
                 
