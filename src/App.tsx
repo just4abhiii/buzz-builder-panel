@@ -123,6 +123,7 @@ const App = () => (
                 <Route path="/admin/content" element={<ProtectedRoute><AdminRoute><AdminContent /></AdminRoute></ProtectedRoute>} />
                 <Route path="/admin/broadcast" element={<ProtectedRoute><AdminRoute><AdminBroadcast /></AdminRoute></ProtectedRoute>} />
                 <Route path="/admin/zapupi" element={<ProtectedRoute><AdminRoute><AdminZapUpiWebhooks /></AdminRoute></ProtectedRoute>} />
+                <Route path="/admin-debug" element={<ProtectedRoute><AdminDebug /></ProtectedRoute>} />
                 
                 <Route path="*" element={<NotFound />} />
               </Routes>
