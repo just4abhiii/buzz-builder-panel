@@ -1225,6 +1225,20 @@ export type Database = {
         }
         Returns: boolean
       }
+      place_order_atomic: {
+        Args: {
+          p_drip_interval?: number
+          p_drip_interval_unit?: string
+          p_drip_quantity_per_run?: number
+          p_drip_runs?: number
+          p_is_drip_feed?: boolean
+          p_link: string
+          p_price: number
+          p_quantity: number
+          p_service_id: string
+        }
+        Returns: Json
+      }
     }
     Enums: {
       app_role: "admin" | "moderator" | "user"
