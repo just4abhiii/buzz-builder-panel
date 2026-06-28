@@ -6,75 +6,80 @@
 
 @layer base {
   :root {
-    /* Premium Purple-Blue Theme */
-    --background: 240 20% 98%;
-    --foreground: 230 35% 10%;
+    /* RussianSMMPanel — Snow & Vodka palette */
+    /* Background: #fafbfc, Surface: #e8ecf1, Accent red: #d52b1e, Ink: #0a0a0a */
+    --background: 220 14% 98%;
+    --foreground: 0 0% 4%;
 
     --card: 0 0% 100%;
-    --card-foreground: 230 35% 10%;
+    --card-foreground: 0 0% 4%;
 
     --popover: 0 0% 100%;
-    --popover-foreground: 230 35% 10%;
+    --popover-foreground: 0 0% 4%;
 
-    /* Premium Indigo Primary - #5B4BFF */
-    --primary: 245 100% 65%;
+    /* Russian Red Primary - #d52b1e */
+    --primary: 4 75% 48%;
     --primary-foreground: 0 0% 100%;
 
-    /* Light Lavender Secondary */
-    --secondary: 240 25% 96%;
-    --secondary-foreground: 240 20% 40%;
+    /* Cool gray surface - #e8ecf1 */
+    --secondary: 214 19% 93%;
+    --secondary-foreground: 0 0% 4%;
 
-    /* Muted Gray-Purple - #6B6F8D */
-    --muted: 235 15% 94%;
-    --muted-foreground: 233 13% 49%;
+    --muted: 214 19% 93%;
+    --muted-foreground: 220 9% 40%;
 
-    /* Accent */
-    --accent: 245 100% 65%;
+    /* Accent matches primary red */
+    --accent: 4 75% 48%;
     --accent-foreground: 0 0% 100%;
 
-    /* Teal Success */
-    --success: 165 60% 42%;
+    /* Keep success green */
+    --success: 142 70% 40%;
     --success-foreground: 0 0% 100%;
 
-    /* Amber Warning */
-    --warning: 42 90% 52%;
+    --warning: 38 95% 50%;
     --warning-foreground: 30 50% 15%;
 
-    /* Rose Destructive */
-    --destructive: 350 65% 55%;
+    /* Red destructive aligns with brand */
+    --destructive: 4 75% 48%;
     --destructive-foreground: 0 0% 100%;
 
-    --border: 240 20% 92%;
-    --input: 240 20% 92%;
-    --ring: 245 100% 65%;
+    --border: 214 19% 88%;
+    --input: 214 19% 88%;
+    --ring: 4 75% 48%;
 
-    --radius: 0.875rem;
+    --radius: 0.25rem;
 
-    /* Sidebar - Clean */
+    /* Sidebar */
     --sidebar-background: 0 0% 100%;
-    --sidebar-foreground: 230 35% 10%;
-    --sidebar-primary: 245 100% 65%;
+    --sidebar-foreground: 0 0% 4%;
+    --sidebar-primary: 4 75% 48%;
     --sidebar-primary-foreground: 0 0% 100%;
-    --sidebar-accent: 240 25% 96%;
-    --sidebar-accent-foreground: 240 20% 40%;
-    --sidebar-border: 240 20% 92%;
-    --sidebar-ring: 245 100% 65%;
+    --sidebar-accent: 214 19% 93%;
+    --sidebar-accent-foreground: 0 0% 4%;
+    --sidebar-border: 214 19% 88%;
+    --sidebar-ring: 4 75% 48%;
 
-    /* Unique Color Palette */
-    --purple: 255 80% 62%;
-    --pink: 330 70% 58%;
-    --cyan: 185 70% 48%;
-    --orange: 25 85% 55%;
-    --lime: 85 65% 45%;
-    --blue: 215 75% 55%;
+    /* Brand palette (raw hex available for inline use) */
+    --brand-ink: 0 0% 4%;
+    --brand-red: 4 75% 48%;
+    --brand-snow: 220 14% 98%;
+    --brand-fog: 214 19% 93%;
 
-    /* Soft Premium Shadows */
-    --shadow-xs: 0 1px 2px hsl(245 50% 50% / 0.03);
-    --shadow-sm: 0 2px 8px hsl(245 50% 50% / 0.05);
-    --shadow-md: 0 4px 20px hsl(245 50% 50% / 0.08);
-    --shadow-lg: 0 8px 40px hsl(245 50% 50% / 0.10);
-    --shadow-xl: 0 20px 60px hsl(245 50% 50% / 0.12);
+    /* Legacy accent slots kept for compatibility — remapped to brand */
+    --purple: 4 75% 48%;
+    --pink: 4 75% 48%;
+    --cyan: 220 9% 40%;
+    --orange: 4 75% 48%;
+    --lime: 142 70% 40%;
+    --blue: 0 0% 4%;
+
+    --shadow-xs: 0 1px 2px hsl(0 0% 0% / 0.04);
+    --shadow-sm: 0 2px 6px hsl(0 0% 0% / 0.06);
+    --shadow-md: 0 4px 12px hsl(0 0% 0% / 0.08);
+    --shadow-lg: 0 8px 24px hsl(0 0% 0% / 0.10);
+    --shadow-xl: 4px 4px 0 hsl(0 0% 4%);
   }
+
 
   .dark {
     /* Elegant Dark Lavender Theme */
