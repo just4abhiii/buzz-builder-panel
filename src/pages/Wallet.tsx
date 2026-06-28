@@ -9,13 +9,13 @@ import {
   ArrowUpRight,
   ArrowDownRight,
   CreditCard,
+  Wrench,
 } from "lucide-react";
+import { Card as InfoCard } from "@/components/ui/card";
 import { cn } from "@/lib/utils";
 import { useWallet } from "@/hooks/useWallet";
 import { useTransactions } from "@/hooks/useTransactions";
 import { format } from "date-fns";
-
-import ZapUpiDepositCard from "@/components/wallet/ZapUpiDepositCard";
 
 const Wallet = () => {
   const [txFilter, setTxFilter] = useState<"all" | "deposit" | "withdrawal" | "order">("all");
