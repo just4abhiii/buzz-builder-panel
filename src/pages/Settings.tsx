@@ -133,25 +133,10 @@ const Settings = () => {
   };
 
   const handleRegenerateApiKey = async () => {
-    if (!user) return;
-    
-    const newApiKey = crypto.randomUUID();
-    
-    // 🚀 INSTANT: Update UI and show success immediately
-    setProfile({ ...profile, apiKey: newApiKey });
-    toast.success("API key regenerated successfully");
-
-    // Fire-and-forget: Process in background
-    supabase
-      .from("profiles")
-      .update({ api_key: newApiKey })
-      .eq("user_id", user.id)
-      .then(({ error }) => {
-        if (error) {
-          toast.error("Failed to save new API key - please refresh");
-        }
-      });
+    // Legacy: managed via /api-docs page (api_keys table).
+    toast.info("Manage API keys from the API Docs page.");
   };
+
 
   return (
     <DashboardLayout>
