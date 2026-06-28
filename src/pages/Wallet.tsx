@@ -71,10 +71,27 @@ const Wallet = () => {
   return (
     <DashboardLayout>
       <div className="space-y-6">
-        {/* UPI Deposit (ZapUPI) */}
-        <div id="deposit-section">
-          <ZapUpiDepositCard />
-        </div>
+        {/* Add Funds — Under Maintenance */}
+        <Card className="rounded-2xl border-2 border-amber-500/30 bg-gradient-to-br from-amber-50 to-orange-50/50 shadow-xl shadow-amber-500/10">
+          <CardContent className="p-8 flex flex-col items-center text-center gap-4">
+            <div className="w-16 h-16 rounded-2xl bg-gradient-to-br from-amber-400 to-orange-500 flex items-center justify-center shadow-lg shadow-amber-500/30">
+              <Wrench className="w-8 h-8 text-white" />
+            </div>
+            <div className="space-y-2">
+              <h2 className="text-2xl font-bold text-foreground">Add Funds — Under Maintenance</h2>
+              <p className="text-sm text-muted-foreground max-w-md">
+                Our payment system is currently under maintenance. To add funds, please contact our support team and we'll credit your wallet manually.
+              </p>
+            </div>
+            <a
+              href="/support"
+              className="inline-flex items-center justify-center px-6 py-3 rounded-xl bg-gradient-to-r from-amber-500 to-orange-500 text-white font-semibold shadow-lg shadow-amber-500/25 hover:opacity-90 transition-opacity"
+            >
+              Contact Support
+            </a>
+          </CardContent>
+        </Card>
+
 
         {/* Transactions */}
         <Card className="rounded-2xl border-2 shadow-xl shadow-black/5">
