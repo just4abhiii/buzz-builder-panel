@@ -510,7 +510,6 @@ export type Database = {
       }
       profiles: {
         Row: {
-          api_key: string | null
           created_at: string
           currency: string | null
           email: string | null
@@ -521,7 +520,6 @@ export type Database = {
           user_id: string
         }
         Insert: {
-          api_key?: string | null
           created_at?: string
           currency?: string | null
           email?: string | null
@@ -532,7 +530,6 @@ export type Database = {
           user_id: string
         }
         Update: {
-          api_key?: string | null
           created_at?: string
           currency?: string | null
           email?: string | null
