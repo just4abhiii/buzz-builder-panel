@@ -13,11 +13,19 @@ const corsHeaders = {
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: corsHeaders });
 
+  const request_id = newRequestId();
+  const log = createLogger("zapupi-create-order", { request_id });
+  const t0 = performance.now();
+
   try {
     const SUPABASE_URL = Deno.env.get("SUPABASE_URL")!;
     const SERVICE_KEY = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
     const ZAP_KEY = Deno.env.get("ZAPUPI_ZAP_KEY");
-    if (!ZAP_KEY) throw new Error("ZAPUPI_ZAP_KEY not configured");
+    if (!ZAP_KEY) {
+      log.error("config_missing", { missing: "ZAPUPI_ZAP_KEY" });
+      throw new Error("ZAPUPI_ZAP_KEY not configured");
+    }
+
 
     const authHeader = req.headers.get("Authorization") || "";
     const token = authHeader.replace("Bearer ", "");
@@ -131,9 +139,10 @@ Deno.serve(async (req) => {
       headers: { ...corsHeaders, "Content-Type": "application/json" },
     });
   } catch (e) {
-    console.error("zapupi-create-order error", e);
-    return new Response(JSON.stringify({ error: (e as Error).message }), {
+    log.error("unhandled_error", { error: e, ms: Math.round(performance.now() - t0) });
+    return new Response(JSON.stringify({ error: (e as Error).message, request_id }), {
       status: 500, headers: { ...corsHeaders, "Content-Type": "application/json" },
     });
   }
 });
+
