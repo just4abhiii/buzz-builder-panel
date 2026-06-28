@@ -331,69 +331,92 @@ const Landing = () => {
         </div>
       </section>
 
-      {/* Premium CTA Section */}
-      {!user && (
-        <section className="relative py-16 sm:py-20 px-5 overflow-hidden bg-gradient-to-b from-[#EDEEFF] to-[#E5E8FF]">
-          {/* Floating decorative circles */}
-          <div className="absolute top-8 left-[5%] w-16 h-16 rounded-full bg-[#5B4BFF]/10" />
-          <div className="absolute bottom-12 right-[8%] w-24 h-24 rounded-full bg-[#7B6CFF]/8" />
-          <div className="absolute top-1/2 right-[3%] w-10 h-10 rounded-full bg-[#5B4BFF]/12" />
-          <div className="absolute bottom-8 left-[10%] w-14 h-14 rounded-full bg-[#7B6CFF]/10" />
-          
-          {/* Full width card */}
-          <div className="relative max-w-5xl mx-auto">
-            {/* Card glow */}
-            <div className="absolute inset-0 bg-gradient-to-br from-[#5B4BFF] to-[#7B6CFF] rounded-[2rem] blur-2xl opacity-20 scale-105" />
-            
-            {/* Card */}
-            <div className="relative bg-gradient-to-br from-[#5B4BFF] via-[#6358FF] to-[#7B6CFF] rounded-[2rem] p-10 sm:p-12 lg:p-14 overflow-hidden">
-              {/* Decorative inner elements */}
-              <div className="absolute top-0 right-0 w-64 h-64 bg-white/5 rounded-full -translate-y-1/2 translate-x-1/4" />
-              <div className="absolute bottom-0 left-0 w-48 h-48 bg-white/5 rounded-full translate-y-1/2 -translate-x-1/4" />
-              <div className="absolute top-1/2 left-1/4 w-32 h-32 bg-white/3 rounded-full" />
-              
-              {/* Content - Flex layout */}
-              <div className="relative flex flex-col lg:flex-row items-center justify-between gap-8 lg:gap-12">
-                {/* Left content */}
-                <div className="text-center lg:text-left flex-1">
-                  <h2 className="text-2xl sm:text-3xl lg:text-4xl font-bold text-white mb-3 leading-tight tracking-tight">
-                    Transform Your Social Presence Today
-                  </h2>
-                  <p className="text-white/65 text-sm sm:text-base max-w-md">
-                    The #1 trusted platform for creators, influencers & brands. Real growth, real results.
-                  </p>
+      {/* FAQ Section */}
+      <section className="py-16 sm:py-24 px-5 bg-white">
+        <div className="max-w-6xl mx-auto">
+          <h2 className="text-center text-3xl sm:text-4xl lg:text-5xl font-black mb-10 sm:mb-14" style={{ color: '#0F1225' }}>
+            Frequently Asked Questions
+          </h2>
+          <div className="grid md:grid-cols-2 gap-4 sm:gap-5">
+            {[
+              { q: "Is it safe to use your services?", a: "Yes, 100% safe. We never ask for your password and our services won't harm your social account." },
+              { q: "Can I resell your services?", a: "Absolutely! Many of our resellers earn thousands every month. We offer top-tier support and reseller-friendly pricing." },
+              { q: "What is your delivery time frame?", a: "Most orders start instantly and complete within minutes to a few hours depending on the service." },
+              { q: "What payment methods do you accept?", a: "We accept UPI, all major Indian payment methods, and USDT (BEP20) for international users." },
+              { q: "Can I split or drip-feed orders?", a: "Yes! Our exclusive Drip-Feed system lets you spread delivery over time for natural growth." },
+              { q: "How can I make money reselling?", a: "Use our API to power your own panel. Buy at wholesale rates and resell at your own pricing." },
+              { q: `How is ${BRAND_NAME} the best SMM panel?`, a: "Cheapest INR pricing, instant delivery, real engagement, 24/7 support and a powerful reseller API." },
+              { q: "What is an SMM panel?", a: "An SMM panel is an online store for social media marketing services like followers, likes, views and comments." },
+            ].map((item, i) => (
+              <details
+                key={i}
+                className="group bg-[#FAF8F2] rounded-2xl p-5 sm:p-6 border border-[#F0EBE0] hover:border-[#5B4BFF]/30 transition-colors"
+              >
+                <summary className="flex items-center justify-between cursor-pointer list-none gap-4">
+                  <span className="font-bold text-sm sm:text-base" style={{ color: '#0F1225' }}>{item.q}</span>
+                  <span className="shrink-0 w-7 h-7 rounded-full bg-[#0F1225] text-white flex items-center justify-center text-lg font-bold group-open:rotate-45 transition-transform">
+                    +
+                  </span>
+                </summary>
+                <p className="mt-4 text-sm leading-relaxed" style={{ color: '#4A4E6B' }}>{item.a}</p>
+              </details>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* Testimonials */}
+      <section className="py-16 sm:py-24 px-5 bg-[#F5F5F5]">
+        <div className="max-w-7xl mx-auto">
+          <h2 className="text-center text-3xl sm:text-4xl lg:text-5xl font-black mb-10 sm:mb-14" style={{ color: '#0F1225' }}>
+            What Our Clients Say
+          </h2>
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5 sm:gap-6">
+            {[
+              {
+                name: "Ralph Vizcarrondo",
+                text: "This panel helped me to promote and grow my business! Always on point, instant start and lots of payment methods. Highly recommend!",
+                highlight: false,
+              },
+              {
+                name: "Lawanda Hemingway",
+                text: "I used this service for both YouTube Likes and comments. Great and fast service. Prices are the BEST on the whole internet. I recommend this service to everyone.",
+                highlight: true,
+              },
+              {
+                name: "Maria Liyas",
+                text: `This SMM Panel is fantastic! I ordered Instagram followers and got almost double more than I ordered. The cheapest price of all services I have ever seen. I will use ${BRAND_NAME} in future.`,
+                highlight: false,
+              },
+            ].map((t, i) => (
+              <div
+                key={i}
+                className={`rounded-2xl p-6 sm:p-7 shadow-sm border ${
+                  t.highlight
+                    ? "bg-[#2C4A6B] border-[#2C4A6B] text-white"
+                    : "bg-white border-gray-100"
+                }`}
+              >
+                <div className="flex gap-1 mb-4">
+                  {[...Array(5)].map((_, j) => (
+                    <span key={j} className="text-[#7CB342] text-xl">★</span>
+                  ))}
                 </div>
-                
-                {/* Right - Stats & CTA */}
-                <div className="flex flex-col items-center lg:items-end gap-5">
-                  {/* Mini stats */}
-                  <div className="flex items-center gap-6 text-white/80 text-sm">
-                    <div className="flex items-center gap-2">
-                      <div className="w-2 h-2 rounded-full bg-green-400" />
-                      <span>Instant Start</span>
-                    </div>
-                    <div className="flex items-center gap-2">
-                      <div className="w-2 h-2 rounded-full bg-green-400" />
-                      <span>24/7 Support</span>
-                    </div>
-                  </div>
-                  
-                  <Button 
-                    asChild 
-                    size="lg" 
-                    className="h-12 sm:h-13 px-8 sm:px-10 text-sm sm:text-base font-semibold rounded-full bg-white text-[#5B4BFF] hover:bg-white/95 shadow-lg shadow-black/10 active:scale-[0.98] transition-transform duration-150"
-                  >
-                    <Link to="/register" className="gap-2">
-                      Start Growing Now
-                      <ArrowRight className="w-4 h-4" />
-                    </Link>
-                  </Button>
+                <p className={`text-sm leading-relaxed mb-5 ${t.highlight ? "text-white/90" : ""}`} style={t.highlight ? {} : { color: '#4A4E6B' }}>
+                  {t.text}
+                </p>
+                <div className="flex items-center justify-end gap-3">
+                  <div className="h-px flex-1 bg-[#7CB342]" />
+                  <span className={`font-bold text-sm ${t.highlight ? "text-white" : ""}`} style={t.highlight ? {} : { color: '#0F1225' }}>
+                    {t.name}
+                  </span>
                 </div>
               </div>
-            </div>
+            ))}
           </div>
-        </section>
-      )}
+        </div>
+      </section>
+
 
       {/* Footer */}
       <footer className="py-8 sm:py-10 px-5 bg-[#F7F8FF] border-t border-[#E5E7F0]">
