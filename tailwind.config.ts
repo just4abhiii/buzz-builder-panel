@@ -26,8 +26,10 @@ export default {
     },
     extend: {
       fontFamily: {
-        sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
+        sans: ['Barlow', 'Inter', 'system-ui', '-apple-system', 'sans-serif'],
+        display: ['"Bebas Neue"', 'Impact', 'system-ui', 'sans-serif'],
       },
+
       colors: {
         border: "hsl(var(--border))",
         input: "hsl(var(--input))",

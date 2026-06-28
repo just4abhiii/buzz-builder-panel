@@ -1,93 +1,45 @@
 /**
- * KoreanSMM Brand Kit
- * Complete branding constants for the SMM Panel
+ * RussianSMMPanel Brand Kit
+ * Snow & Vodka — pure white + bold Russian red + jet black
  */
 
 export const BRAND = {
-  // Brand Name
-  name: "KoreanSMM",
-  shortName: "DF",
-  
-  // Website URL
-  url: "https://koreansmm.com",
-  
-  // Taglines
+  name: "RussianSMMPanel",
+  shortName: "RSP",
+
+  url: "https://russiansmmpanel.com",
+
   taglines: {
-    primary: "Your Gateway to Social Success",
-    secondary: "Real Growth, Real Results",
-    tertiary: "Elevate Your Digital Presence",
+    primary: "Unrivaled Social Power",
+    secondary: "Industrial-Grade SMM",
+    tertiary: "Engineered for Growth",
   },
-  
-  // Full Tagline Options
+
   taglineOptions: [
-    "Your Gateway to Social Success",
-    "Real Growth, Real Results", 
-    "Elevate Your Digital Presence",
+    "Unrivaled Social Power",
+    "Industrial-Grade SMM",
+    "Engineered for Growth",
   ],
-  
-  // Colors (HSL format for Tailwind compatibility)
+
+  // Snow & Vodka palette
   colors: {
-    // Primary - Electric Blue
-    primary: {
-      hsl: "217 91% 60%",
-      hex: "#0d6efd",
-      rgb: "13, 110, 253",
-    },
-    // Secondary - Deep Navy
-    secondary: {
-      hsl: "220 70% 12%",
-      hex: "#0a1628",
-      rgb: "10, 22, 40",
-    },
-    // Accent - Vivid Cyan
-    accent: {
-      hsl: "188 100% 50%",
-      hex: "#00d4ff",
-      rgb: "0, 212, 255",
-    },
-    // Success - Emerald
-    success: {
-      hsl: "142 76% 45%",
-      hex: "#22c55e",
-      rgb: "34, 197, 94",
-    },
-    // Warning - Amber
-    warning: {
-      hsl: "38 95% 55%",
-      hex: "#f59e0b",
-      rgb: "245, 158, 11",
-    },
-    // Error - Rose
-    error: {
-      hsl: "0 84% 60%",
-      hex: "#ef4444",
-      rgb: "239, 68, 68",
-    },
-    // Background Light
-    backgroundLight: {
-      hsl: "220 20% 97%",
-      hex: "#f5f7fa",
-      rgb: "245, 247, 250",
-    },
-    // Background Dark
-    backgroundDark: {
-      hsl: "220 70% 8%",
-      hex: "#060d1a",
-      rgb: "6, 13, 26",
-    },
+    primary: { hsl: "4 75% 48%", hex: "#d52b1e", rgb: "213, 43, 30" },     // Russian red
+    secondary: { hsl: "0 0% 4%", hex: "#0a0a0a", rgb: "10, 10, 10" },       // Jet ink
+    accent: { hsl: "4 75% 48%", hex: "#d52b1e", rgb: "213, 43, 30" },
+    success: { hsl: "142 70% 40%", hex: "#1fa256", rgb: "31, 162, 86" },
+    warning: { hsl: "38 95% 50%", hex: "#f59e0b", rgb: "245, 158, 11" },
+    error: { hsl: "4 75% 48%", hex: "#d52b1e", rgb: "213, 43, 30" },
+    backgroundLight: { hsl: "220 14% 98%", hex: "#fafbfc", rgb: "250, 251, 252" },
+    backgroundDark: { hsl: "0 0% 4%", hex: "#0a0a0a", rgb: "10, 10, 10" },
+    fog: { hsl: "214 19% 93%", hex: "#e8ecf1", rgb: "232, 236, 241" },
   },
-  
-  // Typography
+
   fonts: {
-    // Display/Headlines - Space Grotesk
-    display: "'Space Grotesk', system-ui, sans-serif",
-    // Body Text - Inter
-    body: "'Inter', system-ui, sans-serif",
-    // Monospace - For code/numbers
+    display: "'Bebas Neue', Impact, system-ui, sans-serif",
+    body: "'Barlow', system-ui, sans-serif",
     mono: "'JetBrains Mono', 'Fira Code', monospace",
   },
-  
-  // Font Weights
+
   fontWeights: {
     light: 300,
     regular: 400,
@@ -95,65 +47,57 @@ export const BRAND = {
     semibold: 600,
     bold: 700,
   },
-  
-  // Gradients
+
   gradients: {
-    primary: "linear-gradient(135deg, #0d6efd 0%, #00d4ff 100%)",
-    hero: "linear-gradient(135deg, #0a1628 0%, #1e3a5f 50%, #0d6efd 100%)",
-    card: "linear-gradient(145deg, rgba(13, 110, 253, 0.1) 0%, rgba(0, 212, 255, 0.05) 100%)",
-    accent: "linear-gradient(90deg, #0d6efd 0%, #00d4ff 50%, #0d6efd 100%)",
+    primary: "linear-gradient(135deg, #d52b1e 0%, #a8231a 100%)",
+    hero: "linear-gradient(180deg, #fafbfc 0%, #e8ecf1 100%)",
+    card: "linear-gradient(145deg, rgba(213, 43, 30, 0.08) 0%, rgba(10, 10, 10, 0.02) 100%)",
+    accent: "linear-gradient(90deg, #d52b1e 0%, #0a0a0a 100%)",
   },
-  
-  // Shadows
+
   shadows: {
-    sm: "0 2px 8px rgba(13, 110, 253, 0.08)",
-    md: "0 4px 16px rgba(13, 110, 253, 0.12)",
-    lg: "0 8px 32px rgba(13, 110, 253, 0.16)",
-    glow: "0 0 40px rgba(13, 110, 253, 0.3)",
+    sm: "0 2px 6px rgba(10, 10, 10, 0.06)",
+    md: "0 4px 12px rgba(10, 10, 10, 0.08)",
+    lg: "0 8px 24px rgba(10, 10, 10, 0.10)",
+    glow: "4px 4px 0 #0a0a0a",
   },
-  
-  // Border Radius
+
   borderRadius: {
-    sm: "0.5rem",
-    md: "0.75rem",
-    lg: "1rem",
-    xl: "1.5rem",
+    sm: "0.125rem",
+    md: "0.25rem",
+    lg: "0.5rem",
+    xl: "0.75rem",
     full: "9999px",
   },
-  
-  // Assets
+
   assets: {
     favicon: "/favicon.png",
     logoFull: "/src/assets/logo-full.png",
     logoIcon: "/src/assets/logo-icon.png",
   },
-  
-  // Social Links
+
   social: {
     twitter: "",
     instagram: "",
     telegram: "",
     discord: "",
-    email: "support@koreansmm.com",
+    email: "support@russiansmmpanel.com",
   },
-  
-  // SEO
+
   seo: {
-    title: "KoreanSMM - #1 SMM Panel for Social Media Growth",
-    description: "KoreanSMM is the most trusted SMM panel offering real Instagram followers, YouTube views, TikTok likes & more. Affordable prices, instant delivery, 24/7 support.",
-    keywords: "SMM Panel, buy Instagram followers, buy YouTube views, TikTok likes, social media marketing, Instagram likes, YouTube subscribers, Twitter followers, real followers, cheap SMM panel, digital fame",
-    ogTitle: "KoreanSMM - Grow Your Social Media Presence",
-    ogDescription: "Get real followers, likes, views & engagement. Trusted by thousands. Start growing today with KoreanSMM!",
+    title: "RussianSMMPanel — Unrivaled Social Power",
+    description: "RussianSMMPanel delivers industrial-grade SMM services: real Instagram, YouTube, TikTok, Telegram & VK growth. Instant delivery, drip-feed, 24/7 support.",
+    keywords: "Russian SMM panel, SMM panel, buy Instagram followers, YouTube views, TikTok likes, Telegram members, VK growth, drip-feed, social media marketing",
+    ogTitle: "RussianSMMPanel — Industrial-Grade Social Growth",
+    ogDescription: "Real engagement, instant delivery, precision drip-feed. Built for creators, resellers, and agencies.",
   },
-  
-  // Contact
+
   contact: {
-    email: "support@koreansmm.com",
+    email: "support@russiansmmpanel.com",
     responseTime: "24 hours",
   },
 } as const;
 
-// Export individual constants for convenience
 export const BRAND_NAME = BRAND.name;
 export const BRAND_TAGLINE = BRAND.taglines.primary;
 export const BRAND_COLORS = BRAND.colors;
