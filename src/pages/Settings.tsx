@@ -76,10 +76,11 @@ const Settings = () => {
       setProfile({
         fullName: data.full_name || "",
         email: data.email || user.email || "",
-        apiKey: data.api_key || "",
+        apiKey: "",
       });
     }
   };
+
 
   const handleUpdateProfile = async () => {
     if (!user) return;
