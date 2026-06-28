@@ -1,6 +1,6 @@
 import { Link, Navigate } from "react-router-dom";
 import { Button } from "@/components/ui/button";
-import { ArrowRight, Check, Sparkles, Zap, Timer, TrendingUp, Shield, Clock, Lock, Users, Headphones, CheckCircle2, CreditCard } from "lucide-react";
+import { ArrowRight, Zap, Timer, TrendingUp, Shield, Clock, Lock, Users, Headphones, CheckCircle2, CreditCard } from "lucide-react";
 import { BRAND_NAME } from "@/lib/brand";
 import { useAuth } from "@/contexts/AuthContext";
 import Navbar from "@/components/layout/Navbar";
