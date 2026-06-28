@@ -71,9 +71,13 @@ Deno.serve(async (req) => {
       amount: amountStr,
       remark: `Wallet topup | ${user.id}`,
       webhook_url: `${SUPABASE_URL}/functions/v1/zapupi-webhook`,
+      // ZapUPI uses different field names across versions — send all variants
       success_url,
       failed_url,
       timeout_url,
+      redirect_url: success_url,
+      return_url: success_url,
+      callback_url: success_url,
     };
     const safePayload = { ...gwPayload, zap_key: `***${String(ZAP_KEY).slice(-4)}` };
     console.log("[zapupi-create-order] →", JSON.stringify({
