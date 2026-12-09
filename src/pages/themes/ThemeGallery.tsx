@@ -1,6 +1,6 @@
 import { ArrowRight, ArrowUpRight, LayoutDashboard, Palette } from "lucide-react";
 import { Link, useNavigate } from "react-router-dom";
-import { PANEL_ROOT_DOMAIN, PANEL_THEMES, themeDestination, themeStyle } from "@/lib/panel-themes";
+import { PANEL_ROOT_DOMAIN, PANEL_THEMES, clearStoredPanelTheme, demoThemeFromHost, selectStoredPanelTheme, themeDestination, themeStyle } from "@/lib/panel-themes";
 
 const DESCRIPTIONS: Record<string, string> = {
   "buzz-builder": "Editorial type, deep forest surfaces and an energetic sidebar dashboard.",
@@ -15,9 +15,19 @@ export default function ThemeGallery() {
   const navigate = useNavigate();
 
   const selectTheme = (slug: string) => {
+    selectStoredPanelTheme(slug);
     const destination = themeDestination(slug, window.location.host, window.location.protocol);
     if (destination.startsWith("http")) window.location.assign(destination);
     else navigate(destination);
+  };
+
+  const openOriginalPanel = () => {
+    clearStoredPanelTheme();
+    if (demoThemeFromHost(window.location.host)) {
+      window.location.assign(`${window.location.protocol}//${PANEL_ROOT_DOMAIN}/`);
+    } else {
+      navigate("/");
+    }
   };
 
   return (
@@ -28,7 +38,7 @@ export default function ThemeGallery() {
             <span className="grid size-10 place-items-center rounded-xl bg-primary text-primary-foreground"><Palette className="size-5" /></span>
             <span>Panel Themes</span>
           </Link>
-          <Link to="/" className="text-sm font-semibold text-muted-foreground transition-colors hover:text-foreground">RussianSMM home</Link>
+          <button type="button" onClick={openOriginalPanel} className="text-sm font-semibold text-muted-foreground transition-colors hover:text-foreground">RussianSMM home</button>
         </div>
       </header>
 

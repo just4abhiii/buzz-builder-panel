@@ -1,3 +1,4 @@
+import { useEffect, useState } from "react";
 import { Toaster } from "@/components/ui/toaster";
 import { Toaster as Sonner } from "@/components/ui/sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
@@ -48,7 +49,13 @@ import AdminApiTester from "./pages/AdminApiTester";
 import ThemeGallery from "./pages/themes/ThemeGallery";
 import ThemeDemo from "./pages/themes/ThemeDemo";
 import ThemeSelectionEntry from "./components/panel/ThemeSelectionEntry";
-import { demoThemeFromHost } from "./lib/panel-themes";
+import {
+  PANEL_THEME_CHANGE_EVENT,
+  demoThemeFromHost,
+  getPanelTheme,
+  getStoredPanelTheme,
+  themeStyle,
+} from "./lib/panel-themes";
 
 const queryClient = new QueryClient({
   defaultOptions: {
@@ -69,68 +76,97 @@ const queryClient = new QueryClient({
   },
 });
 
+function AppRoutes({ activeTheme }: { activeTheme: string | null }) {
+  return (
+    <Routes>
+      <Route path="/" element={activeTheme ? <ThemeDemo forcedTheme={activeTheme} /> : <Landing />} />
+      <Route path="/themes" element={<ThemeGallery />} />
+      <Route path="/demo/:theme" element={<ThemeDemo />} />
+      <Route path="/public-services" element={<PublicServices />} />
+      <Route path="/api-docs" element={<ApiDocs />} />
+      <Route path="/terms" element={<Terms />} />
+      <Route path="/privacy" element={<Privacy />} />
+      <Route path="/contact" element={<Contact />} />
+      <Route path="/refund" element={<Refund />} />
+      <Route path="/ref/:code" element={<ReferralRedirect />} />
+      <Route path="/login" element={<Login />} />
+      <Route path="/register" element={<Register />} />
+      <Route path="/forgot-password" element={<ForgotPassword />} />
+      <Route path="/reset-password" element={<ResetPassword />} />
+
+      {/* Protected Routes: the same real RussianSMM pages serve every selected theme. */}
+      <Route path="/order" element={<ProtectedRoute><NewOrder /></ProtectedRoute>} />
+      <Route path="/services" element={<ProtectedRoute><Services /></ProtectedRoute>} />
+      <Route path="/quick-drip" element={<ProtectedRoute><QuickDripFeed /></ProtectedRoute>} />
+      <Route path="/orders" element={<ProtectedRoute><Orders /></ProtectedRoute>} />
+      <Route path="/affiliates" element={<ProtectedRoute><Affiliates /></ProtectedRoute>} />
+      <Route path="/wallet" element={<ProtectedRoute><Wallet /></ProtectedRoute>} />
+      <Route path="/support" element={<ProtectedRoute><Support /></ProtectedRoute>} />
+      <Route path="/settings" element={<ProtectedRoute><Settings /></ProtectedRoute>} />
+      <Route path="/api" element={<ProtectedRoute><ApiDocs /></ProtectedRoute>} />
+
+      {/* Admin Routes: provider creation and service imports keep their existing logic. */}
+      <Route path="/admin" element={<ProtectedRoute><AdminRoute><AdminProviders /></AdminRoute></ProtectedRoute>} />
+      <Route path="/admin/providers" element={<ProtectedRoute><AdminRoute><AdminProviders /></AdminRoute></ProtectedRoute>} />
+      <Route path="/admin/services" element={<ProtectedRoute><AdminRoute><AdminServices /></AdminRoute></ProtectedRoute>} />
+      <Route path="/admin/users" element={<ProtectedRoute><AdminRoute><AdminUsers /></AdminRoute></ProtectedRoute>} />
+      <Route path="/admin/transactions" element={<ProtectedRoute><AdminRoute><AdminTransactions /></AdminRoute></ProtectedRoute>} />
+      <Route path="/admin/support" element={<ProtectedRoute><AdminRoute><AdminSupport /></AdminRoute></ProtectedRoute>} />
+      <Route path="/admin/affiliates" element={<ProtectedRoute><AdminRoute><AdminAffiliates /></AdminRoute></ProtectedRoute>} />
+      <Route path="/admin/api-tester" element={<ProtectedRoute><AdminRoute><AdminApiTester /></AdminRoute></ProtectedRoute>} />
+      <Route path="/admin-debug" element={<ProtectedRoute><AdminDebug /></ProtectedRoute>} />
+
+      <Route path="*" element={<NotFound />} />
+    </Routes>
+  );
+}
+
 const App = () => {
   const hostTheme = demoThemeFromHost(window.location.host);
+  const [activeTheme, setActiveTheme] = useState<string | null>(() => hostTheme ?? getStoredPanelTheme());
+
+  useEffect(() => {
+    if (hostTheme) {
+      setActiveTheme(hostTheme);
+      return;
+    }
+    const updateTheme = () => setActiveTheme(getStoredPanelTheme());
+    updateTheme();
+    window.addEventListener(PANEL_THEME_CHANGE_EVENT, updateTheme);
+    window.addEventListener("storage", updateTheme);
+    return () => {
+      window.removeEventListener(PANEL_THEME_CHANGE_EVENT, updateTheme);
+      window.removeEventListener("storage", updateTheme);
+    };
+  }, [hostTheme]);
+
+  const panelTheme = activeTheme ? getPanelTheme(activeTheme) : null;
 
   return (
-  <ErrorBoundary>
-    <QueryClientProvider client={queryClient}>
-      <ThemeProvider attribute="class" defaultTheme="light" enableSystem>
-        <TooltipProvider>
-          <Toaster />
-          <Sonner />
-          <BrowserRouter>
-            {!hostTheme && <ThemeSelectionEntry />}
-            {hostTheme ? <ThemeDemo forcedTheme={hostTheme} /> : <AuthProvider>
-              <Routes>
-                <Route path="/" element={<Landing />} />
-                <Route path="/themes" element={<ThemeGallery />} />
-                <Route path="/demo/:theme" element={<ThemeDemo />} />
-                <Route path="/public-services" element={<PublicServices />} />
-                <Route path="/api-docs" element={<ApiDocs />} />
-                <Route path="/terms" element={<Terms />} />
-                <Route path="/privacy" element={<Privacy />} />
-                <Route path="/contact" element={<Contact />} />
-                <Route path="/refund" element={<Refund />} />
-                <Route path="/ref/:code" element={<ReferralRedirect />} />
-                <Route path="/login" element={<Login />} />
-                <Route path="/register" element={<Register />} />
-                <Route path="/forgot-password" element={<ForgotPassword />} />
-                <Route path="/reset-password" element={<ResetPassword />} />
-                
-                {/* Protected Routes */}
-                <Route path="/order" element={<ProtectedRoute><NewOrder /></ProtectedRoute>} />
-                <Route path="/services" element={<ProtectedRoute><Services /></ProtectedRoute>} />
-                <Route path="/quick-drip" element={<ProtectedRoute><QuickDripFeed /></ProtectedRoute>} />
-                
-                <Route path="/orders" element={<ProtectedRoute><Orders /></ProtectedRoute>} />
-                <Route path="/affiliates" element={<ProtectedRoute><Affiliates /></ProtectedRoute>} />
-                <Route path="/wallet" element={<ProtectedRoute><Wallet /></ProtectedRoute>} />
-                <Route path="/support" element={<ProtectedRoute><Support /></ProtectedRoute>} />
-                <Route path="/settings" element={<ProtectedRoute><Settings /></ProtectedRoute>} />
-                <Route path="/api" element={<ProtectedRoute><ApiDocs /></ProtectedRoute>} />
-                
-                {/* Admin Routes */}
-                <Route path="/admin" element={<ProtectedRoute><AdminRoute><AdminProviders /></AdminRoute></ProtectedRoute>} />
-                <Route path="/admin/providers" element={<ProtectedRoute><AdminRoute><AdminProviders /></AdminRoute></ProtectedRoute>} />
-                <Route path="/admin/services" element={<ProtectedRoute><AdminRoute><AdminServices /></AdminRoute></ProtectedRoute>} />
-                
-                <Route path="/admin/users" element={<ProtectedRoute><AdminRoute><AdminUsers /></AdminRoute></ProtectedRoute>} />
-                <Route path="/admin/transactions" element={<ProtectedRoute><AdminRoute><AdminTransactions /></AdminRoute></ProtectedRoute>} />
-                <Route path="/admin/support" element={<ProtectedRoute><AdminRoute><AdminSupport /></AdminRoute></ProtectedRoute>} />
-               <Route path="/admin/affiliates" element={<ProtectedRoute><AdminRoute><AdminAffiliates /></AdminRoute></ProtectedRoute>} />
-               <Route path="/admin/api-tester" element={<ProtectedRoute><AdminRoute><AdminApiTester /></AdminRoute></ProtectedRoute>} />
-                
-                <Route path="/admin-debug" element={<ProtectedRoute><AdminDebug /></ProtectedRoute>} />
-                
-                <Route path="*" element={<NotFound />} />
-              </Routes>
-            </AuthProvider>}
-          </BrowserRouter>
-        </TooltipProvider>
-      </ThemeProvider>
-    </QueryClientProvider>
-  </ErrorBoundary>
+    <ErrorBoundary>
+      <QueryClientProvider client={queryClient}>
+        <ThemeProvider attribute="class" defaultTheme="light" enableSystem>
+          <TooltipProvider>
+            <Toaster />
+            <Sonner />
+            <BrowserRouter>
+              <ThemeSelectionEntry />
+              <AuthProvider>
+                {panelTheme ? (
+                  <div
+                    data-theme={panelTheme.slug}
+                    style={themeStyle(panelTheme, { primary: "", accent: "" })}
+                    className="min-h-screen bg-background text-foreground"
+                  >
+                    <AppRoutes activeTheme={panelTheme.slug} />
+                  </div>
+                ) : <AppRoutes activeTheme={null} />}
+              </AuthProvider>
+            </BrowserRouter>
+          </TooltipProvider>
+        </ThemeProvider>
+      </QueryClientProvider>
+    </ErrorBoundary>
   );
 };
 

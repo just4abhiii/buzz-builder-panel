@@ -1,8 +1,14 @@
-import { useEffect, useState } from "react";
+import { useEffect } from "react";
 import { LayoutDashboard, Monitor, Palette } from "lucide-react";
 import { Link, useNavigate, useParams } from "react-router-dom";
 import { PanelSite, type PanelPage } from "@/components/panel/PanelSite";
-import { PANEL_THEMES, getPanelTheme, normalizeSettings, themeDestination } from "@/lib/panel-themes";
+import {
+  PANEL_THEMES,
+  getPanelTheme,
+  normalizeSettings,
+  selectStoredPanelTheme,
+  themeDestination,
+} from "@/lib/panel-themes";
 
 const demoSettings = normalizeSettings({ brandName: "YourPanel" }, "YourPanel");
 
@@ -13,11 +19,12 @@ export default function ThemeDemo({ forcedTheme }: ThemeDemoProps) {
   const navigate = useNavigate();
   const slug = forcedTheme ?? params.theme ?? "";
   const theme = PANEL_THEMES.find((item) => item.slug === slug);
-  const [page, setPage] = useState<PanelPage>("home");
 
   useEffect(() => {
-    setPage("home");
-    if (theme) document.title = `${theme.label} — Panel Theme Demo`;
+    if (theme) {
+      selectStoredPanelTheme(theme.slug);
+      document.title = `${theme.label} — RussianSMM Panel`;
+    }
     return () => { document.title = "RussianSMMPanel — Social Media Growth Panel"; };
   }, [theme]);
 
@@ -30,20 +37,28 @@ export default function ThemeDemo({ forcedTheme }: ThemeDemoProps) {
   }
 
   const changeTheme = (nextTheme: string) => {
+    selectStoredPanelTheme(nextTheme);
     const destination = themeDestination(nextTheme, window.location.host, window.location.protocol);
     if (destination.startsWith("http")) window.location.assign(destination);
     else navigate(destination);
+  };
+
+  const openPanelPage = (page: PanelPage) => {
+    if (page === "login") navigate("/login");
+    else if (page === "signup") navigate("/register");
+    else if (page === "dashboard") navigate("/order");
+    else navigate("/");
   };
 
   return (
     <div className="min-h-screen bg-background text-foreground">
       <div className="sticky top-0 z-50 border-b bg-card/95 shadow-sm backdrop-blur">
         <div className="mx-auto flex max-w-[1600px] flex-wrap items-center gap-2 px-3 py-3 sm:gap-3 sm:px-5">
-          <div className="flex items-center gap-2 font-bold"><span className="grid size-9 place-items-center rounded-xl bg-primary text-primary-foreground"><Palette className="size-4" /></span><span className="hidden sm:inline">Theme preview</span></div>
-          <span className="rounded-full bg-muted px-2.5 py-1 text-[10px] font-bold uppercase tracking-wide text-muted-foreground">UI demo · Sample data</span>
+          <div className="flex items-center gap-2 font-bold"><span className="grid size-9 place-items-center rounded-xl bg-primary text-primary-foreground"><Palette className="size-4" /></span><span className="hidden sm:inline">YourPanel</span></div>
+          <span className="rounded-full bg-muted px-2.5 py-1 text-[10px] font-bold uppercase tracking-wide text-muted-foreground">Real panel · Existing data</span>
           <div className="order-3 flex w-full gap-1 rounded-xl bg-muted p-1 sm:order-none sm:w-auto">
-            <button type="button" onClick={() => setPage("home")} className={`flex min-h-touch flex-1 items-center justify-center gap-2 rounded-lg px-3 py-2 text-xs font-bold sm:flex-none ${page === "home" ? "bg-card text-foreground shadow-sm" : "text-muted-foreground"}`}><Monitor className="size-4" />Home</button>
-            <button type="button" onClick={() => setPage("dashboard")} className={`flex min-h-touch flex-1 items-center justify-center gap-2 rounded-lg px-3 py-2 text-xs font-bold sm:flex-none ${page === "dashboard" ? "bg-card text-foreground shadow-sm" : "text-muted-foreground"}`}><LayoutDashboard className="size-4" />Dashboard</button>
+            <button type="button" onClick={() => navigate("/")} className="flex min-h-touch flex-1 items-center justify-center gap-2 rounded-lg bg-card px-3 py-2 text-xs font-bold text-foreground shadow-sm sm:flex-none"><Monitor className="size-4" />Home</button>
+            <button type="button" onClick={() => navigate("/order")} className="flex min-h-touch flex-1 items-center justify-center gap-2 rounded-lg px-3 py-2 text-xs font-bold text-muted-foreground sm:flex-none"><LayoutDashboard className="size-4" />Real Dashboard</button>
           </div>
           <label className="ml-auto flex min-w-0 items-center gap-2 text-xs font-semibold">
             <span className="whitespace-nowrap">Select theme</span>
@@ -53,7 +68,7 @@ export default function ThemeDemo({ forcedTheme }: ThemeDemoProps) {
           </label>
         </div>
       </div>
-      <PanelSite themeSlug={getPanelTheme(theme.slug).slug} settings={demoSettings} page={page} onNavigate={setPage} />
+      <PanelSite themeSlug={getPanelTheme(theme.slug).slug} settings={demoSettings} page="home" onNavigate={openPanelPage} />
     </div>
   );
 }

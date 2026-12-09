@@ -154,3 +154,37 @@ export function themeDestination(themeSlug: string, host: string, protocol = "ht
   const safeProtocol = protocol === "http:" ? "http:" : "https:";
   return `${safeProtocol}//${themeSlug}.${PANEL_ROOT_DOMAIN}/`;
 }
+
+export const PANEL_THEME_CHANGE_EVENT = "russiansmm:panel-theme-change";
+const PANEL_THEME_STORAGE_KEY = "russiansmm:selected-panel-theme";
+
+/** Local previews remember the explicitly selected theme across real app routes. */
+export function getStoredPanelTheme(): string | null {
+  if (typeof window === "undefined") return null;
+  try {
+    const slug = window.localStorage.getItem(PANEL_THEME_STORAGE_KEY);
+    return slug && PANEL_THEMES.some((theme) => theme.slug === slug) ? slug : null;
+  } catch {
+    return null;
+  }
+}
+
+export function selectStoredPanelTheme(themeSlug: string): void {
+  if (typeof window === "undefined" || !PANEL_THEMES.some((theme) => theme.slug === themeSlug)) return;
+  try {
+    window.localStorage.setItem(PANEL_THEME_STORAGE_KEY, themeSlug);
+  } catch {
+    // The theme still applies to the current demo when storage is unavailable.
+  }
+  window.dispatchEvent(new Event(PANEL_THEME_CHANGE_EVENT));
+}
+
+export function clearStoredPanelTheme(): void {
+  if (typeof window === "undefined") return;
+  try {
+    window.localStorage.removeItem(PANEL_THEME_STORAGE_KEY);
+  } catch {
+    // Clearing the in-memory selection below is sufficient when storage is blocked.
+  }
+  window.dispatchEvent(new Event(PANEL_THEME_CHANGE_EVENT));
+}
