@@ -5,3 +5,4 @@
 - [x] Integrate the uploaded panel UI as a separate theme experience without changing RussianSMM pages or behavior.
 - [x] Add genuinely different theme selection and subdomain-based theme resolution.
 - [x] Verify the new theme flow and confirm existing RussianSMM routes still work.
+- [ ] Make theme selection easy to find from the existing app and explicit in gallery/previews.

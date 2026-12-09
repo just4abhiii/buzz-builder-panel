@@ -46,7 +46,7 @@ export default function ThemeDemo({ forcedTheme }: ThemeDemoProps) {
             <button type="button" onClick={() => setPage("dashboard")} className={`flex min-h-touch flex-1 items-center justify-center gap-2 rounded-lg px-3 py-2 text-xs font-bold sm:flex-none ${page === "dashboard" ? "bg-card text-foreground shadow-sm" : "text-muted-foreground"}`}><LayoutDashboard className="size-4" />Dashboard</button>
           </div>
           <label className="ml-auto flex min-w-0 items-center gap-2 text-xs font-semibold">
-            <span className="hidden lg:inline">Switch theme</span>
+            <span className="whitespace-nowrap">Select theme</span>
             <select aria-label="Choose panel theme" value={theme.slug} onChange={(event) => changeTheme(event.target.value)} className="min-h-touch max-w-40 rounded-xl border bg-card px-3 py-2 text-base text-foreground sm:text-sm">
               {PANEL_THEMES.map((item) => <option key={item.slug} value={item.slug}>{item.label}</option>)}
             </select>

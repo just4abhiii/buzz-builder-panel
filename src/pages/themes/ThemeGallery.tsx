@@ -14,7 +14,7 @@ const DESCRIPTIONS: Record<string, string> = {
 export default function ThemeGallery() {
   const navigate = useNavigate();
 
-  const openTheme = (slug: string) => {
+  const selectTheme = (slug: string) => {
     const destination = themeDestination(slug, window.location.host, window.location.protocol);
     if (destination.startsWith("http")) window.location.assign(destination);
     else navigate(destination);
@@ -77,8 +77,8 @@ export default function ThemeGallery() {
                   </div>
                 </div>
                 <p className="mt-4 min-h-12 text-sm leading-relaxed text-muted-foreground">{DESCRIPTIONS[theme.slug]}</p>
-                <button type="button" onClick={() => openTheme(theme.slug)} className="mt-5 flex min-h-touch w-full items-center justify-center gap-2 rounded-xl bg-primary px-4 py-3 text-sm font-bold text-primary-foreground transition-opacity hover:opacity-90">
-                  Open {theme.label} <ArrowUpRight className="size-4" />
+                <button type="button" aria-label={`Select ${theme.label} theme`} onClick={() => selectTheme(theme.slug)} className="mt-5 flex min-h-touch w-full items-center justify-center gap-2 rounded-xl bg-primary px-4 py-3 text-sm font-bold text-primary-foreground transition-opacity hover:opacity-90">
+                  Select Theme <ArrowUpRight className="size-4" />
                 </button>
               </div>
             </article>
@@ -87,7 +87,7 @@ export default function ThemeGallery() {
 
         <div className="mt-10 flex flex-col items-start justify-between gap-4 rounded-2xl border bg-card p-6 sm:flex-row sm:items-center">
           <div><h2 className="text-lg font-bold">Want to compare another design?</h2><p className="mt-1 text-sm text-muted-foreground">Use the theme selector inside any live preview to switch instantly.</p></div>
-          <button type="button" onClick={() => openTheme("orbit-clean")} className="flex min-h-touch items-center gap-2 rounded-xl border px-5 py-3 text-sm font-bold transition-colors hover:bg-muted">Start with Orbit Clean <ArrowRight className="size-4" /></button>
+          <button type="button" onClick={() => selectTheme("orbit-clean")} className="flex min-h-touch items-center gap-2 rounded-xl border px-5 py-3 text-sm font-bold transition-colors hover:bg-muted">Start with Orbit Clean <ArrowRight className="size-4" /></button>
         </div>
       </section>
     </main>

@@ -47,6 +47,7 @@ import AdminDebug from "./pages/AdminDebug";
 import AdminApiTester from "./pages/AdminApiTester";
 import ThemeGallery from "./pages/themes/ThemeGallery";
 import ThemeDemo from "./pages/themes/ThemeDemo";
+import ThemeSelectionEntry from "./components/panel/ThemeSelectionEntry";
 import { demoThemeFromHost } from "./lib/panel-themes";
 
 const queryClient = new QueryClient({
@@ -79,6 +80,7 @@ const App = () => {
           <Toaster />
           <Sonner />
           <BrowserRouter>
+            {!hostTheme && <ThemeSelectionEntry />}
             {hostTheme ? <ThemeDemo forcedTheme={hostTheme} /> : <AuthProvider>
               <Routes>
                 <Route path="/" element={<Landing />} />
