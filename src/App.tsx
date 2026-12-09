@@ -45,6 +45,9 @@ import AdminSupport from "./pages/AdminSupport";
 import AdminAffiliates from "./pages/AdminAffiliates";
 import AdminDebug from "./pages/AdminDebug";
 import AdminApiTester from "./pages/AdminApiTester";
+import ThemeGallery from "./pages/themes/ThemeGallery";
+import ThemeDemo from "./pages/themes/ThemeDemo";
+import { demoThemeFromHost } from "./lib/panel-themes";
 
 const queryClient = new QueryClient({
   defaultOptions: {
@@ -65,7 +68,10 @@ const queryClient = new QueryClient({
   },
 });
 
-const App = () => (
+const App = () => {
+  const hostTheme = demoThemeFromHost(window.location.host);
+
+  return (
   <ErrorBoundary>
     <QueryClientProvider client={queryClient}>
       <ThemeProvider attribute="class" defaultTheme="light" enableSystem>
@@ -73,9 +79,11 @@ const App = () => (
           <Toaster />
           <Sonner />
           <BrowserRouter>
-            <AuthProvider>
+            {hostTheme ? <ThemeDemo forcedTheme={hostTheme} /> : <AuthProvider>
               <Routes>
                 <Route path="/" element={<Landing />} />
+                <Route path="/themes" element={<ThemeGallery />} />
+                <Route path="/demo/:theme" element={<ThemeDemo />} />
                 <Route path="/public-services" element={<PublicServices />} />
                 <Route path="/api-docs" element={<ApiDocs />} />
                 <Route path="/terms" element={<Terms />} />
@@ -115,12 +123,13 @@ const App = () => (
                 
                 <Route path="*" element={<NotFound />} />
               </Routes>
-            </AuthProvider>
+            </AuthProvider>}
           </BrowserRouter>
         </TooltipProvider>
       </ThemeProvider>
     </QueryClientProvider>
   </ErrorBoundary>
-);
+  );
+};
 
 export default App;
