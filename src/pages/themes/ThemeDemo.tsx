@@ -1,4 +1,5 @@
 import { useEffect } from "react";
+import { BRAND_NAME } from "@/lib/brand";
 import { LayoutDashboard, Monitor, Palette } from "lucide-react";
 import { Link, useNavigate, useParams } from "react-router-dom";
 import { PanelSite, type PanelPage } from "@/components/panel/PanelSite";
@@ -10,7 +11,7 @@ import {
   themeDestination,
 } from "@/lib/panel-themes";
 
-const demoSettings = normalizeSettings({ brandName: "YourPanel" }, "YourPanel");
+const demoSettings = normalizeSettings({ brandName: BRAND_NAME }, BRAND_NAME);
 
 interface ThemeDemoProps { forcedTheme?: string }
 
@@ -31,7 +32,7 @@ export default function ThemeDemo({ forcedTheme }: ThemeDemoProps) {
   if (!theme) {
     return (
       <main className="grid min-h-screen place-items-center bg-background p-6 text-center text-foreground">
-        <div><h1 className="text-3xl font-bold">Theme not found</h1><p className="mt-3 text-muted-foreground">Choose one of the six available panel designs.</p><Link to="/themes" className="mt-6 inline-flex rounded-xl bg-primary px-5 py-3 font-bold text-primary-foreground">View all themes</Link></div>
+        <div><h1 className="text-3xl font-bold">Theme not found</h1><p className="mt-3 text-muted-foreground">Choose one of the available panel designs.</p><Link to="/themes" className="mt-6 inline-flex rounded-xl bg-primary px-5 py-3 font-bold text-primary-foreground">View all themes</Link></div>
       </main>
     );
   }
@@ -54,7 +55,7 @@ export default function ThemeDemo({ forcedTheme }: ThemeDemoProps) {
     <div className="min-h-screen bg-background text-foreground">
       <div className="sticky top-0 z-50 border-b bg-card/95 shadow-sm backdrop-blur">
         <div className="mx-auto flex max-w-[1600px] flex-wrap items-center gap-2 px-3 py-3 sm:gap-3 sm:px-5">
-          <div className="flex items-center gap-2 font-bold"><span className="grid size-9 place-items-center rounded-xl bg-primary text-primary-foreground"><Palette className="size-4" /></span><span className="hidden sm:inline">YourPanel</span></div>
+          <div className="flex items-center gap-2 font-bold"><span className="grid size-9 place-items-center rounded-xl bg-primary text-primary-foreground"><Palette className="size-4" /></span><span className="hidden sm:inline">{BRAND_NAME}</span></div>
           <span className="rounded-full bg-muted px-2.5 py-1 text-[10px] font-bold uppercase tracking-wide text-muted-foreground">Real panel · Existing data</span>
           <div className="order-3 flex w-full gap-1 rounded-xl bg-muted p-1 sm:order-none sm:w-auto">
             <button type="button" onClick={() => navigate("/")} className="flex min-h-touch flex-1 items-center justify-center gap-2 rounded-lg bg-card px-3 py-2 text-xs font-bold text-foreground shadow-sm sm:flex-none"><Monitor className="size-4" />Home</button>

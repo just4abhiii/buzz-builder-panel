@@ -2,10 +2,19 @@ import { describe, expect, it } from "vitest";
 import { PANEL_THEMES, demoThemeFromHost, hexToHsl, themeDestination, themeStyle } from "./panel-themes";
 
 describe("panel theme registry", () => {
-  it("provides six distinct visual layout systems", () => {
-    expect(PANEL_THEMES).toHaveLength(6);
-    expect(new Set(PANEL_THEMES.map((theme) => theme.slug)).size).toBe(6);
-    expect(new Set(PANEL_THEMES.map((theme) => `${theme.nav}:${theme.hero}:${theme.dash}`)).size).toBe(6);
+  it("provides twenty distinct visual layout systems", () => {
+    expect(PANEL_THEMES).toHaveLength(20);
+    expect(new Set(PANEL_THEMES.map((theme) => theme.slug)).size).toBe(20);
+    expect(new Set(PANEL_THEMES.map((theme) => theme.label)).size).toBe(20);
+    expect(new Set(PANEL_THEMES.map((theme) => `${theme.nav}:${theme.hero}:${theme.dash}`)).size).toBe(20);
+    expect(new Set(PANEL_THEMES.map((theme) => `${theme.vars["--background"]}|${theme.vars["--primary"]}`)).size).toBe(20);
+  });
+
+  it("gives every theme the full colour token set", () => {
+    const required = ["--background", "--foreground", "--card", "--card-foreground", "--primary", "--primary-foreground", "--accent", "--accent-foreground", "--muted", "--muted-foreground", "--border", "--secondary", "--secondary-foreground", "--input", "--ring", "--radius"];
+    for (const theme of PANEL_THEMES) {
+      for (const name of required) expect(theme.vars[name], `${theme.slug} ${name}`).toBeTruthy();
+    }
   });
 
   it("converts custom hex colors to the project's HSL token format", () => {
@@ -28,6 +37,11 @@ describe("theme subdomain routing", () => {
   it("changes subdomains on the production domain", () => {
     expect(themeDestination("pulse-neon", "russiansmmpanel.com", "https:")).toBe("https://pulse-neon.russiansmmpanel.com/");
     expect(themeDestination("royal-gold", "orbit-clean.russiansmmpanel.com", "https:")).toBe("https://royal-gold.russiansmmpanel.com/");
+  });
+
+  it("keeps themes without their own address on the main site", () => {
+    expect(themeDestination("coral-pop", "www.russiansmmpanel.com", "https:")).toBe("/demo/coral-pop");
+    expect(themeDestination("coral-pop", "orbit-clean.russiansmmpanel.com", "https:")).toBe("https://russiansmmpanel.com/demo/coral-pop");
   });
 
   it("uses local preview routes outside the production domain", () => {

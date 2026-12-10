@@ -1,6 +1,6 @@
 import { ArrowRight, ArrowUpRight, LayoutDashboard, Palette } from "lucide-react";
 import { Link, useNavigate } from "react-router-dom";
-import { PANEL_ROOT_DOMAIN, PANEL_THEMES, clearStoredPanelTheme, demoThemeFromHost, selectStoredPanelTheme, themeDestination, themeStyle } from "@/lib/panel-themes";
+import { PANEL_ROOT_DOMAIN, PANEL_THEMES, clearStoredPanelTheme, demoThemeFromHost, selectStoredPanelTheme, themeDestination, themeHasSubdomain, themeStyle } from "@/lib/panel-themes";
 
 const DESCRIPTIONS: Record<string, string> = {
   "buzz-builder": "Editorial type, deep forest surfaces and an energetic sidebar dashboard.",
@@ -9,6 +9,20 @@ const DESCRIPTIONS: Record<string, string> = {
   "hype-brutal": "Loud type, hard borders and unapologetic brutalist content blocks.",
   "royal-gold": "Elegant serif typography with a refined black-and-gold presentation.",
   "reelz-sunset": "Warm gradients, rounded cards and a mobile-first tab-bar dashboard.",
+  "midnight-signal": "Deep navy surfaces with a mint signal accent and frosted glass cards.",
+  "ink-minimal": "Paper white, ink-black type, a serif headline and one flat red accent.",
+  "gazette-press": "Newspaper paper tones, classic serif headlines and steel-blue ink.",
+  "coral-pop": "Friendly rounded shapes in warm coral with a calm teal counterpoint.",
+  "emerald-desk": "A fresh, trustworthy green workspace with tidy cards and clear type.",
+  "sapphire-corp": "Calm corporate blue on white with compact, business-like panels.",
+  "violet-aurora": "Soft violet and pink light washes over airy white cards.",
+  "ember-eclipse": "Charcoal instrument panels lit by amber, with sharp technical type.",
+  "obsidian-lava": "Pure black with a molten orange glow and bold wide headlines.",
+  "wine-blush": "Deep wine and blush pink on warm white for a premium boutique feel.",
+  "mosaic-clay": "Warm grey tiles, thick outlines and a bright orange call to action.",
+  "arctic-frost": "Icy blue glass, generous rounding and cool cyan-to-indigo accents.",
+  "terminal-matrix": "A square-edged green-on-black console in a monospaced typeface.",
+  "candy-sticker": "Playful sticker cards with hard shadows in pink, blue and sunny cream.",
 };
 
 export default function ThemeGallery() {
@@ -45,23 +59,24 @@ export default function ThemeGallery() {
       <section className="mx-auto max-w-7xl px-4 py-12 sm:px-8 sm:py-16">
         <div className="max-w-3xl">
           <span className="inline-flex items-center gap-2 rounded-full border bg-card px-3 py-1.5 text-xs font-bold uppercase tracking-wider text-primary">
-            <LayoutDashboard className="size-4" /> 6 complete UI directions
+            <LayoutDashboard className="size-4" /> {PANEL_THEMES.length} complete UI directions
           </span>
-          <h1 className="mt-6 text-4xl font-bold leading-tight sm:text-6xl">One panel. Six genuinely different looks.</h1>
+          <h1 className="mt-6 text-4xl font-bold leading-tight sm:text-6xl">One panel. Twenty genuinely different looks.</h1>
           <p className="mt-5 max-w-2xl text-base text-muted-foreground sm:text-lg">
             Choose a visual system below. Every theme has its own typography, layout, cards, navigation and dashboard—not just a dark or light color switch.
           </p>
-          <p className="mt-3 text-sm text-muted-foreground">Live previews use sample UI data. Your existing RussianSMM panel remains separate and unchanged.</p>
+          <p className="mt-3 text-sm text-muted-foreground">Every theme runs on your real panel: the same accounts, services, orders, wallet and admin tools.</p>
         </div>
 
         <div className="mt-12 grid gap-6 md:grid-cols-2 xl:grid-cols-3">
           {PANEL_THEMES.map((theme) => (
             <article key={theme.slug} className="group overflow-hidden rounded-2xl border bg-card shadow-sm transition-shadow hover:shadow-lg">
+              <link rel="stylesheet" href={theme.fonts.href} />
               <div data-theme={theme.slug} style={themeStyle(theme, { primary: "", accent: "" })} className="bg-background p-4 text-foreground">
                 <div className="overflow-hidden rounded-xl border bg-card shadow-sm">
                   <div className="flex items-center gap-1.5 border-b bg-muted px-3 py-2">
                     <span className="size-2 rounded-full bg-primary" /><span className="size-2 rounded-full bg-accent" /><span className="size-2 rounded-full bg-muted-foreground" />
-                    <span className="ml-2 truncate text-[10px] text-muted-foreground">{theme.slug}.{PANEL_ROOT_DOMAIN}</span>
+                    <span className="ml-2 truncate text-[10px] text-muted-foreground">{themeHasSubdomain(theme.slug) ? `${theme.slug}.${PANEL_ROOT_DOMAIN}` : PANEL_ROOT_DOMAIN}</span>
                   </div>
                   <div className="p-4" style={{ background: theme.heroBg }}>
                     <div className="flex items-center justify-between gap-3">
