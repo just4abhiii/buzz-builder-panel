@@ -11,3 +11,4 @@
 - [x] Apply the selected theme to the whole real panel (sidebar, menus, dialogs, fonts), not only the page body.
 - [x] Expand the theme set from 6 to 20 distinct looks, all on the real panel.
 - [x] Remove theme subdomains: every theme is selected and runs on the main domain.
+- [x] Redesign only Buzz Builder inside and out using the supplied MicoSMM screenshots, preserving real panel workflows (home, FAQ, signed-in order search and wallet navigation checked).

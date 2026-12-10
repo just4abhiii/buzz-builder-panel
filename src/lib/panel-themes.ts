@@ -53,9 +53,9 @@ function mk(
 export const PANEL_THEMES: PanelTheme[] = [
   {
     slug: "buzz-builder", label: "Buzz Builder",
-    fonts: { display: "'Bebas Neue', sans-serif", body: "'Manrope', sans-serif", href: gf("family=Bebas+Neue&family=Manrope:wght@400;600;800") },
-    vars: { "--background": "147.82 70.05% 4.46%", "--foreground": "77.71 23.24% 93.79%", "--card": "151.53 66.04% 7.60%", "--card-foreground": "77.71 23.24% 93.79%", "--primary": "38.33 94.49% 56.15%", "--primary-foreground": "148.91 63.31% 5.19%", "--accent": "152.04 82.72% 34.24%", "--accent-foreground": "240.00 0.00% 97.37%", "--muted": "148.13 30.60% 11.44%", "--muted-foreground": "109.09 10.52% 66.66%", "--border": "148.38 28.69% 17.43%", "--secondary": "149.63 39.94% 12.45%", "--secondary-foreground": "77.71 23.24% 93.79%", "--input": "148.38 28.69% 17.43%", "--ring": "38.33 94.49% 56.15%", "--radius": "0.75rem" },
-    nav: "bar", hero: "split", dash: "sidebar", card: "rounded-xl border bg-card", heroBg: "radial-gradient(circle at 80% 20%, color-mix(in oklab, hsl(var(--primary)) 25%, transparent), transparent 60%)",
+    fonts: { display: "'Inter', sans-serif", body: "'Inter', sans-serif", href: gf("family=Inter:wght@400;500;600;700;800") },
+    vars: { "--background": "213 43% 54%", "--foreground": "201 65% 14%", "--card": "0 0% 100%", "--card-foreground": "201 65% 14%", "--primary": "210 60% 42%", "--primary-foreground": "0 0% 100%", "--accent": "190 64% 45%", "--accent-foreground": "0 0% 100%", "--muted": "240 24% 92%", "--muted-foreground": "214 25% 40%", "--border": "214 25% 85%", "--secondary": "213 35% 91%", "--secondary-foreground": "201 65% 14%", "--input": "240 24% 88%", "--ring": "210 60% 42%", "--radius": "0.5rem" },
+    nav: "bar", hero: "center", dash: "sidebar", card: "rounded-lg border bg-card", heroBg: "none",
   },
   {
     slug: "pulse-neon", label: "Pulse Neon",
