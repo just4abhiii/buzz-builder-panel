@@ -59,7 +59,7 @@ export default function AdminTransactions() {
   });
 
   const { data: profiles } = useQuery({
-    queryKey: ["admin-users"],
+    queryKey: ["admin-user-names"],
     queryFn: async () => {
       const { data, error } = await supabase
         .from("profiles")
