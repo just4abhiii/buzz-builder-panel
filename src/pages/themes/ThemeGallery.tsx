@@ -1,6 +1,6 @@
 import { ArrowRight, ArrowUpRight, LayoutDashboard, Palette } from "lucide-react";
 import { Link, useNavigate } from "react-router-dom";
-import { PANEL_ROOT_DOMAIN, PANEL_THEMES, clearStoredPanelTheme, demoThemeFromHost, selectStoredPanelTheme, themeDestination, themeHasSubdomain, themeStyle } from "@/lib/panel-themes";
+import { PANEL_THEMES, clearStoredPanelTheme, selectStoredPanelTheme, themeDestination, themeStyle } from "@/lib/panel-themes";
 
 const DESCRIPTIONS: Record<string, string> = {
   "buzz-builder": "Editorial type, deep forest surfaces and an energetic sidebar dashboard.",
@@ -30,18 +30,12 @@ export default function ThemeGallery() {
 
   const selectTheme = (slug: string) => {
     selectStoredPanelTheme(slug);
-    const destination = themeDestination(slug, window.location.host, window.location.protocol);
-    if (destination.startsWith("http")) window.location.assign(destination);
-    else navigate(destination);
+    navigate(themeDestination(slug));
   };
 
   const openOriginalPanel = () => {
     clearStoredPanelTheme();
-    if (demoThemeFromHost(window.location.host)) {
-      window.location.assign(`${window.location.protocol}//${PANEL_ROOT_DOMAIN}/`);
-    } else {
-      navigate("/");
-    }
+    navigate("/");
   };
 
   return (
@@ -76,7 +70,7 @@ export default function ThemeGallery() {
                 <div className="overflow-hidden rounded-xl border bg-card shadow-sm">
                   <div className="flex items-center gap-1.5 border-b bg-muted px-3 py-2">
                     <span className="size-2 rounded-full bg-primary" /><span className="size-2 rounded-full bg-accent" /><span className="size-2 rounded-full bg-muted-foreground" />
-                    <span className="ml-2 truncate text-[10px] text-muted-foreground">{themeHasSubdomain(theme.slug) ? `${theme.slug}.${PANEL_ROOT_DOMAIN}` : PANEL_ROOT_DOMAIN}</span>
+                    <span className="ml-2 truncate text-[10px] text-muted-foreground">russiansmmpanel.com</span>
                   </div>
                   <div className="p-4" style={{ background: theme.heroBg }}>
                     <div className="flex items-center justify-between gap-3">

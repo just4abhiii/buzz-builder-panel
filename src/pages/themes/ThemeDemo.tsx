@@ -39,9 +39,7 @@ export default function ThemeDemo({ forcedTheme }: ThemeDemoProps) {
 
   const changeTheme = (nextTheme: string) => {
     selectStoredPanelTheme(nextTheme);
-    const destination = themeDestination(nextTheme, window.location.host, window.location.protocol);
-    if (destination.startsWith("http")) window.location.assign(destination);
-    else navigate(destination);
+    navigate(themeDestination(nextTheme));
   };
 
   const openPanelPage = (page: PanelPage) => {

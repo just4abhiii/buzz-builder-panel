@@ -51,7 +51,6 @@ import ThemeDemo from "./pages/themes/ThemeDemo";
 import ThemeSelectionEntry from "./components/panel/ThemeSelectionEntry";
 import {
   PANEL_THEME_CHANGE_EVENT,
-  demoThemeFromHost,
   getPanelTheme,
   getStoredPanelTheme,
   isDarkPanelTheme,
@@ -123,14 +122,9 @@ function AppRoutes({ activeTheme }: { activeTheme: string | null }) {
 }
 
 const App = () => {
-  const hostTheme = demoThemeFromHost(window.location.host);
-  const [activeTheme, setActiveTheme] = useState<string | null>(() => hostTheme ?? getStoredPanelTheme());
+  const [activeTheme, setActiveTheme] = useState<string | null>(() => getStoredPanelTheme());
 
   useEffect(() => {
-    if (hostTheme) {
-      setActiveTheme(hostTheme);
-      return;
-    }
     const updateTheme = () => setActiveTheme(getStoredPanelTheme());
     updateTheme();
     window.addEventListener(PANEL_THEME_CHANGE_EVENT, updateTheme);
@@ -139,7 +133,7 @@ const App = () => {
       window.removeEventListener(PANEL_THEME_CHANGE_EVENT, updateTheme);
       window.removeEventListener("storage", updateTheme);
     };
-  }, [hostTheme]);
+  }, []);
 
   const panelTheme = activeTheme ? getPanelTheme(activeTheme) : null;
 

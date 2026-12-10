@@ -207,43 +207,15 @@ export function isThemeAllowed(planThemeIds: readonly string[], themeId: string)
   return planThemeIds.length === 0 || planThemeIds.includes(themeId);
 }
 
-export const PANEL_ROOT_DOMAIN = "russiansmmpanel.com";
-
-const normalizeHost = (host: string) => host.toLowerCase().trim().replace(/:\d+$/, "");
-
-/** Theme demo subdomain: "<theme-slug>.russiansmmpanel.com" shows that theme's demo panel. */
-export function demoThemeFromHost(host: string): string | null {
-  const match = /^([a-z0-9-]+)\.russiansmmpanel\.com$/.exec(normalizeHost(host));
-  const slug = match?.[1];
-  return slug && PANEL_THEMES.some((theme) => theme.slug === slug) ? slug : null;
-}
-
-/** Themes that have their own connected address. Every other theme stays on the main site. */
-export const SUBDOMAIN_THEMES: readonly string[] = ["buzz-builder", "pulse-neon", "orbit-clean", "hype-brutal", "royal-gold", "reelz-sunset"];
-
-export const themeHasSubdomain = (themeSlug: string) => SUBDOMAIN_THEMES.includes(themeSlug);
-
-/**
- * Production selections open the theme's own address when it has one; themes
- * without one, and local or preview selections, stay on in-site routes.
- */
-export function themeDestination(themeSlug: string, host: string, protocol = "https:"): string {
-  if (!PANEL_THEMES.some((theme) => theme.slug === themeSlug)) return "/themes";
-  const normalized = normalizeHost(host);
-  const isPanelDomain = normalized === PANEL_ROOT_DOMAIN
-    || normalized === `www.${PANEL_ROOT_DOMAIN}`
-    || /^[a-z0-9-]+\.russiansmmpanel\.com$/.test(normalized);
-  if (!isPanelDomain) return `/demo/${themeSlug}`;
-  const safeProtocol = protocol === "http:" ? "http:" : "https:";
-  if (themeHasSubdomain(themeSlug)) return `${safeProtocol}//${themeSlug}.${PANEL_ROOT_DOMAIN}/`;
-  // A theme address always shows its own theme, so leave it for the main site first.
-  return demoThemeFromHost(normalized) ? `${safeProtocol}//${PANEL_ROOT_DOMAIN}/demo/${themeSlug}` : `/demo/${themeSlug}`;
+/** Every theme lives on the main site: selecting one opens its in-site home route. */
+export function themeDestination(themeSlug: string): string {
+  return PANEL_THEMES.some((theme) => theme.slug === themeSlug) ? `/demo/${themeSlug}` : "/themes";
 }
 
 export const PANEL_THEME_CHANGE_EVENT = "russiansmm:panel-theme-change";
 const PANEL_THEME_STORAGE_KEY = "russiansmm:selected-panel-theme";
 
-/** Local previews remember the explicitly selected theme across real app routes. */
+/** The explicitly selected theme is remembered in the browser across real app routes. */
 export function getStoredPanelTheme(): string | null {
   if (typeof window === "undefined") return null;
   try {

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { PANEL_THEMES, demoThemeFromHost, hexToHsl, themeDestination, themeStyle } from "./panel-themes";
+import { PANEL_THEMES, hexToHsl, themeDestination, themeStyle } from "./panel-themes";
 
 describe("panel theme registry", () => {
   it("provides twenty distinct visual layout systems", () => {
@@ -25,27 +25,14 @@ describe("panel theme registry", () => {
   });
 });
 
-describe("theme subdomain routing", () => {
-  it("resolves only registered theme subdomains", () => {
-    expect(demoThemeFromHost("ORBIT-CLEAN.russiansmmpanel.com:443")).toBe("orbit-clean");
-    expect(demoThemeFromHost("russiansmmpanel.com")).toBeNull();
-    expect(demoThemeFromHost("www.russiansmmpanel.com")).toBeNull();
-    expect(demoThemeFromHost("unknown.russiansmmpanel.com")).toBeNull();
-    expect(demoThemeFromHost("orbit-clean.example.com")).toBeNull();
+describe("theme selection", () => {
+  it("keeps every theme on the main site", () => {
+    for (const theme of PANEL_THEMES) {
+      expect(themeDestination(theme.slug)).toBe(`/demo/${theme.slug}`);
+    }
   });
 
-  it("changes subdomains on the production domain", () => {
-    expect(themeDestination("pulse-neon", "russiansmmpanel.com", "https:")).toBe("https://pulse-neon.russiansmmpanel.com/");
-    expect(themeDestination("royal-gold", "orbit-clean.russiansmmpanel.com", "https:")).toBe("https://royal-gold.russiansmmpanel.com/");
-  });
-
-  it("keeps themes without their own address on the main site", () => {
-    expect(themeDestination("coral-pop", "www.russiansmmpanel.com", "https:")).toBe("/demo/coral-pop");
-    expect(themeDestination("coral-pop", "orbit-clean.russiansmmpanel.com", "https:")).toBe("https://russiansmmpanel.com/demo/coral-pop");
-  });
-
-  it("uses local preview routes outside the production domain", () => {
-    expect(themeDestination("orbit-clean", "localhost:8080", "http:")).toBe("/demo/orbit-clean");
-    expect(themeDestination("missing", "localhost:8080", "http:")).toBe("/themes");
+  it("sends unknown themes back to the gallery", () => {
+    expect(themeDestination("missing")).toBe("/themes");
   });
 });

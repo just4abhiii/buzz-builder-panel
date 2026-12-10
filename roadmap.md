@@ -10,3 +10,4 @@
 - [x] Verify themed real routes and confirm the unselected original panel remains unchanged.
 - [x] Apply the selected theme to the whole real panel (sidebar, menus, dialogs, fonts), not only the page body.
 - [x] Expand the theme set from 6 to 20 distinct looks, all on the real panel.
+- [x] Remove theme subdomains: every theme is selected and runs on the main domain.
