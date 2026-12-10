@@ -188,3 +188,58 @@ export function clearStoredPanelTheme(): void {
   }
   window.dispatchEvent(new Event(PANEL_THEME_CHANGE_EVENT));
 }
+
+const parseTriple = (value: string) => {
+  const [color, alpha] = value.split("/").map((part) => part.trim());
+  const [h, s, l] = (color ?? "").split(/\s+/).map((part) => parseFloat(part));
+  return { h: h ?? 0, s: s ?? 0, l: l ?? 0, alpha: alpha === undefined ? 1 : parseFloat(alpha) };
+};
+
+/** Dark themes switch the real pages to their dark variants. */
+export function isDarkPanelTheme(theme: PanelTheme): boolean {
+  return parseTriple(theme.vars["--background"] ?? "0 0% 100%").l < 50;
+}
+
+/**
+ * Every colour token the real RussianSMM pages read, derived from one theme.
+ * Translucent values are flattened onto the background so `bg-card/50`-style
+ * opacity utilities keep working on the real pages.
+ */
+export function panelRootVars(theme: PanelTheme): Record<string, string> {
+  const background = parseTriple(theme.vars["--background"] ?? "0 0% 100%");
+  const solid: Record<string, string> = {};
+  for (const [name, value] of Object.entries(theme.vars)) {
+    if (!value.includes("/")) {
+      solid[name] = value;
+      continue;
+    }
+    const { h, s, l, alpha } = parseTriple(value);
+    const lightness = background.l + (l - background.l) * alpha;
+    solid[name] = `${h} ${s}% ${lightness.toFixed(2)}%`;
+  }
+  const v = (name: string) => solid[name] ?? "";
+  return {
+    ...solid,
+    "--popover": v("--card"),
+    "--popover-foreground": v("--card-foreground"),
+    "--sidebar-background": v("--card"),
+    "--sidebar-foreground": v("--foreground"),
+    "--sidebar-primary": v("--primary"),
+    "--sidebar-primary-foreground": v("--primary-foreground"),
+    "--sidebar-accent": v("--muted"),
+    "--sidebar-accent-foreground": v("--foreground"),
+    "--sidebar-border": v("--border"),
+    "--sidebar-ring": v("--ring"),
+    "--brand-ink": v("--foreground"),
+    "--brand-red": v("--primary"),
+    "--brand-snow": v("--background"),
+    "--brand-fog": v("--muted"),
+    "--purple": v("--accent"),
+    "--pink": v("--accent"),
+    "--cyan": v("--primary"),
+    "--orange": v("--primary"),
+    "--blue": v("--primary"),
+    "--panel-display": theme.fonts.display,
+    "--panel-body": theme.fonts.body,
+  };
+}

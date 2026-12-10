@@ -54,8 +54,9 @@ import {
   demoThemeFromHost,
   getPanelTheme,
   getStoredPanelTheme,
-  themeStyle,
+  isDarkPanelTheme,
 } from "./lib/panel-themes";
+import PanelThemeRoot from "./components/panel/PanelThemeRoot";
 
 const queryClient = new QueryClient({
   defaultOptions: {
@@ -145,7 +146,13 @@ const App = () => {
   return (
     <ErrorBoundary>
       <QueryClientProvider client={queryClient}>
-        <ThemeProvider attribute="class" defaultTheme="light" enableSystem>
+        <ThemeProvider
+          attribute="class"
+          defaultTheme="light"
+          enableSystem
+          forcedTheme={panelTheme ? (isDarkPanelTheme(panelTheme) ? "dark" : "light") : undefined}
+        >
+          {panelTheme && <PanelThemeRoot theme={panelTheme} />}
           <TooltipProvider>
             <Toaster />
             <Sonner />
@@ -155,7 +162,6 @@ const App = () => {
                 {panelTheme ? (
                   <div
                     data-theme={panelTheme.slug}
-                    style={themeStyle(panelTheme, { primary: "", accent: "" })}
                     className="min-h-screen bg-background text-foreground"
                   >
                     <AppRoutes activeTheme={panelTheme.slug} />

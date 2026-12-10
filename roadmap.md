@@ -8,3 +8,4 @@
 - [x] Make theme selection easy to find from the existing app and explicit in gallery/previews.
 - [x] Connect every selected theme to the real RussianSMM auth, user and admin workflows without duplicating their logic.
 - [x] Verify themed real routes and confirm the unselected original panel remains unchanged.
+- [x] Apply the selected theme to the whole real panel (sidebar, menus, dialogs, fonts), not only the page body.
