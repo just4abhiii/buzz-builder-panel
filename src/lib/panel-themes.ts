@@ -59,9 +59,9 @@ export const PANEL_THEMES: PanelTheme[] = [
   },
   {
     slug: "pulse-neon", label: "Pulse Neon",
-    fonts: { display: "'Space Grotesk', sans-serif", body: "'Inter', sans-serif", href: gf("family=Space+Grotesk:wght@500;700&family=Inter:wght@400;600") },
-    vars: { "--background": "256.77 62.12% 5.71%", "--foreground": "245.19 97.52% 96.99%", "--card": "257.59 43.63% 11.46% / 0.6", "--card-foreground": "245.19 97.52% 96.99%", "--primary": "184.42 99.73% 46.92%", "--primary-foreground": "257.42 56.77% 6.50%", "--accent": "266.98 98.11% 65.97%", "--accent-foreground": "240.00 0.00% 97.37%", "--muted": "256.98 38.07% 13.38%", "--muted-foreground": "246.44 22.24% 69.47%", "--border": "264.69 41.08% 34.91% / 0.5", "--secondary": "257.59 39.75% 15.81%", "--secondary-foreground": "245.19 97.52% 96.99%", "--input": "264.35 40.32% 28.52%", "--ring": "184.42 99.73% 46.92%", "--radius": "1rem" },
-    nav: "glass", hero: "center", dash: "sidebar", card: "rounded-2xl border bg-card backdrop-blur-md shadow-[0_0_30px_-8px_hsl(var(--primary))]", heroBg: "radial-gradient(circle at 20% 10%, color-mix(in oklab, hsl(var(--accent)) 45%, transparent), transparent 50%), radial-gradient(circle at 85% 40%, color-mix(in oklab, hsl(var(--primary)) 30%, transparent), transparent 50%)",
+    fonts: { display: "'Source Sans 3', sans-serif", body: "'Source Sans 3', sans-serif", href: gf("family=Source+Sans+3:wght@400;500;600;700;800") },
+    vars: { "--background": "211 82% 95%", "--foreground": "212 71% 23%", "--card": "0 0% 100%", "--card-foreground": "212 71% 23%", "--primary": "212 82% 51%", "--primary-foreground": "0 0% 100%", "--accent": "194 95% 43%", "--accent-foreground": "0 0% 100%", "--muted": "211 70% 94%", "--muted-foreground": "212 28% 40%", "--border": "212 32% 78%", "--secondary": "211 75% 92%", "--secondary-foreground": "212 71% 23%", "--input": "212 32% 78%", "--ring": "212 82% 51%", "--radius": "0.375rem" },
+    nav: "glass", hero: "center", dash: "sidebar", card: "rounded-lg bg-card shadow-sm", heroBg: "none",
   },
   {
     slug: "orbit-clean", label: "Orbit Clean",

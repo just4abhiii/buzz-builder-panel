@@ -1,6 +1,7 @@
 import { useEffect } from "react";
 import { panelRootVars, type PanelTheme } from "@/lib/panel-themes";
 import "./buzz-builder.css";
+import "./pulse-neon.css";
 
 const FONT_LINK_ID = "panel-theme-fonts";
 const STYLE_ID = "panel-theme-root-style";
