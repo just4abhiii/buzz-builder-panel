@@ -19,3 +19,10 @@
 - [x] Redesign only Midnight Signal from TopSMM; verified real sign-in navigation, FAQ, signed-in service search, wallet, desktop/mobile layouts and Reelz isolation. Email work remains paused.
 
 - [x] Refine Midnight Signal against the full TopSMM reference: compact home and login, menus, platform colours, personal numbers, regions, comparison slider, interactive guide, honest feedback state, AI links and searchable FAQ; verified desktop/mobile and real account routes. No fictional public figures, reviews or unsupported payment claims copied.
+
+- [x] Redesign Ink Minimal from MoreThanPanel: full reference order, home, real login/signup styling and real panel presentation; check desktop/mobile.
+- [x] Redesign Gazette Press from LuvSMM: full reference order, home, real login/signup styling and real panel presentation; check desktop/mobile.
+- [x] Redesign Coral Pop from DilSMMPanel: full reference order, home, real login/signup styling and real panel presentation; check desktop/mobile.
+- [x] Compare all three finished themes with references, verify real order search and wallet, and confirm other themes unchanged. No email or new business features.
+
+Reference adaptations preserve real service prices and account-only numbers; unverified testimonials, third-party payment methods, unsupported guarantees and foreign branding were not copied.

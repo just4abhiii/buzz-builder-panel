@@ -48,6 +48,7 @@ import AdminDebug from "./pages/AdminDebug";
 import AdminApiTester from "./pages/AdminApiTester";
 import ThemeGallery from "./pages/themes/ThemeGallery";
 import ThemeDemo from "./pages/themes/ThemeDemo";
+import { ReferenceThemeAuth } from "./components/panel/ReferenceThemeAuth";
 import ThemeSelectionEntry from "./components/panel/ThemeSelectionEntry";
 import {
   PANEL_THEME_CHANGE_EVENT,
@@ -89,8 +90,8 @@ function AppRoutes({ activeTheme }: { activeTheme: string | null }) {
       <Route path="/contact" element={<Contact />} />
       <Route path="/refund" element={<Refund />} />
       <Route path="/ref/:code" element={<ReferralRedirect />} />
-      <Route path="/login" element={<Login />} />
-      <Route path="/register" element={<Register />} />
+      <Route path="/login" element={<ReferenceThemeAuth theme={activeTheme}><Login /></ReferenceThemeAuth>} />
+      <Route path="/register" element={<ReferenceThemeAuth theme={activeTheme}><Register /></ReferenceThemeAuth>} />
       <Route path="/forgot-password" element={<ForgotPassword />} />
       <Route path="/reset-password" element={<ResetPassword />} />
 
