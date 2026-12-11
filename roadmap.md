@@ -32,3 +32,5 @@ Reference adaptations preserve real service prices and account-only numbers; unv
 - [x] Analyze the uploaded four-theme brief: Emerald Desk → smmpakpanel.com, Sapphire Corp → smmonly.com, Violet Aurora → smmsun.com, Ember Eclipse → smmgrower.com. It requests sequential reference-based redesigns with existing branding and workflows preserved; no theme implementation was performed in this email-diagnosis request.
 
 - [x] Removed only Email Diagnosis from admin navigation, routing, source, and the live function; verified the removed URL, Gazette Press, theme tests, and clean preview build. Themes and sender settings unchanged.
+
+- [ ] Redesign only Emerald Desk from SmmPakPanel; inspect full reference, style home/login/signup/real dashboard, and compare desktop/tablet/mobile.
