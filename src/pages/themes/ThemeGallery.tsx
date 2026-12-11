@@ -7,22 +7,13 @@ const DESCRIPTIONS: Record<string, string> = {
   "pulse-neon": "Neon cyan accents, glass cards and a futuristic centered composition.",
   "orbit-clean": "A polished blue SaaS landing page with a complete premium dashboard.",
   "hype-brutal": "Loud type, hard borders and unapologetic brutalist content blocks.",
-  "royal-gold": "Elegant serif typography with a refined black-and-gold presentation.",
   "reelz-sunset": "Warm gradients, rounded cards and a mobile-first tab-bar dashboard.",
   "midnight-signal": "Deep navy surfaces with a mint signal accent and frosted glass cards.",
   "ink-minimal": "Paper white, ink-black type, a serif headline and one flat red accent.",
   "gazette-press": "Newspaper paper tones, classic serif headlines and steel-blue ink.",
   "coral-pop": "Friendly rounded shapes in warm coral with a calm teal counterpoint.",
-  "emerald-desk": "A fresh, trustworthy green workspace with tidy cards and clear type.",
-  "sapphire-corp": "Calm corporate blue on white with compact, business-like panels.",
   "violet-aurora": "Warm sunrise orange on cream with rounded cards and bold gradient buttons.",
   "ember-eclipse": "Soft periwinkle on airy white with a floating menu and glassy gradient buttons.",
-  "obsidian-lava": "Pure black with a molten orange glow and bold wide headlines.",
-  "wine-blush": "Deep wine and blush pink on warm white for a premium boutique feel.",
-  "mosaic-clay": "Warm grey tiles, thick outlines and a bright orange call to action.",
-  "arctic-frost": "Icy blue glass, generous rounding and cool cyan-to-indigo accents.",
-  "terminal-matrix": "A square-edged green-on-black console in a monospaced typeface.",
-  "candy-sticker": "Playful sticker cards with hard shadows in pink, blue and sunny cream.",
 };
 
 export default function ThemeGallery() {
@@ -55,7 +46,7 @@ export default function ThemeGallery() {
           <span className="inline-flex items-center gap-2 rounded-full border bg-card px-3 py-1.5 text-xs font-bold uppercase tracking-wider text-primary">
             <LayoutDashboard className="size-4" /> {PANEL_THEMES.length} complete UI directions
           </span>
-          <h1 className="mt-6 text-4xl font-bold leading-tight sm:text-6xl">One panel. Twenty genuinely different looks.</h1>
+          <h1 className="mt-6 text-4xl font-bold leading-tight sm:text-6xl">One panel. Eleven genuinely different looks.</h1>
           <p className="mt-5 max-w-2xl text-base text-muted-foreground sm:text-lg">
             Choose a visual system below. Every theme has its own typography, layout, cards, navigation and dashboard—not just a dark or light color switch.
           </p>

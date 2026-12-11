@@ -2,12 +2,13 @@ import { describe, expect, it } from "vitest";
 import { PANEL_THEMES, hexToHsl, themeDestination, themeStyle } from "./panel-themes";
 
 describe("panel theme registry", () => {
-  it("provides twenty distinct visual layout systems", () => {
-    expect(PANEL_THEMES).toHaveLength(20);
-    expect(new Set(PANEL_THEMES.map((theme) => theme.slug)).size).toBe(20);
-    expect(new Set(PANEL_THEMES.map((theme) => theme.label)).size).toBe(20);
-    expect(new Set(PANEL_THEMES.map((theme) => `${theme.nav}:${theme.hero}:${theme.dash}`)).size).toBe(20);
-    expect(new Set(PANEL_THEMES.map((theme) => `${theme.vars["--background"]}|${theme.vars["--primary"]}`)).size).toBe(20);
+  it("offers only the eleven themes that have a finished design", () => {
+    expect(PANEL_THEMES).toHaveLength(11);
+    expect(new Set(PANEL_THEMES.map((theme) => theme.slug)).size).toBe(11);
+    expect(new Set(PANEL_THEMES.map((theme) => theme.label)).size).toBe(11);
+    expect(new Set(PANEL_THEMES.map((theme) => `${theme.vars["--background"]}|${theme.vars["--primary"]}`)).size).toBe(11);
+    const removed = ["royal-gold", "emerald-desk", "sapphire-corp", "obsidian-lava", "wine-blush", "mosaic-clay", "arctic-frost", "terminal-matrix", "candy-sticker"];
+    for (const slug of removed) expect(PANEL_THEMES.some((theme) => theme.slug === slug), slug).toBe(false);
   });
 
   it("gives every theme the full colour token set", () => {

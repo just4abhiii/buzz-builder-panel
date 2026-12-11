@@ -33,7 +33,6 @@ Reference adaptations preserve real service prices and account-only numbers; unv
 
 - [x] Removed only Email Diagnosis from admin navigation, routing, source, and the live function; verified the removed URL, Gazette Press, theme tests, and clean preview build. Themes and sender settings unchanged.
 
-- [ ] Redesign only Emerald Desk from SmmPakPanel; inspect full reference, style home/login/signup/real dashboard, and compare desktop/tablet/mobile.
-- [ ] Redesign only Sapphire Corp from SMMOnly (reference blocked automated viewing; needs screenshots from the owner).
+- [x] Emerald Desk and Sapphire Corp redesigns dropped: the owner removed every theme without a finished redesign.
 - [x] Redesign only Violet Aurora from SMMSun: full reference order, home, real login/signup styling, real panel presentation; check desktop/tablet/mobile.
 - [x] Redesign only Ember Eclipse from SMMGrower: full reference order, home, real login/signup styling, real panel presentation; checked desktop/tablet/mobile.
