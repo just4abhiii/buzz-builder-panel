@@ -2,12 +2,13 @@ import { describe, expect, it } from "vitest";
 import { PANEL_THEMES, hexToHsl, themeDestination, themeStyle } from "./panel-themes";
 
 describe("panel theme registry", () => {
-  it("offers only the ten themes that have a finished design", () => {
-    expect(PANEL_THEMES).toHaveLength(10);
-    expect(new Set(PANEL_THEMES.map((theme) => theme.slug)).size).toBe(10);
-    expect(new Set(PANEL_THEMES.map((theme) => theme.label)).size).toBe(10);
-    expect(new Set(PANEL_THEMES.map((theme) => `${theme.vars["--background"]}|${theme.vars["--primary"]}`)).size).toBe(10);
-    const removed = ["orbit-clean", "royal-gold", "emerald-desk", "sapphire-corp", "obsidian-lava", "wine-blush", "mosaic-clay", "arctic-frost", "terminal-matrix", "candy-sticker"];
+  it("offers only the eleven themes that have a finished design", () => {
+    expect(PANEL_THEMES).toHaveLength(11);
+    expect(new Set(PANEL_THEMES.map((theme) => theme.slug)).size).toBe(11);
+    expect(new Set(PANEL_THEMES.map((theme) => theme.label)).size).toBe(11);
+    expect(new Set(PANEL_THEMES.map((theme) => `${theme.vars["--background"]}|${theme.vars["--primary"]}`)).size).toBe(11);
+    const removed = ["royal-gold", "emerald-desk", "sapphire-corp", "obsidian-lava", "wine-blush", "mosaic-clay", "arctic-frost", "terminal-matrix", "candy-sticker"];
+    expect(PANEL_THEMES.some((theme) => theme.slug === "orbit-clean")).toBe(true);
     for (const slug of removed) expect(PANEL_THEMES.some((theme) => theme.slug === slug), slug).toBe(false);
   });
 

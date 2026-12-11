@@ -5,6 +5,7 @@ import { PANEL_THEMES, clearStoredPanelTheme, selectStoredPanelTheme, themeDesti
 const DESCRIPTIONS: Record<string, string> = {
   "buzz-builder": "Editorial type, deep forest surfaces and an energetic sidebar dashboard.",
   "pulse-neon": "Neon cyan accents, glass cards and a futuristic centered composition.",
+  "orbit-clean": "A polished blue SaaS landing page with a complete premium dashboard.",
   "hype-brutal": "Loud type, hard borders and unapologetic brutalist content blocks.",
   "reelz-sunset": "Warm gradients, rounded cards and a mobile-first tab-bar dashboard.",
   "midnight-signal": "Deep navy surfaces with a mint signal accent and frosted glass cards.",
@@ -45,7 +46,7 @@ export default function ThemeGallery() {
           <span className="inline-flex items-center gap-2 rounded-full border bg-card px-3 py-1.5 text-xs font-bold uppercase tracking-wider text-primary">
             <LayoutDashboard className="size-4" /> {PANEL_THEMES.length} complete UI directions
           </span>
-          <h1 className="mt-6 text-4xl font-bold leading-tight sm:text-6xl">One panel. Ten genuinely different looks.</h1>
+          <h1 className="mt-6 text-4xl font-bold leading-tight sm:text-6xl">One panel. Eleven genuinely different looks.</h1>
           <p className="mt-5 max-w-2xl text-base text-muted-foreground sm:text-lg">
             Choose a visual system below. Every theme has its own typography, layout, cards, navigation and dashboard—not just a dark or light color switch.
           </p>
@@ -96,7 +97,7 @@ export default function ThemeGallery() {
 
         <div className="mt-10 flex flex-col items-start justify-between gap-4 rounded-2xl border bg-card p-6 sm:flex-row sm:items-center">
           <div><h2 className="text-lg font-bold">Want to compare another design?</h2><p className="mt-1 text-sm text-muted-foreground">Use the theme selector inside any live preview to switch instantly.</p></div>
-          <button type="button" onClick={() => selectTheme("buzz-builder")} className="flex min-h-touch items-center gap-2 rounded-xl border px-5 py-3 text-sm font-bold transition-colors hover:bg-muted">Start with Buzz Builder <ArrowRight className="size-4" /></button>
+          <button type="button" onClick={() => selectTheme("orbit-clean")} className="flex min-h-touch items-center gap-2 rounded-xl border px-5 py-3 text-sm font-bold transition-colors hover:bg-muted">Start with Orbit Clean <ArrowRight className="size-4" /></button>
         </div>
       </section>
     </main>

@@ -64,6 +64,12 @@ export const PANEL_THEMES: PanelTheme[] = [
     nav: "glass", hero: "center", dash: "sidebar", card: "rounded-lg bg-card shadow-sm", heroBg: "none",
   },
   {
+    slug: "orbit-clean", label: "Orbit Clean",
+    fonts: { display: "'Plus Jakarta Sans', sans-serif", body: "'Plus Jakarta Sans', sans-serif", href: gf("family=Plus+Jakarta+Sans:wght@400;500;600;700;800") },
+    vars: { "--background": "210.25 100.00% 97.68%", "--foreground": "221.46 44.49% 12.27%", "--card": "0.00 0.00% 100.00%", "--card-foreground": "221.46 44.49% 12.27%", "--primary": "209.13 100.00% 47.68%", "--primary-foreground": "0.00 0.00% 98.68%", "--accent": "203.13 100.00% 44.75%", "--accent-foreground": "0.00 0.00% 98.68%", "--muted": "217.04 46.25% 95.41%", "--muted-foreground": "220.54 12.54% 40.74%", "--border": "217.04 21.45% 90.21%", "--secondary": "220.35 74.24% 95.91%", "--secondary-foreground": "225.45 49.86% 22.39%", "--input": "217.04 16.88% 87.63%", "--ring": "209.13 100.00% 47.68%", "--radius": "0.75rem", "--panel-navy": "219.31 91.04% 10.87%", "--panel-navy-foreground": "214.00 64.84% 96.60%" },
+    nav: "bar", hero: "split", dash: "topnav", card: "rounded-xl border bg-card shadow-sm", heroBg: "linear-gradient(180deg, color-mix(in oklab, hsl(var(--primary)) 7%, transparent), transparent)",
+  },
+  {
     slug: "hype-brutal", label: "Hype Brutal",
     fonts: { display: "'Inter', sans-serif", body: "'Inter', sans-serif", href: gf("family=Inter:wght@400;500;600;700;800") },
     vars: { "--background": "240 20% 3%", "--foreground": "0 0% 98%", "--card": "240 12% 6%", "--card-foreground": "0 0% 98%", "--primary": "252 95% 68%", "--primary-foreground": "0 0% 100%", "--accent": "188 87% 62%", "--accent-foreground": "240 20% 3%", "--muted": "240 8% 12%", "--muted-foreground": "232 25% 78%", "--border": "240 10% 16%", "--secondary": "240 12% 10%", "--secondary-foreground": "0 0% 98%", "--input": "240 10% 20%", "--ring": "252 95% 68%", "--radius": "0.5rem" },
