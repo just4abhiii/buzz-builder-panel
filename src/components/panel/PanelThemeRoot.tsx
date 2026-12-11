@@ -4,6 +4,7 @@ import "./buzz-builder.css";
 import "./pulse-neon.css";
 import "./hype-brutal.css";
 import "./reelz-sunset.css";
+import "./midnight-signal.css";
 
 const FONT_LINK_ID = "panel-theme-fonts";
 const STYLE_ID = "panel-theme-root-style";

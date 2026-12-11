@@ -15,3 +15,5 @@
 - [x] Redesign only Pulse Neon inside and out from the GoUpSocial screenshots (home illustration, FAQ, sign-in, signed-in order search and wallet navigation verified).
 - [x] Redesign only Hype Brutal from the Elite SMM reference; verified home, FAQ, sign-in route, signed-in order search, wallet navigation and mobile layout; custom email remains disabled.
 - [x] Redesign only Reelz Sunset from NiceSMMPanel; verified home, FAQ, sign-in route, signed-in order search, wallet navigation and desktop/mobile layout.
+
+- [x] Redesign only Midnight Signal from TopSMM; verified real sign-in navigation, FAQ, signed-in service search, wallet, desktop/mobile layouts and Reelz isolation. Email work remains paused.

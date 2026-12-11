@@ -89,9 +89,9 @@ export const PANEL_THEMES: PanelTheme[] = [
   },
   // Additional looks. Each keeps its own palette, type pairing and layout combination.
   mk("midnight-signal", "Midnight Signal", "'Sora', sans-serif", "'Inter', sans-serif", "family=Sora:wght@500;700&family=Inter:wght@400;600",
-    { bg: "222 47% 7%", fg: "210 40% 96%", card: "222 40% 11%", primary: "160 84% 45%", primaryFg: "222 47% 7%", accent: "199 89% 55%", accentFg: "222 47% 7%", muted: "222 32% 15%", mutedFg: "215 20% 68%", border: "222 28% 20%", secondary: "222 34% 16%", secondaryFg: "210 40% 96%", radius: "0.875rem" },
+    { bg: "28 100% 98%", fg: "20 25% 12%", card: "0 0% 100%", primary: "20 100% 48%", primaryFg: "0 0% 100%", accent: "35 100% 54%", accentFg: "150 65% 30%", muted: "27 100% 95%", mutedFg: "20 14% 36%", border: "25 60% 88%", secondary: "27 100% 95%", secondaryFg: "20 25% 12%", radius: "0.5rem" },
     "glass", "split", "topnav", "rounded-2xl border bg-card backdrop-blur-md",
-    "radial-gradient(circle at 15% 0%, color-mix(in oklab, hsl(var(--primary)) 22%, transparent), transparent 55%)"),
+    "none"),
   mk("ink-minimal", "Ink Minimal", "'Fraunces', serif", "'Inter', sans-serif", "family=Fraunces:wght@500;700&family=Inter:wght@400;600",
     { bg: "40 20% 98%", fg: "0 0% 7%", card: "0 0% 100%", primary: "0 0% 7%", primaryFg: "40 20% 98%", accent: "8 78% 52%", accentFg: "0 0% 100%", muted: "40 12% 93%", mutedFg: "0 0% 36%", border: "40 8% 84%", secondary: "40 14% 90%", secondaryFg: "0 0% 7%", radius: "0.125rem" },
     "center", "stack", "sidebar", "rounded-sm border bg-card", "none"),
