@@ -71,9 +71,9 @@ export const PANEL_THEMES: PanelTheme[] = [
   },
   {
     slug: "hype-brutal", label: "Hype Brutal",
-    fonts: { display: "'Archivo Black', sans-serif", body: "'DM Sans', sans-serif", href: gf("family=Archivo+Black&family=DM+Sans:wght@400;700") },
-    vars: { "--background": "47.82 50.17% 94.54%", "--foreground": "0.00 0.00% 4.35%", "--card": "0.00 0.00% 100.00%", "--card-foreground": "0.00 0.00% 4.35%", "--primary": "51.63 93.86% 51.57%", "--primary-foreground": "0.00 0.00% 4.35%", "--accent": "328.09 96.69% 57.71%", "--accent-foreground": "0.00 0.00% 98.68%", "--muted": "47.68 44.88% 87.81%", "--muted-foreground": "0.00 0.00% 22.90%", "--border": "0.00 0.00% 4.35%", "--secondary": "328.09 96.69% 57.71%", "--secondary-foreground": "0.00 0.00% 98.68%", "--input": "0.00 0.00% 4.35%", "--ring": "0.00 0.00% 4.35%", "--radius": "0.25rem" },
-    nav: "chunky", hero: "stack", dash: "blocks", card: "rounded-md border-[3px] bg-card shadow-[6px_6px_0_0_hsl(var(--border))]", heroBg: "none",
+    fonts: { display: "'Inter', sans-serif", body: "'Inter', sans-serif", href: gf("family=Inter:wght@400;500;600;700;800") },
+    vars: { "--background": "240 20% 3%", "--foreground": "0 0% 98%", "--card": "240 12% 6%", "--card-foreground": "0 0% 98%", "--primary": "252 95% 68%", "--primary-foreground": "0 0% 100%", "--accent": "188 87% 62%", "--accent-foreground": "240 20% 3%", "--muted": "240 8% 12%", "--muted-foreground": "232 25% 78%", "--border": "240 10% 16%", "--secondary": "240 12% 10%", "--secondary-foreground": "0 0% 98%", "--input": "240 10% 20%", "--ring": "252 95% 68%", "--radius": "0.5rem" },
+    nav: "chunky", hero: "stack", dash: "blocks", card: "rounded-lg border bg-card", heroBg: "none",
   },
   {
     slug: "royal-gold", label: "Royal Gold",
