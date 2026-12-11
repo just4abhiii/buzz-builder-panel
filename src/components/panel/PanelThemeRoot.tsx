@@ -6,6 +6,7 @@ import "./hype-brutal.css";
 import "./reelz-sunset.css";
 import "./midnight-signal.css";
 import "./reference-three-themes.css";
+import "./violet-aurora.css";
 
 const FONT_LINK_ID = "panel-theme-fonts";
 const STYLE_ID = "panel-theme-root-style";

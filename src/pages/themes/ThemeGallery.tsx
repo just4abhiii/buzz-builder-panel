@@ -15,7 +15,7 @@ const DESCRIPTIONS: Record<string, string> = {
   "coral-pop": "Friendly rounded shapes in warm coral with a calm teal counterpoint.",
   "emerald-desk": "A fresh, trustworthy green workspace with tidy cards and clear type.",
   "sapphire-corp": "Calm corporate blue on white with compact, business-like panels.",
-  "violet-aurora": "Soft violet and pink light washes over airy white cards.",
+  "violet-aurora": "Warm sunrise orange on cream with rounded cards and bold gradient buttons.",
   "ember-eclipse": "Charcoal instrument panels lit by amber, with sharp technical type.",
   "obsidian-lava": "Pure black with a molten orange glow and bold wide headlines.",
   "wine-blush": "Deep wine and blush pink on warm white for a premium boutique feel.",
