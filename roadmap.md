@@ -1,6 +1,6 @@
 # Task roadmap
 
-- [x] Set up email infrastructure for notify.russiansmmpanel.com (subsequently disabled at the owner’s request).
+- [x] Set up email infrastructure for notify.russiansmmpanel.com (re-enabled at the owner’s subsequent request).
 - [x] Inspect the uploaded Orbit source archive and reference screenshots.
 - [x] Integrate the uploaded panel UI as a separate theme experience without changing RussianSMM pages or behavior.
 - [x] Add genuinely different theme selection and subdomain-based theme resolution.
@@ -14,3 +14,4 @@
 - [x] Redesign only Buzz Builder inside and out using the supplied MicoSMM screenshots, preserving real panel workflows (home, FAQ, signed-in order search and wallet navigation checked).
 - [x] Redesign only Pulse Neon inside and out from the GoUpSocial screenshots (home illustration, FAQ, sign-in, signed-in order search and wallet navigation verified).
 - [x] Redesign only Hype Brutal from the Elite SMM reference; verified home, FAQ, sign-in route, signed-in order search, wallet navigation and mobile layout; custom email remains disabled.
+- [x] Redesign only Reelz Sunset from NiceSMMPanel; verified home, FAQ, sign-in route, signed-in order search, wallet navigation and desktop/mobile layout.

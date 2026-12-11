@@ -83,9 +83,9 @@ export const PANEL_THEMES: PanelTheme[] = [
   },
   {
     slug: "reelz-sunset", label: "Reelz Sunset",
-    fonts: { display: "'Poppins', sans-serif", body: "'Poppins', sans-serif", href: gf("family=Poppins:wght@400;600;800") },
-    vars: { "--background": "16.78 100.00% 97.54%", "--foreground": "305.04 31.96% 13.92%", "--card": "0.00 0.00% 100.00%", "--card-foreground": "305.04 31.96% 13.92%", "--primary": "341.88 91.47% 57.59%", "--primary-foreground": "0.00 0.00% 98.68%", "--accent": "27.47 98.61% 58.36%", "--accent-foreground": "304.36 46.50% 9.16%", "--muted": "9.29 76.33% 94.58%", "--muted-foreground": "306.60 13.10% 40.19%", "--border": "1.93 57.89% 90.57%", "--secondary": "277.35 53.57% 52.08%", "--secondary-foreground": "0.00 0.00% 98.68%", "--input": "1.92 50.75% 89.27%", "--ring": "341.88 91.47% 57.59%", "--radius": "1.5rem" },
-    nav: "bar", hero: "stack", dash: "tabbar", card: "rounded-3xl border bg-card shadow-md", heroBg: "linear-gradient(135deg, hsl(var(--accent)), hsl(var(--primary)) 55%, hsl(var(--secondary)))",
+    fonts: { display: "'Inter', sans-serif", body: "'Inter', sans-serif", href: gf("family=Inter:wght@400;500;600;700;800") },
+    vars: { "--background": "0 0% 100%", "--foreground": "232 30% 14%", "--card": "0 0% 100%", "--card-foreground": "232 30% 14%", "--primary": "235 90% 63%", "--primary-foreground": "0 0% 100%", "--accent": "178 65% 34%", "--accent-foreground": "0 0% 100%", "--muted": "235 65% 97%", "--muted-foreground": "226 18% 42%", "--border": "235 60% 91%", "--secondary": "235 80% 96%", "--secondary-foreground": "232 30% 14%", "--input": "235 60% 88%", "--ring": "235 90% 63%", "--radius": "0.5rem" },
+    nav: "bar", hero: "stack", dash: "tabbar", card: "rounded-lg border bg-card", heroBg: "none",
   },
   // Additional looks. Each keeps its own palette, type pairing and layout combination.
   mk("midnight-signal", "Midnight Signal", "'Sora', sans-serif", "'Inter', sans-serif", "family=Sora:wght@500;700&family=Inter:wght@400;600",

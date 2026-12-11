@@ -6,6 +6,7 @@ import { OrbitHome } from "./OrbitHome";
 import { BuzzBuilderHome } from "./BuzzBuilderHome";
 import { PulseNeonHome } from "./PulseNeonHome";
 import { HypeBrutalHome } from "./HypeBrutalHome";
+import { ReelzSunsetHome } from "./ReelzSunsetHome";
 import { OrbitDashboard } from "./OrbitDashboard";
 import { getPanelTheme, themeStyle, type ThemeSettings } from "@/lib/panel-themes";
 
@@ -38,6 +39,7 @@ export function PanelSite({ themeSlug, settings, page: asked, onNavigate, framed
   const buzzHome = theme.slug === "buzz-builder" && page === "home";
   const pulseHome = theme.slug === "pulse-neon" && page === "home";
   const hypeHome = theme.slug === "hype-brutal" && page === "home";
+  const reelzHome = theme.slug === "reelz-sunset" && page === "home";
 
   return (
     <div data-theme={theme.slug} style={themeStyle(theme, settings)} className={cn("relative bg-background text-foreground", framed ? "min-h-[640px]" : "min-h-screen")}>
@@ -47,9 +49,10 @@ export function PanelSite({ themeSlug, settings, page: asked, onNavigate, framed
       {buzzHome && <BuzzBuilderHome settings={settings} />}
       {pulseHome && <PulseNeonHome settings={settings} />}
       {hypeHome && <HypeBrutalHome settings={settings} />}
+      {reelzHome && <ReelzSunsetHome settings={settings} />}
       {orbitDash && <OrbitDashboard s={settings} go={go} display={display} />}
-      {!orbitHome && !orbitDash && !buzzHome && !pulseHome && !hypeHome && <Nav theme={theme.nav} brand={settings.brandName} logo={settings.logoUrl} t={t} go={go} display={display} />}
-      {page === "home" && !orbitHome && !buzzHome && !pulseHome && !hypeHome && <Home theme={theme} s={settings} t={t} go={go} display={display} brutal={brutal} />}
+      {!orbitHome && !orbitDash && !buzzHome && !pulseHome && !hypeHome && !reelzHome && <Nav theme={theme.nav} brand={settings.brandName} logo={settings.logoUrl} t={t} go={go} display={display} />}
+      {page === "home" && !orbitHome && !buzzHome && !pulseHome && !hypeHome && !reelzHome && <Home theme={theme} s={settings} t={t} go={go} display={display} brutal={brutal} />}
       {page === "dashboard" && !orbitDash && <Dashboard theme={theme} t={t} display={display} />}
       </>}
       <Contact s={settings} framed={!!framed} />
