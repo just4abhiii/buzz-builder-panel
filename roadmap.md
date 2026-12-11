@@ -26,3 +26,5 @@
 - [x] Compare all three finished themes with references, verify real order search and wallet, and confirm other themes unchanged. No email or new business features.
 
 Reference adaptations preserve real service prices and account-only numbers; unverified testimonials, third-party payment methods, unsupported guarantees and foreign branding were not copied.
+
+- [ ] Add admin-only AI email error diagnosis, deploy it, and verify access controls and the real diagnosis flow.
