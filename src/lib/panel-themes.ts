@@ -88,7 +88,7 @@ export const PANEL_THEMES: PanelTheme[] = [
     nav: "bar", hero: "stack", dash: "tabbar", card: "rounded-lg border bg-card", heroBg: "none",
   },
   // Additional looks. Each keeps its own palette, type pairing and layout combination.
-  mk("midnight-signal", "Midnight Signal", "'Sora', sans-serif", "'Inter', sans-serif", "family=Sora:wght@500;700&family=Inter:wght@400;600",
+  mk("midnight-signal", "Midnight Signal", "'Plus Jakarta Sans', sans-serif", "'Plus Jakarta Sans', sans-serif", "family=Plus+Jakarta+Sans:wght@400;500;600;700;800",
     { bg: "28 100% 98%", fg: "20 25% 12%", card: "0 0% 100%", primary: "20 100% 48%", primaryFg: "0 0% 100%", accent: "35 100% 54%", accentFg: "150 65% 30%", muted: "27 100% 95%", mutedFg: "20 14% 36%", border: "25 60% 88%", secondary: "27 100% 95%", secondaryFg: "20 25% 12%", radius: "0.5rem" },
     "glass", "split", "topnav", "rounded-2xl border bg-card backdrop-blur-md",
     "none"),

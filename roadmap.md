@@ -17,3 +17,5 @@
 - [x] Redesign only Reelz Sunset from NiceSMMPanel; verified home, FAQ, sign-in route, signed-in order search, wallet navigation and desktop/mobile layout.
 
 - [x] Redesign only Midnight Signal from TopSMM; verified real sign-in navigation, FAQ, signed-in service search, wallet, desktop/mobile layouts and Reelz isolation. Email work remains paused.
+
+- [x] Refine Midnight Signal against the full TopSMM reference: compact home and login, menus, platform colours, personal numbers, regions, comparison slider, interactive guide, honest feedback state, AI links and searchable FAQ; verified desktop/mobile and real account routes. No fictional public figures, reviews or unsupported payment claims copied.
