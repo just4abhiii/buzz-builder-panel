@@ -46,6 +46,7 @@ import AdminSupport from "./pages/AdminSupport";
 import AdminAffiliates from "./pages/AdminAffiliates";
 import AdminDebug from "./pages/AdminDebug";
 import AdminApiTester from "./pages/AdminApiTester";
+import AdminEmailDiagnosis from "./pages/AdminEmailDiagnosis";
 import ThemeGallery from "./pages/themes/ThemeGallery";
 import ThemeDemo from "./pages/themes/ThemeDemo";
 import { ReferenceThemeAuth } from "./components/panel/ReferenceThemeAuth";
@@ -115,6 +116,7 @@ function AppRoutes({ activeTheme }: { activeTheme: string | null }) {
       <Route path="/admin/support" element={<ProtectedRoute><AdminRoute><AdminSupport /></AdminRoute></ProtectedRoute>} />
       <Route path="/admin/affiliates" element={<ProtectedRoute><AdminRoute><AdminAffiliates /></AdminRoute></ProtectedRoute>} />
       <Route path="/admin/api-tester" element={<ProtectedRoute><AdminRoute><AdminApiTester /></AdminRoute></ProtectedRoute>} />
+      <Route path="/admin/email-diagnosis" element={<ProtectedRoute><AdminRoute><AdminEmailDiagnosis /></AdminRoute></ProtectedRoute>} />
       <Route path="/admin-debug" element={<ProtectedRoute><AdminDebug /></ProtectedRoute>} />
 
       <Route path="*" element={<NotFound />} />
