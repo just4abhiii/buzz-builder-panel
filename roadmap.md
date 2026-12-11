@@ -36,3 +36,4 @@ Reference adaptations preserve real service prices and account-only numbers; unv
 - [ ] Redesign only Emerald Desk from SmmPakPanel; inspect full reference, style home/login/signup/real dashboard, and compare desktop/tablet/mobile.
 - [ ] Redesign only Sapphire Corp from SMMOnly (reference blocked automated viewing; needs screenshots from the owner).
 - [x] Redesign only Violet Aurora from SMMSun: full reference order, home, real login/signup styling, real panel presentation; check desktop/tablet/mobile.
+- [x] Redesign only Ember Eclipse from SMMGrower: full reference order, home, real login/signup styling, real panel presentation; checked desktop/tablet/mobile.

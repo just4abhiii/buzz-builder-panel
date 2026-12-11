@@ -12,6 +12,7 @@ import { InkMinimalHome } from "./InkMinimalHome";
 import { GazettePressHome } from "./GazettePressHome";
 import { CoralPopHome } from "./CoralPopHome";
 import { VioletAuroraHome } from "./VioletAuroraHome";
+import { EmberEclipseHome } from "./EmberEclipseHome";
 import { OrbitDashboard } from "./OrbitDashboard";
 import { getPanelTheme, themeStyle, type ThemeSettings } from "@/lib/panel-themes";
 
@@ -50,6 +51,7 @@ export function PanelSite({ themeSlug, settings, page: asked, onNavigate, framed
   const coralHome = theme.slug === "coral-pop" && page === "home";
   const reelzHome = theme.slug === "reelz-sunset" && page === "home";
   const violetHome = theme.slug === "violet-aurora" && page === "home";
+  const emberHome = theme.slug === "ember-eclipse" && page === "home";
 
   return (
     <div data-theme={theme.slug} style={themeStyle(theme, settings)} className={cn("relative bg-background text-foreground", framed ? "min-h-[640px]" : "min-h-screen")}>
@@ -65,9 +67,10 @@ export function PanelSite({ themeSlug, settings, page: asked, onNavigate, framed
       {coralHome && <CoralPopHome settings={settings} />}
       {reelzHome && <ReelzSunsetHome settings={settings} />}
       {violetHome && <VioletAuroraHome settings={settings} />}
+      {emberHome && <EmberEclipseHome settings={settings} />}
       {orbitDash && <OrbitDashboard s={settings} go={go} display={display} />}
-      {!orbitHome && !orbitDash && !buzzHome && !pulseHome && !hypeHome && !reelzHome && !midnightHome && !inkHome && !gazetteHome && !coralHome && !violetHome && <Nav theme={theme.nav} brand={settings.brandName} logo={settings.logoUrl} t={t} go={go} display={display} />}
-      {page === "home" && !orbitHome && !buzzHome && !pulseHome && !hypeHome && !reelzHome && !midnightHome && !inkHome && !gazetteHome && !coralHome && !violetHome && <Home theme={theme} s={settings} t={t} go={go} display={display} brutal={brutal} />}
+      {!orbitHome && !orbitDash && !buzzHome && !pulseHome && !hypeHome && !reelzHome && !midnightHome && !inkHome && !gazetteHome && !coralHome && !violetHome && !emberHome && <Nav theme={theme.nav} brand={settings.brandName} logo={settings.logoUrl} t={t} go={go} display={display} />}
+      {page === "home" && !orbitHome && !buzzHome && !pulseHome && !hypeHome && !reelzHome && !midnightHome && !inkHome && !gazetteHome && !coralHome && !violetHome && !emberHome && <Home theme={theme} s={settings} t={t} go={go} display={display} brutal={brutal} />}
       {page === "dashboard" && !orbitDash && <Dashboard theme={theme} t={t} display={display} />}
       </>}
       <Contact s={settings} framed={!!framed} />

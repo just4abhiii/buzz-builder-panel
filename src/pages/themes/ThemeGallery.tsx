@@ -16,7 +16,7 @@ const DESCRIPTIONS: Record<string, string> = {
   "emerald-desk": "A fresh, trustworthy green workspace with tidy cards and clear type.",
   "sapphire-corp": "Calm corporate blue on white with compact, business-like panels.",
   "violet-aurora": "Warm sunrise orange on cream with rounded cards and bold gradient buttons.",
-  "ember-eclipse": "Charcoal instrument panels lit by amber, with sharp technical type.",
+  "ember-eclipse": "Soft periwinkle on airy white with a floating menu and glassy gradient buttons.",
   "obsidian-lava": "Pure black with a molten orange glow and bold wide headlines.",
   "wine-blush": "Deep wine and blush pink on warm white for a premium boutique feel.",
   "mosaic-clay": "Warm grey tiles, thick outlines and a bright orange call to action.",
